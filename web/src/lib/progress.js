@@ -4,7 +4,7 @@ import { localDay } from './day.js';
 
 export const parseBricks = (s) => {
   try {
-    return (JSON.parse(s || '[]') || []).map((b) => ({ tone: b.t, shine: !!b.s, tilt: !!b.k, missing: b.m || '', gone: !!b.g }));
+    return (JSON.parse(s || '[]') || []).map((b) => ({ tone: b.t, shine: !!b.s, tilt: !!b.k, missing: b.m || '', gone: !!b.g, path: !!b.p }));
   } catch {
     return [];
   }

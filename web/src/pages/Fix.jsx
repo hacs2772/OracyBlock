@@ -140,7 +140,7 @@ function Remake({ group, onExit }) {
     sfx('snap');
     setPh({ ...ph, solved: how, fb: '', listening: false });
     try {
-      await api(`/fixes/${item.id}`, { method: 'POST', body: { how, bricks: JSON.stringify(nb.map((b) => ({ t: b.tone, s: b.shine ? 1 : 0, k: b.tilt ? 1 : 0, m: b.missing || '', ...(b.gone ? { g: 1 } : {}) }))) } });
+      await api(`/fixes/${item.id}`, { method: 'POST', body: { how, bricks: JSON.stringify(nb.map((b) => ({ t: b.tone, s: b.shine ? 1 : 0, k: b.tilt ? 1 : 0, m: b.missing || '', ...(b.gone ? { g: 1 } : {}), ...(b.path ? { p: 1 } : {}) }))) } }); // 가지에서 건너뛴 빈자리(p)도 그대로
     } catch (e) {
       toast(e.message);
     }

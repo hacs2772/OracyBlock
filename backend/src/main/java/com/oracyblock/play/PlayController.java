@@ -76,7 +76,8 @@ public class PlayController {
         if (body.bricks() != null && body.bricks().length() > 6000) throw new ApiException(HttpStatus.BAD_REQUEST, "기록이 너무 길어요.");
         LocalDate today = Who.today();
         String owner = who.owner();
-        plays.finish(id, today, PrefController.DAY_CAP.get(PrefController.speedOf(prefs, owner)), body);
+        // 같은 대화를 두 번 보내도(기기에 둔 것 다시 보내기와 겹칠 때) 단어·고칠 곳이 두 번 들어가지 않게, 실제로 끝낸 쪽만 이어서 적어요
+        if (plays.finish(id, today, PrefController.DAY_CAP.get(PrefController.speedOf(prefs, owner)), body) == 0) return Map.of("ok", true);
         if (body.fixes() != null) {
             body.fixes().stream().limit(40)
                     .filter(f -> "hole".equals(f.kind()) || "tilt".equals(f.kind()) || "skip".equals(f.kind()))

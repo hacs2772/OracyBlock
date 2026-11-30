@@ -99,9 +99,12 @@ export default function Talk() {
   const [needTap, setNeedTap] = useState(false); // 아이폰처럼 소리가 저절로 안 나면 "눌러서 들어 보세요"
   const [help, setHelp] = useState(false); // ? → 게임 방법 다시 보기
   const [talking, setTalking] = useState(false); // 상대가 말하는 중 (얼굴 입이 움직여요)
+  const sayN = useRef(0);
   const say = (text, r) => {
+    const n = ++sayN.current;
     setTalking(true);
-    return speak(text, r).then((ok) => { setTalking(false); return ok; });
+    // 앞 말이 끊기고 새 말이 시작됐으면, 끊긴 말이 끝났다고 입을 멈추지 않아요
+    return speak(text, r).then((ok) => { if (n === sayN.current) setTalking(false); return ok; });
   };
 
   const newPlay = () => {
@@ -123,9 +126,8 @@ export default function Talk() {
   };
   const restart = () => {
     clearResume(talk.id);
-    setResumeAsk(null);
+    setResumeAsk(null); // 첫 말은 "새 차례" 효과가 들려줘요 (여기서도 틀면 두 번 겹쳐 들려요)
     newPlay();
-    later(300, () => say(eff(talk.steps[0]).line.ja, rate));
   };
 
   useEffect(() => {
@@ -532,7 +534,7 @@ export default function Talk() {
       {!done && needTap && <p className="small tk-tap-note">소리가 안 나면 말풍선의 재생 버튼을 눌러요.</p>}
       {resumeAsk && (
         <Sheet title="이어서 할까요?" onClose={restart} labelId="resume-title">
-          <p style={{ fontSize: 14, lineHeight: 1.6, marginTop: 6 }}>지난번에 {partner}{josa(partner, '과', '와')} 하던 대화가 있어요. 브릭 {resumeAsk.bricks.length}개를 쌓았어요.</p>
+          <p style={{ fontSize: 14, lineHeight: 1.6, marginTop: 6 }}>지난번에 {partner}{josa(partner, '과', '와')} 하던 대화가 있어요. 브릭 {resumeAsk.bricks.filter((b) => !b.gone).length}개를 쌓았어요.</p>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 6 }}>
             <button className="ob-btn coral" onClick={() => { unlock(); resume(); }}><span className="t">이어서 하기</span></button>
             <button className="ob-btn" onClick={() => { unlock(); restart(); }}><span className="t">처음부터</span></button>
@@ -674,7 +676,7 @@ function MePanel({ talkId, step, ph, partner, pickAnswer, goNext, isLast, nextIs
         <p className="small muted">{sub} 내 대답: {r.picked}</p>
         {opt && (
           <>
-            <div style={{ padding: '6px 10px', borderRadius: 10, background: '#F4E9D2' }}>
+            <div style={{ padding: '6px 10px', borderRadius: 10, background: 'var(--plate)' }}>
               <div style={{ fontWeight: 700 }}>{opt.natural.ko}</div>
               <Ja>{opt.natural.ja}</Ja>
               <div style={{ fontSize: 13 }}>{opt.natural.mean}</div>
