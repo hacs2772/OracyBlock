@@ -10,6 +10,8 @@ const { chromium } = pw.default || pw;
 const fontDir = new URL('../node_modules/@fontsource/do-hyeon/files/', import.meta.url);
 const faces = readdirSync(fontDir).filter((f) => f.endsWith('400-normal.woff2'))
   .map((f) => `@font-face{font-family:DH;src:url(data:font/woff2;base64,${readFileSync(new URL(f, fontDir)).toString('base64')}) format('woff2')}`).join('');
+// 도현체에 없는 글자(춋 · 쥽 …)는 OracyBlock Fill로 (맨 앞에 두면 도현체에 없을 때만 써요)
+const fill = `@font-face{font-family:DH;src:url(data:font/woff2;base64,${readFileSync(new URL('../src/fonts/oracy-fill.woff2', import.meta.url)).toString('base64')}) format('woff2')}`;
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const TONES = ['#29B6A5', '#FF7967', '#5AB0E6', '#FFC857'];
 const brick = (x, y, c, w = 120) => `<g transform="translate(${x},${y})"><polygon points="0,22 22,0 ${w + 22},0 ${w},22" fill="${c}" stroke="#24324A" stroke-width="4" stroke-linejoin="round"/><rect x="0" y="22" width="${w}" height="46" fill="${c}" stroke="#24324A" stroke-width="4"/><polygon points="${w},22 ${w + 22},0 ${w + 22},46 ${w},68" fill="${c}" stroke="#24324A" stroke-width="4" stroke-linejoin="round"/><rect x="2" y="54" width="${w - 4}" height="12" fill="rgba(0,0,0,.18)"/></g>`;
@@ -31,7 +33,7 @@ function html(t) {
   const l = firstLine(t);
   const n = 2 + t.level; // 레벨이 높을수록 탑이 높아요
   const tower = Array.from({ length: n }, (_, i) => brick(80, 430 - i * 50, TONES[(i + t.level) % TONES.length])).join('');
-  return `<html><head><style>${faces}
+  return `<html><head><style>${fill}${faces}
   body{margin:0;width:1200px;height:630px;background:#FFF9F0;font-family:DH,sans-serif;color:#24324A;position:relative;overflow:hidden}
   .dots{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(36,50,74,.07) 4px,transparent 5px);background-size:36px 36px}
   .bub{position:absolute;left:80px;top:330px;width:700px;padding:22px 30px;background:#fff;border:4px solid #1B776C;border-radius:8px 34px 34px 34px}

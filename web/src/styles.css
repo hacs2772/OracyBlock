@@ -1,4 +1,6 @@
 /* OracyBlock 화면 공통 모양. 색은 여기 :root에만 */
+/* 도현체에 없는 한글(춋 · 쥽 · 슙 …)을 도현체 조각으로 만든 글꼴. scripts/fill-font.py가 만들어요 (concept 11-69) */
+@font-face { font-family: 'OracyBlock Fill'; src: url('./fonts/oracy-fill.woff2') format('woff2'); font-display: swap; }
 :root {
   --navy: #24324a;
   --ink2: #4a566b;
@@ -38,7 +40,7 @@
   --moon: #ffe9a8;
   --night: #2f3e5c;
   --star: #fff6ea;
-  --display: 'Do Hyeon', sans-serif;
+  --display: 'Do Hyeon', 'OracyBlock Fill', sans-serif;
   --body: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
