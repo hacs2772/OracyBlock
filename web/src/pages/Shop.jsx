@@ -1,5 +1,6 @@
 // 상점·미션 (시안 B, concept 11-21): 위에 모은 브릭, [미션] [상점] 바꿔 보기
 // 미션을 다 하면 [받기] → 브릭. 브릭으로 방어권 · 쉬어가기권 · 꾸미기를 사요
+import { josa } from './Talk.jsx';
 import { useEffect, useState } from 'react';
 import { quiet, api } from '../lib/api.js';
 import { TopBar, Tabs, Sheet, toast, Question } from '../components/ui.jsx';
@@ -178,7 +179,7 @@ export default function Shop() {
           <div className="sp-art" style={{ marginTop: 6 }}><ItemArt id={buying.id} /></div>
           <p style={{ fontSize: 14, lineHeight: 1.6, marginTop: 8 }}>{buying.desc}</p>
           <p className="small muted">브릭 {buying.price}개를 써요. 남는 브릭 {Math.max(0, (d?.bricks || 0) - buying.price)}개</p>
-          <button className="ob-btn coral wide" style={{ marginTop: 12 }} disabled={busy} onClick={async () => { if (await run('buy', { id: buying.id }, `${buying.name}을 샀어요`)) setBuying(null); }}>
+          <button className="ob-btn coral wide" style={{ marginTop: 12 }} disabled={busy} onClick={async () => { if (await run('buy', { id: buying.id }, `${buying.name}${josa(buying.name, '을', '를')} 샀어요`)) setBuying(null); }}>
             <span className="t">브릭 {buying.price}개로 사기</span>
           </button>
         </Sheet>

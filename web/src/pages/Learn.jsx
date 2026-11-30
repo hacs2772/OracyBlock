@@ -52,7 +52,7 @@ export default function Learn() {
   const rec = hard && level > 1 ? level - 1 : correct >= 3 && level < maxReady ? level + 1 : null;
 
   const progressText = correct >= 3
-    ? (level < maxReady ? `올바른 탑 3개 완성 · Lv${level + 1}를 추천해요` : '올바른 탑 3개 완성 · 다음 레벨은 준비 중이에요')
+    ? (level < maxReady ? `올바른 탑 3개 완성 · 다음은 Lv${level + 1} 추천` : '올바른 탑 3개 완성 · 다음 레벨은 준비 중이에요')
     : level < maxReady ? `올바른 탑 ${correct}/3 · ${3 - correct}개 더 쌓으면 Lv${level + 1} 추천` : `올바른 탑 ${correct}/3`;
 
   const start = (id) => {
@@ -136,7 +136,7 @@ export default function Learn() {
       {lvOpen && (
         <Sheet title="레벨 고르기" onClose={() => setLvOpen(false)} labelId="lv-title">
           <p className={'note' + (hard ? ' warn' : '')} style={{ marginTop: 6 }}>
-            {hard ? '최근 튕겨 나간 브릭이 많아요. 한 단계 내려가서 탑을 다시 단단하게 쌓아 볼까요?' : `Lv${level}에서 비뚤어진 브릭 없이 탑을 3개 쌓으면 Lv${level + 1}를 추천해 드려요.`}
+            {hard ? '최근 튕겨 나간 브릭이 많아요. 한 단계 내려가서 탑을 다시 단단하게 쌓아 볼까요?' : `Lv${level}에서 비뚤어진 브릭 없이 탑을 3개 쌓으면 다음 레벨(Lv${level + 1})을 추천해 드려요.`}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
             {ALL_LEVELS.map((n) => {

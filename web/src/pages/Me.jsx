@@ -48,7 +48,7 @@ export default function Me() {
     if (pref?.speed === k) return;
     try {
       setPref(await api('/pref', { method: 'PUT', body: { speed: k } }));
-      toast(`쌓는 속도를 "${SPEEDS[k].label}"로 바꿨어요.`);
+      toast(`쌓는 속도를 "${SPEEDS[k].label}"${k === 'normal' ? '으로' : '로'} 바꿨어요.`); // 보통으로 · 느긋하게로 · 빠르게로
     } catch (e) {
       toast(e.message);
     }
