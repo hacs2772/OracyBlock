@@ -87,7 +87,13 @@ def chyat():  # 챳 = 찻의 ㅊ · ㅅ 받침 + 샷의 ㅑ
     ya = [c for bb, c in contours('샷') if bb[0] > 540]
     return pathops.op(path_of(keep), path_of(ya), pathops.PathOp.UNION)
 
-RECIPES = {'귯': gyut, '챳': chyat}
+def myan():  # 먄 = 만의 ㅁ + 얀의 ㅑ·ㄴ 받침 (둘 다 ㄴ 받침이라 자리가 같아요)
+    import pathops
+    m = [c for bb, c in contours('만') if bb[1] > 300]
+    ya = [c for bb, c in contours('얀') if bb[1] < 0]
+    return pathops.op(path_of(m), path_of(ya), pathops.PathOp.UNION)
+
+RECIPES = {'귯': gyut, '챳': chyat, '먄': myan}
 
 # 앱에서 쓰는 한글 중 도현체에 없는 글자
 used = set()

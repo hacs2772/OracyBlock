@@ -23,7 +23,9 @@ function firstLine(t) {
   if (s.line.ko.length <= 24) return { ko: s.line.ko, ja: s.line.ja };
   // 한글 발음이 길면 한글·일본어 모두 첫 문장만. 마침표로 끝나면 떼고 "…"
   const first = (txt, re) => {
-    const one = txt.split(re)[0].trim();
+    const all = txt.trim();
+    const one = all.split(re)[0].trim();
+    if (one === all) return all; // 한 문장뿐이면 자른 게 없으니 "…"도 없이 그대로
     return /[?？!！]$/.test(one) ? one : one.replace(/[.。]$/, '') + '…';
   };
   return { ko: first(s.line.ko, /(?<=[?!.])\s/), ja: first(s.line.ja, /(?<=[。？！])/) };
