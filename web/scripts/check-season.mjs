@@ -1,0 +1,24 @@
+// 계절 대화 고르기(lib/season.js) 규칙 검사: node scripts/check-season.mjs (npm run check에 들어 있어요)
+import { seasonPick, SEASON_DAYS } from '../src/lib/season.js';
+
+const fail = [];
+const pick = (level, plays, day, skip) => seasonPick(level, plays, day, skip)?.talk.id ?? null;
+const expect = (what, got, want) => { if (got !== want) fail.push(`${what}: ${got} (기대 ${want})`); };
+
+// 지금 달에 맞고 내 레벨 이하 중 레벨이 가장 높은 것
+expect('11월 Lv1', pick(1, [], '2026-11-27'), 'yakiimo');
+expect('11월 Lv3', pick(3, [], '2026-11-27'), 'illumi');
+expect('4월 Lv1', pick(1, [], '2026-04-02'), 'sakura');
+expect('7월 Lv1', pick(1, [], '2026-07-10'), 'kakigori');
+expect('1월 Lv5', pick(5, [], '2027-01-03'), 'hatsumode');
+// 내 레벨보다 높은 계절 대화는 권하지 않아요
+expect('8월 Lv1에 Lv4 불꽃놀이 없음', pick(1, [], '2026-08-10') === 'hanabi', false);
+// 최근에 끝낸 건 SEASON_DAYS일 동안 빼요
+expect('1주 전에 끝냄', pick(1, [{ talkId: 'yakiimo', day: '2026-11-20' }], '2026-11-27'), null);
+const old = new Date(Date.parse('2026-11-27') - (SEASON_DAYS + 1) * 864e5).toISOString().slice(0, 10);
+expect('한 계절 지나 다시', pick(1, [{ talkId: 'yakiimo', day: old }], '2026-11-27'), 'yakiimo');
+// 홈에 이미 보이는 대화는 빼요
+expect('다음 대화와 겹치면 다음 것', pick(1, [], '2026-12-05', ['yakiimo']), 'snowbus');
+
+console.log(fail.length ? `계절 대화 규칙 ✗ ${fail.join(' · ')}` : '계절 대화 규칙 문제 없음');
+process.exit(fail.length ? 1 : 0);

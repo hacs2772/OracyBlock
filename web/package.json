@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build && node scripts/places-pages.mjs",
     "preview": "vite preview",
-    "check": "node scripts/check-talks.mjs",
+    "check": "node scripts/check-talks.mjs && node scripts/check-season.mjs",
     "export:review": "node scripts/export-talks.mjs",
     "fixture": "node scripts/rules-fixture.mjs",
     "perf": "node scripts/perf-check.mjs"
