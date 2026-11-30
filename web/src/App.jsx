@@ -7,6 +7,7 @@ const Shop = lazy(() => import('./pages/Shop.jsx'));
 const Talk = lazy(() => import('./pages/Talk.jsx'));
 const Fix = lazy(() => import('./pages/Fix.jsx'));
 const Review = lazy(() => import('./pages/Review.jsx'));
+const Phrases = lazy(() => import('./pages/Phrases.jsx'));
 const TowerPage = lazy(() => import('./pages/TowerPage.jsx'));
 const Me = lazy(() => import('./pages/Me.jsx'));
 const Auth = lazy(() => import('./pages/Auth.jsx'));
@@ -64,6 +65,7 @@ export default function App() {
         <Route path="/about" element={<Landing />} />
         <Route path="/talk/:id" element={<Talk />} />
         <Route path="/fix" element={<Fix />} />
+        <Route path="/phrases" element={<Phrases />} />
         <Route path="/review" element={<Review />} />
         <Route path="/tower" element={<TowerPage />} />
         <Route path="/me" element={<Me />} />

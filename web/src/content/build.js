@@ -628,6 +628,32 @@ export function talkWords(talk) {
   return [...map.values()];
 }
 
+/**
+ * 바로 쓰기 (concept 11-71): 대화의 "내 대답" 문장 모음. key = 대화id:차례:대답 번호 (서버 phrase_star와 같게)
+ * 같은 일본어는 한 번만
+ */
+export function talkPhrases(talk) {
+  const seen = new Set();
+  const out = [];
+  for (const s of talk.steps) {
+    if (s.type !== 'me') continue;
+    s.options.forEach((o, i) => {
+      if (seen.has(o.natural.ja)) return;
+      seen.add(o.natural.ja);
+      out.push({ key: `${talk.id}:${s.idx}:${i}`, talkId: talk.id, place: talk.place, turn: s.idx, ...o.natural });
+    });
+  }
+  return out;
+}
+/** key로 문장 하나 (대사가 바뀌어 없어졌으면 null) */
+export function phraseByKey(key) {
+  const [id, turn, i] = String(key).split(':');
+  const t = talkById(id);
+  const s = t?.steps[Number(turn)];
+  const o = s?.type === 'me' ? s.options[Number(i)] : null;
+  return o ? { key, talkId: id, place: t.place, turn: Number(turn), ...o.natural } : null;
+}
+
 /** 조사처럼 혼자서는 뜻이 약한 단어는 복습 단어로 쓰지 않아요 (대화 중 힌트로는 그대로 써요) */
 const NOT_REVIEW = new Set(['から', 'まで', 'で', 'に', 'は', 'が', 'を', 'の', 'と', 'も', 'へ', 'ね', 'よ', 'か']);
 export const isReviewWord = (w) => !NOT_REVIEW.has(w.say);

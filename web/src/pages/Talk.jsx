@@ -14,6 +14,7 @@ import { loadResume, saveResume, clearResume } from '../lib/resume.js';
 import { finishPlay } from '../lib/outbox.js';
 import LineReport from '../components/LineReport.jsx';
 import Face, { FACE_OF } from '../components/Face.jsx';
+import { PhraseRow, PhraseBig, usePhraseStars, pickUseful } from '../components/Phrases.jsx';
 
 const STAGE_TONE = { speak: 'coral', write: 'sky', choose: 'stone' };
 
@@ -99,6 +100,8 @@ export default function Talk() {
   const [needTap, setNeedTap] = useState(false); // 아이폰처럼 소리가 저절로 안 나면 "눌러서 들어 보세요"
   const [help, setHelp] = useState(false); // ? → 게임 방법 다시 보기
   const [talking, setTalking] = useState(false); // 상대가 말하는 중 (얼굴 입이 움직여요)
+  const stars = usePhraseStars(done); // 대화 끝 "써먹을 말"의 ★ (concept 11-71)
+  const [big, setBig] = useState(null);
   const sayN = useRef(0);
   const say = (text, r) => {
     const n = ++sayN.current;
@@ -220,19 +223,22 @@ export default function Talk() {
   };
   // 알아듣거나 대답한 뒤: 브릭이 탑에 떨어지는 걸 먼저 보고, 다음 버튼이 화면 밖이면 그 버튼까지 살살 내려가요 (아이폰 SE, concept 11-53)
   const resultKey = ph.solved ? 'them' : ph.result && ph.result.kind !== 'near' ? ph.result.kind + (ph.reacted ? 'r' : '') : '';
+  const showNext = (y0, smooth = true) => {
+    const btn = document.querySelector('.result .ob-btn.coral');
+    if (!btn || Math.abs(window.scrollY - y0) > 40) return; // 그새 직접 움직였으면 그대로
+    const gap = btn.getBoundingClientRect().bottom - (window.innerHeight - 12);
+    if (gap > 0) window.scrollBy({ top: gap, behavior: smooth ? 'smooth' : 'auto' });
+  };
   useEffect(() => {
     if (!resultKey) return;
     const y0 = window.scrollY;
-    later(ph.reacted ? 350 : 900, () => {
-      const btn = document.querySelector('.result .ob-btn.coral');
-      if (!btn || Math.abs(window.scrollY - y0) > 40) return; // 그새 직접 움직였으면 그대로
-      const gap = btn.getBoundingClientRect().bottom - (window.innerHeight - 12);
-      if (gap > 0) window.scrollBy({ top: gap, behavior: 'smooth' });
-    });
+    later(ph.reacted ? 350 : 900, () => showNext(y0));
   }, [resultKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  // "소리가 안 나면…" 안내가 나오면 그만큼 보기가 밀려 내려가요. 낮은 화면은 다시 맞춰요
+  // "소리가 안 나면…" 안내가 나오면 그만큼 아래가 밀려 내려가요. 낮은 화면은 다시 맞춰요 (빨리 맞혀서 결과가 먼저 나왔으면 다음 버튼을)
   useEffect(() => {
-    if (small && needTap && !resultKey) settle();
+    if (!small || !needTap) return;
+    if (!resultKey) settle();
+    else later(1300, () => showNext(window.scrollY, false)); // 버튼이 화면 밖일 때만 내려가요
   }, [needTap]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 새 차례가 되면 상대 말을 들려줘요
@@ -448,6 +454,19 @@ export default function Talk() {
     return map.size ? [...map.values()] : talkWords(talk);
   }
   const allWords = done ? pathWords() : [];
+  // 써먹을 말 3개 (concept 11-71): 이번 판에 내가 고른 대답에서 (두 번 튕긴 차례는 빼요)
+  function myPhrases() {
+    const said = stats.current.answers || {};
+    const out = [];
+    for (const i of stats.current.path || []) {
+      const s0 = steps[i];
+      if (s0?.type !== 'me' || !said[i]) continue;
+      const oi = s0.options.findIndex((o) => o.natural.ko === said[i]);
+      if (oi >= 0) out.push({ key: `${talk.id}:${i}:${oi}`, talkId: talk.id, place: talk.place, turn: i, ...s0.options[oi].natural });
+    }
+    return out;
+  }
+  const useful = done ? pickUseful(myPhrases()) : [];
 
   // 위쪽 대화창: 상대(왼쪽 얼굴 + 말풍선) · 나(오른쪽). 가장 최근 두 마디만 (낮은 화면에서는 상대 말 차례에 내 지난 대답은 빼요)
   const face = talk.face || FACE_OF[talk.id];
@@ -587,6 +606,16 @@ export default function Talk() {
               </div>
             </div>
           )}
+          {useful.length > 0 && (
+            <div className="card ph-card">
+              <div className="ph-card-h">
+                <h2 style={{ fontSize: 19 }}>써먹을 말 {useful.length}개</h2>
+                <Link to="/phrases" className="small">바로 쓰기</Link>
+              </div>
+              <p className="small muted" style={{ margin: 0 }}>이번 대화에서 내가 한 말이에요. 별을 누르면 복습 탭 바로 쓰기에 남아요.</p>
+              {useful.map((p) => <PhraseRow key={p.key} p={p} starred={stars.keys.includes(p.key)} onStar={stars.toggle} onBig={setBig} />)}
+            </div>
+          )}
           <div className="card">
             <h2 style={{ fontSize: 19 }}>오늘 대화의 단어</h2>
             <p className="small muted">누르면 들려줘요. 놓친 단어는 고치기에 다시 나와요.</p>
@@ -600,6 +629,7 @@ export default function Talk() {
           </div>
         </div>
       )}
+      {big && <PhraseBig p={big} onClose={() => setBig(null)} />}
     </div>
   );
 }

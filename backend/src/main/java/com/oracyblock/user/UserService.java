@@ -17,9 +17,11 @@ public class UserService {
     private final UserMapper users;
     private final ShopService shop;
     private final PushMapper push;
+    private final com.oracyblock.phrase.PhraseController.PhraseMapper phrases;
 
-    public UserService(UserMapper users, ShopService shop, PushMapper push) {
+    public UserService(UserMapper users, ShopService shop, PushMapper push, com.oracyblock.phrase.PhraseController.PhraseMapper phrases) {
         this.push = push;
+        this.phrases = phrases;
         this.users = users;
         this.shop = shop;
     }
@@ -57,6 +59,8 @@ public class UserService {
         users.linkVisit(visitorId, Who.today(), userId);
         shop.claimOwner(from, to);
         push.claimOwner(from, to); // 알림 받는 기기도 계정으로
+        phrases.copyOwner(from, to); // 바로 쓰기에 남긴 문장
+        phrases.deleteOwner(from);
     }
 
     @Transactional
@@ -68,6 +72,7 @@ public class UserService {
         users.deletePref(owner);
         shop.deleteOwner(owner);
         push.deleteOwner(owner);
+        phrases.deleteOwner(owner);
         users.delete(userId); // 대화 기록은 함께 지워짐 (ON DELETE CASCADE)
     }
 

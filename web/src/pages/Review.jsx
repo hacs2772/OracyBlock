@@ -4,7 +4,10 @@ import { quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
 import { speedOf } from '../lib/speed.js';
 import { dayTone } from '../lib/progress.js';
-import { dailyCognate } from '../content/build.js';
+import { dailyCognate, talkPhrases, phraseByKey } from '../content/build.js';
+import { Link } from 'react-router-dom';
+import { PhraseRow, PhraseBig, usePhraseStars } from '../components/Phrases.jsx';
+import { finishedTalks } from './Phrases.jsx';
 import { speak, unlock, stopSpeaking } from '../lib/speech.js';
 import Brick, { brickBox } from '../components/Brick.jsx';
 import WordQuiz, { WORD_BRICK } from '../components/WordQuiz.jsx';
@@ -49,6 +52,8 @@ export default function Review() {
   const [quiz, setQuiz] = useState(null);
   const [done, setDone] = useState(null);
   const [list, setList] = useState(false);
+  const [big, setBig] = useState(null); // 바로 쓰기 "크게"
+  const stars = usePhraseStars();
   const load = () => {
     quiet('/words').then((w) => setWords(w || []));
     quiet('/review-tower').then((t) => t && setTower(t));
@@ -63,6 +68,11 @@ export default function Review() {
   const leftToday = Math.max(0, sp.review - (prog?.answersToday || 0));
   const batch = due.slice(0, leftToday || Math.min(5, due.length));
   const cog = dailyCognate();
+  // 바로 쓰기 (concept 11-71): 남긴 문장 먼저, 없으면 가장 최근에 끝낸 대화의 내 대답
+  const doneTalks = finishedTalks(prog?.plays);
+  const phraseTotal = doneTalks.reduce((n, t) => n + talkPhrases(t).length, 0);
+  const starred = stars.keys.map(phraseByKey).filter(Boolean);
+  const preview = (starred.length ? starred : doneTalks[0] ? talkPhrases(doneTalks[0]) : []).slice(0, 2);
 
   if (quiz) {
     return (
@@ -111,6 +121,21 @@ export default function Review() {
         )}
       </div>
 
+      <div className="card ph-card">
+        <div className="ph-card-h">
+          <h2 style={{ fontSize: 20 }}>바로 쓰기</h2>
+          <span className="small muted">{starred.length ? `남긴 문장 ${starred.length}개 · ` : ''}내 문장 {phraseTotal}개</span>
+        </div>
+        {preview.length ? (
+          <>
+            {preview.map((p) => <PhraseRow key={p.key} p={p} starred={stars.keys.includes(p.key)} onStar={stars.toggle} onBig={setBig} showPlace={!!starred.length} />)}
+            <Link to="/phrases" className="ob-btn sm wide" style={{ marginTop: 4 }}><span className="t">모두 보기</span></Link>
+          </>
+        ) : (
+          <p className="small" style={{ margin: 0 }}>대화를 하나 끝내면 내가 한 대답이 여기에 모여요. 여행 중에 눌러서 들려주거나 크게 보여 줄 수 있어요.</p>
+        )}
+      </div>
+
       <h2 style={{ fontSize: 20, marginTop: 4 }}>복습 탑</h2>
       <WordTower bricks={tower.bricks} total={tower.total} />
 
@@ -133,6 +158,7 @@ export default function Review() {
       </div>
 
       <Tabs />
+      {big && <PhraseBig p={big} onClose={() => setBig(null)} />}
       {list && (
         <Sheet title={`내 단어 ${(words || []).length}개`} onClose={() => setList(false)} labelId="words-title">
           <div className="word-row" style={{ marginTop: 14 }}>
