@@ -1,6 +1,6 @@
 // 서버에서 받은 대화 기록으로 학습 화면·레벨 추천을 계산해요
 import { talkById, talksAtLevel } from '../content/build.js';
-import { resumeIds } from './resume.js';
+import { localDay } from './day.js';
 
 export const parseBricks = (s) => {
   try {
@@ -44,11 +44,14 @@ export function freshFixes(groups) {
   });
 }
 
-/** 다음에 할 대화: 하던 대화 → 아직 안 한 곳 → 비뚤어졌던 곳 → 첫 곳 (홈의 큰 버튼, 학습의 "다음 차례") */
-export function nextTalk(level, plays) {
+/**
+ * 다음에 할 대화: 하던 대화 → 아직 안 한 곳 → 비뚤어졌던 곳 → 첫 곳 (홈의 큰 버튼, 학습의 "다음 차례")
+ * resumable: 이 기기에서 이어 할 수 있는 대화 id (웹은 lib/resume.js의 resumeIds())
+ */
+export function nextTalk(level, plays, resumableIds = []) {
   const talks = talksAtLevel(level);
   const latest = latestByTalk((plays || []).filter((p) => p.level === level));
-  const resumable = new Set(resumeIds());
+  const resumable = new Set(resumableIds);
   return talks.find((t) => resumable.has(t.id)) || talks.find((t) => !latest.has(t.id)) || talks.find((t) => latest.get(t.id)?.crooked) || talks[0];
 }
 
@@ -61,7 +64,7 @@ export const MEET_GAP = [1, 3, 7];
 const addDays = (day, n) => {
   const d = new Date(day + 'T00:00:00');
   d.setDate(d.getDate() + n);
-  return d.toLocaleDateString('sv-SE');
+  return localDay(d);
 };
 export function meetPlan(plays) {
   const byTalk = new Map();
@@ -90,7 +93,7 @@ export function meetPlan(plays) {
   return plan;
 }
 /** 오늘 다시 만날 사람: 날짜가 된 대화, 오래 기다린 순서로 */
-export function dueMeets(plays, today = new Date().toLocaleDateString('sv-SE'), skip = []) {
+export function dueMeets(plays, today = localDay(), skip = []) {
   return [...meetPlan(plays).entries()]
     .filter(([id, m]) => !m.regular && m.due <= today && !skip.includes(id) && talkById(id))
     .sort((a, b) => (a[1].due < b[1].due ? -1 : 1))

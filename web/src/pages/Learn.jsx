@@ -37,7 +37,7 @@ export default function Learn() {
   const hard = tooHard(plays, level);
   const maxReady = Math.max(...READY_LEVELS);
   const resumable = new Set(resumeIds());
-  const next = nextTalk(level, plays);
+  const next = nextTalk(level, plays, [...resumable]);
   const { start: startTalk, overlays } = useStartTalk(prog);
   // 처음 들어오면 사용 방법 팝업 (다 보면 대화 시작 전 게임 방법은 건너뛰어요)
   const [help, setHelp] = useState(() => !st.seenHelp?.learn);

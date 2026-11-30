@@ -1,0 +1,71 @@
+// 나눠 쓰는 규칙 묶음 검사 (Expo 계획 1단계, concept 11-67): node scripts/check-core.mjs (npm run check에 들어 있어요)
+// 아래 CORE 파일은 웹과 앱(Expo)이 똑같이 가져다 써요. 그래서
+//  1) CORE 파일은 CORE 파일만 가져와요 (화면 · 서버 연결 · 저장 파일 금지)
+//  2) 브라우저에만 있는 것(window · document · localStorage · navigator · fetch · 음성)과 Intl · toLocale…를 쓰지 않아요
+// 새 규칙 파일을 CORE에 넣거나 CORE 파일에 import를 더할 때 이 검사가 지켜 줘요
+import { readFileSync } from 'node:fs';
+import { resolve, dirname, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '../src');
+export const CORE = [
+  'content/talks.js', // 대사
+  'content/build.js', // 레벨 · 보기 · 판정
+  'lib/speed.js', // 쌓는 속도 · 쉬는 날
+  'lib/tower.js', // 내 탑 계산
+  'lib/progress.js', // 학습 기록 · 다시 만날 사람
+  'lib/season.js', // 계절 대화
+  'lib/looks.js', // 꾸미기 자리
+  'lib/day.js', // 오늘 날짜 글자
+];
+const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
+
+// 주석과 글자(따옴표 안)를 지우고 코드만 남겨요. 대사 안의 낱말이 걸리지 않게
+function codeOnly(src) {
+  let out = '';
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    const n = src[i + 1];
+    if (c === '/' && n === '/') { while (i < src.length && src[i] !== '\n') i++; out += '\n'; continue; }
+    if (c === '/' && n === '*') { const e = src.indexOf('*/', i + 2); const end = e < 0 ? src.length : e + 2; out += src.slice(i, end).replace(/[^\n]/g, ' '); i = end - 1; continue; }
+    if (c === "'" || c === '"' || c === '`') {
+      let j = i + 1;
+      while (j < src.length && src[j] !== c) { if (src[j] === '\\') j++; j++; }
+      out += c + src.slice(i + 1, j).replace(/[^\n]/g, ' ') + c;
+      i = j;
+      continue;
+    }
+    out += c;
+  }
+  return out;
+}
+
+const fail = [];
+for (const f of CORE) {
+  const path = resolve(SRC, f);
+  const src = readFileSync(path, 'utf8');
+  for (const m of src.matchAll(/^\s*(?:import|export)\b[^'"]*?from\s*['"]([^'"]+)['"]/gm)) {
+    const to = m[1];
+    const target = to.startsWith('.') ? relative(SRC, resolve(dirname(path), to)) : to;
+    if (!CORE.includes(target)) fail.push(`${f}: CORE가 아닌 ${to}를 가져와요`);
+  }
+  codeOnly(src).split('\n').forEach((line, i) => {
+    const hit = line.match(BANNED);
+    if (hit) fail.push(`${f}:${i + 1}: 브라우저에만 있는 ${hit[1]}를 써요`);
+  });
+}
+
+// 규칙이 화면 없이도 똑같이 도는지 (앱에서 그대로 쓸 수 있게)
+const { localDay } = await import('../src/lib/day.js');
+const { nextTalk } = await import('../src/lib/progress.js');
+const { talksAtLevel } = await import('../src/content/build.js');
+if (localDay(new Date(2026, 0, 5)) !== '2026-01-05') fail.push(`localDay: ${localDay(new Date(2026, 0, 5))} (기대 2026-01-05)`);
+const lv1 = talksAtLevel(1);
+if (nextTalk(1, []).id !== lv1[0].id) fail.push('nextTalk: 기록이 없으면 첫 대화');
+if (nextTalk(1, [], [lv1[2].id]).id !== lv1[2].id) fail.push('nextTalk: 하던 대화가 먼저');
+
+if (fail.length) {
+  console.log(`✗ 나눠 쓰는 규칙 묶음 ${fail.length}곳\n` + fail.map((x) => '  ' + x).join('\n'));
+  process.exit(1);
+}
+console.log(`나눠 쓰는 규칙 묶음 ${CORE.length}개 파일: 문제 없음`);

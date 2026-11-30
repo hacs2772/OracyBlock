@@ -1,6 +1,7 @@
 // 계절 대화 (concept 11-62): 지금 달에 맞는 대화를 홈 "다음 대화" 아래 한 줄로 권해요
 // 권하는 것 = 지금 달에 맞고 + 내 레벨 이하 + 최근 SEASON_DAYS일 안에 끝내지 않은 대화. 그중 내 레벨에 가장 가까운 것 하나
 import { GAME_TALKS } from '../content/build.js';
+import { localDay } from './day.js';
 
 /** 대화마다 어울리는 달 (1~12). 여기 없는 대화는 계절과 상관없어요 */
 export const SEASON_TALKS = {
@@ -27,7 +28,7 @@ const dayNum = (d) => Math.floor(Date.parse(`${d}T00:00:00Z`) / 864e5);
  * 지금 권할 계절 대화 하나 (없으면 null)
  * plays: 서버 /progress의 끝낸 대화 [{ talkId, day }], skip: 이미 홈에 보이는 대화 id (다음 대화 · 다시 만날 사람)
  */
-export function seasonPick(level, plays, today = new Date().toLocaleDateString('sv-SE'), skip = []) {
+export function seasonPick(level, plays, today = localDay(), skip = []) {
   const month = Number(today.slice(5, 7));
   const recent = new Set((plays || []).filter((p) => p.day && dayNum(today) - dayNum(p.day) < SEASON_DAYS).map((p) => p.talkId));
   const pick = GAME_TALKS

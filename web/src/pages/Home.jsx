@@ -7,7 +7,7 @@ import { useStore } from '../lib/store.js';
 import { freshFixes, nextTalk, dayTone, dueMeets } from '../lib/progress.js';
 import { talkWords } from '../content/build.js';
 import { speedOf } from '../lib/speed.js';
-import { loadResume } from '../lib/resume.js';
+import { loadResume, resumeIds } from '../lib/resume.js';
 import { useStartTalk } from '../lib/useStartTalk.jsx';
 import { TopBar, Question, Stack, Tabs, Meets } from '../components/ui.jsx';
 import Face, { FACE_OF } from '../components/Face.jsx';
@@ -49,7 +49,7 @@ export default function Home() {
   }, [st.user?.id]);
 
   const { start, showGuide, overlays } = useStartTalk(prog);
-  const next = nextTalk(level, prog?.plays);
+  const next = nextTalk(level, prog?.plays, resumeIds());
   const resuming = next && loadResume(next.id);
   const sp = speedOf(prog?.speed);
   const cap = prog?.dayCap || sp.bricks || 1;
