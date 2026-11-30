@@ -4,6 +4,26 @@
 // 사이트맵(dist/sitemap.xml)에도 더해요
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { GAME_TALKS, talkWords, isReviewWord } from '../src/content/build.js';
+import { SEASON_TALKS, seasonOf } from '../src/lib/season.js';
+
+/** [12, 1, 2] → "12~2월", [12, 1] → "12·1월", [3, 4] → "3·4월" (해를 넘어가도 이어서) */
+function monthsLabel(ms) {
+  const set = new Set(ms);
+  const start = ms.find((m) => !set.has(m === 1 ? 12 : m - 1)) ?? ms[0];
+  const end = ((start - 1 + ms.length - 1) % 12) + 1;
+  if (ms.length === 1) return `${start}월`;
+  return ms.length === 2 ? `${start}·${end}월` : `${start}~${end}월`;
+}
+const SEASONS = [['spring', '봄'], ['summer', '여름'], ['autumn', '가을'], ['winter', '겨울']];
+/** 달이 가장 많이 걸친 계절 하나 (같으면 뒤쪽 달의 계절: 11·12월 크리스마스 → 겨울) */
+function mainSeason(id) {
+  const ms = SEASON_TALKS[id];
+  if (!ms) return null;
+  const n = {};
+  for (const m of ms) n[seasonOf(m).key] = (n[seasonOf(m).key] || 0) + 1;
+  const max = Math.max(...Object.values(n));
+  return [...ms].reverse().map((m) => seasonOf(m).key).find((k) => n[k] === max);
+}
 
 const SITE = 'https://oracyblock.com';
 const dist = new URL('../dist/', import.meta.url);
@@ -22,7 +42,7 @@ h1{font-size:28px;line-height:1.25;margin:22px 0 6px}h2{font-size:20px;margin:28
 .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.w{background:var(--yellow-bg);border-radius:12px;padding:8px 12px}.w b{display:block;font-size:18px}.w span{font-size:13px;color:var(--ink2)}
 .cta{display:block;text-align:center;margin:28px 0 8px;padding:14px;border:2.5px solid var(--navy);border-radius:14px;background:var(--coral);box-shadow:0 4px 0 var(--navy);font-size:19px;font-weight:800;text-decoration:none}
 .more{display:flex;flex-wrap:wrap;gap:8px}.more a{padding:6px 12px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:14px;text-decoration:none}
-.lv{margin-top:18px}.foot{margin-top:36px;font-size:13px;color:var(--ink2)}`;
+.lv{margin-top:18px}h3{font-size:17px;margin:0 0 8px}.lvs{font-size:12px;color:var(--ink2)}.foot{margin-top:36px;font-size:13px;color:var(--ink2)}`;
 
 /** 검색 결과에 "홈 › 장소별 일본어 회화 › 장소"로 보이게 (구조화 데이터). 스크립트가 아니라 글자 묶음이라 CSP와 상관없어요 */
 function crumbs(trail) {
@@ -73,7 +93,7 @@ for (const t of GAME_TALKS) {
   const body = `
 <h1>${esc(t.place)} 일본어 회화</h1>
 <p class="sub">${esc(t.scene)}</p>
-<span class="chip">Lv${t.level} · ${esc(t.partnerDesc || t.partner)}${t.casualTalk ? ' · 반말' : ''}</span>
+<span class="chip">Lv${t.level} · ${esc(t.partnerDesc || t.partner)}${t.casualTalk ? ' · 반말' : ''}</span>${SEASON_TALKS[t.id] ? ` <span class="chip">어울리는 때 · ${monthsLabel(SEASON_TALKS[t.id])}</span>` : ''}
 <h2>대화 미리보기</h2>
 ${lines.map((l) => `<div class="say${l.me ? ' me' : ''}"><div class="who">${esc(l.who)}</div><div class="ko">${esc(l.ko)}</div><div class="ja">${esc(l.ja)}</div><div class="mean">${esc(l.mean)}</div></div>`).join('\n')}
 <p class="sub">이어지는 대화는 직접 들으면서 해 봐요. 상대 말을 듣고 뜻을 맞히고, 하고 싶은 대답을 골라 브릭을 쌓아요.</p>
@@ -92,13 +112,18 @@ ${others.length ? `<h2>같은 레벨의 다른 대화</h2><div class="more">${ot
 
 // 장소 목록
 const list = [...byLevel.entries()].sort((a, b) => a[0] - b[0]).map(([lv, ts]) => `<div class="lv"><h2>Lv${lv}</h2><div class="more">${ts.map((t) => `<a href="/places/${esc(t.id)}/">${esc(t.place)}</a>`).join('')}</div></div>`).join('\n');
+// 계절별 (lib/season.js): 가장 많이 걸친 계절에 한 번
+const seasonal = SEASONS.map(([key, name]) => {
+  const ts = GAME_TALKS.filter((t) => mainSeason(t.id) === key).sort((a, b) => a.level - b.level);
+  return ts.length ? `<div class="lv"><h3>${name}</h3><div class="more">${ts.map((t) => `<a href="/places/${esc(t.id)}/">${esc(t.place)} <span class="lvs">Lv${t.level}</span></a>`).join('')}</div></div>` : '';
+}).join('\n');
 mkdirSync(new URL('places/', dist), { recursive: true });
 writeFileSync(new URL('places/index.html', dist), page({
   title: '일본 여행 장소별 일본어 회화 | OracyBlock',
   desc: `비행기 옆자리, 이자카야, 온천, 신칸센까지 ${GAME_TALKS.length}가지 장소에서 옆자리 사람과 나누는 일본어 스몰토크. 한글 발음으로 듣고 대답해요.`,
   path: '/places/',
   trail: [['OracyBlock', '/'], ['장소별 일본어 회화', '/places/']],
-  body: `<h1>장소별 일본어 회화</h1><p class="sub">일본 여행에서 옆자리 사람이 말을 걸어오는 ${GAME_TALKS.length}가지 장면. 레벨이 오를수록 길고 빨라져요.</p>${list}<a class="cta" href="/?from=places">처음부터 해 보기</a>`,
+  body: `<h1>장소별 일본어 회화</h1><p class="sub">일본 여행에서 옆자리 사람이 말을 걸어오는 ${GAME_TALKS.length}가지 장면. 레벨이 오를수록 길고 빨라져요.</p>${list}<h2>계절별 일본어 회화</h2><p class="sub">여행 가는 때에 맞춰 골라 보세요. 앱 홈에서도 지금 계절 대화를 한 줄로 권해요.</p>${seasonal}<a class="cta" href="/?from=places">처음부터 해 보기</a>`,
 }));
 urls.unshift('/places/');
 
