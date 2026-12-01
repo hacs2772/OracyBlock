@@ -175,16 +175,18 @@ export function TopBar({ children, me = true }) {
 }
 
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), textarea, select, [tabindex]:not([tabindex="-1"])';
-export function Sheet({ title, onClose, children, labelId = 'sheet-title' }) {
-  const ref = useRef(null);
+/**
+ * 화면 위에 뜨는 창(아래 창 · 사용 방법 · 크게 보여 주기)이 같이 써요: 뜨면 초점을 창으로(키보드·화면 읽기가 뒤 화면을 돌아다니지 않게),
+ * Tab은 창 안에서만, 뒤 화면은 스크롤되지 않게, Esc로 닫기. 닫히면 원래 누른 버튼으로 초점을 돌려줘요
+ * focusSelf: 창 자체에 초점(기본). false면 창 안에서 autoFocus한 버튼을 그대로 둬요
+ */
+export function useDialog(ref, onClose, { focusSelf = true } = {}) {
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
-  // 창이 뜨면: 초점을 창으로 옮기고(키보드·화면 읽기가 뒤 화면을 돌아다니지 않게), Tab은 창 안에서만 돌고,
-  // 뒤 화면은 스크롤되지 않아요. 닫으면 원래 누른 버튼으로 초점을 돌려줘요
   useEffect(() => {
     const prev = document.activeElement;
     const el = ref.current;
-    el?.focus({ preventScroll: true });
+    if (focusSelf) el?.focus({ preventScroll: true });
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const k = (e) => {
@@ -208,7 +210,12 @@ export function Sheet({ title, onClose, children, labelId = 'sheet-title' }) {
       document.body.style.overflow = overflow;
       if (prev?.focus && document.contains(prev)) prev.focus({ preventScroll: true });
     };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+export function Sheet({ title, onClose, children, labelId = 'sheet-title' }) {
+  const ref = useRef(null);
+  useDialog(ref, onClose);
   return (
     <>
       <div className="dim" onClick={onClose} aria-hidden="true" />

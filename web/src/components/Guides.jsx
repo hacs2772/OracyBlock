@@ -1,6 +1,7 @@
 // 안내 팝업: 처음 온 사람 안내(6장) · 게임 방법(3장). art는 SVG 글자(guideArt.js) 또는 그림 부품(LandingSlides.jsx)
 // 그림과 움직임은 시안 그대로 (guideArt.js + styles.css 의 .in-* · .gi-*)
 import { useEffect, useRef, useState } from 'react';
+import { useDialog } from './ui.jsx';
 import { INTRO_ART, GAME_ART } from './guideArt.js';
 
 export const INTRO = [
@@ -33,10 +34,12 @@ export function Guide({ slides, label, doneLabel, onDone, onSkip, skipLabel = '�
   }, []);
   const s = slides[i];
   const last = i === slides.length - 1;
+  const boxRef = useRef(null);
+  useDialog(boxRef, onSkip || onDone); // Esc = 건너뛰기/닫기
   return (
     <>
       <div className="dim" aria-hidden="true" />
-      <div className="guide" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+      <div className="guide" role="dialog" aria-modal="true" aria-labelledby="guide-title" ref={boxRef} tabIndex={-1}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span className="small muted">
             {label} · {i + 1}/{slides.length}

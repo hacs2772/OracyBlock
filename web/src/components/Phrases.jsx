@@ -1,9 +1,9 @@
 // 바로 쓰기 (concept 11-71): 내 대답 문장 한 줄 · 크게 보여 주기 · ★ 남긴 문장
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, quiet } from '../lib/api.js';
 import { store } from '../lib/store.js';
 import { speak, unlock } from '../lib/speech.js';
-import { Play, toast } from './ui.jsx';
+import { Play, toast, useDialog } from './ui.jsx';
 
 /**
  * 인터넷 없이도 바로 쓰기가 열리게 (여행 중 데이터가 끊겨도): 마지막으로 받은 끝낸 대화 · 남긴 문장을 이 기기에 둬요
@@ -83,14 +83,13 @@ export function PhraseRow({ p, starred, onStar, onBig, showPlace }) {
 
 /** 크게 보여 주기: 말이 안 나올 때 상대에게 화면을 보여 줘요. 아무 데나 누르면 닫혀요 */
 export function PhraseBig({ p, onClose }) {
+  const ref = useRef(null);
+  useDialog(ref, onClose, { focusSelf: false }); // 초점은 [닫기] (autoFocus)
   useEffect(() => {
     speak(p.ja, 0.9);
-    const esc = (e) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', esc);
-    return () => window.removeEventListener('keydown', esc);
-  }, [p.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [p.key]);
   return (
-    <div className="phb" role="dialog" aria-modal="true" aria-label="크게 보여 주기" onClick={onClose}>
+    <div className="phb" role="dialog" aria-modal="true" aria-label="크게 보여 주기" onClick={onClose} ref={ref}>
       <div className="phb-ja" lang="ja">{p.ja}</div>
       <div className="phb-ko">{p.ko}</div>
       <div className="phb-mean">{p.mean}</div>
