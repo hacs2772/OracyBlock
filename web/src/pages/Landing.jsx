@@ -43,7 +43,7 @@ function LiveTalk() {
   const showMe = (k >= 2 && n < 8) || (turn === 1 && k === 0 && n < 8);
   const meText = k >= 3 || (turn === 1 && k === 0) ? (turn === 1 && k === 0 ? LIVE[0].me : L.me) : null;
   return (
-    <div className="lp-live" aria-label="대화 화면 미리 보기: 상대 말을 듣고 뜻을 맞히면 민트 브릭, 대답을 고르면 코랄 브릭이 쌓여요" role="img">
+    <div className="lp-live" aria-label="대화 화면 미리 보기: 처음 만나면 상대 말 뜻을 맞혀 민트 브릭, 다시 만나면 대답을 골라 코랄 브릭이 쌓여요" role="img">
       <div className="tk-chat lp-live-chat">
         {turn === 1 && k === 0 && n < 8 && (
           <div className="tk-row me" key={'pm' + n}>

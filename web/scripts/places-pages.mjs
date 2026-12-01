@@ -96,7 +96,7 @@ for (const t of GAME_TALKS) {
 <span class="chip">Lv${t.level} · ${esc(t.partnerDesc || t.partner)}${t.casualTalk ? ' · 반말' : ''}</span>${SEASON_TALKS[t.id] ? ` <span class="chip">어울리는 때 · ${monthsLabel(SEASON_TALKS[t.id])}</span>` : ''}
 <h2>대화 미리보기</h2>
 ${lines.map((l) => `<div class="say${l.me ? ' me' : ''}"><div class="who">${esc(l.who)}</div><div class="ko">${esc(l.ko)}</div><div class="ja">${esc(l.ja)}</div><div class="mean">${esc(l.mean)}</div></div>`).join('\n')}
-<p class="sub">이어지는 대화는 직접 들으면서 해 봐요. 상대 말을 듣고 뜻을 맞히고, 하고 싶은 대답을 골라 브릭을 쌓아요.</p>
+<p class="sub">이어지는 대화는 직접 들으면서 해 봐요. 처음 만나면 상대 말을 듣고 뜻을 맞히고, 다시 만나면 하고 싶은 대답을 골라 브릭을 쌓아요.</p>
 <a class="cta" href="/talk/${esc(t.id)}?from=places">직접 대화해 보기</a>
 <h2>꼭 들어야 할 단어</h2>
 <div class="words">${words.map((w) => `<div class="w"><b>${esc(w.ko)}</b><span>${esc(w.mean)} · ${esc(w.variants?.[1] || w.key)}</span></div>`).join('')}</div>
