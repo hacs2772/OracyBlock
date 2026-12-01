@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { quiet } from '../lib/api.js';
 import { useStore } from '../lib/store.js';
-import { freshFixes, nextTalk, dayTone, dueMeets } from '../lib/progress.js';
+import { freshFixes, nextTalk, dayTone, dueMeets, talkModeFor, MODE_NAME } from '../lib/progress.js';
 import { talkWords } from '../content/build.js';
 import { speedOf } from '../lib/speed.js';
 import { loadResume, resumeIds } from '../lib/resume.js';
@@ -81,7 +81,7 @@ export default function Home() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <Face kind={FACE_OF[next.id]} size={56} />
             <div style={{ minWidth: 0 }}>
-              <div className="small muted">{resuming ? '하던 대화' : '다음 대화'} · Lv{level}</div>
+              <div className="small muted">{resuming ? '하던 대화' : '다음 대화'} · Lv{level}{resuming ? '' : ` · ${MODE_NAME[talkModeFor(st.settings.talkMode, 0)]}`}</div>
               <div className="hm-place">{next.place}</div>
               <div className="small">{next.partner}{josa(next.partner, '이', '가')} 말을 걸어요</div>
             </div>
@@ -116,7 +116,7 @@ export default function Home() {
                 <Face kind={FACE_OF[m.talk.id]} size={36} />
                 <span className="mt-row-t">
                   <b>{m.talk.place}</b><span className="sr-only">다시 만나기</span>
-                  <span className="small muted">{m.ago}일 만{mw.w ? ` · ${mw.missed ? '놓친 단어' : '단어'} ${mw.w.ko}` : ''}</span>
+                  <span className="small muted">{m.ago}일 만 · {MODE_NAME[talkModeFor(st.settings.talkMode, m.meets + 1)]}{mw.w ? ` · ${mw.missed ? '놓친 단어' : '단어'} ${mw.w.ko}` : ''}</span>
                 </span>
                 <Meets n={m.meets} />
               </button>

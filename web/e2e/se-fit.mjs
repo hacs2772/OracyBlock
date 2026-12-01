@@ -22,7 +22,7 @@ const b = await lib[ENGINE].launch();
 for (const [id, stop] of CASES) {
   const talk = talkById(id);
   const ctx = await b.newContext(SCREEN);
-  await ctx.addInitScript(() => localStorage.getItem('oracy.v1') || localStorage.setItem('oracy.v1', JSON.stringify({ visitorId: 'sefit-' + Date.now(), seenTour: true, seenGame: true, seenCheck: true, seenIntro: true, introDay: new Date().toLocaleDateString('sv-SE'), seenHelp: { learn: true, review: true, tower: true, shop: true }, settings: { preWords: 0 } })));
+  await ctx.addInitScript(() => localStorage.getItem('oracy.v1') || localStorage.setItem('oracy.v1', JSON.stringify({ visitorId: 'sefit-' + Date.now(), seenTour: true, seenGame: true, seenCheck: true, seenIntro: true, introDay: new Date().toLocaleDateString('sv-SE'), seenHelp: { learn: true, review: true, tower: true, shop: true }, settings: { preWords: 0, talkMode: 'both' } })));
   p = await ctx.newPage();
   await p.goto(BASE + '/talk/' + id);
   await p.waitForTimeout(1500);

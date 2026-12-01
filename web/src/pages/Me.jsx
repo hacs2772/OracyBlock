@@ -138,6 +138,19 @@ export default function Me() {
         </div>
       </div>
 
+      <h2 className="set-h2">대화 방식</h2>
+      <div className="set-card">
+        <div className="set-col">
+          <span className="set-name" id="set-mode">한 판에 할 일<small>{{
+            auto: '처음 만나면 알아듣기(뜻 맞히기), 다시 만나면 대답하기(대답 고르기)',
+            hear: '상대 말 뜻만 맞혀요. 내 대답은 저절로 들려줘요',
+            reply: '상대 말 뜻은 보여 주고, 내 대답만 골라요',
+            both: '상대 말 뜻을 맞히고 대답도 골라요 (한 판이 길어요)',
+          }[s.talkMode || 'auto']}</small></span>
+          <Segs labelId="set-mode" value={s.talkMode || 'auto'} options={[['auto', '자동'], ['hear', '듣기만'], ['reply', '대답만'], ['both', '둘 다']]} onPick={(v) => store.setSettings({ talkMode: v })} />
+        </div>
+      </div>
+
       <h2 className="set-h2">쌓는 속도</h2>
       <div className="set-card" style={{ padding: '10px 12px' }}>
         <p className="small muted" style={{ marginBottom: 8 }}>하루에 얼마나 쌓을지 골라요. 빨리 쌓을수록 쉬는 날에 빨리 흔들려요. 레벨(얼마나 어렵게)과는 따로예요. 3일에 한 번 바꿀 수 있어요.</p>

@@ -18,6 +18,7 @@ const DEFAULTS = {
     speed: 'normal', // slow | normal | fast
     voice: '', // 고른 일본어 목소리 (voiceURI). 비우면 가장 좋은 것 자동
     kana: true, // 한글 발음 보기
+    talkMode: 'auto', // 대화 방식 auto | hear | reply | both (concept 11-72)
     ja: 'faint', // faint | clear | hide
     quiet: false, // 내 차례를 글자로 시작
     sfx: true,

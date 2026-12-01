@@ -99,3 +99,14 @@ export function dueMeets(plays, today = localDay(), skip = []) {
     .sort((a, b) => (a[1].due < b[1].due ? -1 : 1))
     .map(([id, m]) => ({ talk: talkById(id), ...m, ago: Math.round((new Date(today) - new Date(m.last)) / 864e5) }));
 }
+
+/**
+ * 대화 방식 (concept 11-72): hear = 알아듣기(상대 말 뜻만 맞혀요, 내 대답은 저절로) · reply = 대답하기(뜻은 보여 주고 대답만 골라요)
+ * both = 예전처럼 둘 다. 설정이 auto(기본)이면 처음 만남은 알아듣기, 다시 만나면(again > 0) 대답하기
+ */
+export const TALK_MODES = ['auto', 'hear', 'reply', 'both'];
+export function talkModeFor(setting, again) {
+  if (setting === 'hear' || setting === 'reply' || setting === 'both') return setting;
+  return again > 0 ? 'reply' : 'hear';
+}
+export const MODE_NAME = { hear: '알아듣기', reply: '대답하기', both: '알아듣고 대답하기' };

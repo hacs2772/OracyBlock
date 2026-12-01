@@ -118,6 +118,9 @@ jobs:
         run: |
           BASE=http://localhost:4173 node e2e/se-fit.mjs
           BASE=http://localhost:4173 BROWSER=webkit node e2e/se-fit.mjs
+      - name: 대화 방식 두 갈래 (알아듣기 · 대답하기)
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/modes.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log
