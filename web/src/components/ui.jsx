@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Brick, { brickBox } from './Brick.jsx';
 import { store } from '../lib/store.js';
@@ -174,16 +174,45 @@ export function TopBar({ children, me = true }) {
   );
 }
 
+const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), textarea, select, [tabindex]:not([tabindex="-1"])';
 export function Sheet({ title, onClose, children, labelId = 'sheet-title' }) {
+  const ref = useRef(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  // 창이 뜨면: 초점을 창으로 옮기고(키보드·화면 읽기가 뒤 화면을 돌아다니지 않게), Tab은 창 안에서만 돌고,
+  // 뒤 화면은 스크롤되지 않아요. 닫으면 원래 누른 버튼으로 초점을 돌려줘요
   useEffect(() => {
-    const k = (e) => e.key === 'Escape' && onClose?.();
+    const prev = document.activeElement;
+    const el = ref.current;
+    el?.focus({ preventScroll: true });
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const k = (e) => {
+      if (e.key === 'Escape') closeRef.current?.();
+      if (e.key !== 'Tab' || !el) return;
+      const f = [...el.querySelectorAll(FOCUSABLE)];
+      if (!f.length) return;
+      const first = f[0];
+      const last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === el)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
-  }, [onClose]);
+    return () => {
+      window.removeEventListener('keydown', k);
+      document.body.style.overflow = overflow;
+      if (prev?.focus && document.contains(prev)) prev.focus({ preventScroll: true });
+    };
+  }, []);
   return (
     <>
       <div className="dim" onClick={onClose} aria-hidden="true" />
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby={labelId}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby={labelId} ref={ref} tabIndex={-1}>
         <div className="sheet-head">
           <h2 id={labelId}>{title}</h2>
           {onClose && (
