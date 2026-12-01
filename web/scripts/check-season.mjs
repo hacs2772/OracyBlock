@@ -14,7 +14,8 @@ expect('1월 Lv5', pick(5, [], '2027-01-03'), 'hatsumode');
 // 내 레벨보다 높은 계절 대화는 권하지 않아요
 expect('8월 Lv1에 Lv4 불꽃놀이 없음', pick(1, [], '2026-08-10') === 'hanabi', false);
 // 최근에 끝낸 건 SEASON_DAYS일 동안 빼요
-expect('1주 전에 끝냄', pick(1, [{ talkId: 'yakiimo', day: '2026-11-20' }], '2026-11-27'), null);
+expect('1주 전에 끝냄 → 다른 11월 Lv1 대화(군밤)', pick(1, [{ talkId: 'yakiimo', day: '2026-11-20' }], '2026-11-27'), 'kuri');
+expect('둘 다 최근에 끝냄', pick(1, [{ talkId: 'yakiimo', day: '2026-11-20' }, { talkId: 'kuri', day: '2026-11-21' }], '2026-11-27'), null);
 const old = new Date(Date.parse('2026-11-27') - (SEASON_DAYS + 1) * 864e5).toISOString().slice(0, 10);
 expect('한 계절 지나 다시', pick(1, [{ talkId: 'yakiimo', day: old }], '2026-11-27'), 'yakiimo');
 // 홈에 이미 보이는 대화는 빼요
