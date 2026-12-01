@@ -63,8 +63,18 @@ if (!(await p.getByRole('heading', { name: '대화 하나 완성!' }).count())) 
 const pages = [['/', '내 탑'], ['/review', '복습'], ['/shop', '상점'], ['/tower', '내 탑'], ['/learn', '학습'], ['/places/', '장소별 일본어 회화'], ['/places/konbini/', '편의점']];
 /** 글자가 보일 때까지 기다려요 (화면은 따로 받아서 조금 늦게 떠요) */
 const shows = (text, ms = 10000) => p.waitForFunction((t) => document.body.innerText.includes(t), text, { timeout: ms }).then(() => true, () => false);
+/** WebKit은 앞 화면의 늦은 이동이 다음 goto를 끊을 때가 있어요 ("interrupted by another navigation"). 그땐 한 번 더 */
+const go = async (url) => {
+  try {
+    await p.goto(url);
+  } catch (e) {
+    if (!/interrupted by another navigation/.test(e.message)) throw e;
+    await p.waitForTimeout(800);
+    await p.goto(url);
+  }
+};
 for (const [path, text] of pages) {
-  await p.goto(BASE + path);
+  await go(BASE + path);
   if (!(await shows(text))) fail.push(`${path} 에 "${text}"가 안 보임`);
   if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) fail.push(`${path} 가로로 넘침`);
 }
