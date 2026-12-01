@@ -23,6 +23,15 @@ export default function Admin() {
   const st = useStore();
   const [d, setD] = useState(null);
   const [users, setUsers] = useState([]);
+  const [temp, setTemp] = useState(null); // { id, ask } 또는 { id, password, email } (임시 비밀번호, 한 번만 보여요)
+  const makeTemp = async (u) => {
+    try {
+      const r = await api(`/admin/users/${u.id}/temp-password`, { method: 'POST' });
+      setTemp({ id: u.id, ...r });
+    } catch (e) {
+      setTemp({ id: u.id, error: e.message });
+    }
+  };
   const [fb, setFb] = useState([]);
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [reps, setReps] = useState([]);
@@ -223,9 +232,10 @@ export default function Admin() {
       )}
 
       <h2 style={{ fontSize: 20 }}>가입한 사람 (최근 100명)</h2>
+      <p className="small muted">비밀번호를 잊었다는 문의가 오면 "임시 비밀번호"로 새로 만들어 메일로 알려 주세요. 만든 비밀번호는 이 화면에서 한 번만 보여요. 받은 사람은 로그인한 뒤 내 정보 → 비밀번호 바꾸기.</p>
       <div className="card adm-scroll" style={{ padding: '4px 12px' }}>
         <table className="adm-table">
-          <thead><tr><th>닉네임</th><th>이메일</th><th>가입</th><th>마지막</th><th>끝낸 대화</th><th>Lv</th></tr></thead>
+          <thead><tr><th>닉네임</th><th>이메일</th><th>가입</th><th>마지막</th><th>끝낸 대화</th><th>Lv</th><th>비밀번호</th></tr></thead>
           <tbody>
             {users.map((u) => (
               <tr key={u.id}>
@@ -235,6 +245,12 @@ export default function Admin() {
                 <td>{when(u.lastSeenAt)}</td>
                 <td>{u.finished}</td>
                 <td>{u.level}</td>
+                <td>
+                  {u.role === 'ADMIN' ? '-' : temp?.id === u.id && temp.password ? <b className="adm-temp-pw">{temp.password}</b>
+                    : temp?.id === u.id && temp.error ? temp.error
+                    : temp?.id === u.id && temp.ask ? <button className="link-btn" onClick={() => makeTemp(u)}>정말 만들기</button>
+                    : <button className="link-btn" onClick={() => setTemp({ id: u.id, ask: true })}>임시 비밀번호</button>}
+                </td>
               </tr>
             ))}
           </tbody>

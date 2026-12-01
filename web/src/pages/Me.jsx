@@ -39,6 +39,21 @@ export default function Me() {
   const [mic, setMic] = useState({ state: 'idle', text: '' });
   const [guide, setGuide] = useState(null);
   const [leave, setLeave] = useState(false);
+  const [pwOpen, setPwOpen] = useState(false);
+  const [pw, setPw] = useState({ current: '', next: '', busy: false, err: '' });
+  const changePw = async (e) => {
+    e.preventDefault();
+    if (pw.next.length < 8) return setPw({ ...pw, err: '새 비밀번호는 8자 이상으로 적어 주세요.' });
+    setPw({ ...pw, busy: true, err: '' });
+    try {
+      await api('/me/password', { method: 'PUT', body: { current: pw.current, next: pw.next } });
+      setPw({ current: '', next: '', busy: false, err: '' });
+      setPwOpen(false);
+      toast('비밀번호를 바꿨어요.');
+    } catch (er) {
+      setPw({ ...pw, busy: false, err: er.message });
+    }
+  };
   const user = st.user;
   const [pref, setPref] = useState(null);
   useEffect(() => {
@@ -221,6 +236,7 @@ export default function Me() {
       {user && (
         <>
           <button className="ob-btn wide" style={{ marginTop: 18 }} onClick={logout}><span className="t">로그아웃</span></button>
+          <div style={{ textAlign: 'center' }}><button className="link-btn small" onClick={() => setPwOpen(true)}>비밀번호 바꾸기</button></div>
           <div style={{ textAlign: 'center' }}><button className="link-btn small muted" onClick={() => setLeave(true)}>회원 탈퇴</button></div>
         </>
       )}
@@ -229,6 +245,18 @@ export default function Me() {
       {guide === 'intro' && <Guide slides={INTRO} label="처음 온 사람 안내" doneLabel="닫기" skipLabel="닫기" onDone={() => setGuide(null)} />}
       {guide === 'check' && <SoundCheck onDone={() => setGuide(null)} onClose={() => setGuide(null)} />}
       {guide === 'game' && <Guide slides={GAME} label="게임 방법" doneLabel="알겠어요" skipLabel="닫기" onDone={() => setGuide(null)} />}
+      {pwOpen && (
+        <Sheet title="비밀번호 바꾸기" onClose={() => setPwOpen(false)} labelId="pw-title">
+          <form onSubmit={changePw} style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}>
+            <label className="small" htmlFor="me-pw-now">지금 비밀번호 (임시 비밀번호를 받았으면 그것)</label>
+            <input id="me-pw-now" className="input" type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} />
+            <label className="small" htmlFor="me-pw-new">새 비밀번호 (8자 이상)</label>
+            <input id="me-pw-new" className="input" type="password" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} />
+            {pw.err && <p className="err" role="alert">{pw.err}</p>}
+            <button type="submit" className="ob-btn coral" disabled={pw.busy}><span className="t">바꾸기</span></button>
+          </form>
+        </Sheet>
+      )}
       {leave && (
         <Sheet title="정말 탈퇴할까요?" onClose={() => setLeave(false)} labelId="leave-title">
           <p style={{ fontSize: 14, lineHeight: 1.55, marginTop: 6 }}>쌓은 탑, 대화 기록, 순위가 모두 지워지고 되돌릴 수 없어요.</p>

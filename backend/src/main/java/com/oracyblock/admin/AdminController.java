@@ -21,7 +21,13 @@ public class AdminController {
     private final ReportMapper reports;
     private final com.oracyblock.error.ErrorController.ErrorMapper errors;
 
-    public AdminController(AdminMapper admin, UserMapper users, ReportMapper reports, com.oracyblock.error.ErrorController.ErrorMapper errors) {
+    private final org.springframework.security.crypto.password.PasswordEncoder encoder;
+    private static final java.security.SecureRandom RANDOM = new java.security.SecureRandom();
+    private static final String TEMP_CHARS = "abcdefghjkmnpqrstuvwxyz23456789"; // 헷갈리는 글자(l·1·o·0·i) 뺌
+
+    public AdminController(AdminMapper admin, UserMapper users, ReportMapper reports, com.oracyblock.error.ErrorController.ErrorMapper errors,
+                           org.springframework.security.crypto.password.PasswordEncoder encoder) {
+        this.encoder = encoder;
         this.errors = errors;
         this.admin = admin;
         this.users = users;
@@ -90,6 +96,21 @@ public class AdminController {
     @GetMapping("/users")
     public List<Map<String, Object>> users() {
         return users.recent();
+    }
+
+    /**
+     * 비밀번호를 잊은 사람이 문의하면: 임시 비밀번호를 만들어 이 화면에 한 번만 보여 줘요. 운영자가 메일로 알려 주고,
+     * 받은 사람은 로그인한 뒤 내 정보 → 비밀번호 바꾸기. 관리자 계정은 여기서 못 바꿔요
+     */
+    @PostMapping("/users/{id}/temp-password")
+    public Map<String, Object> tempPassword(@PathVariable long id) {
+        Map<String, Object> u = users.findById(id);
+        if (u == null) throw new com.oracyblock.common.ApiException(org.springframework.http.HttpStatus.NOT_FOUND, "계정을 찾지 못했어요.");
+        if ("ADMIN".equals(u.get("role"))) throw new com.oracyblock.common.ApiException(org.springframework.http.HttpStatus.BAD_REQUEST, "관리자 계정은 여기서 바꾸지 않아요.");
+        StringBuilder pw = new StringBuilder();
+        for (int i = 0; i < 10; i++) pw.append(TEMP_CHARS.charAt(RANDOM.nextInt(TEMP_CHARS.length())));
+        users.updatePassword(id, encoder.encode(pw.toString()));
+        return Map.of("password", pw.toString(), "email", u.get("email"));
     }
 
     @GetMapping("/feedback")

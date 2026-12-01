@@ -37,7 +37,7 @@ public class SecurityConfig {
                 .accessDeniedHandler((req, res, ex) -> write(res, HttpStatus.FORBIDDEN, "관리자만 볼 수 있어요.")))
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
-                .requestMatchers("/api/v1/me", "/api/v1/ranking").authenticated()
+                .requestMatchers("/api/v1/me", "/api/v1/me/**", "/api/v1/ranking").authenticated()
                 .anyRequest().permitAll())
             .addFilterBefore(new JwtAuthenticationFilter(jwt), UsernamePasswordAuthenticationFilter.class);
         return http.build();

@@ -5,6 +5,7 @@ import { api, quiet, setLogin } from '../lib/api.js';
 import { SPEEDS, SPEED_KEYS, crackRule } from '../lib/speed.js';
 import Brick from '../components/Brick.jsx';
 import { Close, toast } from '../components/ui.jsx';
+import { openContact } from '../components/Contact.jsx';
 
 export default function Auth() {
   const nav = useNavigate();
@@ -104,7 +105,7 @@ export default function Auth() {
         )}
         {err && <p className="err" role="alert">{err}</p>}
         <button type="submit" className="ob-btn coral" disabled={busy} style={{ marginTop: 10 }}><span className="t">{join ? '가입하고 시작하기' : '로그인'}</span></button>
-        {!join && <p className="small muted" style={{ textAlign: 'center' }}>비밀번호를 잊었다면 오른쪽 아래 "문의"로 알려 주세요.</p>}
+        {!join && <p className="small muted" style={{ textAlign: 'center' }}>비밀번호를 잊었다면 <button type="button" className="link-btn" style={{ padding: 0, minHeight: 0, fontSize: 'inherit' }} onClick={openContact}>문의하기</button>로 가입한 이메일을 알려 주세요. 임시 비밀번호를 보내 드려요.</p>}
       </form>
       <div style={{ marginTop: 'auto', paddingTop: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }} className="small muted" aria-hidden="true">

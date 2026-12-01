@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import com.oracyblock.common.ApiException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Map;
 
@@ -14,10 +15,29 @@ public class MeController {
 
     private final UserMapper users;
     private final UserService service;
+    private final PasswordEncoder encoder;
 
-    public MeController(UserMapper users, UserService service) {
+    public MeController(UserMapper users, UserService service, PasswordEncoder encoder) {
         this.users = users;
         this.service = service;
+        this.encoder = encoder;
+    }
+
+    public record PasswordRequest(String current, String next) {
+    }
+
+    /** 비밀번호 바꾸기: 지금 비밀번호가 맞아야 해요 (임시 비밀번호를 받은 사람도 여기서 바꿔요) */
+    @PutMapping("/password")
+    public Map<String, Object> password(@AuthenticationPrincipal Long userId, @RequestBody PasswordRequest body) {
+        Map<String, Object> u = service.get(userId);
+        if (body.current() == null || !encoder.matches(body.current(), (String) u.get("passwordHash"))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "지금 비밀번호가 맞지 않아요.");
+        }
+        if (body.next() == null || body.next().length() < 8 || body.next().length() > 100) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "새 비밀번호는 8자 이상으로 적어 주세요.");
+        }
+        users.updatePassword(userId, encoder.encode(body.next()));
+        return Map.of("ok", true);
     }
 
     public record UpdateRequest(String nickname, Integer level) {

@@ -35,6 +35,9 @@ public interface UserMapper {
     @Update("UPDATE users SET password_hash = #{hash}, role = 'ADMIN' WHERE id = #{id}")
     void makeAdmin(@Param("id") long id, @Param("hash") String hash);
 
+    @Update("UPDATE users SET password_hash = #{hash} WHERE id = #{id}")
+    void updatePassword(@Param("id") long id, @Param("hash") String hash);
+
     @Update("UPDATE users SET last_seen_at = now() WHERE id = #{id}")
     void touch(@Param("id") long id);
 
