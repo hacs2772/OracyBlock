@@ -1,14 +1,42 @@
 // 바로 쓰기 (concept 11-71): 내 대답 문장 한 줄 · 크게 보여 주기 · ★ 남긴 문장
 import { useEffect, useState } from 'react';
 import { api, quiet } from '../lib/api.js';
+import { store } from '../lib/store.js';
 import { speak, unlock } from '../lib/speech.js';
 import { Play, toast } from './ui.jsx';
+
+/**
+ * 인터넷 없이도 바로 쓰기가 열리게 (여행 중 데이터가 끊겨도): 마지막으로 받은 끝낸 대화 · 남긴 문장을 이 기기에 둬요
+ * 대사·소리는 앱 안에 있어서, 목록만 있으면 듣기 · 크게 보여 주기가 그대로 돼요
+ */
+const CACHE_KEY = 'oracy.phrases';
+const ownerNow = () => (store.s.user ? 'u:' + store.s.user.id : 'v:' + store.s.visitorId); // 다른 계정 것은 안 보여요
+export function readPhraseCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') || {};
+    return c.owner === ownerNow() ? c : {};
+  } catch {
+    return {};
+  }
+}
+export function savePhraseCache(patch) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ ...readPhraseCache(), ...patch, owner: ownerNow() }));
+  } catch {
+    /* 못 남기면 인터넷 없을 때만 비어 보여요 */
+  }
+}
 
 /** 남긴 문장(★) 목록과 켜고 끄기. 서버에 owner별로 남아요 (가입하면 계정으로 옮겨져요) */
 export function usePhraseStars(active = true) {
   const [keys, setKeys] = useState(null);
   useEffect(() => {
-    if (active && keys === null) quiet('/phrases').then((r) => setKeys(r?.keys || []));
+    if (active && keys === null) {
+      quiet('/phrases').then((r) => {
+        if (r) savePhraseCache({ starKeys: r.keys || [] });
+        setKeys(r ? r.keys || [] : readPhraseCache().starKeys || []); // 인터넷이 없으면 마지막으로 받은 것
+      });
+    }
   }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
   const toggle = async (key) => {
     const on = (keys || []).includes(key);
@@ -16,6 +44,7 @@ export function usePhraseStars(active = true) {
     try {
       await api('/phrases/' + key, { method: on ? 'DELETE' : 'PUT' });
       if (!on) toast('바로 쓰기에 남겼어요');
+      setKeys((k) => { savePhraseCache({ starKeys: k || [] }); return k; });
     } catch (e) {
       setKeys((k) => (on ? [key, ...(k || [])] : (k || []).filter((x) => x !== key))); // 못 남겼으면 되돌려요
       toast(e.message);

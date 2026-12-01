@@ -5,12 +5,17 @@ import { quiet } from '../lib/api.js';
 import { useStore } from '../lib/store.js';
 import { talkById, talkPhrases, phraseByKey } from '../content/build.js';
 import { Back } from '../components/ui.jsx';
-import { PhraseRow, PhraseBig, usePhraseStars } from '../components/Phrases.jsx';
+import { PhraseRow, PhraseBig, usePhraseStars, readPhraseCache, savePhraseCache } from '../components/Phrases.jsx';
 
-/** 끝낸 대화 id (가장 최근에 끝낸 것부터, 한 번씩) */
+/**
+ * 끝낸 대화 (가장 최근에 끝낸 것부터, 한 번씩)
+ * plays가 없으면(서버 기록을 아직 못 받았거나 인터넷이 없으면) 이 기기에 남겨 둔 목록으로
+ */
 export function finishedTalks(plays) {
   const seen = new Set();
-  return (plays || []).map((p) => p.talkId).filter((id) => !seen.has(id) && seen.add(id) && talkById(id)).map(talkById);
+  const ids = plays ? plays.map((p) => p.talkId).filter((id) => !seen.has(id) && seen.add(id)) : readPhraseCache().talkIds || [];
+  if (plays) savePhraseCache({ talkIds: ids });
+  return ids.filter((id) => talkById(id)).map(talkById);
 }
 
 export default function Phrases() {
