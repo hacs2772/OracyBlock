@@ -1,6 +1,6 @@
 // 대화 방식 두 갈래 (concept 11-72) 해 보기: 설정이 "자동"이면
 //  - 처음 만남(/talk/id)은 알아듣기 판: 뜻 보기만 나오고 내 대답은 저절로 ("이렇게 대답해요"), 대답 보기는 안 나와요
-//  - 다시 만남(/talk/id?again=1)은 대답하기 판: 뜻 보기는 안 나오고 상대 말 뜻이 처음부터 보이며 대답만 골라요
+//  - 다시 만남(/talk/id?again=1)은 대답하기 판: 뜻 보기는 안 나오고 상대 말 뜻이 처음부터 보이며 대답만 골라요 (대답 5개가 SE 화면 안에)
 // 로컬: BASE=http://localhost:8090 PW=/opt/node-tools/node_modules/playwright/index.js node e2e/modes.mjs
 import { talkById } from '../src/content/build.js';
 
@@ -60,6 +60,10 @@ for (let g = 0; g < 40 && !(await done()); g++) {
     const s = talk.steps.find((x, i) => x.type === 'them' && (x.line.ko === said || x.alts.some((a) => a.ko === said)) && talk.steps[i + 1]?.type === 'me');
     if (!s) { fail.push('대답하기: 상대 말을 못 찾음 ' + said); break; }
     if (!(await p.locator('.tk-b.them .tk-mean').count())) fail.push('대답하기 판에 상대 말 뜻이 안 보여요');
+    // 아이폰 SE(320×568): 뜻까지 보이는 상대 말풍선 + 대답 보기 5개가 한 화면에
+    await p.waitForTimeout(650);
+    const bottom = await p.evaluate(() => Math.round(Math.max(...[...document.querySelectorAll('.opts > *')].map((o) => o.getBoundingClientRect().bottom))));
+    if (bottom > 568) fail.push(`대답하기 판: 다섯째 대답이 화면 밖 (${bottom}/568)`);
     const me = talk.steps[s.idx + 1];
     const shown = (await p.locator('.opt').allInnerTexts()).map((t) => t.trim());
     const ok = me.options.find((o) => shown.includes(o.natural.ko));
