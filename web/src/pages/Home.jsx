@@ -116,7 +116,7 @@ export default function Home() {
                 <Face kind={FACE_OF[m.talk.id]} size={36} />
                 <span className="mt-row-t">
                   <b>{m.talk.place}</b><span className="sr-only">다시 만나기</span>
-                  <span className="small muted">{m.ago}일 만 · {MODE_NAME[talkModeFor(st.settings.talkMode, m.meets + 1)]}{mw.w ? ` · ${mw.missed ? '놓친 단어' : '단어'} ${mw.w.ko}` : ''}</span>
+                  <span className="small muted">{m.ago}일 만 · {talkModeFor(st.settings.talkMode, m.meets + 1) === 'reply' ? '이번엔 내가 대답해요' : MODE_NAME[talkModeFor(st.settings.talkMode, m.meets + 1)]}{mw.w ? ` · ${mw.missed ? '놓친 단어' : '단어'} ${mw.w.ko}` : ''}</span>
                 </span>
                 <Meets n={m.meets} />
               </button>

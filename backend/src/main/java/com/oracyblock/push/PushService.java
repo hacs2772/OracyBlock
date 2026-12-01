@@ -138,7 +138,7 @@ public class PushService {
         if ("fall".equals(t)) return Map.of("title", "오늘 밤 브릭이 떨어져요", "body", "대화나 복습 하나만 하면 지킬 수 있어요.");
         if ("crack".equals(t)) return Map.of("title", "내 탑 꼭대기에 금이 가려고 해요", "body", "오늘 안에 대화나 복습 하나면 단단하게 지켜져요.");
         int meets = kinds.contains("meet") ? meetsDue(owner, today) : 0;
-        if (meets > 0) return Map.of("title", "오늘 다시 만날 사람이 " + meets + "명 있어요", "body", "지난번과 조금 다르게 말을 걸어요.");
+        if (meets > 0) return Map.of("title", "오늘 다시 만날 사람이 " + meets + "명 있어요", "body", "이번엔 내가 대답할 차례예요. 상대도 지난번과 조금 다르게 말을 걸어요.");
         if (kinds.contains("day")) return Map.of("title", "오늘 탑이 아직 비어 있어요", "body", "대화 하나면 1층이 쌓여요.");
         return null;
     }

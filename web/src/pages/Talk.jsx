@@ -611,6 +611,7 @@ export default function Talk() {
             <p className="muted" style={{ fontSize: 14, marginTop: 4 }}>
               {partner}{josa(partner, '과', '와')} {(stats.current.path || []).filter((i) => steps[i]?.type === 'me').length}번 주고받았어요.{' '}
               {correctNow ? '비뚤어진 브릭 없는 올바른 탑이에요.' : '비뚤어지거나 빠진 곳은 고치기에서 다시 세울 수 있어요.'}
+              {mode === 'hear' && talkModeFor(store.s.settings.talkMode, 1) === 'reply' ? ` 다시 만나면 이번엔 내가 ${partner}에게 대답해요.` : ''}
             </p>
           </div>
           {meetN > 0 && (
@@ -625,7 +626,7 @@ export default function Talk() {
               </div>
             </div>
           )}
-          {askPush && <PushAsk partner={partner} face={FACE_OF[talk.id]} gap={!correctNow ? 1 : meetN >= MEET_GAP.length ? 0 : meetN ? MEET_GAP[meetN] : MEET_GAP[0]} onClose={() => setAskPush(false)} />}
+          {askPush && <PushAsk reply={talkModeFor(store.s.settings.talkMode, 1) === 'reply'} partner={partner} face={FACE_OF[talk.id]} gap={!correctNow ? 1 : meetN >= MEET_GAP.length ? 0 : meetN ? MEET_GAP[meetN] : MEET_GAP[0]} onClose={() => setAskPush(false)} />}
           {capNote && (
             <div className="note">
               오늘 브릭은 다 쌓았어요 (하루 {capNote.cap}개). 대화 연습과 단어는 그대로 남아요.
@@ -806,7 +807,7 @@ void RESCUE_LINES;
 void ASK_AGAIN;
 
 /** 대화를 끝낸 화면의 "알림 받기" 카드 (시안 B, concept 11-32): 다시 만날 날을 이유로 묻고, 하루 한 번 저녁 9시 */
-function PushAsk({ partner, face, gap, onClose }) {
+function PushAsk({ reply, partner, face, gap, onClose }) {
   const [busy, setBusy] = useState(false);
   const ios = pushState() === 'ios-home';
   const later = () => {
@@ -837,7 +838,7 @@ function PushAsk({ partner, face, gap, onClose }) {
         </>
       ) : (
         <>
-          <p className="small">날이 되면 휴대폰으로 알려 드릴까요? 하루 한 번, 저녁 9시에만요.</p>
+          <p className="small">{reply && gap ? '그땐 내가 대답할 차례예요. ' : ''}날이 되면 휴대폰으로 알려 드릴까요? 하루 한 번, 저녁 9시에만요.</p>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
             <button className="ob-btn sm" onClick={later} disabled={busy}><span className="t">나중에</span></button>
             <button className="ob-btn sm coral" onClick={on} disabled={busy}><span className="t">알림 받기</span></button>

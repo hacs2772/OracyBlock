@@ -596,7 +596,7 @@ textarea.input { height: 120px; padding: 10px 12px; resize: vertical; line-heigh
 .mt-again-h h2 { font-size: 17px; }
 .mt-row { appearance: none; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 2px; border: 0; border-top: 1.5px solid var(--line); background: none; text-align: left; cursor: pointer; font: inherit; color: inherit; }
 .mt-row-t { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.mt-row-t .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-row-t .small { word-break: keep-all; overflow-wrap: anywhere; line-height: 1.35; }
 /* 홈 지금 계절 대화 한 줄 (concept 11-62). 계절마다 바탕색만 달라요 */
 .hm-season { padding: 10px 12px; border-width: 2px; }
 .hm-season-spring { background: var(--sakura-bg); border-color: var(--sakura-plate); }
