@@ -17,7 +17,9 @@ await ctx.addInitScript(() => {
   if (!localStorage.getItem('oracy.v1')) localStorage.setItem('oracy.v1', JSON.stringify({ visitorId: 'e2e-' + Date.now(), seenTour: true, seenGame: true, seenCheck: true, seenIntro: true, introDay: new Date().toLocaleDateString('sv-SE'), seenHelp: { learn: true, review: true, tower: true, shop: true }, settings: { preWords: 0, talkMode: 'both' } }));
 });
 const p = await ctx.newPage();
-p.on('pageerror', (e) => errs.push(e.message));
+// WebKit은 화면을 옮길 때 끊긴 서버 요청을 "access control checks"로 알려요 (앱은 이미 잡아서 넘겨요). 이것만 빼고 모아요
+const noise = (m) => /due to access control checks/.test(m);
+p.on('pageerror', (e) => noise(e.message) || errs.push(e.message));
 
 // 1. 대화 하나 끝까지
 const talk = GAME_TALKS.find((t) => t.id === 'konbini');
@@ -110,7 +112,7 @@ if (!settled) fail.push(`가입했더니 브릭이 ${await bricks()}개 (원래 
 const ctx2 = await b.newContext(SCREEN);
 await ctx2.addInitScript(() => localStorage.getItem('oracy.v1') || localStorage.setItem('oracy.v1', JSON.stringify({ visitorId: 'e2e-other-' + Date.now(), seenTour: true, seenGame: true, seenCheck: true, seenIntro: true, introDay: new Date().toLocaleDateString('sv-SE'), seenHelp: { learn: true, review: true, tower: true, shop: true } })));
 const q = await ctx2.newPage();
-q.on('pageerror', (e) => errs.push(e.message));
+q.on('pageerror', (e) => noise(e.message) || errs.push(e.message));
 await q.goto(BASE + '/login');
 await q.getByRole('tab', { name: '로그인' }).click();
 await q.fill('#au-mail', mail);
