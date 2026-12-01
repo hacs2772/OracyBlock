@@ -480,7 +480,10 @@ export default function Talk() {
     for (const i of stats.current.path || []) {
       const s0 = eff(steps[i]);
       if (!s0) continue;
-      const list = s0.type === 'them' ? s0.keys : s0.options.flatMap((o) => o.words);
+      // 알아듣기 판은 보기를 안 보고 저절로 한 대답 하나만 들었으니 그 대답의 단어만
+      const said = (stats.current.answers || {})[i];
+      const heard = mode === 'hear' && s0.type === 'me' ? s0.options.filter((o) => o.natural.ko === said) : null;
+      const list = s0.type === 'them' ? s0.keys : (heard?.length ? heard : s0.options).flatMap((o) => o.words);
       for (const w of list) if (!map.has(w.key)) map.set(w.key, w);
     }
     return map.size ? [...map.values()] : talkWords(talk);
