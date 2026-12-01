@@ -28,7 +28,7 @@ const retryable = (e) => e instanceof ApiError && (e.status === 0 || e.status >=
 async function send(item) {
   let id = item.playId;
   if (!id) {
-    const r = await api('/plays', { method: 'POST', body: { talkId: item.talkId, level: item.level } });
+    const r = await api('/plays', { method: 'POST', body: { talkId: item.talkId, level: item.level, mode: item.mode } });
     id = r?.id;
     if (!id) throw new ApiError(0, '');
   }

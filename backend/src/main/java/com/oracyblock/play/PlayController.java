@@ -27,7 +27,7 @@ public class PlayController {
         this.prefs = prefs;
     }
 
-    public record StartRequest(String talkId, Integer level) {
+    public record StartRequest(String talkId, Integer level, String mode) {
     }
 
     public record WordIn(String key, String ko, String mean, String say, boolean missed) {
@@ -50,7 +50,9 @@ public class PlayController {
         if (body.talkId() == null || !body.talkId().matches("[a-z0-9-]{1,40}")) throw new ApiException(HttpStatus.BAD_REQUEST, "대화를 찾지 못했어요.");
         int level = body.level() == null ? 1 : Math.max(1, Math.min(5, body.level()));
         Who who = Who.of(userId, req);
+        String mode = java.util.Set.of("hear", "reply", "both").contains(body.mode()) ? body.mode() : null; // 대화 방식 (concept 11-72)
         PlayMapper.NewPlay p = new PlayMapper.NewPlay(who.owner(), userId, who.visitorId(), body.talkId(), level);
+        p.mode = mode;
         plays.insert(p);
         return Map.of("id", p.id);
     }

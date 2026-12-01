@@ -42,6 +42,7 @@ public class AdminController {
         m.put("stuck", admin.stuck(today));
         m.put("sources", admin.sources(today));
         m.put("talks", admin.talks());
+        m.put("modes", admin.modes());
         m.put("shop", shop());
         m.put("openFeedback", admin.openFeedback());
         m.put("openReports", reports.openCount());

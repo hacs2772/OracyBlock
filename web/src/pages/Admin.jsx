@@ -179,6 +179,29 @@ export default function Admin() {
             </>
           )}
 
+          {d.modes?.length > 0 && (
+            <>
+              <h2 style={{ fontSize: 20 }}>대화 방식 (최근 30일)</h2>
+              <div className="card adm-scroll" style={{ padding: '4px 12px' }}>
+                <table className="adm-table">
+                  <thead><tr><th>방식</th><th>시작</th><th>끝냄</th><th>끝낸 비율</th><th>올바른 탑</th><th>평균 튕김</th></tr></thead>
+                  <tbody>
+                    {d.modes.map((x) => (
+                      <tr key={x.mode}>
+                        <td>{{ hear: '알아듣기', reply: '대답하기', both: '둘 다', old: '예전(둘 다)' }[x.mode] || x.mode}</td>
+                        <td>{x.started}</td>
+                        <td>{x.finished}</td>
+                        <td>{x.started ? Math.round((x.finished / x.started) * 100) : 0}%</td>
+                        <td>{x.correct}</td>
+                        <td>{x.avgBounces}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+
           <h2 style={{ fontSize: 20 }}>대화별</h2>
           <div className="card adm-scroll" style={{ padding: '4px 12px' }}>
             <table className="adm-table">

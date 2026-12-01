@@ -9,7 +9,7 @@ import java.util.Map;
 @Mapper
 public interface PlayMapper {
 
-    @Insert("INSERT INTO play (owner, user_id, visitor_id, talk_id, level) VALUES (#{owner}, #{userId}, #{visitorId}, #{talkId}, #{level})")
+    @Insert("INSERT INTO play (owner, user_id, visitor_id, talk_id, level, mode) VALUES (#{owner}, #{userId}, #{visitorId}, #{talkId}, #{level}, #{mode})")
     @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     void insert(NewPlay p);
 
@@ -74,6 +74,7 @@ public interface PlayMapper {
         public String visitorId;
         public String talkId;
         public int level;
+        public String mode;
 
         public NewPlay(String owner, Long userId, String visitorId, String talkId, int level) {
             this.owner = owner;

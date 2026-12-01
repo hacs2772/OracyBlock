@@ -117,7 +117,7 @@ export default function Talk() {
     playId.current = null;
     stats.current.again = again; // 이어 하기에서도 다시 만나기인 걸 기억해요
     stats.current.mode = m;
-    api('/plays', { method: 'POST', body: { talkId: talk.id, level } })
+    api('/plays', { method: 'POST', body: { talkId: talk.id, level, mode: m } })
       .then((r) => { playId.current = r?.id || null; })
       .catch(() => {});
   };
@@ -454,7 +454,7 @@ export default function Talk() {
       turns: Object.entries(s.turns || {}).map(([i, v]) => ({ i: Number(i), w: v.w || 0, s: v.s || 0, h: v.h || 0, n: v.n || 0 })),
     };
     // 인터넷이 끊겨 못 보냈으면 기기에 두었다가 다시 이어지면 보내요 (lib/outbox.js)
-    if (await finishPlay({ playId: playId.current, talkId: talk.id, level, body })) {
+    if (await finishPlay({ playId: playId.current, talkId: talk.id, level, mode: s.mode, body })) {
       const prog = await quiet('/progress');
       if (prog) {
         if (prog.finishedToday > prog.dayCap) setCapNote({ cap: prog.dayCap, fast: prog.speed === 'fast' });

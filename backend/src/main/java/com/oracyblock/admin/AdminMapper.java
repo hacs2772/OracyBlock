@@ -111,6 +111,17 @@ public interface AdminMapper {
         """)
     List<Map<String, Object>> talks();
 
+    /** 대화 방식별 (concept 11-72): 최근 30일에 시작한 대화. 비어 있으면 두 갈래 전 기록 */
+    @Select("""
+        SELECT COALESCE(mode, 'old') AS mode, COUNT(*) AS started,
+          COUNT(*) FILTER (WHERE finished_at IS NOT NULL) AS finished,
+          COUNT(*) FILTER (WHERE finished_at IS NOT NULL AND NOT crooked) AS correct,
+          COALESCE(ROUND(AVG(bounces) FILTER (WHERE finished_at IS NOT NULL), 1), 0) AS "avgBounces"
+        FROM s_play WHERE started_at >= now() - interval '30 days'
+        GROUP BY COALESCE(mode, 'old') ORDER BY started DESC
+        """)
+    List<Map<String, Object>> modes();
+
     /** 어려운 차례: 대사마다 몇 번 했고, 평균 몇 번 튕기고, 몇 %가 두 번 튕겨 넘어갔는지 (관리자 기기 뺌) */
     @Select("""
         SELECT ts.talk_id AS "talkId", ts.turn_idx AS "turnIdx", COUNT(*) AS n,
