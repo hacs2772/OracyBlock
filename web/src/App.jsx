@@ -25,6 +25,9 @@ import { flushOutbox } from './lib/outbox.js';
 import { sendSource } from './lib/source.js';
 import { unlock } from './lib/speech.js';
 
+const BASE_TITLE = 'OracyBlock · 일본 여행 스몰토크, 듣고 말하며 브릭 쌓기';
+const TITLES = [['/learn', '학습'], ['/review', '복습'], ['/phrases', '바로 쓰기'], ['/tower', '내 탑'], ['/shop', '상점·미션'], ['/me', '내 정보'], ['/fix', '고치기'], ['/login', '로그인'], ['/terms', '이용약관'], ['/privacy', '개인정보 처리방침'], ['/admin', '관리자']];
+
 export default function App() {
   const st = useStore();
   const { pathname } = useLocation();
@@ -42,6 +45,10 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    // 탭·방문 기록에서 화면을 알아보게 화면 이름을 제목에 (대화 화면은 Talk.jsx가 장소 이름으로)
+    if (pathname.startsWith('/talk/')) return;
+    const t = TITLES.find(([p]) => pathname.startsWith(p));
+    document.title = t ? `${t[1]} · OracyBlock` : BASE_TITLE;
   }, [pathname]);
 
   // 인터넷이 끊겨 못 보낸 대화가 있으면, 앱을 열 때와 다시 이어질 때 보내요

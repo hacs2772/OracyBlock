@@ -53,7 +53,8 @@ export default function Admin() {
       .then(([a, b, c, r, tt, ee]) => { setD(a); setUsers(b); setFb(c); setReps(r); setTurns(tt); setErrs(ee); })
       .catch((e) => setErr(e.status === 403 || e.status === 401 ? '관리자 계정으로 로그인해야 볼 수 있어요.' : e.message));
   };
-  useEffect(load, [st.user?.id]);
+  useEffect(() => { if (st.user?.role === 'ADMIN') load(); }, [st.user?.id, st.user?.role]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 관리자가 아니면 서버에 묻지 않아요 (거절만 6번 받으니까)
 
   if (st.user?.role !== 'ADMIN') {
     return (

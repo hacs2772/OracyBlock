@@ -178,6 +178,9 @@ export default function Talk() {
     for (let j = from + 1; j < all.length; j++) if (!all[j].when || tags.includes(all[j].when)) return j;
     return -1;
   };
+  useEffect(() => {
+    if (talk) document.title = `${talk.place} · OracyBlock`;
+  }, [talk]);
   const step = eff(talk?.steps[si]);
   const steps = talk?.steps || [];
   // 화면이 낮은 휴대폰(아이폰 SE 등)은 무대를 조금 낮게
