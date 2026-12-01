@@ -133,13 +133,16 @@ export function HelpBricks({ onOpen }) {
 const TOPICS = ['#자기소개', '#여행', '#음식·술', '#고향', '#일', '#가족', '#연애', '#취미', '#고민'];
 
 export default function Landing() {
-  // 장소 이름은 대사 묶음에서 와요. 첫 화면을 빨리 띄우려고 그림이 뜬 다음 받아요 (아래쪽이라 안 보일 때 채워져요)
+  // 장소 이름 칩 (아래쪽이라 안 보일 때 채워져요)
   const [places, setPlaces] = useState([]);
   useEffect(() => {
     let alive = true;
-    import('../content/build.js').then((m) => alive && setPlaces([...new Set(m.GAME_TALKS.map((x) => x.place))]));
+    // 장소 이름은 작은 목록으로 (대사 묶음 전체를 기다리지 않게). 대사 묶음은 조금 뒤 조용히 받아 둬요 (인터넷이 끊겨도 바로 대화할 수 있게)
+    import('../lib/place-names.json').then((m) => alive && setPlaces(m.default));
+    const warm = setTimeout(() => import('../content/build.js'), 4000);
     return () => {
       alive = false;
+      clearTimeout(warm);
     };
   }, []);
   const nav = useNavigate();

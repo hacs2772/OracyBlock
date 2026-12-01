@@ -64,6 +64,12 @@ const lv1 = talksAtLevel(1);
 if (nextTalk(1, []).id !== lv1[0].id) fail.push('nextTalk: 기록이 없으면 첫 대화');
 if (nextTalk(1, [], [lv1[2].id]).id !== lv1[2].id) fail.push('nextTalk: 하던 대화가 먼저');
 
+// 소개 화면용 장소 이름 목록이 대사와 맞는지 (scripts/gen-places.mjs)
+const { placeNames } = await import('./gen-places.mjs');
+const { readFileSync: rf } = await import('node:fs');
+const saved = JSON.parse(rf(new URL('../src/lib/place-names.json', import.meta.url), 'utf8'));
+if (JSON.stringify(saved) !== JSON.stringify(placeNames())) fail.push('src/lib/place-names.json이 대사와 달라요 → node scripts/gen-places.mjs');
+
 if (fail.length) {
   console.log(`✗ 나눠 쓰는 규칙 묶음 ${fail.length}곳\n` + fail.map((x) => '  ' + x).join('\n'));
   process.exit(1);
