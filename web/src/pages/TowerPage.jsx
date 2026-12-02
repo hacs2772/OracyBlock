@@ -19,7 +19,7 @@ import { Guide } from '../components/Guides.jsx';
 import { TOWER_SLIDES } from '../components/LandingSlides.jsx';
 import ShareSheet from '../components/ShareCard.jsx';
 import { nameFont } from '../lib/font.js';
-import ArtShelf from '../components/ArtShelf.jsx';
+import ArtShelf, { artWorks } from '../components/ArtShelf.jsx';
 
 function Pyramid({ stack, cracks, looks = [] }) {
   let y = 0;
@@ -160,6 +160,7 @@ export default function TowerPage() {
           looks={tower?.looks || []}
           days={days}
           talks={(prog?.plays || []).length}
+          works={artWorks(prog?.plays)}
           third={rank?.mine || rank?.rows?.find((r) => r.me) ? `${scope === 'week' ? '이번 주' : '전체'} ${(rank.rows.find((r) => r.me) || rank.mine).rank}등` : `Lv${st.level}`}
         />
       )}
