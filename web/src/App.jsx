@@ -11,6 +11,7 @@ const Phrases = lazy(() => import('./pages/Phrases.jsx'));
 const TowerPage = lazy(() => import('./pages/TowerPage.jsx'));
 const Me = lazy(() => import('./pages/Me.jsx'));
 const Auth = lazy(() => import('./pages/Auth.jsx'));
+const Reset = lazy(() => import('./pages/Reset.jsx'));
 const Admin = lazy(() => import('./pages/Admin.jsx'));
 const Legal = lazy(() => import('./pages/Legal.jsx'));
 import Landing from './pages/Landing.jsx';
@@ -27,7 +28,7 @@ import { unlock } from './lib/speech.js';
 
 const BASE_TITLE = 'OracyBlock · 일본 여행 스몰토크, 듣고 말하며 브릭 쌓기';
 let tokenFresh = false;
-const TITLES = [['/learn', '학습'], ['/review', '복습'], ['/phrases', '바로 쓰기'], ['/tower', '내 탑'], ['/shop', '상점·미션'], ['/me', '내 정보'], ['/fix', '고치기'], ['/login', '로그인'], ['/terms', '이용약관'], ['/privacy', '개인정보 처리방침'], ['/admin', '관리자']];
+const TITLES = [['/learn', '학습'], ['/review', '복습'], ['/phrases', '바로 쓰기'], ['/tower', '내 탑'], ['/shop', '상점·미션'], ['/me', '내 정보'], ['/fix', '고치기'], ['/login', '로그인'], ['/reset', '비밀번호 다시 정하기'], ['/terms', '이용약관'], ['/privacy', '개인정보 처리방침'], ['/admin', '관리자']];
 
 export default function App() {
   const st = useStore();
@@ -89,6 +90,7 @@ export default function App() {
         <Route path="/tower" element={<TowerPage />} />
         <Route path="/me" element={<Me />} />
         <Route path="/login" element={<Auth />} />
+        <Route path="/reset" element={<Reset />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/terms" element={<Legal kind="terms" />} />
         <Route path="/privacy" element={<Legal kind="privacy" />} />

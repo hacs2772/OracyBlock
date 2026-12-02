@@ -38,6 +38,9 @@ dependencies {
     implementation 'nl.martijndwars:web-push:5.1.1'
     implementation 'org.bouncycastle:bcprov-jdk18on:1.87'
 
+    // 비밀번호 찾기 메일 (concept 11-79). 무료 메일 계정의 SMTP(예: Gmail 앱 비밀번호). 설정이 없으면 꺼져요
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
+
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

@@ -1,5 +1,5 @@
 // 로그인 · 회원가입 (이메일 + 비밀번호). 가입 없이 둘러보기도 가능
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, quiet, setLogin } from '../lib/api.js';
 import { SPEEDS, SPEED_KEYS, crackRule } from '../lib/speed.js';
@@ -9,7 +9,13 @@ import { openContact } from '../components/Contact.jsx';
 
 export default function Auth() {
   const nav = useNavigate();
-  const [tab, setTab] = useState('join');
+  // /login?tab=login 이면 로그인부터 (비밀번호를 다시 정한 뒤 등)
+  const [tab, setTab] = useState(() => (new URLSearchParams(window.location.search).get('tab') === 'login' ? 'login' : 'join'));
+  const [mailOn, setMailOn] = useState(false); // 비밀번호 찾기 메일을 보낼 수 있는지 (concept 11-79)
+  const [forgot, setForgot] = useState(null); // null · 'ask' · 'sent'
+  useEffect(() => {
+    quiet('/auth/reset').then((r) => setMailOn(!!r?.mail));
+  }, []);
   const [f, setF] = useState({ nick: '', mail: '', pw: '', agree: false, speed: 'normal' });
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -18,7 +24,8 @@ export default function Auth() {
   const mailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.mail.trim());
   const nickOk = f.nick.trim().length >= 2;
   const pwOk = join ? f.pw.length >= 8 : f.pw.length > 0;
-  const bad = { nick: tried && join && !nickOk, mail: tried && !mailOk, pw: tried && !pwOk, agree: tried && join && !f.agree };
+  const [mailTried, setMailTried] = useState(false); // [링크 받기]를 눌렀는지 (비밀번호 칸은 안 따져요)
+  const bad = { nick: tried && join && !nickOk, mail: (tried || mailTried) && !mailOk, pw: tried && !pwOk, agree: tried && join && !f.agree };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -36,6 +43,21 @@ export default function Auth() {
       if (join) await quiet('/pref', { method: 'PUT', body: { speed: f.speed } });
       toast(join ? `${res.user.nickname} 님, 환영해요!` : '로그인했어요.');
       nav('/');
+    } catch (e2) {
+      setErr(e2.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const askReset = async () => {
+    if (busy) return;
+    setMailTried(true);
+    setErr('');
+    if (!mailOk) return;
+    setBusy(true);
+    try {
+      await api('/auth/reset/ask', { method: 'POST', body: { email: f.mail.trim() } });
+      setForgot('sent');
     } catch (e2) {
       setErr(e2.message);
     } finally {
@@ -63,8 +85,8 @@ export default function Auth() {
         </div>
       </div>
       <div className="seg2" role="tablist" aria-label="로그인 또는 회원가입" style={{ marginTop: 10 }}>
-        <button role="tab" aria-selected={!join} className={!join ? 'on' : ''} onClick={() => { setTab('login'); setTried(false); setErr(''); }}>로그인</button>
-        <button role="tab" aria-selected={join} className={join ? 'on' : ''} onClick={() => { setTab('join'); setTried(false); setErr(''); }}>회원가입</button>
+        <button role="tab" aria-selected={!join} className={!join ? 'on' : ''} onClick={() => { setTab('login'); setTried(false); setMailTried(false); setErr(''); }}>로그인</button>
+        <button role="tab" aria-selected={join} className={join ? 'on' : ''} onClick={() => { setTab('join'); setTried(false); setMailTried(false); setForgot(null); setErr(''); }}>회원가입</button>
       </div>
       <form onSubmit={submit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 4 }}>
         {join && (
@@ -106,7 +128,20 @@ export default function Auth() {
         )}
         {err && <p className="err" role="alert">{err}</p>}
         <button type="submit" className="ob-btn coral" disabled={busy} style={{ marginTop: 10 }}><span className="t">{join ? '가입하고 시작하기' : '로그인'}</span></button>
-        {!join && <p className="small muted" style={{ textAlign: 'center' }}>비밀번호를 잊었다면 <button type="button" className="link-btn" style={{ padding: 0, minHeight: 0, fontSize: 'inherit' }} onClick={openContact}>문의하기</button>로 가입한 이메일을 알려 주세요. 임시 비밀번호를 보내 드려요.</p>}
+        {!join && !mailOn && <p className="small muted" style={{ textAlign: 'center' }}>비밀번호를 잊었다면 <button type="button" className="link-btn" style={{ padding: 0, minHeight: 0, fontSize: 'inherit' }} onClick={openContact}>문의하기</button>로 가입한 이메일을 알려 주세요. 임시 비밀번호를 보내 드려요.</p>}
+        {!join && mailOn && !forgot && <button type="button" className="link-btn" style={{ alignSelf: 'center' }} onClick={() => { setForgot('ask'); setErr(''); }}>비밀번호를 잊었어요</button>}
+        {!join && forgot === 'ask' && (
+          <div className="note au-forgot">
+            <span>위에 가입한 이메일을 적고 [링크 받기]를 누르면, 비밀번호를 다시 정하는 링크를 메일로 보내 드려요.</span>
+            <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
+              <button type="button" className="ob-btn sm coral" disabled={busy} onClick={askReset}><span className="t">링크 받기</span></button>
+              <button type="button" className="link-btn" onClick={() => setForgot(null)}>그만두기</button>
+            </div>
+          </div>
+        )}
+        {!join && forgot === 'sent' && (
+          <p className="note au-forgot" role="status">가입한 이메일이면 링크를 보냈어요. 30분 안에 메일함을 확인해 주세요 (안 보이면 스팸함도). 메일이 안 오면 <button type="button" className="link-btn" style={{ padding: 0, minHeight: 0, fontSize: 'inherit' }} onClick={openContact}>문의하기</button>로 알려 주세요.</p>
+        )}
       </form>
       <div style={{ marginTop: 'auto', paddingTop: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }} className="small muted" aria-hidden="true">

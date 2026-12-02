@@ -782,3 +782,6 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .ash-st.fix { color: var(--coral-ink); font-weight: 700; }
 .ash-board { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 10px 8px; padding: 14px 10px; box-shadow: none; }
 .ash-piece { display: flex; align-items: flex-end; }
+
+/* 비밀번호 찾기 (concept 11-79) */
+.au-forgot { font-size: 13px; line-height: 1.55; }

@@ -39,6 +39,12 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:?.env 에 ADMIN_EMAIL 이 없어요}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?.env 에 ADMIN_PASSWORD 가 없어요}
       ADMIN_NICKNAME: ${ADMIN_NICKNAME:-운영자}
+      # 비밀번호 찾기 메일 (선택, docs/deploy.md "비밀번호 찾기 메일 켜기"). 비워 두면 [문의하기]로 안내해요
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
       JAVA_OPTS: -Xmx384m
     depends_on:
       db:
