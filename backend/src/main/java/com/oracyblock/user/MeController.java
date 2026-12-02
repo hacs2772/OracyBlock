@@ -26,9 +26,15 @@ public class MeController {
     }
 
     /** 로그인 늘리기: 앱을 열 때마다 새 열쇠(30일)를 줘요. 매일 쓰는 사람이 가입 30일 뒤에 말없이 풀리지 않게 */
+    // 비밀번호를 바꾸기 전에 받은 열쇠는 늘려 주지 않아요 (잃어버린 기기·다른 사람이 쓰던 기기는 30일 안에 풀려요)
     @PostMapping("/token")
-    public Map<String, Object> token(@AuthenticationPrincipal Long userId) {
+    public Map<String, Object> token(@AuthenticationPrincipal Long userId, jakarta.servlet.http.HttpServletRequest req) {
         Map<String, Object> u = service.get(userId);
+        Long changed = users.pwChangedEpoch(userId);
+        String h = req.getHeader("Authorization");
+        if (changed != null && (h == null || jwt.issuedEpoch(h.substring(7)) < changed)) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "비밀번호가 바뀌어서 다시 로그인해 주세요.");
+        }
         return Map.of("token", jwt.create(userId, (String) u.get("role")));
     }
 
@@ -46,7 +52,7 @@ public class MeController {
             throw new ApiException(HttpStatus.BAD_REQUEST, "새 비밀번호는 8자 이상으로 적어 주세요.");
         }
         users.updatePassword(userId, encoder.encode(body.next()));
-        return Map.of("ok", true);
+        return Map.of("ok", true, "token", jwt.create(userId, (String) u.get("role"))); // 이 기기는 새 열쇠로 그대로
     }
 
     public record UpdateRequest(String nickname, Integer level) {

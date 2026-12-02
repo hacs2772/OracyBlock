@@ -46,10 +46,11 @@ export default function Me() {
     if (pw.next.length < 8) return setPw({ ...pw, err: '새 비밀번호는 8자 이상으로 적어 주세요.' });
     setPw({ ...pw, busy: true, err: '' });
     try {
-      await api('/me/password', { method: 'PUT', body: { current: pw.current, next: pw.next } });
+      const r = await api('/me/password', { method: 'PUT', body: { current: pw.current, next: pw.next } });
+      if (r?.token) store.set({ token: r.token }); // 이 기기는 새 열쇠로 그대로 (다른 기기는 다음에 열 때 로그인이 풀려요)
       setPw({ current: '', next: '', busy: false, err: '' });
       setPwOpen(false);
-      toast('비밀번호를 바꿨어요.');
+      toast('비밀번호를 바꿨어요. 다른 기기는 다시 로그인해야 해요.');
     } catch (er) {
       setPw({ ...pw, busy: false, err: er.message });
     }

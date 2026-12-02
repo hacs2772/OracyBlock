@@ -19,6 +19,10 @@ public interface UserMapper {
     @Select("SELECT " + COLS + " FROM users WHERE id = #{id}")
     Map<String, Object> findById(@Param("id") long id);
 
+    /** 비밀번호를 바꾼 때 (초, 바꾼 적 없으면 null) */
+    @Select("SELECT floor(extract(epoch FROM pw_changed_at))::bigint FROM users WHERE id = #{id}")
+    Long pwChangedEpoch(@Param("id") long id);
+
     @Select("SELECT EXISTS (SELECT 1 FROM users WHERE lower(nickname) = lower(#{nickname}) AND id <> #{exceptId})")
     boolean nicknameTaken(@Param("nickname") String nickname, @Param("exceptId") long exceptId);
 
@@ -35,7 +39,7 @@ public interface UserMapper {
     @Update("UPDATE users SET password_hash = #{hash}, role = 'ADMIN' WHERE id = #{id}")
     void makeAdmin(@Param("id") long id, @Param("hash") String hash);
 
-    @Update("UPDATE users SET password_hash = #{hash} WHERE id = #{id}")
+    @Update("UPDATE users SET password_hash = #{hash}, pw_changed_at = now() WHERE id = #{id}")
     void updatePassword(@Param("id") long id, @Param("hash") String hash);
 
     @Update("UPDATE users SET last_seen_at = now() WHERE id = #{id}")

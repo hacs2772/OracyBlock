@@ -48,6 +48,16 @@ public class JwtTokenProvider {
         }
     }
 
+    /** 열쇠를 만든 때 (초). 읽을 수 없으면 0 */
+    public long issuedEpoch(String token) {
+        try {
+            Date d = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload().getIssuedAt();
+            return d == null ? 0 : d.getTime() / 1000;
+        } catch (JwtException | IllegalArgumentException e) {
+            return 0;
+        }
+    }
+
     public record AuthUser(long userId, String role) {
     }
 }
