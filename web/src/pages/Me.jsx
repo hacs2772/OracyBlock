@@ -196,7 +196,7 @@ export default function Me() {
           <span className="set-name" id="set-ja">일본어 글자<small>한글 발음 아래에 작게 보여 줘요</small></span>
           <Segs labelId="set-ja" value={s.ja} options={[['faint', '흐리게'], ['clear', '진하게'], ['hide', '안 보기']]} onPick={(v) => store.setSettings({ ja: v })} />
         </div>
-        {canSpeak && !hasJaVoice() && <p className="small" style={{ padding: '0 0 10px', color: '#B9473A' }}>이 기기에 일본어 목소리가 없을 수 있어요. 휴대폰 설정에서 일본어 음성을 받아 주세요.</p>}
+        {canSpeak && !hasJaVoice() && <p className="small" style={{ padding: '0 0 10px', color: 'var(--coral-ink)' }}>이 기기에 일본어 목소리가 없을 수 있어요. 휴대폰 설정에서 일본어 음성을 받아 주세요.</p>}
       </div>
 
       <PushSettings />
@@ -253,7 +253,7 @@ export default function Me() {
           <p style={{ fontSize: 14, lineHeight: 1.55, marginTop: 6 }}>쌓은 탑, 대화 기록, 순위가 모두 지워지고 되돌릴 수 없어요.</p>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 8 }}>
             <button className="ob-btn" onClick={() => setLeave(false)}><span className="t">그만두기</span></button>
-            <button className="ob-btn" style={{ background: '#F3D4CF' }} onClick={withdraw}><span className="t" style={{ color: '#9B2A20' }}>탈퇴하기</span></button>
+            <button className="ob-btn" style={{ background: 'var(--danger-bg)' }} onClick={withdraw}><span className="t" style={{ color: 'var(--danger-ink)' }}>탈퇴하기</span></button>
           </div>
         </Sheet>
       )}

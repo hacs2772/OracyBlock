@@ -34,7 +34,7 @@ function Pyramid({ stack, cracks, looks = [] }) {
   const height = Math.max(120, y + 10 + Math.max(30, topHeight(lk.top) + 8));
   return (
     <div style={{ position: 'relative', height, width: '100%' }} role="img" aria-label={`내 탑, ${stack.length}층${cracks ? `, 브릭 ${cracks}개에 금이 갔어요` : ''}`}>
-      <div style={{ position: 'absolute', left: '50%', bottom: 0, width: 180, height: 10, marginLeft: -90, borderRadius: 3, border: '2px solid #24324A', ...plateStyle(lk.base) }} />
+      <div style={{ position: 'absolute', left: '50%', bottom: 0, width: 180, height: 10, marginLeft: -90, borderRadius: 3, border: '2px solid var(--navy)', ...plateStyle(lk.base) }} />
       {lk.top && <TopDecor id={lk.top} bottom={10 + y + 4} />}
       {placed.map((b) => {
         const w = 4 * b.sz.pitch;
@@ -116,7 +116,7 @@ export default function TowerPage() {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px' }} className="small muted" aria-label="요일마다 브릭 색">
         {[1, 2, 3, 4, 5, 6, 0].map((d) => (
           <span key={d} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <span style={{ width: 12, height: 12, borderRadius: 3, background: WEEK_TONE[d], border: '1.5px solid #24324A' }} />
+            <span style={{ width: 12, height: 12, borderRadius: 3, background: WEEK_TONE[d], border: '1.5px solid var(--navy)' }} />
             {WEEK_NAME[d]}
           </span>
         ))}
@@ -141,7 +141,7 @@ export default function TowerPage() {
           <div className="card" style={{ padding: '4px 14px' }}>
             {(rank?.rows || []).length === 0 && <p className="small" style={{ padding: '10px 0' }}>아직 순위가 없어요. 첫 번째가 되어 보세요!</p>}
             {(rank?.rows || []).map((r, i) => (
-              <div key={i} className="set-row" style={{ minHeight: 44, fontWeight: r.me ? 700 : 400, background: r.me ? '#FFF3D6' : undefined }}>
+              <div key={i} className="set-row" style={{ minHeight: 44, fontWeight: r.me ? 700 : 400, background: r.me ? 'var(--yellow-bg)' : undefined }}>
                 <span style={{ width: 28, fontFamily: 'var(--display)', fontSize: 18 }}>{r.rank}</span>
                 <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.nickname}{r.me ? ' (나)' : ''}</span>
                 <span>{r.days}일</span>

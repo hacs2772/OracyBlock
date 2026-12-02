@@ -25,7 +25,7 @@ function WordTower({ bricks, total }) {
         <p className="small" style={{ padding: '24px 0', textAlign: 'center' }}>단어를 맞히면 그 단어가 적힌 브릭이 여기에 쌓여요.</p>
       ) : (
         <div style={{ position: 'relative', height }} role="img" aria-label={`복습 탑, 맞힌 단어 ${total}개`}>
-          <div style={{ position: 'absolute', left: '50%', bottom: 4, width: 150, height: 10, marginLeft: -75, borderRadius: 3, background: '#E2CB9C', border: '2px solid #24324A' }} />
+          <div style={{ position: 'absolute', left: '50%', bottom: 4, width: 150, height: 10, marginLeft: -75, borderRadius: 3, background: 'var(--plate-base)', border: '2px solid var(--navy)' }} />
           {show.map((b, i) => (
             <div key={i} style={{ position: 'absolute', left: `calc(50% - ${box.w / 2}px)`, top: height - 14 - i * WORD_BRICK.h - box.lift }}>
               <Brick tone={dayTone(b.day)} label={b.ko} {...WORD_BRICK} />

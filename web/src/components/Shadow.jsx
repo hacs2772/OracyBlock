@@ -105,7 +105,7 @@ export default function Shadow({ w }) {
           {state === 'rec' ? (
             <><b>듣고 있어요.</b> 다 말하면 한 번 더 눌러요.</>
           ) : state === 'nomic' ? (
-            <span style={{ color: '#B9473A', fontWeight: 700 }}>마이크를 쓸 수 없어요. 건너뛰어도 괜찮아요.</span>
+            <span style={{ color: 'var(--coral-ink)', fontWeight: 700 }}>마이크를 쓸 수 없어요. 건너뛰어도 괜찮아요.</span>
           ) : (
             <>누르고 <b>{w.ko}</b>{state === 'done' ? ' 다시 말해 봐요.' : '라고 말해요.'}<br /><span className="muted">녹음은 서버로 보내지 않아요.</span></>
           )}

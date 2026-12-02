@@ -121,13 +121,13 @@ export default function Learn() {
             const ac = artCells(t, saved ? saved.bricks : p ? parseBricks(p.bricks) : [], saved?.stats?.tags || null);
             const now = next && t.id === next.id && (!p || resumable.has(t.id));
             const status = resumable.has(t.id) ? '대화 중' : p ? (p.crooked ? '완성' : '완성 · 올바른 탑') : now ? '다음 차례' : '아직';
-            const color = saved ? '#B9473A' : p ? (p.crooked ? '#8A5A1A' : '#1B776C') : now ? '#B9473A' : '#4A566B';
+            const color = saved ? 'var(--coral-ink)' : p ? (p.crooked ? 'var(--amber-ink)' : 'var(--mint-ink)') : now ? 'var(--coral-ink)' : 'var(--ink2)';
             return (
               <button key={t.id} className={'spot' + (now ? ' now' : '')} onClick={() => tapSpot(t.id)}>
                 <span className="spot-art"><ArtPic art={artFor(t)} cells={ac.cells} next={now || saved ? ac.next : -1} height="100%" width="100%" label={`${t.place} 그림`} /></span>
                 <span className="spot-name">{t.place}</span>
                 <span className="spot-st" style={{ color, fontWeight: p || now ? 700 : 400 }}>{status}</span>
-                {fixCount.get(t.id) > 0 && <span className="chip" style={{ fontSize: 11, padding: '0 6px', background: '#FFE1DB', borderColor: '#FF7967' }}>고칠 곳 {fixCount.get(t.id)}</span>}
+                {fixCount.get(t.id) > 0 && <span className="chip" style={{ fontSize: 11, padding: '0 6px', background: 'var(--pink-bg)', borderColor: 'var(--coral)' }}>고칠 곳 {fixCount.get(t.id)}</span>}
               </button>
             );
           })}

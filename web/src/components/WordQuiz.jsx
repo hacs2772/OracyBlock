@@ -112,7 +112,7 @@ export default function WordQuiz({ words, onDone, lastLabel = '복습 마치기'
       <h2 style={{ fontSize: 21 }}>무슨 뜻일까요?</h2>
       <div className="opts">
         {choices.map((m) => {
-          const mark = st.picked && (m === w.mean ? { background: '#DDF3EF' } : m === st.picked ? { background: '#FFE1DB' } : null);
+          const mark = st.picked && (m === w.mean ? { background: 'var(--mint-bg)' } : m === st.picked ? { background: 'var(--pink-bg)' } : null);
           return (
             <button key={m} className={'opt' + (st.picked === m && !st.ok ? ' shake-' + (st.n % 2) : '')} style={mark || undefined} onClick={() => pick(m)} disabled={!!st.picked}>
               {m}

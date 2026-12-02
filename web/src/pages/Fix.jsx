@@ -195,7 +195,7 @@ function Remake({ group, onExit }) {
         </div>
         <button className="icon-btn" onClick={() => speak(them.line.ja, 0.9)} aria-label="다시 듣기"><span className="play-dot"><Play /></span></button>
       </div>
-      {!asMean && item.prev && <p className="small muted">{item.kind === 'skip' ? '지난번에 튕긴 대답' : '지난번 내 대답'}: <b style={{ color: '#24324A' }}>{item.prev}</b></p>}
+      {!asMean && item.prev && <p className="small muted">{item.kind === 'skip' ? '지난번에 튕긴 대답' : '지난번 내 대답'}: <b style={{ color: 'var(--navy)' }}>{item.prev}</b></p>}
 
       {!ph.solved && (
         <>

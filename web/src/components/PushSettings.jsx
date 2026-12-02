@@ -56,7 +56,7 @@ export default function PushSettings() {
           <button className={'switch' + (on ? ' on' : '')} role="switch" aria-checked={on} aria-label="휴대폰 알림" disabled={busy || state !== 'ok'} onClick={toggle}><i /></button>
         </div>
         {state === 'ios-home' && <p className="small muted" style={{ padding: '0 0 10px' }}>아이폰은 이 사이트를 홈 화면에 추가한 뒤(공유 버튼 › 홈 화면에 추가), 홈 화면에서 열면 켤 수 있어요.</p>}
-        {state === 'blocked' && <p className="small" style={{ padding: '0 0 10px', color: '#B9473A' }}>이 브라우저에서 알림을 막아 뒀어요. 휴대폰 설정에서 이 사이트 알림을 허락해 주세요.</p>}
+        {state === 'blocked' && <p className="small" style={{ padding: '0 0 10px', color: 'var(--coral-ink)' }}>이 브라우저에서 알림을 막아 뒀어요. 휴대폰 설정에서 이 사이트 알림을 허락해 주세요.</p>}
         {state === 'no' && <p className="small muted" style={{ padding: '0 0 10px' }}>이 브라우저는 알림을 받을 수 없어요. 크롬이나 사파리로 열어 주세요.</p>}
         {on && (
           <>

@@ -145,7 +145,7 @@ export default function Auth() {
       </form>
       <div style={{ marginTop: 'auto', paddingTop: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }} className="small muted" aria-hidden="true">
-          <span style={{ flex: 1, height: 2, background: '#EADFCB' }} />또는<span style={{ flex: 1, height: 2, background: '#EADFCB' }} />
+          <span style={{ flex: 1, height: 2, background: 'var(--line)' }} />또는<span style={{ flex: 1, height: 2, background: 'var(--line)' }} />
         </div>
         <Link className="ob-btn wide" to="/" style={{ marginTop: 16 }}><span className="t">가입 없이 둘러보기</span><span className="s">대화는 해 볼 수 있어요. 탑과 순위는 남지 않아요.</span></Link>
       </div>
