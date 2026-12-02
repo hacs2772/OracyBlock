@@ -106,6 +106,20 @@ export default function Talk() {
   const stars = usePhraseStars(done); // 대화 끝 "써먹을 말"의 ★ (concept 11-71)
   const [big, setBig] = useState(null);
   const sayN = useRef(0);
+  // 휴대폰에서 빠르게 두 번 눌러도 깨지지 않게 (브릭 번호 = 차례 번호를 지켜요. 고치기가 이 번호를 써요)
+  const placedAt = useRef(-1); // 이 차례 브릭을 이미 쌓았는지 (같은 차례에 두 번 쌓지 않게)
+  const movedFrom = useRef(-1); // 이 차례에서 이미 다음으로 넘어갔는지
+  const finishing = useRef(false);
+  const lastWrong = useRef({ k: '', t: 0 });
+  const resultAt = useRef(0); // 결과(딸깍/퉁)가 뜬 때. 바로 뒤 0.4초는 다음 버튼 누름을 안 받아요 (두 번 눌러 결과를 못 보고 지나가지 않게)
+  const tooSoon = () => Date.now() - resultAt.current < 400;
+  /** 같은 틀린 보기를 0.6초 안에 또 누른 건 한 번으로 (두 번 튕김으로 넘어가 버리지 않게) */
+  const sameWrongTap = (k) => {
+    const now = Date.now();
+    const dup = lastWrong.current.k === k && now - lastWrong.current.t < 600;
+    lastWrong.current = { k, t: now };
+    return dup;
+  };
   const say = (text, r) => {
     const n = ++sayN.current;
     setTalking(true);
@@ -271,7 +285,7 @@ export default function Talk() {
     // 낮은 화면: 처음엔 보기가 아직 안 그려져 페이지가 짧아서 끝까지 못 내려가요. 보기가 나온 뒤 한 번 더 (사용자가 그새 움직였으면 그대로)
     if (small) later(450, settle);
     if (step.type === 'them') {
-      setPh({ set: 0, wrong: 0, hint: false, solved: false, fb: '', shake: -1, n: 0 });
+      setPh({ at: si, set: 0, wrong: 0, hint: false, solved: false, fb: '', shake: -1, n: 0 });
       // 링크로 바로 들어와 아직 한 번도 누르지 않았으면 브라우저가 소리를 막아요 (크롬은 곧 아예 못 하게 해요). 그땐 바로 재생 버튼을 반짝
       const ua = typeof navigator !== 'undefined' ? navigator.userActivation : null;
       if (ua && !ua.hasBeenActive) later(350, () => setNeedTap(true));
@@ -286,10 +300,10 @@ export default function Talk() {
       const oi = Math.floor(Math.random() * step.options.length);
       const o = step.options[oi];
       setBricks((b) => [...b, { tone: 'coral', gone: true, path: true, key: 'h' + si }]);
-      setPh({ result: { kind: 'ok', option: oi, picked: o.natural.ko, placed: true, auto: true }, fb: '', shake: -1, n: 0, wrong: 0 });
+      setPh({ at: si, result: { kind: 'ok', option: oi, picked: o.natural.ko, placed: true, auto: true }, fb: '', shake: -1, n: 0, wrong: 0 });
       later(400, () => speak(o.natural.ja, rate));
     } else {
-      setPh({ result: null, fb: '', shake: -1, n: 0, wrong: 0 });
+      setPh({ at: si, result: null, fb: '', shake: -1, n: 0, wrong: 0 });
       // 대답하기 판: 상대 말을 여기서 들려줘요
       const pt = mode === 'reply' ? eff(steps[si - 1]) : null;
       if (pt?.type === 'them') {
@@ -317,6 +331,7 @@ export default function Talk() {
     stats.current.turns = { ...(stats.current.turns || {}), [idx]: { w: 0, s: 0, h: 0, n: 0, ...v } };
   };
   const place = (brick) => {
+    resultAt.current = Date.now();
     setBricks((b) => [...b, { ...brick, cls: brick.tilt ? 'b-tilt' : 'b-drop', key: b.length }]);
     sfx(brick.tilt ? 'tilt' : 'snap', 0.3);
   };
@@ -328,9 +343,12 @@ export default function Talk() {
   };
 
   // ---------- 상대 말: 뜻 맞히기 ----------
+  // ph.at = 이 상태가 몇 번째 차례 것인지. 새 차례로 넘어간 직후 한순간은 앞 차례 상태가 남아 있어서, 그때 누른 건 받지 않아요
+  const ready = () => ph.at === si;
   const pickMeaning = (m, i) => {
-    if (ph.solved) return;
+    if (!ready() || ph.solved || placedAt.current === si) return null;
     if (m === step.line.mean) {
+      placedAt.current = si;
       const missed = ph.wrong > 0;
       if (missed) step.keys.forEach((w) => stats.current.missed.set(w.key, w));
       if (missed) stats.current.fixes.push({ turnIdx: step.idx, kind: 'hole', prev: '' });
@@ -339,6 +357,7 @@ export default function Talk() {
       place({ tone: 'mint', tilt: ph.hint, missing: missed ? '1' : '' });
       setPh({ ...ph, solved: true, fb: '' });
     } else {
+      if (sameWrongTap(`m${si}:${i}`)) return null;
       fly('mint', false);
       if (ph.wrong + 1 >= 2) return skipMeaning(i);
       setPh({ ...ph, wrong: ph.wrong + 1, shake: i, n: ph.n + 1, fb: '퉁! 튕겨 나갔어요. 한 번 더 들어 보세요.' });
@@ -348,6 +367,8 @@ export default function Talk() {
   };
   // 뜻 맞히기도 두 번 튕기면 뜻을 보여 주고 넘어가요. 이 차례 민트 브릭은 못 쌓아요 (고치기에 "빠진 뜻")
   const skipMeaning = (i) => {
+    placedAt.current = si;
+    resultAt.current = Date.now();
     step.keys.forEach((w) => stats.current.missed.set(w.key, w));
     stats.current.fixes.push({ turnIdx: step.idx, kind: 'skip', prev: '' });
     mark(step.idx, { w: ph.wrong + 1, s: 1, h: ph.hint ? 1 : 0 });
@@ -357,9 +378,11 @@ export default function Talk() {
 
   // ---------- 내 차례: 하고 싶은 대답을 골라요 (말하기·글자 입력은 뺐어요, concept 11-5) ----------
   const pickAnswer = (o, i) => {
+    if (!ready() || mode === 'hear') return; // 알아듣기 판은 대답을 고르지 않아요
     const r = ph.result;
     const fixing = r?.kind === 'near' && r.placed;
     if (r?.placed && !fixing) return;
+    if (!fixing && placedAt.current === si) return; // 이미 쌓은 차례 (두 번 누름)
     if (o.kind === 'ok') {
       if (fixing) {
         // 비뚤어진 브릭을 다시 골라 바로 세우기
@@ -368,6 +391,7 @@ export default function Talk() {
         setPh({ ...ph, result: { kind: 'fixed', option: o.option, picked: o.ko, placed: true }, fb: '' });
         return;
       }
+      placedAt.current = si;
       stats.current.chooseN++;
       stats.current.okN++;
       mark(step.idx, { w: ph.wrong || 0 });
@@ -381,6 +405,7 @@ export default function Talk() {
         setPh({ ...ph, shake: i, n: ph.n + 1, fb: '이것도 살짝 어색해요. 다른 대답을 골라 보세요.' });
         return;
       }
+      placedAt.current = si;
       stats.current.chooseN++;
       stats.current.nearN++;
       mark(step.idx, { w: ph.wrong || 0, n: 1 });
@@ -393,9 +418,12 @@ export default function Talk() {
       setPh({ ...ph, shake: i, n: ph.n + 1, fb: '이 대답은 안 맞아요. 다른 걸 골라 보세요.' });
       return;
     }
+    if (sameWrongTap(`a${si}:${i}`)) return;
     fly('coral', true);
     const wrong = (ph.wrong || 0) + 1;
     if (wrong >= 2) {
+      placedAt.current = si;
+      resultAt.current = Date.now();
       // 두 번 튕기면 답을 보여 주고, 이 차례 코랄 브릭은 못 쌓고 넘어가요 (자리만 비워 둬서 고치기에서 다시 끼울 수 있게)
       stats.current.chooseN++;
       step.options.forEach((op) => op.words.slice(0, 1).forEach((w) => stats.current.missed.set(w.key, w)));
@@ -409,6 +437,7 @@ export default function Talk() {
   };
 
   const goNext = () => {
+    if (!ready() || tooSoon()) return;
     stopSpeaking();
     if (step.type === 'me') {
       const opt = ph.result?.option != null ? step.options[ph.result.option] : null;
@@ -425,6 +454,8 @@ export default function Talk() {
   };
   // 다음 차례로. 가지에서 건너뛴 차례는 안 보이는 빈자리(path)로 채워서 브릭 번호 = 차례 번호를 지켜요 (고치기가 이 번호를 써요)
   const advance = () => {
+    if (!ready() || tooSoon() || movedFrom.current === si) return null; // 다음 버튼을 두 번 누름 · 아직 준비 안 된 차례 · 결과가 막 뜸
+    movedFrom.current = si;
     let tags = stats.current.tags || [];
     if (step.type === 'me') {
       const opt = ph.result?.option != null ? step.options[ph.result.option] : null;
@@ -440,6 +471,8 @@ export default function Talk() {
   };
 
   const finish = async () => {
+    if (finishing.current) return; // 마무리를 두 번 누름 (탑 꼭대기를 두 번 얹거나 두 번 보내지 않게)
+    finishing.current = true;
     const cap = { tone: 'yellow', cls: 'b-drop', key: 'cap' };
     const finalBricks = [...bricks, cap];
     setBricks(finalBricks);
@@ -602,11 +635,11 @@ export default function Talk() {
         </Sheet>
       )}
 
-      {!done && step?.type === 'them' && mode !== 'reply' && (
+      {!done && ph.at === si && step?.type === 'them' && mode !== 'reply' && (
         <ThemPanel mode={mode} say={say} talkId={talk.id} step={step} ph={ph} setPh={setPh} partner={partner} rate={rate} pick={pickMeaning} next={advance} onHear={() => setNeedTap(false)} />
       )}
 
-      {!done && step?.type === 'me' && (
+      {!done && ph.at === si && step?.type === 'me' && (
         <MePanel talkId={talk.id} step={step} ph={ph} partner={partner} pickAnswer={pickAnswer} goNext={goNext} isLast={nextIdx(si) === -1 && !step.options.some((o) => o.go)} nextIsThem={steps[nextIdx(si)]?.type === 'them' || step.options.some((o) => o.go)} />
       )}
 

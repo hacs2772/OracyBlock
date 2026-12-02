@@ -1,5 +1,5 @@
 // 고치기 (홈의 한 줄·학습의 장소 칸에서 들어와요): 구멍 난 돌기·비뚤어진 브릭·빠진 대답이 있는 대화를 다시 만들기
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { talkById, judge } from '../content/build.js';
 import { api, quiet } from '../lib/api.js';
@@ -75,6 +75,7 @@ function Remake({ group, onExit }) {
   const [items, setItems] = useState(group.items);
   const [k, setK] = useState(0);
   const [ph, setPh] = useState({ fb: '', n: 0, shake: -1, solved: null, listening: false });
+  const solvedK = useRef(-1); // 빠르게 두 번 눌러도 한 번만 고쳐요 (서버에 두 번 보내지 않게)
   const item = items[k];
   const step = item ? talk.steps[item.turnIdx] : null;
   // 뜻 맞히기를 두 번 튕겨 빠진 자리(them + skip)는 "무슨 뜻일까요?"로 다시 끼워요
@@ -130,6 +131,8 @@ function Remake({ group, onExit }) {
   }
 
   const solve = async (how) => {
+    if (solvedK.current === k) return;
+    solvedK.current = k;
     const nb = bricks.map((b, i) => {
       if (i !== item.turnIdx) return b;
       if (item.kind === 'hole') return { ...b, missing: '', cls: 'b-pop' };
