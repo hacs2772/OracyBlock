@@ -1,7 +1,7 @@
 // 상점·미션 (시안 B, concept 11-21): 위에 모은 브릭, [미션] [상점] 바꿔 보기
 // 미션을 다 하면 [받기] → 브릭. 브릭으로 방어권 · 쉬어가기권 · 꾸미기를 사요
 import { josa } from './Talk.jsx';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { quiet, api } from '../lib/api.js';
 import { TopBar, Tabs, Sheet, toast, Question } from '../components/ui.jsx';
 import { store, useStore } from '../lib/store.js';
@@ -77,7 +77,10 @@ export default function Shop() {
     load();
   }, [st.user?.id]);
 
+  const inFlight = useRef(false); // 두 번 눌러도 한 번만 (사기·받기가 두 번 가지 않게)
   const run = async (path, body, msg) => {
+    if (inFlight.current) return false;
+    inFlight.current = true;
     setBusy(true);
     try {
       const x = await api('/shop/' + path, { method: 'POST', body });
@@ -88,6 +91,7 @@ export default function Shop() {
       toast(e.message);
       return false;
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   };

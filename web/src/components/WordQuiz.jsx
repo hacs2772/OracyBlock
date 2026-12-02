@@ -45,6 +45,9 @@ export default function WordQuiz({ words, onDone, lastLabel = '복습 마치기'
   // (대화 전 단어 맞히기는 아래에서 올라오는 창 안이라 그 창을 움직여요)
   const nextRef = useRef(null);
   const topRef = useRef(null);
+  const pickedAt = useRef(-1);
+  const movedFrom = useRef(-1);
+  const shownAt = useRef(0);
   const box = (el) => el?.closest('.sheet');
   useEffect(() => {
     if (!st.picked) return undefined;
@@ -69,8 +72,10 @@ export default function WordQuiz({ words, onDone, lastLabel = '복습 마치기'
   }, [i]);
   if (!w) return null;
 
+  // 빠르게 두 번 누르면: 같은 단어를 두 번 기록하거나, "다음 단어"를 누른 손가락이 새 단어의 보기를 바로 눌러 버리지 않게
   const pick = (m) => {
-    if (st.picked) return;
+    if (st.picked || pickedAt.current === i || Date.now() - shownAt.current < 400) return;
+    pickedAt.current = i;
     const ok = m === w.mean;
     sfx(ok ? 'snap' : 'thud', ok ? 0.25 : 0);
     quiet('/words/result', { method: 'POST', body: { key: w.key, ok } });
@@ -79,6 +84,9 @@ export default function WordQuiz({ words, onDone, lastLabel = '복습 마치기'
     speak(w.say, 0.85);
   };
   const next = () => {
+    if (movedFrom.current === i) return;
+    movedFrom.current = i;
+    shownAt.current = Date.now();
     if (i + 1 >= words.length) {
       onDone(result);
       return;

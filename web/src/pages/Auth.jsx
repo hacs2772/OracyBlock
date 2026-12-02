@@ -22,6 +22,7 @@ export default function Auth() {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (busy) return; // 엔터를 두 번 눌러도 한 번만
     setTried(true);
     setErr('');
     if (!mailOk || !pwOk || (join && (!nickOk || !f.agree))) return;
