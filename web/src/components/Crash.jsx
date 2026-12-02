@@ -16,8 +16,9 @@ export default class Crash extends Component {
     // 새 판을 올린 직후, 예전 화면이 없어진 파일을 찾으면 한 번만 저절로 새로 열어요
     if (/dynamically imported module|Importing a module script failed|error loading dynamically/i.test(String(err?.message || err))) {
       try {
-        if (!sessionStorage.getItem('oracy.reloaded')) {
-          sessionStorage.setItem('oracy.reloaded', '1');
+        // 1분 안에 또 그러면 되풀이하지 않고 "다시 열기"로 (앱처럼 며칠 켜 둬도 다음 새 판 때 또 저절로 돼요)
+        if (Date.now() - Number(sessionStorage.getItem('oracy.reloaded') || 0) > 60000) {
+          sessionStorage.setItem('oracy.reloaded', String(Date.now()));
           location.reload();
           return;
         }

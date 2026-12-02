@@ -138,8 +138,8 @@ export default function Landing() {
   useEffect(() => {
     let alive = true;
     // 장소 이름은 작은 목록으로 (대사 묶음 전체를 기다리지 않게). 대사 묶음은 조금 뒤 조용히 받아 둬요 (인터넷이 끊겨도 바로 대화할 수 있게)
-    import('../lib/place-names.json').then((m) => alive && setPlaces(m.default));
-    const warm = setTimeout(() => import('../content/build.js'), 4000);
+    import('../lib/place-names.json').then((m) => alive && setPlaces(m.default)).catch(() => {});
+    const warm = setTimeout(() => import('../content/build.js').catch(() => {}), 4000);
     return () => {
       alive = false;
       clearTimeout(warm);

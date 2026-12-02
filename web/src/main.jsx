@@ -12,8 +12,8 @@ watchErrors();
 catchSource();
 // 소개 웹이 아니면(다시 온 사람) 홈·대화 화면을 기다리지 않게 바로 받기 시작해요
 if (window.location.pathname !== '/about') {
-  import('./pages/Home.jsx');
-  import('./pages/Talk.jsx');
+  import('./pages/Home.jsx').catch(() => {}); // 못 받으면 열 때 다시 받아요
+  import('./pages/Talk.jsx').catch(() => {});
 }
 
 createRoot(document.getElementById('root')).render(
