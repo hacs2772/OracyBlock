@@ -82,7 +82,7 @@ public class ErrorController {
         String page = cut(body.page(), 120);
         if (page == null) page = "/";
         page = page.replaceAll("[?#].*$", "");
-        mapper.upsert(Who.today(), page, message, KINDS.contains(body.kind()) ? body.kind() : "error",
+        mapper.upsert(Who.today(), page, message, body.kind() != null && KINDS.contains(body.kind()) ? body.kind() : "error",
                 cut(body.stack(), 4000), cut(req.getHeader("User-Agent"), 300), cut(body.build(), 40), who.visitorId());
         return Map.of("ok", true);
     }

@@ -85,7 +85,7 @@ public class ReviewController {
         String owner = Who.of(userId, req).owner();
         Long playId = review.openFixPlay(id, owner);
         if (playId == null) throw new ApiException(HttpStatus.NOT_FOUND, "이미 고쳤거나 찾지 못했어요.");
-        String how = Set.of("hear", "speak", "write", "choose").contains(body.how()) ? body.how() : "choose";
+        String how = body.how() != null && Set.of("hear", "speak", "write", "choose").contains(body.how()) ? body.how() : "choose";
         review.markFixed(id, how);
         if (body.bricks() != null && body.bricks().length() <= 6000 && body.bricks().startsWith("[")) {
             review.updateBricks(playId, body.bricks());

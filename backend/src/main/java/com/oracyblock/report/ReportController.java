@@ -72,7 +72,7 @@ public class ReportController {
     @PostMapping("/line-report")
     public Map<String, Object> report(@AuthenticationPrincipal Long userId, @RequestBody ReportRequest body, HttpServletRequest req) {
         if (body.talkId() == null || !body.talkId().matches("[a-z0-9_-]{1,40}") || body.turnIdx() == null || body.turnIdx() < 0 || body.turnIdx() > 60
-                || !REASONS.contains(body.reason())) {
+                || body.reason() == null || !REASONS.contains(body.reason())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "신고 내용을 다시 확인해 주세요.");
         }
         String key = "lr:" + Who.clientIp(req);

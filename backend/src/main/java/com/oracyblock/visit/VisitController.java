@@ -70,7 +70,7 @@ public class VisitController {
     @PostMapping("/visit/step")
     public Map<String, Object> step(@AuthenticationPrincipal Long userId, @RequestBody StepIn body, HttpServletRequest req) {
         Who who = Who.of(userId, req);
-        if (body != null && STEPS.contains(body.step()) && !"unknown-visitor".equals(who.visitorId())) visits.step(who.visitorId(), body.step());
+        if (body != null && body.step() != null && STEPS.contains(body.step()) && !"unknown-visitor".equals(who.visitorId())) visits.step(who.visitorId(), body.step());
         return Map.of("ok", true);
     }
 }
