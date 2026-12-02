@@ -111,7 +111,7 @@ export default function Learn() {
         </button>
       )}
 
-      <p className="small muted">대화할 곳을 골라요. 처음이면 점선 칸부터 해 보세요.</p>
+      <p className="small muted">대화할 곳을 골라요.{next && (!latest.has(next.id) || resumable.has(next.id)) ? ' 처음이면 점선 칸부터 해 보세요.' : ''}</p>
       <div className="plate">
         <div className="spots">
           {talks.map((t) => {
