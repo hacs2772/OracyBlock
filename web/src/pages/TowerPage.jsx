@@ -18,6 +18,7 @@ import { pickLooks, TopDecor, topHeight, plateStyle, Backdrop } from '../compone
 import { Guide } from '../components/Guides.jsx';
 import { TOWER_SLIDES } from '../components/LandingSlides.jsx';
 import ShareSheet from '../components/ShareCard.jsx';
+import { nameFont } from '../lib/font.js';
 
 function Pyramid({ stack, cracks, looks = [] }) {
   let y = 0;
@@ -85,7 +86,7 @@ export default function TowerPage() {
       <div className="card strong" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <Brick tone="coral" shine studs={3} pitch={11} h={15} depth={7} studH={3} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: 'var(--display)', fontSize: 21, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{st.user ? st.user.nickname : '둘러보는 중'}</div>
+          <div style={{ ...nameFont(st.user?.nickname), fontSize: 21, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{st.user ? st.user.nickname : '둘러보는 중'}</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 4 }}>
             <span className="chip dark">Lv{st.level}</span>
             <span className="chip">쌓는 속도 {sp.label}</span>

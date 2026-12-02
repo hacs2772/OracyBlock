@@ -12,6 +12,7 @@ import { openContact } from '../components/Contact.jsx';
 import SoundCheck from '../components/SoundCheck.jsx';
 import VoicePick from '../components/VoicePick.jsx';
 import PushSettings from '../components/PushSettings.jsx';
+import { nameFont } from '../lib/font.js';
 
 function Switch({ on, label, onClick }) {
   return (
@@ -125,7 +126,7 @@ export default function Me() {
               </div>
             ) : (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontFamily: 'var(--display)', fontSize: 22, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.nickname}</span>
+                <span style={{ ...nameFont(user.nickname), fontSize: 22, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.nickname}</span>
                 <button className="link-btn" style={{ fontSize: 12 }} onClick={() => { setDraft(user.nickname); setEditing(true); }}>바꾸기</button>
               </div>
             )}
