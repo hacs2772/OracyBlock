@@ -137,7 +137,8 @@ export default function Talk() {
   };
   const resume = () => {
     const r = resumeAsk;
-    if (r.si >= talk.steps.length) return restart(); // 그사이 대사가 바뀌어 차례가 없어졌으면 처음부터
+    // 그사이 대사가 바뀌어 차례가 없어졌거나, 기록이 어긋났으면(브릭 수 ≠ 지나온 차례 수) 처음부터 (고치기가 엉뚱한 곳을 가리키지 않게)
+    if (r.si >= talk.steps.length || r.bricks.length !== r.si) return restart();
     playId.current = r.playId || null;
     stats.current = { ...r.stats, mix: undefined, missed: new Map((r.stats.missed || []).map((w) => [w.key, w])) };
     setBricks(r.bricks.map((b, i) => ({ ...b, cls: '', key: i })));
