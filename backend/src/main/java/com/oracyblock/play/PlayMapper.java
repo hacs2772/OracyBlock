@@ -56,9 +56,14 @@ public interface PlayMapper {
     @Select("""
         SELECT id, talk_id AS "talkId", level, crooked, bounces, bricks, to_char(day, 'YYYY-MM-DD') AS day,
           to_char(finished_at AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD"T"HH24:MI:SS"+09:00"') AS "finishedAt"
-        FROM play WHERE owner = #{owner} AND finished_at IS NOT NULL
-        ORDER BY finished_at DESC LIMIT 300
+        FROM play WHERE id IN (
+          (SELECT id FROM play WHERE owner = #{owner} AND finished_at IS NOT NULL ORDER BY finished_at DESC LIMIT 300)
+          UNION
+          (SELECT DISTINCT ON (talk_id) id FROM play WHERE owner = #{owner} AND finished_at IS NOT NULL ORDER BY talk_id, finished_at DESC)
+        )
+        ORDER BY finished_at DESC
         """)
+    /** 끝낸 대화: 최근 300개 + 대화마다 가장 최근 하나 (오래 쓴 사람도 예전에 한 장소의 작품·학습 판이 사라지지 않게) */
     List<Map<String, Object>> finished(@Param("owner") String owner);
 
     @Select("SELECT COUNT(*) FROM fix_item WHERE owner = #{owner} AND fixed_at IS NULL")
