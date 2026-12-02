@@ -30,24 +30,33 @@ export function savePhraseCache(patch) {
 /** 남긴 문장(★) 목록과 켜고 끄기. 서버에 owner별로 남아요 (가입하면 계정으로 옮겨져요) */
 export function usePhraseStars(active = true) {
   const [keys, setKeys] = useState(null);
+  const now = useRef(null); // 지금 목록 (빠르게 두 번 눌러도 마지막 상태로 판단해요)
+  const busy = useRef(new Set()); // 서버에 보내는 중인 문장: 끝날 때까지 같은 별은 안 받아요
+  const put = (next) => { now.current = next; setKeys(next); };
   useEffect(() => {
     if (active && keys === null) {
       quiet('/phrases').then((r) => {
         if (r) savePhraseCache({ starKeys: r.keys || [] });
-        setKeys(r ? r.keys || [] : readPhraseCache().starKeys || []); // 인터넷이 없으면 마지막으로 받은 것
+        if (now.current === null) put(r ? r.keys || [] : readPhraseCache().starKeys || []); // 인터넷이 없으면 마지막으로 받은 것
       });
     }
   }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
   const toggle = async (key) => {
-    const on = (keys || []).includes(key);
-    setKeys((k) => (on ? (k || []).filter((x) => x !== key) : [key, ...(k || [])]));
+    if (busy.current.has(key)) return;
+    busy.current.add(key);
+    const list = now.current || [];
+    const on = list.includes(key);
+    put(on ? list.filter((x) => x !== key) : [key, ...list]);
     try {
       await api('/phrases/' + key, { method: on ? 'DELETE' : 'PUT' });
       if (!on) toast('바로 쓰기에 남겼어요');
-      setKeys((k) => { savePhraseCache({ starKeys: k || [] }); return k; });
+      savePhraseCache({ starKeys: now.current || [] });
     } catch (e) {
-      setKeys((k) => (on ? [key, ...(k || [])] : (k || []).filter((x) => x !== key))); // 못 남겼으면 되돌려요
+      const cur = now.current || [];
+      put(on ? [key, ...cur.filter((x) => x !== key)] : cur.filter((x) => x !== key)); // 못 남겼으면 되돌려요
       toast(e.message);
+    } finally {
+      busy.current.delete(key);
     }
   };
   return { keys: keys || [], loaded: keys !== null, toggle };
