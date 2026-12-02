@@ -213,6 +213,14 @@ export default function Me() {
         </div>
       </div>
 
+      <h2 className="set-h2">화면</h2>
+      <div className="set-card">
+        <div className="set-col">
+          <span className="set-name" id="set-theme">화면 밝기<small>{{ auto: '휴대폰이 어두운 화면이면 같이 어두워져요', light: '늘 밝은 화면', dark: '늘 어두운 화면' }[s.theme || 'auto']}</small></span>
+          <Segs labelId="set-theme" value={s.theme || 'auto'} options={[['auto', '휴대폰 따라'], ['light', '밝게'], ['dark', '어둡게']]} onPick={(v) => store.setSettings({ theme: v })} />
+        </div>
+      </div>
+
       <h2 className="set-h2">도움말</h2>
       <div className="set-card">
         <Link className="go-row" to="/about">OracyBlock 소개 페이지<Chevron /></Link>

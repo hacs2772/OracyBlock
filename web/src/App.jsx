@@ -25,6 +25,7 @@ import { quiet } from './lib/api.js';
 import { flushOutbox } from './lib/outbox.js';
 import { sendSource } from './lib/source.js';
 import { unlock } from './lib/speech.js';
+import { applyTheme } from './lib/theme.js';
 
 const BASE_TITLE = 'OracyBlock · 일본 여행 스몰토크, 듣고 말하며 브릭 쌓기';
 let tokenFresh = false;
@@ -38,6 +39,9 @@ export default function App() {
   const isLanding = pathname === '/about';
   // 처음 온 사람 안내 6장(움직이는 그림)은 꼭 한 번 저절로 떠요 (소개 페이지나 홈 위에). 게임 방법 3장은 첫 대화를 시작할 때
   const showTour = !st.seenTour && (pathname === '/' || pathname === '/about');
+
+  // 화면 밝기 (휴대폰 따라 · 밝게 · 어둡게)
+  useEffect(() => applyTheme(st.settings.theme), [st.settings.theme]);
 
   // 하루에 한 번 "왔어요" 남기기 (관리자 통계) + 로그인 정보 새로 받기
   useEffect(() => {

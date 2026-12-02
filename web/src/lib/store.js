@@ -23,6 +23,7 @@ const DEFAULTS = {
     quiet: false, // 내 차례를 글자로 시작
     sfx: true,
     vib: true,
+    theme: 'auto', // 화면 밝기 auto(휴대폰 따라) | light | dark (concept 11-80)
   },
 };
 

@@ -32,24 +32,24 @@ export const Play = ({ size = 12 }) => (
   </svg>
 );
 export const Close = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#24324A" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
     <path d="M6 6l12 12M18 6L6 18" />
   </svg>
 );
 export const Back = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#24324A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M15 5l-7 7 7 7" />
   </svg>
 );
 export const Mic = ({ size = 26 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#24324A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <rect x="9" y="3" width="6" height="11" rx="3" />
     <path d="M5 11a7 7 0 0 0 14 0" />
     <path d="M12 18v3" />
   </svg>
 );
 export const Refresh = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#24324A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" />
     <path d="M4 3v5h5" />
     <path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" />
@@ -57,12 +57,12 @@ export const Refresh = () => (
   </svg>
 );
 export const Chevron = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A566B" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink2)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M9 5l7 7-7 7" />
   </svg>
 );
 export const Question = () => (
-  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#24324A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <circle cx="12" cy="12" r="9.5" />
     <path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4" />
     <path d="M12 17.4v.2" />
@@ -125,7 +125,7 @@ const TAB_ICONS = {
 };
 /** 머리줄의 문의 아이콘 (말풍선, 다른 머리줄 아이콘과 같은 선 굵기) */
 const ContactIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#24324A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" />
     <path d="M8 10h8M8 13h5" />
   </svg>
@@ -145,7 +145,7 @@ export function Tabs({ className = '' }) {
         const on = to === '/' ? pathname === '/' : pathname.startsWith(to);
         return (
           <Link key={to} to={to} className={'tab' + (on ? ' on' : '')} aria-current={on ? 'page' : undefined}>
-            <span className="tab-brick">{TAB_ICONS[icon](on ? '#24324A' : '#4A566B')}</span>
+            <span className="tab-brick">{TAB_ICONS[icon](on ? '#24324A' : 'var(--ink2)')}</span>
             {label}
           </Link>
         );
@@ -166,7 +166,7 @@ export function TopBar({ children, me = true }) {
         </button>
         {me && (
           <Link to="/me" className="icon-btn" aria-label="내 정보와 설정">
-            {TAB_ICONS.me('#24324A')}
+            {TAB_ICONS.me('currentColor')}
           </Link>
         )}
       </div>
