@@ -11,6 +11,7 @@ const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '../src');
 export const CORE = [
   'content/talks.js', // 대사
   'content/build.js', // 레벨 · 보기 · 판정
+  'content/art.js', // 브릭 작품
   'lib/speed.js', // 쌓는 속도 · 쉬는 날
   'lib/tower.js', // 내 탑 계산
   'lib/progress.js', // 학습 기록 · 다시 만날 사람

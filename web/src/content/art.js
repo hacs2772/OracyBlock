@@ -1,0 +1,171 @@
+// 브릭 작품 (concept 11-78): 대화 하나 = 작품 하나. 차례마다 브릭 하나가 아래부터 작품의 제자리에 끼워져요
+// 맞히면 진하게 · 비슷하게 맞히면 비뚤게 · 못 맞히면 빈 칸 · 알아듣기 판에서 저절로 나온 내 대답은 흐리게
+// 웹과 앱(Expo)이 같이 써요 (브라우저 기능 없이, scripts/check-core.mjs)
+//
+// 그림은 글자 모눈으로 적어요 (위 줄부터). 같은 글자가 이어진 칸 = 브릭 하나, '.' = 빈 곳
+// 대화마다 차례 수가 달라서(9~15칸), 긴 브릭부터 반으로 나눠 칸 수를 맞춰요 (다 맞히면 빈틈없이 완성)
+// 글자 → 색: 색 값은 styles.css :root 의 --이름 (화면에서 var(--이름))
+export const ART_TONE = { c: 'coral', r: 'red', m: 'mint', s: 'sky', y: 'yellow', w: 'white', t: 'stone', n: 'navy', d: 'wood', g: 'leaf', p: 'sakura', v: 'violet' };
+
+export const DESIGNS = {
+  cup: { name: '커피잔', rows: ['...w......', '....w.....', '.yyyyyyy..', '.cccccccc.', '.ccccccc.c', '.cccccccc.', '..ccccc...', 'wwwwwwwwww'] },
+  bowl: { name: '라멘 그릇', rows: ['.......d..', '......d...', '.yyywwyyy.', 'cccccccccc', '.cccccccc.', '..cccccc..', '...tttt...'] },
+  beer: { name: '맥주잔', rows: ['.wwwwww...', 'wwwwwwww..', '.yyyyyyww.', '.yyyyyy.w.', '.yyyyyyww.', '.yyyyyy...'] },
+  torii: { name: '도리이', rows: ['nnnnnnnnnn', '.rrrrrrrr.', '..r....r..', '.rrrrrrrr.', '..r....r..', '..r....r..'] },
+  bus: { name: '버스', rows: ['.ssssssssss.', '.swwwwwwwws.', '.ssssssssss.', '.cccccccccc.', '..nn....nn..'] },
+  train: { name: '신칸센', rows: ['..wwwwwwwwww', '.wsssssssssw', 'wwwwwwwwwwww', 'ssssssssssss', '..nn....nn..'] },
+  plane: { name: '비행기', rows: ['s...........', 'ssswwwwwwww.', '.wwwwwwwwwwn', '....sssss...', '.....ss.....'] },
+  onsen: { name: '온천 나무통', rows: ['...w...w..', '..w...w...', 'ssssssssss', 'dddddddddd', '.dddddddd.', '.tttttttt.'] },
+  mountain: { name: '산', rows: ['....ww....', '...wwww...', '..ssssss..', '.ssssssss.', 'ssssssssss', 'gggggggggg'] },
+  tree: { name: '벚나무', rows: ['...ppp....', '.ppppppp..', 'pppppppppp', '.pppppppp.', '....dd....', '....dd....', 'gggggggggg'] },
+  flower: { name: '꽃', rows: ['...yyy....', '..ydddy...', '...yyy....', '....g.....', '...ggg....', '....g.....', 'gggggggggg'] },
+  lantern: { name: '초롱', rows: ['....nn....', '..rrrrrr..', '.rrrrrrrr.', '.rryyyyrr.', '.rrrrrrrr.', '..rrrrrr..', '....nn....'] },
+  house: { name: '집', rows: ['....cc....', '..cccccc..', 'cccccccccc', '.wwwwwwww.', '.sswwwwdd.', '.wwwwwwdd.'] },
+  bag: { name: '쇼핑백', rows: ['...nnnn...', '...n..n...', '.cccccccc.', '.ccwwwwcc.', '.cccccccc.', '.cccccccc.'] },
+  boat: { name: '배', rows: ['.....w....', '....ww....', '...www....', '.....n....', 'cccccccccc', '.cccccccc.', 'ssssssssss'] },
+  fish: { name: '물고기', rows: ['...ssss....', '.ssssssss.s', 'snssssssss.', '.ssssssss.s', '...ssss....'] },
+  snowman: { name: '눈사람', rows: ['...nnn....', '..nnnnn...', '...www....', '..wwwww...', '...ccc....', '.wwwwwww..', '.wwwwwww..', '..wwwww...'] },
+  fruit: { name: '딸기', rows: ['...ggg....', '..cccccc..', '.cccccccc.', '.cccccccc.', '..cccccc..', '...cccc...', '....cc....'] },
+  umbrella: { name: '우산', rows: ['....cc....', '..cccccc..', '.cccccccc.', 'cccccccccc', '....n.....', '....n.....', '...nn.....'] },
+  mic: { name: '마이크', rows: ['...ttt....', '..ttttt...', '...ttt....', '...nnn....', '....n.....', '....n.....', '...nnn....'] },
+  deer: { name: '사슴', rows: ['.d...d....', '..ddd.....', '..ddd.....', '...dddddd.', '...dddddd.', '...d...d..'] },
+  bench: { name: '나무와 벤치', rows: ['.ggg......', 'ggggg.....', '.ggg......', '..d.dddddd', '..d.d....d'] },
+  sprout: { name: '새싹', rows: ['....g.....', '...ggg....', '..ggggg...', '.ggg.ggg..', '....d.....', 'dddddddddd'] },
+  firework: { name: '불꽃', rows: ['....y....', '..y.y.y..', '...yyy...', 'yyyyyyyyy', '...yyy...', '....y....'] },
+  moon: { name: '달과 경단', rows: ['...yyy....', '..yyyyy...', '..yyyyy...', '...yyy....', '....w.....', '...www....', '..wwwww...', '..ttttt...'] },
+  star: { name: '별', rows: ['....y....', '...yyy...', 'yyyyyyyyy', '.yyyyyyy.', '..yyyyy..', '.yy...yy.'] },
+  car: { name: '자동차', rows: ['...yyyy...', '..yssssy..', 'yyyyyyyyyy', 'yyyyyyyyyy', '.nn....nn.'] },
+  teabowl: { name: '찻사발', rows: ['.mmmmmmmm.', 'tttttttttt', '.tttttttt.', '..tttttt..', '...tttt...'] },
+  sushi: { name: '초밥', rows: ['.ccc..ccc.', '.www..www.', 'dddddddddd', '.d......d.'] },
+  fan: { name: '부채', rows: ['.cccccccc.', 'cccccccccc', '.cccccccc.', '...cccc...', '....dd....', '....dd....'] },
+  scissors: { name: '가위', rows: ['tt.....tt', '.tt...tt.', '..tt.tt..', '...ttt...', '..cc.cc..', '.cc...cc.'] },
+  ball: { name: '야구공', rows: ['...wwww...', '..wwwwww..', '.cwwwwwwc.', '.wwwwwwww.', '..wwwwww..', '...wwww...'] },
+  cake: { name: '케이크', rows: ['....yy....', '....cc....', '.pppppppp.', '.wwwwwwww.', '.pppppppp.', 'tttttttttt'] },
+};
+
+// 장소 → 그림 (글자 바꾸기 swap: 같은 그림을 다른 색으로)
+const PLACE = {
+  plane: 'plane', gate: 'plane', farewell: 'bench', park: 'bench',
+  guesthouse: 'house', hotel: 'house', laundry: 'house', kitchen: 'house', elevator: 'house', kotatsu: 'house', lost: 'house',
+  izakaya: 'beer', nomikai: 'beer', bar: { d: 'beer', swap: { y: 'd' } }, yatai: 'lantern', sakagura: { d: 'beer', swap: { y: 'w', w: 's' } }, kushikatsu: 'beer',
+  onsen: 'onsen', ashiyu: 'onsen', sauna: { d: 'onsen', swap: { s: 'c' } }, ryokan: 'onsen',
+  shinkansen: 'train', platform: 'train', train: { d: 'train', swap: { s: 'm' } }, seaside: { d: 'train', swap: { s: 'y' } }, ekiben: { d: 'bag', swap: { c: 'r' } },
+  taxi: 'car', highway: { d: 'car', swap: { y: 's' } }, busstop: 'bus', snowbus: { d: 'bus', swap: { c: 'w' } },
+  festival: 'lantern', dashi: 'lantern', illumi: { d: 'star', swap: { y: 'm' } }, hanabi: 'firework', tsukimi: 'moon', tenbo: { d: 'star', swap: { y: 's' } }, hotaru: { d: 'firework', swap: { y: 'm' } },
+  konbini: { d: 'bag', swap: { c: 'm' } }, drugstore: { d: 'bag', swap: { c: 's' } }, omiyage: 'bag', flea: { d: 'bag', swap: { c: 'd' } }, osaka: { d: 'bag', swap: { c: 'y' } },
+  photo: 'torii', shrine: 'torii', hatsumode: 'torii', shukubo: { d: 'torii', swap: { r: 'd' } }, kodo: { d: 'mountain', swap: { s: 'g', w: 'g', g: 'd' } },
+  ramen: 'bowl', udon: { d: 'bowl', swap: { y: 'w' } }, somen: { d: 'bowl', swap: { y: 'w', c: 's' } }, okonomiyaki: { d: 'bowl', swap: { y: 'd' } }, asaichi: { d: 'bowl', swap: { y: 'c', c: 'n' } },
+  sushi: 'sushi', cafe: 'cup', catcafe: { d: 'cup', swap: { c: 'y' } }, sado: 'teabowl', pottery: { d: 'teabowl', swap: { m: 'd' } }, kakigori: { d: 'teabowl', swap: { m: 'p', t: 's' } },
+  shincha: 'sprout', takenoko: 'sprout', taue: { d: 'sprout', swap: { d: 's' } }, matsutake: { d: 'fruit', swap: { c: 'd', g: 'd' } },
+  hairsalon: 'scissors', karaoke: 'mic', arcade: 'star', themepark: { d: 'star', swap: { y: 'c' } }, birthday: 'cake', baseball: 'ball',
+  summit: 'mountain', sansou: 'mountain', skilift: 'mountain', skirental: { d: 'mountain', swap: { s: 'n' } }, yuki: 'snowman',
+  hanami: 'tree', sakura: 'tree', yozakura: { d: 'tree', swap: { g: 'n' } }, boat: { d: 'boat', swap: { c: 'p' } }, ferry: 'boat',
+  beach: { d: 'umbrella', swap: { c: 'y' } }, rain: 'umbrella', aquarium: 'fish', koinobori: { d: 'fish', swap: { s: 'c' } }, nara: 'deer',
+  yukata: { d: 'fan', swap: { c: 'v' } }, yakiimo: { d: 'fruit', swap: { c: 'v' } }, kuri: { d: 'fruit', swap: { c: 'd', g: 'd' } }, ichigo: 'fruit', budou: { d: 'fruit', swap: { c: 'v' } },
+  nemophila: { d: 'flower', swap: { y: 's' } }, cosmos: { d: 'flower', swap: { y: 'p' } }, himawari: 'flower', fuji: { d: 'flower', swap: { y: 'v' } },
+  koinobori2: 'fish',
+};
+
+/** 대화 id → { key, swap }. izakaya2 같은 같은 장소 다른 대화는 앞 이름으로 */
+export function placeArt(talkId) {
+  const id = String(talkId || '');
+  const p = PLACE[id] || PLACE[id.replace(/\d+$/, '')] || 'house';
+  return typeof p === 'string' ? { key: p, swap: {} } : { key: p.d, swap: p.swap || {} };
+}
+
+/** 대화가 지나가는 칸 수: 가지가 아닌 차례 + 가장 긴 가지 + 꼭대기 1 */
+export function artSize(talk) {
+  const steps = talk?.steps || [];
+  const branch = {};
+  for (const s of steps) if (s.when) branch[s.when] = (branch[s.when] || 0) + 1;
+  return steps.filter((s) => !s.when).length + Math.max(0, ...Object.values(branch)) + 1;
+}
+
+/** 글자 모눈 → 브릭 덩어리 (아래 줄부터, 왼쪽부터) */
+export function designRuns(design, swap = {}) {
+  const rows = design.rows;
+  const runs = [];
+  rows.forEach((line, i) => {
+    const row = rows.length - 1 - i; // 0 = 맨 아래
+    let x = 0;
+    while (x < line.length) {
+      const ch = line[x];
+      if (ch === '.') { x++; continue; }
+      let e = x;
+      while (e < line.length && line[e] === ch) e++;
+      const c = swap[ch] || ch;
+      runs.push({ row, x, w: e - x, tone: ART_TONE[c] || 'coral' });
+      x = e;
+    }
+  });
+  return runs;
+}
+
+/** n칸짜리 작품의 브릭들. 덩어리가 n보다 적으면 가장 긴 것(같으면 아래쪽 · 왼쪽)부터 반으로 나눠요 */
+export function artPieces(key, n, swap = {}) {
+  const d = DESIGNS[key] || DESIGNS.house;
+  const list = designRuns(d, swap);
+  while (list.length < n) {
+    let best = -1;
+    list.forEach((p, i) => {
+      if (p.w < 2) return;
+      const b = list[best];
+      if (best < 0 || p.w > b.w || (p.w === b.w && (p.row < b.row || (p.row === b.row && p.x < b.x)))) best = i;
+    });
+    if (best < 0) break;
+    const p = list[best];
+    const left = Math.floor(p.w / 2);
+    list.splice(best, 1, { ...p, w: left }, { ...p, x: p.x + left, w: p.w - left });
+  }
+  list.sort((a, b) => a.row - b.row || a.x - b.x);
+  return { name: d.name, w: Math.max(...d.rows.map((r) => r.length)), h: d.rows.length, pieces: list };
+}
+
+/** 브릭 하나 → 작품 칸의 모습 */
+export function cellOf(b) {
+  if (!b) return 'todo';
+  if (b.gone) return b.path ? 'auto' : 'empty';
+  if (b.tilt) return 'tilt';
+  if (b.missing) return 'miss';
+  return 'ok';
+}
+
+/**
+ * 대화의 브릭 목록(차례 번호 = 브릭 번호, 끝나면 꼭대기 하나 더) → 작품 칸마다 모습
+ * tags: 지나간 가지 (대화 중에는 화면이 알려 주고, 끝난 기록은 브릭에서 찾아요)
+ * 돌려주는 것: cells (칸마다 'ok' | 'tilt' | 'miss' | 'empty' | 'auto' | 'todo'), src (칸마다 브릭 번호, 없으면 -1), next (다음에 끼울 칸, 없으면 -1)
+ */
+export function artCells(talk, bricks, tags = null) {
+  const steps = talk?.steps || [];
+  const n = artSize(talk);
+  const list = bricks || [];
+  const finished = list.length > steps.length; // 꼭대기까지
+  let taken = tags;
+  if (!taken) {
+    taken = [];
+    steps.forEach((s, i) => { if (s.when && list[i] && !(list[i].gone && list[i].path) && !taken.includes(s.when)) taken.push(s.when); });
+  }
+  const cells = [];
+  const src = [];
+  for (let i = 0; i < Math.min(list.length, steps.length); i++) {
+    const s = steps[i];
+    if (s.when && !taken.includes(s.when)) continue; // 안 지나간 가지
+    if (cells.length < n - 1) { cells.push(cellOf(list[i])); src.push(i); }
+  }
+  if (finished) {
+    while (cells.length < n - 1) { cells.push('auto'); src.push(-1); } // 짧은 가지로 끝났으면 남은 칸은 흐리게
+    cells.push(cellOf(list[steps.length]));
+    src.push(steps.length);
+    return { cells, src, next: -1 };
+  }
+  const next = cells.length;
+  while (cells.length < n) { cells.push('todo'); src.push(-1); }
+  return { cells, src, next };
+}
+
+/** 칸 세기 (끝난 화면 · 작품 모음): 빈 칸 · 비뚤어진 칸 · 흐린 칸 */
+export function artCount(cells) {
+  const c = { ok: 0, tilt: 0, miss: 0, empty: 0, auto: 0, todo: 0 };
+  for (const x of cells) c[x] = (c[x] || 0) + 1;
+  return c;
+}

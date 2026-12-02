@@ -1,12 +1,13 @@
 // 대화 화면: 상대 말 뜻 맞히기 → 내 차례(고르기) → 대화 끝
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { talkById, mixMissed, talkWords, isReviewWord, isCasual, LEVEL_SCALE, LEVEL_RATE, RESCUE_LINES, ASK_AGAIN, READY_LEVELS } from '../content/build.js';
+import { talkById, mixMissed, talkWords, isReviewWord, isCasual, LEVEL_RATE, RESCUE_LINES, ASK_AGAIN, READY_LEVELS } from '../content/build.js';
 import { speak, stopSpeaking, stopListening, sfx, unlock } from '../lib/speech.js';
 import { api, quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
-import Brick from '../components/Brick.jsx';
-import { Stack, Play, Close, Ja, Sheet, Question, Meets, toast } from '../components/ui.jsx';
+import ArtPic, { artFor } from '../components/Art.jsx';
+import { artCells, artCount } from '../content/art.js';
+import { Play, Close, Ja, Sheet, Question, Meets, toast } from '../components/ui.jsx';
 import { Guide, GAME } from '../components/Guides.jsx';
 import { countCorrect, MEET_GAP, talkModeFor, MODE_NAME } from '../lib/progress.js';
 import { pushState, enablePush, shouldAskPush } from '../lib/push.js';
@@ -33,12 +34,6 @@ function TryWords({ step }) {
       {words.map((w) => <BigWord key={w.key} w={w} />)}
     </>
   );
-}
-
-function sizeFor(level, n, room = 160) {
-  const k = LEVEL_SCALE[level] || 1;
-  const h = Math.max(10, Math.min(Math.round(22 * k), Math.floor(room / Math.max(1, n))));
-  return { studs: 4, pitch: Math.round(h * 0.95), h, depth: Math.round(h * 0.5), studH: Math.max(3, Math.round(h * 0.24)) };
 }
 
 function WordChip({ w, missed }) {
@@ -77,6 +72,7 @@ export default function Talk() {
   const nav = useNavigate();
   const st = useStore();
   const talk = useMemo(() => talkById(id), [id]);
+  const art = useMemo(() => (talk ? artFor(talk) : null), [talk]); // 이 대화로 만드는 브릭 작품 (concept 11-78)
   const again = Number(new URLSearchParams(useLocation().search).get('again')) || 0; // 다시 만나기 몇 번째 (concept 11-23)
   const [missedKeys, setMissedKeys] = useState(null); // 내가 놓친 단어: 틀린 보기에 하나씩 섞어요
   const level = talk?.level || 1;
@@ -199,11 +195,6 @@ export default function Talk() {
   // 화면이 낮은 휴대폰(아이폰 SE 등)은 무대를 조금 낮게
   const stageH = typeof window === 'undefined' ? 200 : window.innerHeight < 600 ? 88 : window.innerHeight < 700 ? 118 : 200; // 아주 낮은 화면(SE 1세대)은 탑 무대를 더 낮게
   const small = stageH < 200;
-  // 탑 높이는 실제로 지나갈 차례 수로 (가지는 가장 긴 쪽 하나만)
-  const branchLen = {};
-  for (const x of steps) if (x.when) branchLen[x.when] = (branchLen[x.when] || 0) + 1;
-  const pathLen = steps.filter((x) => !x.when).length + Math.max(0, ...Object.values(branchLen));
-  const size = sizeFor(level, (mode === 'both' ? pathLen : Math.ceil(pathLen / 2)) + 1, stageH - 46);
 
   // 차례가 바뀔 때마다 이 기기에 기억해 둬요 (나갔다 와도 이어 하기)
   useEffect(() => {
@@ -501,13 +492,10 @@ export default function Talk() {
   };
 
   // ---------- 그리기 ----------
-  const shownBricks = bricks.map((b) => ({ ...b }));
+  // 브릭 작품 (concept 11-78): 차례마다 한 칸씩 채워져요. 다음 칸은 깜박이고, 틀리면 그 칸이 튕겨요
   const skipsBrick = (mode === 'hear' && step?.type === 'me') || (mode === 'reply' && step?.type === 'them');
-  const ghost = !done && !mover && !skipsBrick ? [{ tone: step?.type === 'them' ? 'mint' : 'coral', ghost: true, key: 'ghost' }] : [];
-  const stackList = [...shownBricks, ...ghost];
-  // 탑이 무대보다 높아지면 위쪽이 보이게 아래로 내려요 (카메라가 꼭대기를 따라가듯)
-  const shown = bricks.filter((b) => !b.gone).length + 1;
-  const baseY = Math.max(stageH - 16, shown * size.h + size.studH + size.depth + 12);
+  const artNow = artCells(talk, bricks, stats.current.tags);
+  const artTally = done ? artCount(artNow.cells) : null;
 
   // 이번 판에 지나간 차례의 단어만 (고른 말투·가지 기준)
   function pathWords() {
@@ -571,20 +559,15 @@ export default function Talk() {
       </div>
       {help && <Guide slides={GAME} label="게임 방법" doneLabel="알겠어요" skipLabel="닫기" onDone={() => setHelp(false)} />}
 
-      <div className="stage plate" style={{ boxShadow: 'none', padding: 0, height: stageH }}>
+      <div className={'stage plate' + (small ? '' : ' tk-tall')} style={{ boxShadow: 'none', padding: 0, height: stageH }}>
         {!done && step?.type === 'them' && !ph.solved && (
           <div className="tk-tools">
             <button className="pill" onClick={() => { unlock(); setNeedTap(false); say(step.line.ja, rate * 0.7); }}><span className="play-dot sm"><Play size={10} /></span>느리게</button>
             <button className={'pill' + (ph.hint ? ' on' : '')} onClick={() => setPh({ ...ph, hint: true })} aria-expanded={ph.hint} aria-label="힌트 보기 (쓰면 브릭이 살짝 비뚤게 쌓여요)">힌트</button>
           </div>
         )}
-        <div style={{ position: 'absolute', left: '50%', top: 0, marginLeft: -(size.pitch * 2 + 14) }}>
-          <Stack bricks={stackList} size={size} x0={20} baseY={baseY} height={stageH} width={200} plate={6} label={`대화 탑, 브릭 ${bricks.filter((b) => !b.gone).length}개`} />
-          {mover && (
-            <div key={mover.n} className="b-fly" style={{ position: 'absolute', left: 15, top: baseY - bricks.filter((b) => !b.gone).length * size.h - (5 + size.studH + size.depth + size.h) }}>
-              <Brick tone={mover.tone} shine={mover.shine} {...size} />
-            </div>
-          )}
+        <div className="tk-art">
+          <ArtPic art={art} cells={artNow.cells} next={!done && !mover && !skipsBrick ? artNow.next : -1} anims={artNow.src.map((i) => bricks[i]?.cls)} bounce={mover?.n || 0} height="100%" width="100%" label={`${talk.place} 작품, 브릭 ${bricks.filter((b) => !b.gone).length}개`} />
         </div>
       </div>
 
@@ -648,7 +631,7 @@ export default function Talk() {
             <h1 style={{ fontSize: 30 }}>대화 하나 완성!</h1>
             <p className="muted" style={{ fontSize: 14, marginTop: 4 }}>
               {partner}{josa(partner, '과', '와')} {(stats.current.path || []).filter((i) => steps[i]?.type === 'me').length}번 주고받았어요.{' '}
-              {correctNow ? '비뚤어진 브릭 없는 올바른 탑이에요.' : '비뚤어지거나 빠진 곳은 고치기에서 다시 세울 수 있어요.'}
+              {correctNow ? `${art.name}${josa(art.name, '이', '가')} 빈 칸 없이 완성됐어요.` : `${art.name}에 ${[artTally.empty && `빈 칸 ${artTally.empty}개`, (artTally.tilt + artTally.miss) > 0 && `비뚤어진 칸 ${artTally.tilt + artTally.miss}개`].filter(Boolean).join(', ')}. 고치기에서 다시 끼울 수 있어요.`}
               {mode === 'hear' && talkModeFor(store.s.settings.talkMode, 1) === 'reply' ? ` 다시 만나면 이번엔 내가 ${partner}에게 대답해요.` : ''}
             </p>
           </div>

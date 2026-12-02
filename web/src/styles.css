@@ -40,6 +40,13 @@
   --moon: #ffe9a8;
   --night: #2f3e5c;
   --star: #fff6ea;
+  /* 브릭 작품 (concept 11-78) */
+  --art-white: #ffffff;
+  --art-navy: #3a4a66;
+  --art-wood: #9a6a4c;
+  --art-leaf: #7fc46a;
+  --art-violet: #a792e0;
+  --art-hole: #5b4636;
   --display: 'Do Hyeon', 'OracyBlock Fill', sans-serif;
   --body: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
 }
@@ -435,6 +442,10 @@ textarea.input { height: 120px; padding: 10px 12px; resize: vertical; line-heigh
 @media (prefers-reduced-motion: reduce) { .face-mouth, .tk-b.me.ask { animation: none; } }
 .tk-tools { position: absolute; left: 8px; top: 8px; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .tk-tools .pill { min-height: 34px; }
+.tk-art { position: absolute; left: 92px; right: 92px; top: 6px; bottom: 6px; display: flex; align-items: flex-end; justify-content: center; }
+/* 높은 무대: 느리게 · 힌트는 위에 한 줄로, 작품은 그 아래 넓게 */
+.stage.tk-tall .tk-tools { flex-direction: row; }
+.stage.tk-tall .tk-art { left: 10px; right: 10px; top: 50px; bottom: 8px; }
 
 /* 소개 첫 화면 오른쪽: 안내 6장 슬라이드 */
 .lp-show { flex: 1 1 320px; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; padding: 18px 16px 12px; border-radius: 28px; border: 3px solid var(--navy); box-shadow: 0 8px 0 var(--navy); background: #fff; }
@@ -724,3 +735,30 @@ textarea.input { height: 120px; padding: 10px 12px; resize: vertical; line-heigh
 .adm-temp-pw { font-family: ui-monospace, Menlo, monospace; font-size: 15px; letter-spacing: 0.04em; user-select: all; }
 .sheet:focus { outline: none; }
 .guide:focus { outline: none; }
+
+/* 브릭 작품 (concept 11-78) */
+.art-pic { display: block; overflow: visible; }
+.art-p .art-body, .art-p .art-stud { stroke: var(--navy); stroke-width: 1.6; }
+.art-p .art-band { fill: var(--navy); opacity: 0.18; }
+.art-p .art-shine { fill: #fff; opacity: 0.3; }
+.art-p .art-hole { fill: var(--art-hole); stroke: var(--navy); stroke-width: 1.6; }
+.art-empty .art-body, .art-empty .art-stud, .art-todo .art-body, .art-todo .art-stud, .art-next .art-body, .art-next .art-stud { fill: none; stroke-dasharray: 3 2.4; stroke-width: 1.3; }
+.art-todo .art-body { stroke: var(--stone); }
+.art-todo .art-stud { display: none; }
+.art-empty .art-body, .art-empty .art-stud { stroke: var(--coral-ink); }
+.art-next .art-body, .art-next .art-stud { stroke: var(--coral); stroke-width: 1.8; animation: artBlink 1.1s infinite; }
+.art-auto { opacity: 0.42; }
+.art-p { transform-box: fill-box; transform-origin: center; }
+.art-tilt { transform: rotate(-8deg) translateY(-2px); }
+.art-drop { animation: artDrop 0.5s both cubic-bezier(0.32, 0.02, 0.42, 1); }
+.art-tiltin { animation: artTilt 0.6s both cubic-bezier(0.32, 0.02, 0.42, 1); }
+.art-stand { animation: artStand 0.6s both; }
+.art-pop { animation: artPop 0.4s both; }
+.art-bounce { animation: artBounce 0.5s both; }
+@keyframes artBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes artDrop { 0% { transform: translateY(-60px); opacity: 0; } 20% { opacity: 1; } 70% { transform: translateY(0); } 85% { transform: translateY(-3px); } 100% { transform: none; } }
+@keyframes artTilt { 0% { transform: translateY(-60px); opacity: 0; } 20% { opacity: 1; } 70% { transform: translateY(0); } 100% { transform: rotate(-8deg) translateY(-2px); } }
+@keyframes artStand { from { transform: rotate(-8deg) translateY(-2px); } to { transform: none; } }
+@keyframes artPop { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: none; } }
+@keyframes artBounce { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 50% { transform: translateX(3px); } 75% { transform: translateX(-2px); } }
+@media (prefers-reduced-motion: reduce) { .art-drop, .art-tiltin, .art-stand, .art-pop, .art-bounce, .art-next .art-body, .art-next .art-stud { animation-duration: 1ms !important; animation-iteration-count: 1 !important; } }
