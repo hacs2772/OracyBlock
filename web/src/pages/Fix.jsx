@@ -1,15 +1,15 @@
 // 고치기 (홈의 한 줄·학습의 장소 칸에서 들어와요): 구멍 난 돌기·비뚤어진 브릭·빠진 대답이 있는 대화를 다시 만들기
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { talkById } from '../content/build.js';
 import { api, quiet } from '../lib/api.js';
 import { parseBricks, freshFixes } from '../lib/progress.js';
 import { speak, unlock, sfx, stopListening, stopSpeaking } from '../lib/speech.js';
-import { Stack, Play, Back, Ja, toast } from '../components/ui.jsx';
+import { Play, Back, Ja, toast } from '../components/ui.jsx';
+import ArtPic, { artFor } from '../components/Art.jsx';
+import { artCells } from '../content/art.js';
 import { BigWord } from './Talk.jsx';
 
-const MINI = { studs: 4, pitch: 9, h: 11, depth: 6, studH: 3 };
-const BIG = { studs: 4, pitch: 14, h: 16, depth: 8, studH: 4 };
 
 export default function Fix() {
   const [groups, setGroups] = useState(null);
@@ -47,10 +47,10 @@ export default function Fix() {
         const skipThem = g.items.filter((x) => x.kind === 'skip' && t.steps[x.turnIdx]?.type === 'them').length;
         const skips = g.items.filter((x) => x.kind === 'skip').length - skipThem;
         const tilts = g.items.length - holes - skips - skipThem;
-        const bricks = parseBricks(g.bricks).slice(-9);
+        const bricks = parseBricks(g.bricks);
         return (
           <div className="card fix-card" key={g.playId}>
-            <Stack bricks={bricks} size={MINI} x0={14} baseY={110} height={116} width={74} plate={6} />
+            <div className="fx-thumb"><ArtPic art={artFor(t)} cells={artCells(t, bricks).cells} width="100%" height="100%" label={`${t.place} 작품`} /></div>
             <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 5 }}>
               <span style={{ fontFamily: 'var(--display)', fontSize: 19, lineHeight: 1.15 }}>{t.place}</span>
               <span className="small muted">{new Date(g.finishedAt).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })} · Lv{g.level}</span>
@@ -71,6 +71,7 @@ export default function Fix() {
 
 function Remake({ group, onExit }) {
   const talk = talkById(group.talkId);
+  const art = useMemo(() => artFor(talk), [talk]);
   const [bricks, setBricks] = useState(() => parseBricks(group.bricks));
   const [items] = useState(group.items);
   const [k, setK] = useState(0);
@@ -166,14 +167,9 @@ function Remake({ group, onExit }) {
   // 대화 화면과 같은 보기 (맞는 대답은 모두 들어 있어요)
   const options = asMean ? step.meanings : step.choose;
   const optWords = asMean ? step.keys : step.options[0].words;
-  // 브릭이 많으면 무대(높이 200)에 다 들어가게 얇게
-  const vis = bricks.filter((b) => !b.gone).length;
-  const h = Math.max(9, Math.min(BIG.h, Math.floor((stageH - 32) / Math.max(1, vis))));
-  const SZ = h === BIG.h ? BIG : { studs: 4, pitch: Math.round(h * 0.9), h, depth: Math.round(h * 0.5), studH: Math.max(3, Math.round(h * 0.25)) };
-  const markLeft = 'calc(50% + ' + (SZ.pitch * 2 + 20) + 'px)';
-  const baseY = stageH - 20;
-  const below = bricks.slice(0, item.turnIdx).filter((b) => !b.gone).length; // 빠진 자리는 안 그려서 그 아래 브릭 수로
-  const ptrTop = baseY - below * SZ.h - SZ.h / 2 - 22;
+  // 작품에서 고칠 칸이 깜박여요 (concept 11-78)
+  const ac = artCells(talk, bricks);
+  const focusCell = ac.src.indexOf(item.turnIdx);
 
   return (
     <div className="page" style={{ gap: 10 }}>
@@ -183,11 +179,10 @@ function Remake({ group, onExit }) {
         <span style={{ width: 44, textAlign: 'center', fontSize: 13, fontWeight: 700 }}>{k + 1}/{items.length}</span>
       </div>
       <div className="stage plate fx-stage" style={{ boxShadow: 'none', padding: 0, height: stageH }}>
-        <div style={{ position: 'absolute', left: '50%', top: 0, marginLeft: -(SZ.pitch * 2 + 14) }}>
-          <Stack bricks={bricks} size={SZ} x0={20} baseY={baseY} height={stageH} width={120} plate={6} />
+        <div className="fx-art">
+          <ArtPic art={art} cells={ac.cells} focus={ph.solved ? -1 : focusCell} anims={ac.src.map((i) => bricks[i]?.cls)} height="100%" width="100%" label={`${talk.place} 작품`} />
         </div>
-        <div className="ptr" style={{ left: markLeft, top: Math.max(4, ptrTop), color: ph.solved ? '#1B776C' : '#E0533F' }}>
-          <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M21 7H3M8 2L3 7l5 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <div className={'fx-mark' + (ph.solved ? ' ok' : '')}>
           <span>{ph.solved ? { hole: '채워졌어요', tilt: '바로 섰어요', skip: '끼워졌어요' }[item.kind] : (asMean && item.kind === 'skip' ? '빠진 뜻' : { hole: '놓친 단어', tilt: '어긋난 대답', skip: '빠진 대답' }[item.kind])}</span>
         </div>
       </div>

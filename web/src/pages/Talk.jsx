@@ -631,7 +631,7 @@ export default function Talk() {
             <h1 style={{ fontSize: 30 }}>대화 하나 완성!</h1>
             <p className="muted" style={{ fontSize: 14, marginTop: 4 }}>
               {partner}{josa(partner, '과', '와')} {(stats.current.path || []).filter((i) => steps[i]?.type === 'me').length}번 주고받았어요.{' '}
-              {correctNow ? `${art.name}${josa(art.name, '이', '가')} 빈 칸 없이 완성됐어요.` : `${art.name}에 ${[artTally.empty && `빈 칸 ${artTally.empty}개`, (artTally.tilt + artTally.miss) > 0 && `비뚤어진 칸 ${artTally.tilt + artTally.miss}개`].filter(Boolean).join(', ')}. 고치기에서 다시 끼울 수 있어요.`}
+              {artTally.empty + artTally.tilt + artTally.miss === 0 ? `${art.name}${josa(art.name, '이', '가')} 빈 칸 없이 완성됐어요.` : `${art.name}에 ${[artTally.empty > 0 && `빈 칸 ${artTally.empty}개`, artTally.tilt > 0 && `비뚤어진 칸 ${artTally.tilt}개`, artTally.miss > 0 && `구멍 난 돌기 ${artTally.miss}개`].filter(Boolean).join(', ')}. 고치기에서 다시 끼울 수 있어요.`}
               {mode === 'hear' && talkModeFor(store.s.settings.talkMode, 1) === 'reply' ? ` 다시 만나면 이번엔 내가 ${partner}에게 대답해요.` : ''}
             </p>
           </div>

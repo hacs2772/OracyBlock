@@ -19,6 +19,7 @@ import { Guide } from '../components/Guides.jsx';
 import { TOWER_SLIDES } from '../components/LandingSlides.jsx';
 import ShareSheet from '../components/ShareCard.jsx';
 import { nameFont } from '../lib/font.js';
+import ArtShelf from '../components/ArtShelf.jsx';
 
 function Pyramid({ stack, cracks, looks = [] }) {
   let y = 0;
@@ -120,6 +121,8 @@ export default function TowerPage() {
           </span>
         ))}
       </div>
+
+      {prog && <ArtShelf plays={prog.plays} />}
 
       <h2 style={{ fontSize: 21, marginTop: 8 }}>순위</h2>
       <p className="small muted">얼마나 꾸준히 했는지로 매겨요. 대화나 복습을 하나라도 한 날이 1일이에요.</p>

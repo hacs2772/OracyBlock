@@ -1,0 +1,85 @@
+// 작품 모음 (concept 11-78 C): 끝낸 대화마다 가장 최근 작품. 하나씩 보기 · 판으로 보기
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { talkById, GAME_TALKS } from '../content/build.js';
+import { latestByTalk, parseBricks } from '../lib/progress.js';
+import { artCells, artCount } from '../content/art.js';
+import ArtPic, { artFor } from './Art.jsx';
+
+const FIRST = 9; // 하나씩 보기에서 처음 보여 줄 수
+
+/** plays(최근 것부터) → 대화마다 가장 최근 작품 */
+export function artWorks(plays) {
+  const out = [];
+  for (const p of latestByTalk(plays).values()) {
+    const talk = talkById(p.talkId);
+    if (!talk) continue;
+    const bricks = parseBricks(p.bricks);
+    if (bricks.length !== talk.steps.length + 1) continue; // 대사가 바뀌기 전 기록은 칸이 안 맞아요
+    const { cells } = artCells(talk, bricks);
+    const c = artCount(cells);
+    out.push({ talk, art: artFor(talk), cells, gaps: c.empty, bent: c.tilt, holes: c.miss, whole: c.empty + c.tilt + c.miss === 0 });
+  }
+  return out;
+}
+
+export default function ArtShelf({ plays }) {
+  const works = useMemo(() => artWorks(plays), [plays]);
+  const [view, setView] = useState('one');
+  const [all, setAll] = useState(false);
+  const whole = works.filter((w) => w.whole).length;
+  const list = all ? works : works.slice(0, FIRST);
+  return (
+    <section className="ash" aria-labelledby="ash-h">
+      <div className="title-row">
+        <h2 id="ash-h" style={{ fontSize: 21 }}>작품 모음</h2>
+        <span className="small muted">{works.length}/{GAME_TALKS.length}곳</span>
+      </div>
+      {works.length === 0 ? (
+        <p className="card small">대화를 하나 끝내면 그 장소의 그림이 여기 모여요.</p>
+      ) : (
+        <>
+          <div className="segs" role="group" aria-label="작품 보는 방법">
+            <button className={'seg' + (view === 'one' ? ' on' : '')} aria-pressed={view === 'one'} onClick={() => setView('one')}>하나씩</button>
+            <button className={'seg' + (view === 'board' ? ' on' : '')} aria-pressed={view === 'board'} onClick={() => setView('board')}>판으로 보기</button>
+          </div>
+          {view === 'one' ? (
+            <>
+              <div className="ash-grid">
+                {list.map((w) => {
+                  const body = (
+                    <>
+                      <ArtPic art={w.art} cells={w.cells} height={58} width="100%" label={`${w.talk.place} ${w.art.name}`} />
+                      <span className="ash-name">{w.talk.place}</span>
+                      <span className={'ash-st' + (w.whole ? '' : ' fix')}>{w.whole ? '완성' : w.gaps ? `빈 칸 ${w.gaps}` : w.bent ? `비뚤 ${w.bent}` : `구멍 ${w.holes}`}</span>
+                    </>
+                  );
+                  return w.whole ? (
+                    <div key={w.talk.id} className="ash-cell">{body}</div>
+                  ) : (
+                    <Link key={w.talk.id} className="ash-cell" to={`/fix?talk=${w.talk.id}`} aria-label={`${w.talk.place} 고치러 가기`}>{body}</Link>
+                  );
+                })}
+              </div>
+              {works.length > FIRST && (
+                <button className="link-btn" onClick={() => setAll(!all)}>{all ? '접기' : `${works.length - FIRST}개 더 보기`}</button>
+              )}
+              <p className="small muted">빈 칸 · 비뚤어진 칸 · 구멍 난 돌기(놓친 단어)가 있는 작품은 눌러서 고칠 수 있어요.</p>
+            </>
+          ) : (
+            <>
+              <div className="plate ash-board" role="list" aria-label={`나의 여행 판, 작품 ${works.length}개`}>
+                {works.map((w) => (
+                  <div key={w.talk.id} role="listitem" className="ash-piece">
+                    <ArtPic art={w.art} cells={w.cells} height={46} label={`${w.talk.place} ${w.art.name}`} />
+                  </div>
+                ))}
+              </div>
+              <p className="small muted">완성한 작품 {whole}개 · 고칠 작품 {works.length - whole}개</p>
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
