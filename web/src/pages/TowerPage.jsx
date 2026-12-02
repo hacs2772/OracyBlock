@@ -159,7 +159,7 @@ export default function TowerPage() {
           stack={t.stack}
           looks={tower?.looks || []}
           days={days}
-          talks={(prog?.plays || []).length}
+          talks={prog?.finishedTotal ?? (prog?.plays || []).length}
           works={artWorks(prog?.plays)}
           third={rank?.mine || rank?.rows?.find((r) => r.me) ? `${scope === 'week' ? '이번 주' : '전체'} ${(rank.rows.find((r) => r.me) || rank.mine).rank}등` : `Lv${st.level}`}
         />

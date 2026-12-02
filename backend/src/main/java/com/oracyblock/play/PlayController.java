@@ -113,6 +113,7 @@ public class PlayController {
         m.put("finishedToday", plays.finishedOn(owner, today));
         m.put("answersToday", plays.answersOn(owner, today));
         m.put("plays", plays.finished(owner));
+        m.put("finishedTotal", plays.finishedTotal(owner));
         m.put("fixesOpen", plays.openFixes(owner));
         m.put("wordsDue", counts.get("due"));
         m.put("wordsTotal", counts.get("total"));

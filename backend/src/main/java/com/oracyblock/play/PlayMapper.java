@@ -33,6 +33,10 @@ public interface PlayMapper {
     @Select("SELECT COUNT(*) FROM word_answer WHERE owner = #{owner} AND day = #{today}")
     int answersOn(@Param("owner") String owner, @Param("today") LocalDate today);
 
+    /** 끝낸 대화 수 전체 (받는 기록은 300판까지라 따로 세요) */
+    @Select("SELECT COUNT(*) FROM play WHERE owner = #{owner} AND finished_at IS NOT NULL")
+    int finishedTotal(@Param("owner") String owner);
+
     @Insert("INSERT INTO turn_stat (play_id, talk_id, turn_idx, wrong, skipped, hint, near) VALUES (#{playId}, #{talkId}, #{turnIdx}, #{wrong}, #{skipped}, #{hint}, #{near})")
     void insertTurn(@Param("playId") long playId, @Param("talkId") String talkId, @Param("turnIdx") int turnIdx,
                     @Param("wrong") int wrong, @Param("skipped") boolean skipped, @Param("hint") boolean hint, @Param("near") boolean near);
