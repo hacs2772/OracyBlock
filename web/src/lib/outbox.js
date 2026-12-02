@@ -31,6 +31,7 @@ async function send(item) {
     const r = await api('/plays', { method: 'POST', body: { talkId: item.talkId, level: item.level, mode: item.mode } });
     id = r?.id;
     if (!id) throw new ApiError(0, '');
+    item.playId = id; // 끝내기만 못 보냈으면 다음엔 같은 판으로 (빈 판이 하나 더 생기지 않게)
   }
   await api(`/plays/${id}/finish`, { method: 'POST', body: item.body });
   return id;
