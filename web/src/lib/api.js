@@ -23,6 +23,11 @@ export async function api(path, { method = 'GET', body } = {}) {
   if (res.status === 401 && store.s.token) {
     // 로그인이 끝났어요 (토큰 만료) → 둘러보기 상태로
     store.set({ token: '', user: null });
+    try {
+      window.dispatchEvent(new Event('oracy:expired'));
+    } catch {
+      /* 알림만 못 해요 */
+    }
   }
   const text = await res.text();
   let data = null;

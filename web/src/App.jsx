@@ -26,6 +26,7 @@ import { sendSource } from './lib/source.js';
 import { unlock } from './lib/speech.js';
 
 const BASE_TITLE = 'OracyBlock · 일본 여행 스몰토크, 듣고 말하며 브릭 쌓기';
+let tokenFresh = false;
 const TITLES = [['/learn', '학습'], ['/review', '복습'], ['/phrases', '바로 쓰기'], ['/tower', '내 탑'], ['/shop', '상점·미션'], ['/me', '내 정보'], ['/fix', '고치기'], ['/login', '로그인'], ['/terms', '이용약관'], ['/privacy', '개인정보 처리방침'], ['/admin', '관리자']];
 
 export default function App() {
@@ -41,7 +42,18 @@ export default function App() {
   useEffect(() => {
     quiet('/visit', { method: 'POST', body: {} }).then(sendSource);
     if (st.token) quiet('/me').then((u) => u && store.set({ user: u, level: u.level || st.level }));
+    // 로그인 늘리기: 열 때 한 번 새 열쇠(30일)로 바꿔요. 매일 쓰는 사람은 풀리지 않아요 (새 열쇠로 이 효과가 다시 돌아도 한 번만)
+    if (st.token && !tokenFresh) {
+      tokenFresh = true;
+      quiet('/me/token', { method: 'POST' }).then((r) => r?.token && store.s.token && store.set({ token: r.token }));
+    }
   }, [st.token]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 로그인이 끝났으면(오래돼서) 말없이 풀지 않고 알려 줘요 (lib/api.js)
+  useEffect(() => {
+    const f = () => toast('로그인이 끝났어요. 내 정보에서 다시 로그인하면 기록이 이어져요.');
+    window.addEventListener('oracy:expired', f);
+    return () => window.removeEventListener('oracy:expired', f);
+  }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);

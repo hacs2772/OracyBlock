@@ -16,11 +16,20 @@ public class MeController {
     private final UserMapper users;
     private final UserService service;
     private final PasswordEncoder encoder;
+    private final com.oracyblock.security.JwtTokenProvider jwt;
 
-    public MeController(UserMapper users, UserService service, PasswordEncoder encoder) {
+    public MeController(UserMapper users, UserService service, PasswordEncoder encoder, com.oracyblock.security.JwtTokenProvider jwt) {
         this.users = users;
         this.service = service;
         this.encoder = encoder;
+        this.jwt = jwt;
+    }
+
+    /** 로그인 늘리기: 앱을 열 때마다 새 열쇠(30일)를 줘요. 매일 쓰는 사람이 가입 30일 뒤에 말없이 풀리지 않게 */
+    @PostMapping("/token")
+    public Map<String, Object> token(@AuthenticationPrincipal Long userId) {
+        Map<String, Object> u = service.get(userId);
+        return Map.of("token", jwt.create(userId, (String) u.get("role")));
     }
 
     public record PasswordRequest(String current, String next) {
