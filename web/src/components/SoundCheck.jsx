@@ -1,16 +1,14 @@
 // 첫 대화 전 소리 확인: "소리 안 나요"로 막히지 않게 한 번 확인해요 (말하기는 뺐어서 마이크 확인은 없어요)
 // 내 정보 "소리 다시 확인"에서도 열 수 있어요
 import { useState } from 'react';
-import { speak, canSpeak, hasJaVoice, listen, canListen, stopListening, MIC_ERRORS, unlock } from '../lib/speech.js';
+import { speak, canSpeak, hasJaVoice, unlock } from '../lib/speech.js';
 import { store } from '../lib/store.js';
-import { Sheet, Mic, Play } from './ui.jsx';
+import { Sheet, Play } from './ui.jsx';
 
 const isIOS = typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
 export default function SoundCheck({ onDone, onClose }) {
-  const [step, setStep] = useState('sound'); // sound → mic
   const [heard, setHeard] = useState(null); // null | 'yes' | 'no'
-  const [mic, setMic] = useState({ state: 'idle', text: '' });
   const finish = () => {
     store.set({ seenCheck: true });
     onDone?.();
@@ -19,26 +17,9 @@ export default function SoundCheck({ onDone, onClose }) {
     unlock();
     speak('こんにちは。よろしくね。', 0.9);
   };
-  const tryMic = async () => {
-    unlock();
-    if (mic.state === 'listen') return stopListening();
-    setMic({ state: 'listen', text: '' });
-    try {
-      const alts = await listen({ maxMs: 6000 });
-      setMic({ state: 'ok', text: alts[0] });
-    } catch (e) {
-      setMic({ state: 'error', text: MIC_ERRORS[e?.code] || '마이크를 쓸 수 없어요.' });
-    }
-  };
-  const noMic = () => {
-    store.setSettings({ quiet: true });
-    finish();
-  };
-
   return (
     <Sheet title="소리가 들리나요?" onClose={onClose || finish} labelId="check-title">
-      {step === 'sound' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 6 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 6 }}>
           <p className="small muted">대화는 일본어 소리를 듣고 시작해요. 무음 모드를 끄고 눌러 보세요.</p>
           {!canSpeak ? (
             <p className="note warn">이 브라우저는 소리를 낼 수 없어요. 크롬이나 사파리로 열어 주세요. 소리 없이도 한글 발음을 보며 할 수 있어요.</p>
@@ -72,8 +53,7 @@ export default function SoundCheck({ onDone, onClose }) {
               </div>
             </>
           )}
-        </div>
-      )}
+      </div>
     </Sheet>
   );
 }

@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
-import { listen, canListen, MIC_ERRORS, speak, unlock, canSpeak, hasJaVoice } from '../lib/speech.js';
+import { speak, unlock, canSpeak, hasJaVoice } from '../lib/speech.js';
 import Brick from '../components/Brick.jsx';
-import { TopBar, Chevron, Mic, Sheet, toast, Tabs } from '../components/ui.jsx';
+import { TopBar, Chevron, Sheet, toast, Tabs } from '../components/ui.jsx';
 import { SPEEDS, SPEED_KEYS, speedOf, crackRule } from '../lib/speed.js';
 import { Guide, INTRO, GAME } from '../components/Guides.jsx';
 import { openContact } from '../components/Contact.jsx';
@@ -37,7 +37,6 @@ export default function Me() {
   const s = st.settings;
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
-  const [mic, setMic] = useState({ state: 'idle', text: '' });
   const [guide, setGuide] = useState(null);
   const [leave, setLeave] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
@@ -81,16 +80,6 @@ export default function Me() {
       setEditing(false);
     } catch (e) {
       toast(e.message);
-    }
-  };
-  const micTest = async () => {
-    unlock();
-    setMic({ state: 'listen', text: '' });
-    try {
-      const heard = await listen();
-      setMic({ state: 'done', text: heard[0] });
-    } catch (e) {
-      setMic({ state: 'error', text: MIC_ERRORS[e?.code] || '마이크를 쓸 수 없어요.' });
     }
   };
   const logout = () => {

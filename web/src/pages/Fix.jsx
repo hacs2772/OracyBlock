@@ -1,11 +1,11 @@
 // 고치기 (홈의 한 줄·학습의 장소 칸에서 들어와요): 구멍 난 돌기·비뚤어진 브릭·빠진 대답이 있는 대화를 다시 만들기
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { talkById, judge } from '../content/build.js';
+import { talkById } from '../content/build.js';
 import { api, quiet } from '../lib/api.js';
 import { parseBricks, freshFixes } from '../lib/progress.js';
-import { speak, unlock, sfx, listen, canListen, stopListening, stopSpeaking } from '../lib/speech.js';
-import { Stack, Play, Back, Mic, Ja, toast } from '../components/ui.jsx';
+import { speak, unlock, sfx, stopListening, stopSpeaking } from '../lib/speech.js';
+import { Stack, Play, Back, Ja, toast } from '../components/ui.jsx';
 import { BigWord } from './Talk.jsx';
 
 const MINI = { studs: 4, pitch: 9, h: 11, depth: 6, studH: 3 };
@@ -72,10 +72,12 @@ export default function Fix() {
 function Remake({ group, onExit }) {
   const talk = talkById(group.talkId);
   const [bricks, setBricks] = useState(() => parseBricks(group.bricks));
-  const [items, setItems] = useState(group.items);
+  const [items] = useState(group.items);
   const [k, setK] = useState(0);
-  const [ph, setPh] = useState({ fb: '', n: 0, shake: -1, solved: null, listening: false });
+  const [ph, setPh] = useState({ fb: '', n: 0, shake: -1, solved: null });
   const solvedK = useRef(-1); // 빠르게 두 번 눌러도 한 번만 고쳐요 (서버에 두 번 보내지 않게)
+  const movedFrom = useRef(-1); // "다음 고칠 곳"을 두 번 눌러도 한 칸만
+  const shownAt = useRef(0); // 새 고칠 곳이 뜬 직후 0.4초는 보기를 안 받아요 (다음 버튼을 누른 손가락이 보기를 눌러 버리지 않게)
   const item = items[k];
   const step = item ? talk.steps[item.turnIdx] : null;
   // 뜻 맞히기를 두 번 튕겨 빠진 자리(them + skip)는 "무슨 뜻일까요?"로 다시 끼워요
@@ -141,7 +143,7 @@ function Remake({ group, onExit }) {
     });
     setBricks(nb);
     sfx('snap');
-    setPh({ ...ph, solved: how, fb: '', listening: false });
+    setPh({ ...ph, solved: how, fb: '' });
     try {
       await api(`/fixes/${item.id}`, { method: 'POST', body: { how, bricks: JSON.stringify(nb.map((b) => ({ t: b.tone, s: b.shine ? 1 : 0, k: b.tilt ? 1 : 0, m: b.missing || '', ...(b.gone ? { g: 1 } : {}), ...(b.path ? { p: 1 } : {}) }))) } }); // 가지에서 건너뛴 빈자리(p)도 그대로
     } catch (e) {
@@ -150,29 +152,19 @@ function Remake({ group, onExit }) {
   };
   const miss = (i, text) => {
     sfx('thud');
-    setPh({ ...ph, shake: i, n: ph.n + 1, fb: text, listening: false });
+    setPh({ ...ph, shake: i, n: ph.n + 1, fb: text });
   };
   const next = () => {
-    setItems(items);
+    if (movedFrom.current === k) return;
+    movedFrom.current = k;
+    shownAt.current = Date.now();
     setK(k + 1);
     setBricks((b) => b.map((x) => ({ ...x, cls: '' })));
-    setPh({ fb: '', n: 0, shake: -1, solved: null, listening: false });
+    setPh({ fb: '', n: 0, shake: -1, solved: null });
   };
 
   // 대화 화면과 같은 보기 (맞는 대답은 모두 들어 있어요)
   const options = asMean ? step.meanings : step.choose;
-  const mic = async () => {
-    if (ph.listening) return stopListening();
-    setPh({ ...ph, listening: true, fb: '' });
-    try {
-      const heard = await listen();
-      const r = judge(step, { heard });
-      if (r.kind === 'ok') solve('speak');
-      else miss(-1, r.kind === 'near' ? '아직 비뚤어요. 다른 단어로 말해 보세요.' : `잘 못 알아들었어요 (들린 말: ${heard[0]}). 골라서 대답해도 돼요.`);
-    } catch {
-      miss(-1, '소리가 안 들렸어요. 골라서 대답해도 돼요.');
-    }
-  };
   const optWords = asMean ? step.keys : step.options[0].words;
   // 브릭이 많으면 무대(높이 200)에 다 들어가게 얇게
   const vis = bricks.filter((b) => !b.gone).length;
@@ -223,6 +215,7 @@ function Remake({ group, onExit }) {
                   <button
                     className={'opt ' + (asMean ? 'mint' : '') + (ph.shake === i ? ' shake-' + (ph.n % 2) : '')}
                     onClick={() => {
+                      if (Date.now() - shownAt.current < 400) return;
                       if (asMean) return o === them.line.mean ? solve('hear') : miss(i, '아쉬워요. 한 번 더 들어 보고 골라 보세요.');
                       if (o.kind === 'ok') return solve('choose');
                       return miss(i, o.kind === 'near' ? '이것도 비뚤게 얹혀요. 다른 걸 골라 보세요.' : '이 대답은 튕겨 나가요. 다시 골라 보세요.');

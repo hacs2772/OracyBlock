@@ -1,12 +1,12 @@
-// 대화 화면: 상대 말 뜻 맞히기 → 내 차례(말하기 → 쓰기 → 고르기) → 대화 끝
+// 대화 화면: 상대 말 뜻 맞히기 → 내 차례(고르기) → 대화 끝
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { talkById, mixMissed, judge, talkWords, isReviewWord, isCasual, LEVEL_SCALE, LEVEL_RATE, RESCUE_LINES, ASK_AGAIN, READY_LEVELS } from '../content/build.js';
-import { speak, stopSpeaking, listen, stopListening, canListen, MIC_ERRORS, sfx, unlock } from '../lib/speech.js';
+import { talkById, mixMissed, talkWords, isReviewWord, isCasual, LEVEL_SCALE, LEVEL_RATE, RESCUE_LINES, ASK_AGAIN, READY_LEVELS } from '../content/build.js';
+import { speak, stopSpeaking, stopListening, sfx, unlock } from '../lib/speech.js';
 import { api, quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
 import Brick from '../components/Brick.jsx';
-import { Stack, Play, Close, Mic, Ja, Sheet, Question, Meets, toast } from '../components/ui.jsx';
+import { Stack, Play, Close, Ja, Sheet, Question, Meets, toast } from '../components/ui.jsx';
 import { Guide, GAME } from '../components/Guides.jsx';
 import { countCorrect, MEET_GAP, talkModeFor, MODE_NAME } from '../lib/progress.js';
 import { pushState, enablePush, shouldAskPush } from '../lib/push.js';
@@ -15,8 +15,6 @@ import { finishPlay } from '../lib/outbox.js';
 import LineReport from '../components/LineReport.jsx';
 import Face, { FACE_OF } from '../components/Face.jsx';
 import { PhraseRow, PhraseBig, usePhraseStars, pickUseful } from '../components/Phrases.jsx';
-
-const STAGE_TONE = { speak: 'coral', write: 'sky', choose: 'stone' };
 
 /** 받침에 맞게 "은/는", "이에요/예요" 고르기 */
 export function josa(w, withB, withoutB) {
