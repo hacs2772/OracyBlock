@@ -1047,10 +1047,6 @@
 - 막기: 같은 이메일 한 시간 3통 (넘으면 조용히 안 보냄), 같은 곳(IP) 한 시간 10번, 링크는 DB에 SHA-256 값만 (`pw_reset`, V16), 관리자 계정은 메일로 못 바꿔요
 - 코드 `backend/.../user/ResetController.java`, `web/src/pages/Reset.jsx`
 
-## 12. 시안
-
-- 브릭 모양·동작, 앱 화면, 웹 화면 시안: https://claude.ai/artifact/THGtU5cnuJgLRbmbrZVVNe
-
 ## 11-80. 어두운 화면 (2026-12-02, 시안 https://claude.ai/artifact/SbUdPzq4ZDG8ZDiKjHgZav, 사용자 "b가 좋을거같은데")
 - B 따뜻한 먹색. 휴대폰이 어두운 화면이면 같이 어두워지고, 내 정보 > 화면 > 화면 밝기에서 휴대폰 따라 · 밝게 · 어둡게
 - 색 이름: `--navy`는 선·테두리·그림자(어두운 화면에서는 거의 검정), 글자는 `--text`, 흰 바탕은 `--surface`. 산호·노랑·민트처럼 밝은 바탕 위 글자는 `--on-bright`(늘 진한 남색)
@@ -1059,3 +1055,7 @@
 
 ## 11-81. 내 탑 다시 그리기 (2026-12-02, 사용자 "탑의 퀄리티가 더 좋았으면 좋겠어 뭔가 멋지게")
 - 시안 https://claude.ai/artifact/DVc4afLJ4gfUaLVzydy6CP : A 엇갈려 쌓은 탑 · B 일본 오층탑처럼(추천, 5개마다 지붕) · C 높이가 보이는 풍경. 고르면 만들어요
+
+## 12. 시안
+
+- 브릭 모양·동작, 앱 화면, 웹 화면 시안: https://claude.ai/artifact/THGtU5cnuJgLRbmbrZVVNe
