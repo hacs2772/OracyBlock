@@ -182,8 +182,9 @@ public class ShopService {
         LocalDate today = Who.today();
         if (day == null || day.isBefore(today) || day.isAfter(today.plusDays(14))) throw new ApiException(HttpStatus.BAD_REQUEST, "오늘부터 14일 안에서 골라 주세요.");
         if (shop.guardDays(owner).stream().anyMatch(g -> day.toString().equals(g.get("day")))) throw new ApiException(HttpStatus.CONFLICT, "그날은 이미 쉬어가는 날이에요.");
+        // 날짜를 먼저 잡아요: 같은 날을 동시에 두 번 보내도 쉬어가기권은 한 장만 (못 쓰면 되돌려요)
+        if (shop.guard(owner, day, "rest") == 0) throw new ApiException(HttpStatus.CONFLICT, "그날은 이미 쉬어가는 날이에요.");
         if (shop.useOne(owner, "rest") == 0) throw new ApiException(HttpStatus.BAD_REQUEST, "쉬어가기권이 없어요.");
-        shop.guard(owner, day, "rest");
         return state(owner);
     }
 
