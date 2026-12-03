@@ -15,7 +15,7 @@ import java.util.*;
 
 /**
  * 상점·미션 (concept 11-21). 재화 = 브릭.
- * 미션: 날마다 3개(대화 1개는 늘 + 나머지 4개 중 2개가 날짜마다 돌아가며) + 이번 주 미션 1개. 다 하면 [받기]
+ * 미션: 날마다 4개(대화 1개는 늘 + 8개 중 3개가 날짜마다 돌아가며) + 이번 주 2개 + 도전(한 번씩, 단계가 올라가요). 다 하면 [받기]
  * 상점: 방어권(쉰 날 금 가기 직전에 저절로) · 쉬어가기권(미리 고른 날) · 꾸미기(깃발 · 초롱 · 금빛 받침판)
  */
 @Service
@@ -32,15 +32,41 @@ public class ShopService {
     }
 
     static final Mission TALK = new Mission("talk", "대화 1개 끝내기", 1, 10);
+    /** 날마다 대화 1개 + 아래에서 3개가 돌아가며 (concept 11-84). 단어 5개 · 10개는 같은 날 안 나와요 (0번과 7번) */
     static final List<Mission> ROTATE = List.of(
             new Mission("review", "단어 5개 복습하기", 5, 10),
             new Mission("straight", "비뚤어진 브릭 없이 탑 쌓기", 1, 15),
             new Mission("newplace", "처음 가 보는 장소에서 대화하기", 1, 15),
             new Mission("fix", "고칠 곳 1곳 고치기", 1, 10),
-            new Mission("meet", "다시 만날 사람 1명 만나기", 1, 15));
-    static final Mission WEEK = new Mission("week5", "이번 주 공부한 날 5일 채우기", 5, 50);
-    /** 모든 미션 (관리자 통계용) */
-    public static final List<Mission> ALL_MISSIONS = java.util.stream.Stream.concat(java.util.stream.Stream.concat(java.util.stream.Stream.of(TALK), ROTATE.stream()), java.util.stream.Stream.of(WEEK)).toList();
+            new Mission("meet", "다시 만날 사람 1명 만나기", 1, 15),
+            new Mission("reply", "대답하기로 대화 1개 끝내기", 1, 15),
+            new Mission("hear", "알아듣기로 대화 1개 끝내기", 1, 10),
+            new Mission("review10", "단어 10개 복습하기", 10, 15));
+    static final Mission WEEK = new Mission("week5", "공부한 날 5일 채우기", 5, 50);
+    /** 이번 주 미션 두 번째: 주마다 번갈아 */
+    static final List<Mission> WEEK_ROTATE = List.of(
+            new Mission("weektalk", "대화 7개 끝내기", 7, 40),
+            new Mission("weekplace", "새 장소 3곳 가 보기", 3, 40));
+
+    /** 도전: 한 번씩. 다 하면 다음 단계 (concept 11-84) */
+    public record Challenge(String id, String unit, String title, int[] targets, int[] rewards) {
+        String titleAt(int t) {
+            return title.replace("{n}", String.valueOf(targets[t]));
+        }
+    }
+
+    static final List<Challenge> CHALLENGES = List.of(
+            new Challenge("c-talk", "개", "대화 {n}개 끝내기", new int[]{10, 30, 100, 300}, new int[]{30, 50, 100, 200}),
+            new Challenge("c-place", "곳", "장소 {n}곳 가 보기", new int[]{10, 30, 60}, new int[]{30, 60, 120}),
+            new Challenge("c-day", "일", "공부한 날 {n}일 채우기", new int[]{7, 30, 100}, new int[]{30, 60, 150}),
+            new Challenge("c-meet", "명", "다시 만난 사람 {n}명", new int[]{5, 20, 50}, new int[]{30, 60, 120}),
+            new Challenge("c-fix", "곳", "고칠 곳 {n}곳 고치기", new int[]{5, 20, 50}, new int[]{30, 50, 100}),
+            new Challenge("c-word", "번", "단어 {n}번 복습하기", new int[]{50, 200, 1000}, new int[]{30, 60, 150}));
+
+    /** 모든 미션 (관리자 통계용). 도전은 첫 단계 이름으로 */
+    public static final List<Mission> ALL_MISSIONS = java.util.stream.Stream.of(
+            java.util.stream.Stream.of(TALK), ROTATE.stream(), java.util.stream.Stream.of(WEEK), WEEK_ROTATE.stream(),
+            CHALLENGES.stream().map(c -> new Mission(c.id(), c.titleAt(0), c.targets()[0], c.rewards()[0]))).flatMap(x -> x).toList();
 
     public static final List<Item> ITEMS = List.of(
             new Item("shield", "브릭 방어권", "쉬다가 탑에 금이 가려는 날, 저절로 1번 막아 줘요", 30, null),
@@ -72,10 +98,18 @@ public class ShopService {
     }
 
     static List<Mission> today(LocalDate day) {
-        long d = day.toEpochDay();
-        Mission a = ROTATE.get((int) (d % ROTATE.size()));
-        Mission b = ROTATE.get((int) ((d + 2) % ROTATE.size()));
-        return List.of(TALK, a, b);
+        int d = (int) Math.floorMod(day.toEpochDay(), (long) ROTATE.size());
+        int n = ROTATE.size();
+        return List.of(TALK, ROTATE.get(d), ROTATE.get((d + 3) % n), ROTATE.get((d + 6) % n));
+    }
+
+    static List<Mission> week(LocalDate day) {
+        long w = Math.floorDiv(monday(day).toEpochDay(), 7L);
+        return List.of(WEEK, WEEK_ROTATE.get((int) Math.floorMod(w, (long) WEEK_ROTATE.size())));
+    }
+
+    static boolean weekly(Mission m) {
+        return m == WEEK || WEEK_ROTATE.contains(m);
     }
 
     static LocalDate monday(LocalDate day) {
@@ -90,13 +124,54 @@ public class ShopService {
             case "newplace" -> shop.newPlaces(owner, day);
             case "fix" -> shop.fixedOn(owner, day);
             case "meet" -> shop.metAgain(owner, day);
+            case "reply" -> shop.finishedMode(owner, day, "reply");
+            case "hear" -> shop.finishedMode(owner, day, "hear");
+            case "review10" -> shop.answered(owner, day);
             case "week5" -> shop.daysSince(owner, monday(day));
+            case "weektalk" -> shop.finishedSince(owner, monday(day));
+            case "weekplace" -> shop.newPlacesSince(owner, monday(day));
             default -> 0;
         };
     }
 
+    private int total(String owner, String id) {
+        return switch (id) {
+            case "c-talk" -> shop.totalFinished(owner);
+            case "c-place" -> shop.totalPlaces(owner);
+            case "c-day" -> shop.daysSince(owner, LocalDate.of(2000, 1, 1));
+            case "c-meet" -> shop.totalMet(owner);
+            case "c-fix" -> shop.totalFixed(owner);
+            case "c-word" -> shop.totalAnswered(owner);
+            default -> 0;
+        };
+    }
+
+    private static String reason(Challenge c, int t) {
+        return "m:" + c.id() + ":" + c.targets()[t];
+    }
+
+    /** 아직 받지 않은 첫 단계 (다 받았으면 마지막 단계 + done) */
+    private Map<String, Object> challengeRow(String owner, Challenge c, Set<String> claimed) {
+        int t = 0;
+        while (t < c.targets().length && claimed.contains(reason(c, t))) t++;
+        boolean all = t >= c.targets().length;
+        int at = all ? c.targets().length - 1 : t;
+        Map<String, Object> r = new LinkedHashMap<>();
+        r.put("id", c.id());
+        r.put("title", c.titleAt(at));
+        r.put("target", c.targets()[at]);
+        r.put("reward", c.rewards()[at]);
+        r.put("kind", "challenge");
+        r.put("unit", c.unit());
+        r.put("step", at + 1);
+        r.put("steps", c.targets().length);
+        r.put("n", Math.min(c.targets()[at], total(owner, c.id())));
+        r.put("claimed", all);
+        return r;
+    }
+
     private static String reason(Mission m, LocalDate day) {
-        return "m:" + m.id() + ":" + (m == WEEK ? monday(day) : day);
+        return "m:" + m.id() + ":" + (weekly(m) ? monday(day) : day);
     }
 
     /** 상점·미션 화면 한 번에 */
@@ -105,7 +180,9 @@ public class ShopService {
         Set<String> claimed = new HashSet<>(shop.recentClaims(owner));
         List<Map<String, Object>> missions = new ArrayList<>();
         for (Mission m : today(day)) missions.add(row(owner, m, day, claimed, "day"));
-        missions.add(row(owner, WEEK, day, claimed, "week"));
+        for (Mission m : week(day)) missions.add(row(owner, m, day, claimed, "week"));
+        Set<String> done = new HashSet<>(shop.challengeClaims(owner));
+        for (Challenge c : CHALLENGES) missions.add(challengeRow(owner, c, done));
         Map<String, Map<String, Object>> inv = new HashMap<>();
         for (Map<String, Object> r : shop.inventory(owner)) inv.put(String.valueOf(r.get("item")), r);
         List<Map<String, Object>> items = new ArrayList<>();
@@ -146,7 +223,18 @@ public class ShopService {
     @Transactional
     public Map<String, Object> claim(String owner, String id) {
         LocalDate day = Who.today();
-        Mission m = WEEK.id().equals(id) ? WEEK : today(day).stream().filter(x -> x.id().equals(id)).findFirst()
+        Challenge ch = CHALLENGES.stream().filter(c -> c.id().equals(id)).findFirst().orElse(null);
+        if (ch != null) {
+            Set<String> done = new HashSet<>(shop.challengeClaims(owner));
+            int t = 0;
+            while (t < ch.targets().length && done.contains(reason(ch, t))) t++;
+            if (t >= ch.targets().length) throw new ApiException(HttpStatus.CONFLICT, "이미 받았어요.");
+            if (total(owner, ch.id()) < ch.targets()[t]) throw new ApiException(HttpStatus.BAD_REQUEST, "아직 다 하지 않았어요.");
+            if (shop.log(owner, ch.rewards()[t], reason(ch, t)) == 0) throw new ApiException(HttpStatus.CONFLICT, "이미 받았어요.");
+            shop.addBricks(owner, ch.rewards()[t]);
+            return state(owner);
+        }
+        Mission m = java.util.stream.Stream.concat(today(day).stream(), week(day).stream()).filter(x -> x.id().equals(id)).findFirst()
                 .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "오늘 미션이 아니에요."));
         if (progress(owner, m.id(), day) < m.target()) throw new ApiException(HttpStatus.BAD_REQUEST, "아직 다 하지 않았어요.");
         if (shop.log(owner, m.reward(), reason(m, day)) == 0) throw new ApiException(HttpStatus.CONFLICT, "이미 받았어요.");

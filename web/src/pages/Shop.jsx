@@ -9,16 +9,26 @@ import { Guide } from '../components/Guides.jsx';
 import { SHOP_SLIDES } from '../components/LandingSlides.jsx';
 import Brick from '../components/Brick.jsx';
 import { BrickCoin, ItemArt } from '../components/Looks.jsx';
+import { useNavigate } from 'react-router-dom';
+import { useStartTalk } from '../lib/useStartTalk.jsx';
+import { nextTalk, dueMeets, meetPlan } from '../lib/progress.js';
+import { localDay } from '../lib/day.js';
+import { resumeIds } from '../lib/resume.js';
 
 const N = '#24324A';
-const TONE = { talk: '#FF7967', review: '#FFC857', straight: '#29B6A5', newplace: '#A792E0', fix: '#F49AC1', meet: '#7FC46A', week5: '#6BB8E8' };
+const TONE = { talk: '#FF7967', review: '#FFC857', straight: '#29B6A5', newplace: '#A792E0', fix: '#F49AC1', meet: '#7FC46A', week5: '#6BB8E8', reply: 'var(--sky)', hear: 'var(--mint)', review10: 'var(--yellow)', weektalk: 'var(--coral)', weekplace: 'var(--art-violet)', 'c-talk': 'var(--coral)', 'c-place': 'var(--art-violet)', 'c-day': 'var(--sky)', 'c-meet': 'var(--art-leaf)', 'c-fix': 'var(--sakura)', 'c-word': 'var(--yellow)' };
+// 미션을 누르면 바로 그 일을 하러 가요 (concept 11-84)
+const GO = { talk: 'talk', hear: 'hear', straight: 'talk', week5: 'talk', weektalk: 'talk', 'c-talk': 'talk', 'c-day': 'talk', reply: 'reply', review: 'review', review10: 'review', 'c-word': 'review', newplace: 'place', weekplace: 'place', 'c-place': 'place', fix: 'fix', 'c-fix': 'fix', meet: 'meet', 'c-meet': 'meet' };
+const GO_LABEL = { talk: '대화하러 가기', hear: '알아듣기로 대화하기', reply: '대답하기로 대화하기', review: '복습하러 가기', place: '장소 고르러 가기', fix: '고치러 가기', meet: '만나러 가기' };
 const WEEK_NAME = ['일', '월', '화', '수', '목', '금', '토'];
 
-/** 진행 표시: 막대 대신 작은 브릭이 채워져요 */
+/** 진행 표시: 막대 대신 작은 브릭이 채워져요 (5칸이 넘으면 5칸에 나눠서) */
 function Fill({ n, of, tone }) {
+  const len = Math.min(of, 5);
+  const on = of <= 5 ? n : Math.floor((n / of) * 5);
   return (
     <span className="sp-fill" aria-hidden="true">
-      {Array.from({ length: of }, (_, i) => <i key={i} style={i < n ? { background: tone } : null} />)}
+      {Array.from({ length: len }, (_, i) => <i key={i} style={i < on ? { background: tone } : null} />)}
     </span>
   );
 }
@@ -31,24 +41,44 @@ const SECTIONS = [
   ['bg', '배경', '하나만 깔 수 있어요'],
 ];
 
-function MissionRow({ m, onClaim, busy }) {
+function MissionRow({ m, onClaim, busy, onGo }) {
   const done = m.n >= m.target;
   const tone = TONE[m.id] || '#FFC857';
-  return (
-    <div className="sp-row">
-      <span className="sp-ic" style={{ background: done ? '#29B6A5' : tone }}>
-        {done ? (
+  const go = !done && !m.claimed && GO[m.id];
+  const unit = m.kind === 'week' && m.id === 'week5' ? '일' : m.unit || '';
+  const body = (
+    <>
+      <span className="sp-ic" style={{ background: done || m.claimed ? '#29B6A5' : tone }}>
+        {done || m.claimed ? (
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={N} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
         ) : (
           <Brick tone="white" studs={2} pitch={9} h={8} depth={4} studH={3} />
         )}
       </span>
-      <div className="sp-txt">
+      <span className="sp-txt">
         <b>{m.title}</b>
-        <span className="small"><Fill n={m.n} of={m.target} tone={tone} /> {m.n}/{m.target}{m.kind === 'week' ? '일' : ''}</span>
-      </div>
+        <span className="small sp-meta">
+          <span><Fill n={m.n} of={m.target} tone={tone} /> {m.n}/{m.target}{unit}</span>
+          {m.steps > 1 && <span className="muted">{m.step}/{m.steps}단계</span>}
+          {go && <span className="sp-go-t">{GO_LABEL[go]}</span>}
+        </span>
+      </span>
+    </>
+  );
+  if (go) {
+    return (
+      <button className="sp-row sp-go" onClick={() => onGo(go)}>
+        {body}
+        <span className="sp-reward" aria-label={`보상 브릭 ${m.reward}개`}><BrickCoin size={14} /> +{m.reward}</span>
+        <span className="sp-chev" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg></span>
+      </button>
+    );
+  }
+  return (
+    <div className="sp-row">
+      {body}
       {m.claimed ? (
-        <span className="small muted sp-got">받았어요</span>
+        <span className="small muted sp-got">{m.kind === 'challenge' ? '다 했어요' : '받았어요'}</span>
       ) : done ? (
         <button className="ob-btn sm coral sp-get" disabled={busy} onClick={() => onClaim(m)}><span className="t"><BrickCoin size={14} /> +{m.reward} 받기</span></button>
       ) : (
@@ -72,10 +102,33 @@ export default function Shop() {
     store.set({ seenHelp: { ...(store.s.seenHelp || {}), shop: true } });
   };
 
+  const [prog, setProg] = useState(null);
   const load = () => quiet('/shop').then((x) => x && setD(x));
   useEffect(() => {
     load();
+    quiet('/progress').then((p) => p && setProg(p));
   }, [st.user?.id]);
+  const nav = useNavigate();
+  const { start, overlays } = useStartTalk(prog);
+  /** 미션 바로 가기 (concept 11-84) */
+  const goDo = (kind) => {
+    if (kind === 'review') return nav('/review');
+    if (kind === 'place') return nav('/learn');
+    if (kind === 'fix') return nav('/fix');
+    if (!prog) return toast('잠깐만요, 기록을 불러오고 있어요');
+    if (kind === 'meet') {
+      const due = dueMeets(prog.plays);
+      if (due.length) return start(due[0].talk.id, due[0].meets + 1);
+      // 날짜가 된 사람이 없으면, 예전에 만난 사람 중 가장 오래된 사람
+      const today = localDay();
+      const old = [...meetPlan(prog.plays).entries()].filter(([, m]) => m.last < today).sort((a, b) => (a[1].last < b[1].last ? -1 : 1))[0];
+      if (old) return start(old[0], old[1].meets + 1);
+      return toast('아직 만난 사람이 없어요. 대화를 끝내면 다음 날부터 다시 만날 수 있어요');
+    }
+    const next = nextTalk(store.s.level, prog.plays, resumeIds());
+    if (!next) return nav('/learn');
+    return start(next.id, 0, kind === 'reply' || kind === 'hear' ? kind : undefined);
+  };
 
   const inFlight = useRef(false); // 두 번 눌러도 한 번만 (사기·받기가 두 번 가지 않게)
   const run = async (path, body, msg) => {
@@ -99,6 +152,7 @@ export default function Shop() {
   const missions = d?.missions || [];
   const daily = missions.filter((m) => m.kind === 'day');
   const weekly = missions.filter((m) => m.kind === 'week');
+  const challenges = missions.filter((m) => m.kind === 'challenge');
   const items = d?.items || [];
   const readyN = missions.filter((m) => !m.claimed && m.n >= m.target).length;
   const restDays = (d?.guardDays || []).filter((g) => g.kind === 'rest' && g.day >= (d?.today || ''));
@@ -135,9 +189,15 @@ export default function Shop() {
       {seg === 'mission' ? (
         <>
           <div className="sp-h"><h2>오늘의 미션</h2><span className="small muted">자정에 바뀌어요</span></div>
-          <div className="card sp-list">{daily.map((m) => <MissionRow key={m.id} m={m} busy={busy} onClaim={(x) => run('claim', { id: x.id }, `브릭 ${x.reward}개를 받았어요`)} />)}</div>
+          <div className="card sp-list">{daily.map((m) => <MissionRow key={m.id} m={m} busy={busy} onGo={goDo} onClaim={(x) => run('claim', { id: x.id }, `브릭 ${x.reward}개를 받았어요`)} />)}</div>
           <div className="sp-h"><h2>이번 주 미션</h2><span className="small muted">월요일마다 새로</span></div>
-          <div className="card sp-list">{weekly.map((m) => <MissionRow key={m.id} m={m} busy={busy} onClaim={(x) => run('claim', { id: x.id }, `브릭 ${x.reward}개를 받았어요`)} />)}</div>
+          <div className="card sp-list">{weekly.map((m) => <MissionRow key={m.id} m={m} busy={busy} onGo={goDo} onClaim={(x) => run('claim', { id: x.id }, `브릭 ${x.reward}개를 받았어요`)} />)}</div>
+          {challenges.length > 0 && (
+            <>
+              <div className="sp-h"><h2>도전</h2><span className="small muted">다 하면 다음 단계</span></div>
+              <div className="card sp-list">{challenges.map((m) => <MissionRow key={m.id} m={m} busy={busy} onGo={goDo} onClaim={(x) => run('claim', { id: x.id }, `브릭 ${x.reward}개를 받았어요`)} />)}</div>
+            </>
+          )}
           {!st.user && <p className="small muted">가입하지 않아도 모을 수 있어요. 가입하면 모은 브릭과 물건이 계정으로 옮겨져요.</p>}
         </>
       ) : (
@@ -203,6 +263,7 @@ export default function Shop() {
           </div>
         </Sheet>
       )}
+      {overlays}
       <Tabs />
     </div>
   );

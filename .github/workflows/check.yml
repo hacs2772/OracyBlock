@@ -126,6 +126,9 @@ jobs:
       - name: 빠르게 두 번 누르기 (브릭이 차례마다 하나)
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/doubletap.mjs
+      - name: 대화 방식 고르기 · 미션 바로 가기
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/start-mission.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log

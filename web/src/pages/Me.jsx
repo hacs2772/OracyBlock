@@ -146,13 +146,17 @@ export default function Me() {
       <h2 className="set-h2">대화 방식</h2>
       <div className="set-card">
         <div className="set-col">
-          <span className="set-name" id="set-mode">한 판에 할 일<small>{{
+          <span className="set-name" id="set-mode">{s.askMode !== false ? '추천 방식' : '한 판에 할 일'}<small>{{
             auto: '처음 만나면 알아듣기(뜻 맞히기), 다시 만나면 대답하기(대답 고르기)',
             hear: '상대 말 뜻만 맞혀요. 내 대답은 저절로 들려줘요',
             reply: '상대 말 뜻은 보여 주고, 내 대답만 골라요',
             both: '상대 말 뜻을 맞히고 대답도 골라요 (한 판이 길어요)',
           }[s.talkMode || 'auto']}</small></span>
           <Segs labelId="set-mode" value={s.talkMode || 'auto'} options={[['auto', '자동'], ['hear', '듣기만'], ['reply', '대답만'], ['both', '둘 다']]} onPick={(v) => store.setSettings({ talkMode: v })} />
+        </div>
+        <div className="set-row">
+          <span className="set-name">대화 시작할 때 묻기<small>{s.askMode !== false ? '시작할 때마다 고르고, 위 설정은 추천으로 보여 줘요' : '묻지 않고 위 설정대로 바로 시작해요'}</small></span>
+          <Switch on={s.askMode !== false} label="대화 시작할 때 묻기" onClick={() => store.setSettings({ askMode: s.askMode === false })} />
         </div>
       </div>
 

@@ -92,6 +92,41 @@ public interface ShopMapper {
         """)
     int daysSince(@Param("owner") String owner, @Param("since") LocalDate since);
 
+    @Select("SELECT COUNT(*) FROM play WHERE owner = #{owner} AND finished_at IS NOT NULL AND day = #{day} AND mode = #{mode}")
+    int finishedMode(@Param("owner") String owner, @Param("day") LocalDate day, @Param("mode") String mode);
+
+    @Select("SELECT COUNT(*) FROM play WHERE owner = #{owner} AND finished_at IS NOT NULL AND day >= #{since}")
+    int finishedSince(@Param("owner") String owner, @Param("since") LocalDate since);
+
+    /** 이번 주에 처음 끝낸 대화 수 */
+    @Select("""
+        SELECT COUNT(DISTINCT p.talk_id) FROM play p WHERE p.owner = #{owner} AND p.finished_at IS NOT NULL AND p.day >= #{since}
+          AND NOT EXISTS (SELECT 1 FROM play q WHERE q.owner = p.owner AND q.talk_id = p.talk_id AND q.finished_at IS NOT NULL AND q.day < #{since})
+        """)
+    int newPlacesSince(@Param("owner") String owner, @Param("since") LocalDate since);
+
+    // ---------- 도전 (한 번씩, 지금까지 모두) ----------
+
+    @Select("SELECT reason FROM wallet_log WHERE owner = #{owner} AND reason LIKE 'm:c-%'")
+    List<String> challengeClaims(@Param("owner") String owner);
+
+    @Select("SELECT COUNT(*) FROM play WHERE owner = #{owner} AND finished_at IS NOT NULL")
+    int totalFinished(@Param("owner") String owner);
+
+    /** 가 본 장소: 이자카야 · 이자카야2처럼 같은 장소의 다른 대화는 한 곳 */
+    @Select("SELECT COUNT(DISTINCT regexp_replace(talk_id, '[0-9]+$', '')) FROM play WHERE owner = #{owner} AND finished_at IS NOT NULL")
+    int totalPlaces(@Param("owner") String owner);
+
+    /** 다시 만난 사람: 서로 다른 두 날 이상 끝낸 대화 */
+    @Select("SELECT COUNT(*) FROM (SELECT talk_id FROM play WHERE owner = #{owner} AND finished_at IS NOT NULL GROUP BY talk_id HAVING COUNT(DISTINCT day) >= 2) x")
+    int totalMet(@Param("owner") String owner);
+
+    @Select("SELECT COUNT(*) FROM fix_item WHERE owner = #{owner} AND fixed_at IS NOT NULL")
+    int totalFixed(@Param("owner") String owner);
+
+    @Select("SELECT COUNT(*) FROM word_answer WHERE owner = #{owner}")
+    int totalAnswered(@Param("owner") String owner);
+
     // ---------- 가입·로그인하면 둘러보기 기록을 계정으로 ----------
 
     @Insert("""

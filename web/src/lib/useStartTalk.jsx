@@ -1,5 +1,5 @@
 // 대화 시작하기 (홈의 큰 버튼, 학습의 장소 칸이 같이 써요)
-// 처음 "시작": 게임 방법 3장 → 소리 확인 → (복습할 단어가 있으면) 단어 맞혀 보기 → 대화. 하던 대화는 바로 이어서
+// 처음 "시작": 게임 방법 3장 → 소리 확인 → 대화 방식 고르기(concept 11-84) → (켜 두었으면) 단어 맞혀 보기 → 대화. 하던 대화는 바로 이어서
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { quiet } from './api.js';
@@ -9,6 +9,9 @@ import { speedOf } from './speed.js';
 import { loadResume } from './resume.js';
 import { markStep } from './steps.js';
 import { Sheet } from '../components/ui.jsx';
+import Face, { FACE_OF } from '../components/Face.jsx';
+import { talkById } from '../content/build.js';
+import { talkModeFor, MODE_NAME } from './progress.js';
 import WordQuiz, { BigWordRow } from '../components/WordQuiz.jsx';
 import SoundCheck from '../components/SoundCheck.jsx';
 import { Guide, GAME } from '../components/Guides.jsx';
@@ -23,16 +26,38 @@ export function useStartTalk(prog) {
 
   // again = 다시 만나기 몇 번째인지 (0 = 그냥 대화). 대화 화면이 상대 말투를 바꾸고 끝에 다음 만남을 알려 줘요
   const againRef = useRef(0);
+  const preferRef = useRef(null); // 미션에서 바로 온 대화 (대답하기 미션이면 대답하기를 추천)
+  const modeRef = useRef(null); // 고른 대화 방식
+  const [ask, setAsk] = useState(null); // 대화 방식 고르기 { id, rec }
+  const [noAsk, setNoAsk] = useState(false);
   const go = (id) => {
     unlock();
-    nav('/talk/' + id + (againRef.current ? '?again=' + againRef.current : ''));
+    const q = [againRef.current ? 'again=' + againRef.current : '', modeRef.current ? 'mode=' + modeRef.current : ''].filter(Boolean).join('&');
+    nav('/talk/' + id + (q ? '?' + q : ''));
   };
-  const start = async (id, again) => {
+  /** again: 다시 만나기 몇 번째, prefer: 추천할 방식 (미션) */
+  const start = async (id, again, prefer) => {
     unlock();
-    if (again !== undefined) againRef.current = again;
+    if (again !== undefined) { againRef.current = again; preferRef.current = prefer || null; }
+    modeRef.current = null;
     if (!store.s.seenGame) return setGuide({ next: id });
     if (!store.s.seenCheck) return setCheck({ next: id });
     if (loadResume(id)) return go(id);
+    if (store.s.settings.askMode !== false) {
+      setNoAsk(false);
+      setAsk({ id, rec: preferRef.current || talkModeFor(store.s.settings.talkMode, againRef.current) });
+      return null;
+    }
+    return proceed(id, preferRef.current);
+  };
+  const pickMode = (mode) => {
+    const id = ask.id;
+    if (noAsk) store.setSettings({ askMode: false });
+    setAsk(null);
+    proceed(id, mode);
+  };
+  const proceed = async (id, mode) => {
+    modeRef.current = mode || null;
     if (!preCount || !prog?.wordsDue) return go(id);
     const words = await quiet('/words');
     const today = new Date().toLocaleDateString('sv-SE');
@@ -42,8 +67,32 @@ export function useStartTalk(prog) {
     return null;
   };
 
+  const askTalk = ask && talkById(ask.id);
+  const modeCard = (m, desc) => (
+    <button className={'msk-card' + (ask.rec === m ? ' rec' : '')} onClick={() => pickMode(m)}>
+      <span className="msk-top"><b>{MODE_NAME[m]}</b>{ask.rec === m && <span className="chip done">추천</span>}</span>
+      <span className="small muted">{desc}</span>
+    </button>
+  );
   const overlays = (
     <>
+      {ask && askTalk && (
+        <Sheet title="어떻게 할까요?" onClose={() => setAsk(null)} labelId="ask-mode-title">
+          <div className="msk">
+            <div className="msk-who">
+              <Face kind={FACE_OF[askTalk.id]} size={34} />
+              <span className="small"><b>{askTalk.place}</b><br /><span className="muted">{againRef.current ? `${againRef.current + 1}번째 만남` : '처음 만나는 사람'}</span></span>
+            </div>
+            {modeCard('hear', '상대 말의 뜻만 맞혀요. 내 대답은 저절로 나가요')}
+            {modeCard('reply', '상대 말 뜻은 보여 줘요. 내 대답만 골라요')}
+            <button className={'link-btn msk-both' + (ask.rec === 'both' ? ' rec' : '')} onClick={() => pickMode('both')}>둘 다 하기{ask.rec === 'both' ? ' (추천)' : ''}</button>
+            <label className="msk-check">
+              <input type="checkbox" checked={noAsk} onChange={(e) => setNoAsk(e.target.checked)} />
+              다음부터 묻지 않고 추천대로
+            </label>
+          </div>
+        </Sheet>
+      )}
       {pre && (
         <Sheet title="대화 전에 단어 맞혀 보기" onClose={() => setPre(null)} labelId="pre-title">
           {!pre.done ? (
