@@ -2,44 +2,18 @@
 // 작품이 있으면 "여행 판" 카드도 골라요 (concept 11-78): 판 위에 작품을 모아 놓은 카드
 // [보내기]는 휴대폰 공유 창(카톡·인스타 등), 안 되는 브라우저는 사진 저장으로. 카드 → 사진은 html-to-image (열 때만 받아요)
 import { useRef, useState } from 'react';
-import Brick from './Brick.jsx';
 import { LogoMark, Sheet, toast } from './ui.jsx';
-import { pickLooks, TopDecor, topHeight, plateStyle, Backdrop } from './Looks.jsx';
-import { LEVEL_SCALE } from '../content/build.js';
-import { dayTone } from '../lib/progress.js';
+import { pickLooks, Backdrop } from './Looks.jsx';
+import IsoTower from './IsoTower.jsx';
 import ArtPic from './Art.jsx';
 
-const PLATE_H = 282; // 탑 칸 높이 (카드 360 - 위아래 여백 - 로고 줄)
-
-/** 카드 안의 탑: 칸에 맞게 줄여요 (층이 아주 많아도 한 칸 안에) */
+/** 카드 안의 탑: 칸에 맞게 줄여요 (층이 아주 많아도 한 칸 안에). 좁은 칸이라 높이 표시는 빼요 */
 function CardTower({ stack, looks = [] }) {
-  let y = 0;
-  const placed = stack.map((b, i) => {
-    const k = LEVEL_SCALE[b.level] || 1;
-    const sz = { studs: 4, pitch: 22 * k, h: 16 * k, depth: 9 * k, studH: Math.max(3, 5 * k) };
-    const out = { ...b, sz, bottom: y, i };
-    y += sz.h;
-    return out;
-  });
   const lk = pickLooks(looks);
-  const top = lk.top ? topHeight(lk.top) + 4 : 14;
-  const fit = Math.min(1, (PLATE_H - 24) / Math.max(1, y + top + 20));
-  const height = y + top + 20;
   return (
     <div className="sc-tower">
       <Backdrop id={lk.bg} />
-      <div style={{ position: 'absolute', left: '50%', bottom: 8, width: 120, height, marginLeft: -60, transform: `scale(${fit})`, transformOrigin: 'bottom center' }}>
-        <div style={{ position: 'absolute', left: -10, right: -10, bottom: 0, height: 9, borderRadius: 3, border: '2px solid #24324A', ...plateStyle(lk.base) }} />
-        {lk.top && <TopDecor id={lk.top} bottom={9 + y + 4} />}
-        {placed.map((b) => {
-          const w = 4 * b.sz.pitch;
-          return (
-            <div key={b.i} style={{ position: 'absolute', left: `calc(50% - ${w / 2 + 5 + b.sz.depth / 2}px)`, bottom: 9 + b.bottom }}>
-              <Brick tone={dayTone(b.day)} {...b.sz} />
-            </div>
-          );
-        })}
-      </div>
+      <IsoTower stack={stack} looks={looks} marks={false} className="sc-iso" />
     </div>
   );
 }

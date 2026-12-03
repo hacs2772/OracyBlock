@@ -884,3 +884,9 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 
 /* 밝은 브릭 바탕 위 글자는 어두운 화면에서도 진한 색 */
 .ob-btn.coral, .ob-btn.yellow, .seg.on, .seg2 button.on, .lr-reason.on, .tk-b.me.ask, .miss-tag, .sp-dot, .play-dot, .sl-mget.on { color: var(--on-bright); }
+
+/* 입체 내 탑 (concept 11-81) */
+.tw-iso { display: block; position: relative; width: 100%; height: 320px; }
+.sc-iso { position: absolute; inset: 8px 6px 6px; width: calc(100% - 12px); height: calc(100% - 14px); }
+.iso-wobble { transform-box: fill-box; transform-origin: 50% 100%; animation: wobble 2.4s infinite ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .iso-wobble { animation: none; } }

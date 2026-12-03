@@ -85,6 +85,17 @@ const TOPS = {
 /** 꼭대기 장식이 차지하는 높이 (탑 칸 크기 계산용) */
 export const topHeight = (id) => TOPS[id]?.h || 0;
 
+/** 꼭대기 장식을 SVG 안에 (입체 탑용, concept 11-81). (x, y) = 탑 맨 위 가운데, k = 그림 1px이 몇 칸인지 */
+export function TopDecorSvg({ id, x, y, k }) {
+  const t = TOPS[id];
+  if (!t) return null;
+  return (
+    <g transform={`translate(${x + t.dx * k} ${y - t.h * k}) scale(${k})`}>
+      <t.Art size={t.size} />
+    </g>
+  );
+}
+
 /** 꼭대기 장식. bottom = 탑 맨 위(브릭 윗면)의 아래에서부터 위치 */
 export function TopDecor({ id, bottom, scale = 1 }) {
   const t = TOPS[id];

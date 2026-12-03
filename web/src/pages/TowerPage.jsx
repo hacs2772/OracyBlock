@@ -10,45 +10,19 @@ import { buildTower } from '../lib/tower.js';
 
 export { buildTower };
 import TowerAlert from '../components/TowerAlert.jsx';
-import { LEVEL_SCALE } from '../content/build.js';
-import { dayTone, WEEK_TONE, WEEK_NAME } from '../lib/progress.js';
+import { WEEK_TONE, WEEK_NAME } from '../lib/progress.js';
 import Brick from '../components/Brick.jsx';
 import { TopBar, Sheet, Tabs, Question } from '../components/ui.jsx';
-import { pickLooks, TopDecor, topHeight, plateStyle, Backdrop } from '../components/Looks.jsx';
+import { pickLooks, Backdrop } from '../components/Looks.jsx';
+import IsoTower from '../components/IsoTower.jsx';
 import { Guide } from '../components/Guides.jsx';
 import { TOWER_SLIDES } from '../components/LandingSlides.jsx';
 import ShareSheet from '../components/ShareCard.jsx';
 import { nameFont } from '../lib/font.js';
 import ArtShelf, { artWorks } from '../components/ArtShelf.jsx';
 
-function Pyramid({ stack, cracks, looks = [] }) {
-  let y = 0;
-  const placed = stack.map((b, i) => {
-    const k = LEVEL_SCALE[b.level] || 1;
-    const sz = { studs: 4, pitch: 22 * k, h: 16 * k, depth: 9 * k, studH: Math.max(3, 5 * k) };
-    const out = { ...b, sz, bottom: y, i };
-    y += sz.h;
-    return out;
-  });
-  const lk = pickLooks(looks);
-  const height = Math.max(120, y + 10 + Math.max(30, topHeight(lk.top) + 8));
-  return (
-    <div style={{ position: 'relative', height, width: '100%' }} role="img" aria-label={`내 탑, ${stack.length}층${cracks ? `, 브릭 ${cracks}개에 금이 갔어요` : ''}`}>
-      <div style={{ position: 'absolute', left: '50%', bottom: 0, width: 180, height: 10, marginLeft: -90, borderRadius: 3, border: '2px solid var(--navy)', ...plateStyle(lk.base) }} />
-      {lk.top && <TopDecor id={lk.top} bottom={10 + y + 4} />}
-      {placed.map((b) => {
-        const w = 4 * b.sz.pitch;
-        const lift = 5 + b.sz.studH + b.sz.depth + b.sz.h;
-        const top = b.i >= placed.length - cracks;
-        return (
-          <div key={b.i} className={top ? 'b-wobble' : ''} style={{ position: 'absolute', left: `calc(50% - ${w / 2 + 5 + b.sz.depth / 2}px)`, top: height - 10 - b.bottom - lift }}>
-            <Brick tone={dayTone(b.day)} crack={top} {...b.sz} />
-          </div>
-        );
-      })}
-    </div>
-  );
-}
+// 배경 꾸미기 위 높이 표시 글자색 (밤은 밝게, 노을·꽃잎은 어두운 화면에서도 진하게)
+const BG_INK = { night: 'var(--star)', sunset: 'var(--on-bright)', petals: 'var(--on-bright)' };
 
 export default function TowerPage() {
   const st = useStore();
@@ -107,7 +81,7 @@ export default function TowerPage() {
       )}
       <div className="plate tw-plate" style={{ boxShadow: 'none' }}>
         <Backdrop id={pickLooks(tower?.looks || []).bg} />
-        {t.stack.length ? <Pyramid stack={t.stack} cracks={t.cracks} looks={tower?.looks || []} /> : <p className="small" style={{ padding: '30px 0', textAlign: 'center' }}>대화를 하나 끝내면 첫 브릭이 쌓여요.</p>}
+        {t.stack.length ? <IsoTower stack={t.stack} cracks={t.cracks} looks={tower?.looks || []} className="tw-iso" style={{ color: BG_INK[pickLooks(tower?.looks || []).bg] }} /> : <p className="small" style={{ padding: '30px 0', textAlign: 'center' }}>대화를 하나 끝내면 첫 브릭이 쌓여요.</p>}
       </div>
       {t.stack.length > 0 && (
         <button className="ob-btn wide" onClick={() => setSharing(true)}><span className="t">내 탑 자랑하기</span></button>
@@ -167,6 +141,7 @@ export default function TowerPage() {
       {info && (
         <Sheet title="탑은 이렇게 쌓여요" onClose={() => setInfo(false)} labelId="tw-info">
           <p style={{ fontSize: 14, lineHeight: 1.6, marginTop: 8 }}>대화 하나를 끝낼 때마다 브릭이 1개 쌓여요. 하루에 쌓을 수 있는 수는 쌓는 속도에 따라 달라요. 더 많이 하면 레벨이 높은 대화부터 쌓여요.</p>
+          <p style={{ fontSize: 14, lineHeight: 1.6, marginTop: 8 }}>브릭 5개마다 지붕이 한 겹 얹혀요. 지붕 다섯 겹을 넘으면 꼭대기에 금색 장식이 올라가요. 탑 옆에는 집 · 나무 · 구름 · 비행기 · 달 · 별 높이가 있어서 다음 목표까지 몇 층 남았는지 보여요.</p>
           <p style={{ fontSize: 14, lineHeight: 1.6, marginTop: 8 }}>빨리 쌓은 탑은 빨리 흔들려요. 쉬는 날이 이어지면 꼭대기 브릭에 금이 가고, 그대로 두면 떨어져요. 대화나 복습을 하나만 해도 금은 모두 사라져요.</p>
           <div className="card" style={{ padding: '4px 12px', marginTop: 8 }}>
             {SPEED_KEYS.map((k) => (
