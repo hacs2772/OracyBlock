@@ -568,7 +568,7 @@ export default function Talk() {
           </div>
         )}
         <div className="tk-art">
-          <ArtPic art={art} cells={artNow.cells} next={!done && !mover && !skipsBrick ? artNow.next : -1} anims={artNow.src.map((i) => bricks[i]?.cls)} bounce={mover?.n || 0} height="100%" width="100%" label={`${talk.place} 작품, 브릭 ${bricks.filter((b) => !b.gone).length}개`} />
+          <ArtPic art={art} cells={artNow.cells} next={!done && !skipsBrick ? artNow.next : -1} anims={artNow.src.map((i) => bricks[i]?.cls)} bounce={mover?.n || 0} height="100%" width="100%" label={`${talk.place} 작품, 브릭 ${bricks.filter((b) => !b.gone).length}개`} />
         </div>
       </div>
 

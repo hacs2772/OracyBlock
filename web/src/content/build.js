@@ -368,10 +368,19 @@ export function similar(a, b) {
   }
   return v;
 }
+/** 뜻이 같은 낱말은 하나로 맞춰서 비교해요 (사용자: "여행이세요?랑 관광이세요?랑 같은 말 아닌가?") */
+const SAME_WORD = [[/관광/g, '여행']];
+const normMean = memo((m) => SAME_WORD.reduce((t, [re, to]) => t.replace(re, to), String(m || '')));
+/** 첫 물음이 짧고 둘 다 "여행"을 묻으면 같은 말 ("여행 가세요?" = "관광이세요?" = "여행 중이세요?") */
+const SAME_TOPIC = ['여행'];
+const firstAsk = memo((m) => { const q = normMean(m).split('?')[0]; return words(q).length <= 2 ? q : ''; });
 function similarMeans(am, bm) {
-  const a = { mean: am }, b = { mean: bm };
+  if (am === bm) return true;
+  if (sameGroup(am, bm)) return true;
+  const a = { mean: normMean(am) }, b = { mean: normMean(bm) };
   if (a.mean === b.mean) return true;
-  if (sameGroup(a.mean, b.mean)) return true;
+  const qa = firstAsk(am), qb = firstAsk(bm);
+  if (qa && qb && SAME_TOPIC.some((w) => qa.includes(w) && qb.includes(w))) return true;
   if (jac(heads(a.mean), heads(b.mean)) >= 0.6) return true;
   // 한쪽 뜻이 다른 쪽에 거의 다 들어 있으면("그럼 좋은 여행 하세요!" ⊂ "곧 나고야네. 그럼 좋은 여행 해요!") 같은 말
   const x = bigrams(a.mean), y = bigrams(b.mean);

@@ -64,6 +64,17 @@ function Piece({ p, state, anim, bounce, focus, filled }) {
       {p.bricks.map((b, i) => <Brick key={i} b={b} line={line} filled={filled} hole={state === 'miss' && i === big} />)}
     </g>
   );
+  // 틀렸을 때: 다음 부품이 끼우는 방향에서 날아와 부딪히고, 왔던 쪽으로 튕겨 나가요 (자리는 점선 그대로)
+  if (state === 'next' && bounce) {
+    return (
+      <>
+        {body}
+        <g key={'r' + bounce} className="art-p art-ok art-reject" style={style} aria-hidden="true">
+          {p.bricks.map((b, i) => <Brick key={i} b={b} line={false} filled={filled} />)}
+        </g>
+      </>
+    );
+  }
   // 못 맞혀서 빈 칸: 날아왔다가 튕겨 떨어지고 빨간 점선만 남아요
   if (state === 'empty' && anim === 'b-drop') {
     return (

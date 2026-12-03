@@ -8,20 +8,12 @@
 export const ART_TONE = { c: 'coral', r: 'red', m: 'mint', s: 'sky', y: 'yellow', w: 'white', t: 'stone', n: 'navy', d: 'wood', g: 'leaf', p: 'sakura', v: 'violet' };
 
 export const DESIGNS = {
-  cup: { name: '커피잔', rows: ['...w......', '....w.....', '.yyyyyyy..', '.cccccccc.', '.ccccccc.c', '.cccccccc.', '..ccccc...', 'wwwwwwwwww'] },
-  bowl: { name: '라멘 그릇', rows: ['.......d..', '......d...', '.yyywwyyy.', 'cccccccccc', '.cccccccc.', '..cccccc..', '...tttt...'] },
-  beer: { name: '맥주잔', rows: ['.wwwwww...', 'wwwwwwww..', '.yyyyyyww.', '.yyyyyy.w.', '.yyyyyyww.', '.yyyyyy...'] },
-  torii: { name: '도리이', rows: ['nnnnnnnnnn', '.rrrrrrrr.', '..r....r..', '.rrrrrrrr.', '..r....r..', '..r....r..'] },
   train: { name: '신칸센', rows: ['..wwwwwwwwww', '.wsssssssssw', 'wwwwwwwwwwww', 'ssssssssssss', '..nn....nn..'] },
-  plane: { name: '비행기', rows: ['s...........', 'ssswwwwwwww.', '.wwwwwwwwwwn', '....sssss...', '.....ss.....'] },
-  onsen: { name: '온천 나무통', rows: ['...w...w..', '..w...w...', 'ssssssssss', 'dddddddddd', '.dddddddd.', '.tttttttt.'] },
   mountain: { name: '산', rows: ['....ww....', '...wwww...', '..ssssss..', '.ssssssss.', 'ssssssssss', 'gggggggggg'] },
   tree: { name: '벚나무', rows: ['...ppp....', '.ppppppp..', 'pppppppppp', '.pppppppp.', '....dd....', '....dd....', 'gggggggggg'] },
   flower: { name: '꽃', rows: ['...yyy....', '..ydddy...', '...yyy....', '....g.....', '...ggg....', '....g.....', 'gggggggggg'] },
   lantern: { name: '초롱', rows: ['....nn....', '..rrrrrr..', '.rrrrrrrr.', '.rryyyyrr.', '.rrrrrrrr.', '..rrrrrr..', '....nn....'] },
-  house: { name: '집', rows: ['....cc....', '..cccccc..', 'cccccccccc', '.wwwwwwww.', '.sswwwwdd.', '.wwwwwwdd.'] },
   bag: { name: '쇼핑백', rows: ['...nnnn...', '...n..n...', '.cccccccc.', '.ccwwwwcc.', '.cccccccc.', '.cccccccc.'] },
-  boat: { name: '배', rows: ['.....w....', '....ww....', '...www....', '.....n....', 'cccccccccc', '.cccccccc.', 'ssssssssss'] },
   fish: { name: '물고기', rows: ['...ssss....', '.ssssssss.s', 'snssssssss.', '.ssssssss.s', '...ssss....'] },
   snowman: { name: '눈사람', rows: ['...nnn....', '..nnnnn...', '...www....', '..wwwww...', '...ccc....', '.wwwwwww..', '.wwwwwww..', '..wwwww...'] },
   fruit: { name: '딸기', rows: ['...ggg....', '..cccccc..', '.cccccccc.', '.cccccccc.', '..cccccc..', '...cccc...', '....cc....'] },
@@ -57,7 +49,7 @@ const PLACE = {
   shincha: 'sprout', takenoko: 'sprout', taue: { d: 'sprout', swap: { d: 's' } }, matsutake: { d: 'fruit', swap: { c: 'd', g: 'd' } },
   hairsalon: 'scissors', karaoke: 'mic', arcade: 'robot', themepark: { d: 'robot', swap: { m: 'p', c: 's', s: 'c' } }, birthday: 'cake', baseball: 'ball',
   summit: 'mountain', sansou: 'mountain', skilift: 'mountain', skirental: { d: 'mountain', swap: { s: 'n' } }, yuki: 'snowman',
-  hanami: 'tree', sakura: 'tree', yozakura: { d: 'tree', swap: { g: 'n' } }, boat: { d: 'boat', swap: { c: 'p' } }, ferry: 'boat',
+  hanami: 'tree', sakura: 'tree', momiji: { d: 'tree', swap: { p: 'c' } }, yozakura: { d: 'tree', swap: { g: 'n' } }, boat: { d: 'boat', swap: { c: 'p' } }, ferry: 'boat',
   beach: { d: 'umbrella', swap: { c: 'y' } }, rain: 'umbrella', aquarium: 'fish', koinobori: { d: 'fish', swap: { s: 'c' } }, nara: 'deer',
   yukata: { d: 'fan', swap: { c: 'v' } }, yakiimo: { d: 'fruit', swap: { c: 'v' } }, kuri: { d: 'fruit', swap: { c: 'd', g: 'd' } }, ichigo: 'fruit', budou: { d: 'fruit', swap: { c: 'v' } },
   nemophila: { d: 'flower', swap: { y: 's' } }, cosmos: { d: 'flower', swap: { y: 'p' } }, himawari: 'flower', fuji: { d: 'flower', swap: { y: 'v' } },
@@ -103,6 +95,122 @@ export function designRuns(design, swap = {}) {
 // 부품 이름 뒤 '.'은 덧붙인 무늬(눈 · 창문): 부품 위에 그려지고, 칸을 차지하지 않아요 · 'o'는 둥근 바퀴
 // 끼우는 방향은 적지 않아요. 먼저 끼운 부품 위치를 보고 저절로 정해져요 (artDir)
 export const BUILDS = {
+  house: {
+    name: '게스트하우스', w: 14, h: 11,
+    parts: [
+      [[0, 10, 14, 1, 't']],
+      [[1, 6, 5, 4, 'w'], [2, 7, 2, 1, 's.']],
+      [[6, 7, 2, 3, 'd']],
+      [[8, 6, 5, 4, 'w'], [9, 7, 2, 1, 's.']],
+      [[6, 6, 2, 1, 'w']],
+      [[13, 7, 1, 2, 'r']],
+      [[0, 7, 1, 1, 'y']],
+      [[0, 5, 14, 1, 'c']],
+      [[1, 4, 12, 1, 'c']],
+      [[3, 3, 8, 1, 'c']],
+      [[10, 0, 2, 3, 'n']],
+      [[5, 2, 4, 1, 'c']],
+    ],
+  },
+  beer: {
+    name: '맥주잔', w: 11, h: 11,
+    parts: [
+      [[0, 10, 9, 1, 'd']],
+      [[1, 9, 7, 1, 'w']],
+      [[1, 7, 7, 2, 'y']],
+      [[1, 5, 7, 2, 'y']],
+      [[1, 3, 7, 2, 'y']],
+      [[8, 4, 2, 1, 'w'], [9, 5, 1, 2, 'w'], [8, 7, 2, 1, 'w']],
+      [[0, 3, 1, 2, 'w']],
+      [[0, 2, 9, 1, 'w']],
+      [[1, 1, 6, 1, 'w']],
+      [[3, 0, 2, 1, 'w']],
+    ],
+  },
+  bowl: {
+    name: '라멘 그릇', w: 14, h: 9,
+    parts: [
+      [[5, 8, 4, 1, 't']],
+      [[2, 7, 10, 1, 'c']],
+      [[1, 6, 12, 1, 'c']],
+      [[0, 5, 14, 1, 'c']],
+      [[1, 4, 12, 1, 'y']],
+      [[3, 3, 3, 1, 'w'], [4, 3, 1, 1, 'y.']],
+      [[7, 3, 2, 1, 'p']],
+      [[4, 2, 6, 1, 'd']],
+      [[11, 0, 1, 4, 'n']],
+    ],
+  },
+  torii: {
+    name: '도리이', w: 14, h: 11,
+    parts: [
+      [[0, 10, 4, 1, 't']], [[10, 10, 4, 1, 't']],
+      [[1, 5, 2, 5, 'r']], [[11, 5, 2, 5, 'r']],
+      [[0, 4, 14, 1, 'r']],
+      [[3, 5, 8, 1, 'y']],
+      [[4, 6, 1, 1, 'w'], [9, 6, 1, 1, 'w']],
+      [[6, 2, 2, 2, 'n']],
+      [[1, 1, 12, 1, 'r']],
+      [[0, 0, 14, 1, 'n']],
+    ],
+  },
+  cup: {
+    name: '커피잔', w: 12, h: 9,
+    parts: [
+      [[0, 8, 12, 1, 'w']],
+      [[3, 7, 6, 1, 'c']],
+      [[2, 6, 8, 1, 'c']],
+      [[2, 5, 8, 1, 'w']],
+      [[2, 4, 8, 1, 'c']],
+      [[10, 4, 2, 1, 'c'], [11, 5, 1, 1, 'c'], [10, 6, 2, 1, 'c']],
+      [[3, 3, 6, 1, 'd']],
+      [[4, 1, 1, 2, 'w']],
+      [[7, 0, 1, 3, 'w']],
+    ],
+  },
+  onsen: {
+    name: '온천 나무통', w: 12, h: 10,
+    parts: [
+      [[1, 9, 10, 1, 'n']],
+      [[1, 8, 10, 1, 'd']],
+      [[1, 7, 10, 1, 'n']],
+      [[1, 6, 10, 1, 'd']],
+      [[1, 5, 10, 1, 'd']],
+      [[0, 5, 1, 2, 'd']], [[11, 5, 1, 2, 'd']],
+      [[2, 4, 8, 1, 's']],
+      [[3, 3, 5, 1, 'w']],
+      [[4, 1, 1, 2, 'w']],
+      [[7, 0, 1, 3, 'w']],
+    ],
+  },
+  plane: {
+    name: '비행기', w: 20, h: 9,
+    parts: [
+      [[4, 7, 2, 2, 'no']], [[14, 7, 2, 2, 'no']],
+      [[4, 6, 1, 1, 'n']], [[15, 6, 1, 1, 'n']],
+      [[2, 3, 15, 3, 'w'], [5, 4, 9, 1, 's.'], [2, 5, 15, 1, 'c.']],
+      [[6, 6, 7, 1, 's']],
+      [[8, 7, 3, 1, 't']],
+      [[17, 3, 1, 3, 'w'], [18, 4, 1, 2, 'w'], [19, 5, 1, 1, 'w'], [17, 3, 1, 1, 's.']],
+      [[0, 3, 2, 2, 'w']],
+      [[0, 0, 2, 3, 'c']],
+    ],
+  },
+  boat: {
+    name: '배', w: 18, h: 11,
+    parts: [
+      [[3, 10, 12, 1, 'n']],
+      [[1, 8, 16, 2, 'c']],
+      [[0, 7, 18, 1, 'w']],
+      [[5, 4, 7, 3, 'w'], [6, 5, 5, 1, 's.']],
+      [[6, 2, 5, 2, 's']],
+      [[13, 3, 2, 4, 'y']],
+      [[2, 3, 1, 4, 'd']],
+      [[3, 3, 2, 1, 'r']],
+      [[15, 5, 2, 2, 'co']],
+      [[13, 2, 2, 1, 'n']],
+    ],
+  },
   robot: {
     name: '로봇', w: 14, h: 17,
     parts: [
@@ -270,7 +378,8 @@ function buildPieces(d, n, swap) {
 /** n칸짜리 작품의 브릭들. 글자 모눈 그림은 덩어리가 n보다 적으면 가장 긴 것(같으면 아래쪽 · 왼쪽)부터 반으로 나눠요 */
 export function artPieces(key, n, swap = {}) {
   if (BUILDS[key]) return buildPieces(BUILDS[key], n, swap);
-  const d = DESIGNS[key] || DESIGNS.house;
+  const d = DESIGNS[key];
+  if (!d) return buildPieces(BUILDS.house, n, swap);
   const list = designRuns(d, swap);
   while (list.length < n) {
     let best = -1;

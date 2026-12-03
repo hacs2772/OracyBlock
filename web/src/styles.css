@@ -868,6 +868,7 @@ button.sp-row:first-child { border-top: 0; }
 .art-in { animation: artIn 0.55s both cubic-bezier(0.32, 0.02, 0.42, 1); }
 .art-fail { pointer-events: none; animation: artFail 0.9s both cubic-bezier(0.32, 0.02, 0.42, 1); }
 .art-later { animation: artLater 0.9s both; }
+.art-reject { pointer-events: none; animation: artReject 0.85s both cubic-bezier(0.3, 0.1, 0.4, 1); }
 .art-tiltin { animation: artTilt 0.6s both cubic-bezier(0.32, 0.02, 0.42, 1); }
 .art-stand { animation: artStand 0.6s both; }
 .art-pop { animation: artPop 0.4s both; }
@@ -877,11 +878,12 @@ button.sp-row:first-child { border-top: 0; }
 @keyframes artIn { 0% { transform: translate(var(--ax), var(--ay)); opacity: 0; } 20% { opacity: 1; } 62% { transform: translate(calc(var(--ax) * 0.13), calc(var(--ay) * 0.13)); } 80% { transform: translate(calc(var(--ax) * -0.02), calc(var(--ay) * -0.02)); } 100% { transform: none; } }
 @keyframes artTilt { 0% { transform: translate(var(--ax), var(--ay)); opacity: 0; } 20% { opacity: 1; } 62% { transform: translate(calc(var(--ax) * 0.13), calc(var(--ay) * 0.13)); } 100% { transform: rotate(-8deg) translateY(-2px); } }
 @keyframes artFail { 0% { transform: translate(var(--ax), var(--ay)); opacity: 0; } 15% { opacity: 1; } 45% { transform: translate(calc(var(--ax) * 0.1), calc(var(--ay) * 0.1)); } 58% { transform: translate(calc(var(--ax) * 0.3), calc(var(--ay) * 0.3)) rotate(12deg); opacity: 1; } 100% { transform: translate(calc(var(--ax) * 0.3 + 10px), 70px) rotate(40deg); opacity: 0; } }
+@keyframes artReject { 0% { transform: translate(var(--ax), var(--ay)); opacity: 0; } 15% { opacity: 1; } 45% { transform: translate(calc(var(--ax) * 0.1), calc(var(--ay) * 0.1)); } 55% { transform: translate(calc(var(--ax) * 0.04), calc(var(--ay) * 0.04)) rotate(-4deg); } 100% { transform: translate(calc(var(--ax) * 0.7), calc(var(--ay) * 0.7)) rotate(-16deg); opacity: 0; } }
 @keyframes artLater { 0%, 50% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes artStand { from { transform: rotate(-8deg) translateY(-2px); } to { transform: none; } }
 @keyframes artPop { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: none; } }
 @keyframes artBounce { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 50% { transform: translateX(3px); } 75% { transform: translateX(-2px); } }
-@media (prefers-reduced-motion: reduce) { .art-in, .art-fail, .art-later, .art-tiltin, .art-stand, .art-pop, .art-bounce, .art-focus, .art-next .art-body, .art-next .art-stud { animation-duration: 1ms !important; animation-iteration-count: 1 !important; } }
+@media (prefers-reduced-motion: reduce) { .art-in, .art-fail, .art-reject, .art-later, .art-tiltin, .art-stand, .art-pop, .art-bounce, .art-focus, .art-next .art-body, .art-next .art-stud { animation-duration: 1ms !important; animation-iteration-count: 1 !important; } }
 /* 작품 모음 (내 탑 탭, concept 11-78 C) */
 .ash { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .ash-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
