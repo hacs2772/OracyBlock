@@ -2,11 +2,11 @@
 // 부품 하나 = 브릭 여러 개일 수 있어요 (머리 + 눈처럼). 끼울 때는 실제로 끼우는 방향(위 · 아래 · 옆)에서 날아와 꾹 눌려요
 // 놓친 단어가 있는 칸은 몸통 가운데에 구멍 · 돌기는 위가 비어 있을 때만 보여요 · 옆에서 끼우는 자리에는 옆 돌기
 // 색은 styles.css :root 의 토큰만 써요 (var(--…))
+import { createContext, useContext } from 'react';
 import { artPieces, placeArt, artSize } from '../content/art.js';
 
 const VAR = { coral: '--coral', red: '--red', mint: '--mint', sky: '--sky', yellow: '--yellow', white: '--art-white', stone: '--stone', navy: '--art-navy', wood: '--art-wood', leaf: '--art-leaf', sakura: '--sakura', violet: '--art-violet' };
 const U = 12; // 돌기 한 칸 너비
-const BH = 11; // 브릭 높이
 const FAR = 60; // 날아오기 시작하는 거리
 const FROM = { D: [0, -FAR], U: [0, FAR], L: [-FAR, 0], R: [FAR, 0] };
 const ANIM = { 'b-drop': 'art-in', 'b-tilt': 'art-tiltin', 'b-stand': 'art-stand', 'b-pop': 'art-pop' };
@@ -20,17 +20,54 @@ export function artFor(talk, studs) {
 
 const fillOf = (tone) => `var(${VAR[tone] || '--coral'})`;
 
-/** 정면 돌기 하나 (앞에서 본 둥근 돌기: 바깥 원 + 안쪽 고리) */
-function FrontStud({ cx, cy, r, fill, line }) {
+/**
+ * 그리는 느낌 (concept 11-85): 'flat' 납작 · 'solid' 입체 돌기 + 빛 · 'real' 입체 + 실제 브릭 크기로 나눈 줄눈 + 레고 비율(조금 더 높은 브릭)
+ */
+export const LookCtx = createContext('flat');
+const BH_OF = { flat: 11, solid: 11, real: 13 };
+
+/** 정면 돌기 하나 (앞에서 본 둥근 돌기). 입체면 둥근 지붕처럼 빛이 왼쪽 위에 */
+function FrontStud({ cx, cy, r, fill, line, deep }) {
   return (
     <g>
+      {deep && !line && <circle className="art-fshadow" cx={cx + r * 0.12} cy={cy + r * 0.16} r={r} />}
       <circle className="art-fstud" cx={cx} cy={cy} r={r} fill={fill} />
-      {!line && <circle className="art-fring" cx={cx} cy={cy} r={r * 0.55} />}
+      {!line && (deep ? <ellipse className="art-fhi" cx={cx - r * 0.3} cy={cy - r * 0.32} rx={r * 0.34} ry={r * 0.24} /> : <circle className="art-fring" cx={cx} cy={cy} r={r * 0.55} />)}
     </g>
   );
 }
 
+/** 위 · 아래 돌기 하나: 입체면 원통처럼 왼쪽에 빛, 오른쪽에 그늘 */
+function Stud({ x, y, w, h, fill, deep, line }) {
+  return (
+    <g>
+      <rect className="art-stud" x={x} y={y} width={w} height={h} rx="1.2" fill={fill} />
+      {deep && !line && <rect className="art-studhi" x={x + w * 0.16} y={y + 1} width={w * 0.2} height={Math.max(0, h - 2)} rx="0.6" />}
+      {deep && !line && <rect className="art-studsh" x={x + w * 0.7} y={y + 1} width={w * 0.16} height={Math.max(0, h - 2)} rx="0.6" />}
+    </g>
+  );
+}
+
+/** 큰 부품을 실제 브릭 크기(1 · 2 · 3 · 4 칸)로 나눈 줄눈: 줄마다 엇갈리게 */
+function seamsOf(b) {
+  const out = [];
+  for (let j = 0; j < b.h; j++) {
+    const cuts = [];
+    let at = (b.x + b.y + j) % 2 ? 2 : 4; // 줄마다 엇갈림
+    if (b.w <= 4) at = b.w; // 짧은 줄은 한 덩어리
+    while (at < b.w) {
+      if (b.w - at >= 2 || b.w <= 2) cuts.push(at);
+      at += 4;
+    }
+    out.push(cuts);
+  }
+  return out;
+}
+
 function Brick({ b, line, filled, hole }) {
+  const look = useContext(LookCtx);
+  const BH = BH_OF[look] || 11;
+  const deep = look !== 'flat';
   const x = b.x * U;
   const y = b.y * BH;
   const w = b.w * U;
@@ -42,45 +79,61 @@ function Brick({ b, line, filled, hole }) {
     // 정면 돌기 무늬 (눈 · 단추 · 불빛): 칸마다 둥근 돌기
     if (b.face === 'f') {
       const out = [];
-      for (let i = 0; i < b.w; i++) for (let j = 0; j < b.h; j++) out.push(<FrontStud key={i + ':' + j} cx={x + (i + 0.5) * U} cy={y + (j + 0.5) * BH} r={Math.min(U, BH) * 0.36} fill={fill} />);
+      for (let i = 0; i < b.w; i++) for (let j = 0; j < b.h; j++) out.push(<FrontStud key={i + ':' + j} cx={x + (i + 0.5) * U} cy={y + (j + 0.5) * BH} r={Math.min(U, BH) * 0.36} fill={fill} deep={deep} />);
       return <g className="art-deco-f">{out}</g>;
     }
     return <rect className="art-deco" x={x + 1} y={y + 1} width={w - 2} height={h - 2} rx="1.5" fill={fill} />;
   }
   if (b.round) {
     const r = Math.min(w, h) / 2 - 0.5;
+    const cx = x + w / 2;
+    const cy = y + h / 2;
     return (
       <g>
-        <ellipse className="art-body" cx={x + w / 2} cy={y + h / 2} rx={w / 2 - 0.5} ry={h / 2 - 0.5} fill={fill} />
-        {!line && (b.face === 'f' ? <FrontStud cx={x + w / 2} cy={y + h / 2} r={r * 0.6} fill={fill} /> : <circle className="art-hub" cx={x + w / 2} cy={y + h / 2} r={r * 0.36} />)}
+        {deep ? <circle className="art-body" cx={cx} cy={cy} r={r} fill={fill} /> : <ellipse className="art-body" cx={cx} cy={cy} rx={w / 2 - 0.5} ry={h / 2 - 0.5} fill={fill} />}
+        {deep && !line && <path className="art-rhi" d={`M ${cx - r * 0.72} ${cy - r * 0.05} A ${r * 0.72} ${r * 0.72} 0 0 1 ${cx + r * 0.1} ${cy - r * 0.7}`} />}
+        {!line && (b.face === 'f' ? <FrontStud cx={cx} cy={cy} r={r * 0.6} fill={fill} deep={deep} /> : <circle className="art-hub" cx={cx} cy={cy} r={r * 0.36} />)}
       </g>
     );
   }
   const face = b.face || 'u';
   const studs = [];
-  const sw = U * 0.6; // 돌기 너비 (위 · 아래)
-  const sh = U * 0.32; // 돌기 높이
+  const sw = U * 0.62; // 돌기 너비 (위 · 아래)
+  const sh = deep ? U * 0.36 : U * 0.32; // 돌기 높이
   if (face === 'u') {
-    for (let i = 0; i < b.w; i++) if (free(b.x + i, b.y - 1)) studs.push(<rect key={'u' + i} className="art-stud" x={x + i * U + U * 0.2} y={y - U * 0.26} width={sw} height={sh} rx="1" fill={fill} />);
+    for (let i = 0; i < b.w; i++) if (free(b.x + i, b.y - 1)) studs.push(<Stud key={'u' + i} x={x + i * U + U * 0.19} y={y - sh + U * 0.06} w={sw} h={sh} fill={fill} deep={deep} line={line} />);
   } else if (face === 'v') {
-    for (let i = 0; i < b.w; i++) if (free(b.x + i, b.y + b.h)) studs.push(<rect key={'v' + i} className="art-stud" x={x + i * U + U * 0.2} y={y + h - U * 0.06} width={sw} height={sh} rx="1" fill={fill} />);
+    for (let i = 0; i < b.w; i++) if (free(b.x + i, b.y + b.h)) studs.push(<Stud key={'v' + i} x={x + i * U + U * 0.19} y={y + h - U * 0.06} w={sw} h={sh} fill={fill} deep={deep} line={line} />);
   } else if (face === '<' || face === '>') {
     for (let j = 0; j < b.h; j++) {
       const nx = face === '<' ? b.x - 1 : b.x + b.w;
       if (!free(nx, b.y + j)) continue;
-      studs.push(<rect key={'s' + j} className="art-stud" x={face === '<' ? x - U * 0.26 : x + w - U * 0.06} y={y + j * BH + BH * 0.2} width={sh} height={BH * 0.6} rx="1" fill={fill} />);
+      studs.push(<rect key={'s' + j} className="art-stud" x={face === '<' ? x - sh + U * 0.06 : x + w - U * 0.06} y={y + j * BH + BH * 0.19} width={sh} height={BH * 0.62} rx="1.2" fill={fill} />);
     }
   }
   const fronts = [];
-  if (face === 'f') for (let i = 0; i < b.w; i++) for (let j = 0; j < b.h; j++) fronts.push(<FrontStud key={'f' + i + ':' + j} cx={x + (i + 0.5) * U} cy={y + j * BH + BH * 0.44} r={BH * 0.3} fill={fill} line={line} />);
+  if (face === 'f') for (let i = 0; i < b.w; i++) for (let j = 0; j < b.h; j++) fronts.push(<FrontStud key={'f' + i + ':' + j} cx={x + (i + 0.5) * U} cy={y + j * BH + BH * 0.46} r={BH * 0.3} fill={fill} line={line} deep={deep} />);
+  // 줄눈 (실제 브릭 크기) · 줄마다 아래 그늘 띠
+  const seams = [];
+  if (look === 'real' && !line) {
+    seamsOf(b).forEach((cuts, j) => {
+      const ry = y + j * BH;
+      if (j > 0) seams.push(<line key={'h' + j} className="art-seam" x1={x + 1} y1={ry} x2={x + w - 1} y2={ry} />);
+      cuts.forEach((c) => seams.push(<line key={'v' + j + ':' + c} className="art-seam" x1={x + c * U} y1={ry + 0.8} x2={x + c * U} y2={ry + BH - 0.8} />));
+      if (j < b.h - 1) seams.push(<rect key={'b' + j} className="art-band" x={x + 1.6} y={ry + BH * 0.74} width={Math.max(0, w - 3.2)} height={BH * 0.26 - 0.6} />);
+    });
+  }
   return (
     <g>
       {studs}
       <rect className="art-body" x={x} y={y} width={w} height={h} rx="2" fill={fill} />
       {!line && <rect className="art-band" x={x + 1.6} y={y + h - BH * 0.28} width={Math.max(0, w - 3.2)} height={BH * 0.28 - 1.6} />}
+      {deep && !line && <rect className="art-lit" x={x + 1.8} y={y + 1.8} width={Math.max(0, w - 3.6)} height={1.6} rx="0.8" />}
+      {deep && !line && <rect className="art-dark" x={x + w - 3.2} y={y + 2} width={1.6} height={Math.max(0, h - 4)} rx="0.8" />}
+      {seams}
       {fronts}
       {hole && <rect className="art-hole" x={x + Math.floor(b.w / 2) * U + U * 0.18} y={y + (h - BH) / 2 + BH * 0.16} width={U * 0.64} height={BH * 0.5} rx="1.5" />}
-      {!line && face === 'u' && studs.length > 0 && <rect className="art-shine" x={x + 1.6} y={y - U * 0.26} width={Math.max(0, w - 3.2)} height={U * 0.32} />}
+      {!line && !deep && face === 'u' && studs.length > 0 && <rect className="art-shine" x={x + 1.6} y={y - U * 0.26} width={Math.max(0, w - 3.2)} height={U * 0.32} />}
     </g>
   );
 }
@@ -123,7 +176,7 @@ function Piece({ p, state, anim, bounce, focus, filled }) {
 }
 
 /** 옆에서 끼우는 부품(L · R)이 아직 없으면, 받아 줄 부품 옆면에 옆 돌기를 그려요 */
-function sideStuds(art, cells, filled) {
+function sideStuds(art, cells, filled, BH) {
   const out = [];
   art.pieces.forEach((p, i) => {
     if (p.dir !== 'L' && p.dir !== 'R') return;
@@ -147,7 +200,10 @@ function sideStuds(art, cells, filled) {
  * focus: 고치기에서 고칠 칸 (깜박여요)
  * anims: 칸마다 움직임 (대화 중 브릭의 cls), bounce: 바뀌면 다음 칸이 튕겨요 (틀렸을 때)
  */
-export default function ArtPic({ art, cells, next = -1, focus = -1, anims = [], bounce = 0, height, width, label, className = '' }) {
+export default function ArtPic({ art, cells, next = -1, focus = -1, anims = [], bounce = 0, height, width, label, className = '', look }) {
+  const ctxLook = useContext(LookCtx);
+  const lk = look || ctxLook;
+  const BH = BH_OF[lk] || 11;
   const W = art.w * U + 8;
   const H = art.h * BH + U * 0.5 + 8;
   const filled = new Set();
@@ -156,13 +212,15 @@ export default function ArtPic({ art, cells, next = -1, focus = -1, anims = [], 
     for (const b of p.bricks) if (!b.deco) for (let x = 0; x < b.w; x++) for (let y = 0; y < b.h; y++) filled.add(b.x + x + ',' + (b.y + y));
   });
   return (
+    <LookCtx.Provider value={lk}>
     <svg className={'art-pic ' + className} viewBox={`-4 ${-U * 0.5 - 4} ${W} ${H}`} style={{ height, width, maxWidth: '100%' }} preserveAspectRatio="xMidYMax meet" role="img" aria-label={label || art.name}>
       {art.pieces.map((p, i) => {
         const st = cells?.[i] || 'ok';
         const state = i === next && st === 'todo' ? 'next' : st;
         return <Piece key={i + ':' + (state === 'next' ? 'n' + bounce : state)} p={p} state={state} anim={anims[i]} bounce={state === 'next' && bounce > 0} focus={i === focus} filled={filled} />;
       })}
-      {sideStuds(art, cells, filled)}
+      {sideStuds(art, cells, filled, BH)}
     </svg>
+    </LookCtx.Provider>
   );
 }

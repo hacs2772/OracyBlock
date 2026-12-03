@@ -851,6 +851,12 @@ button.sp-row:first-child { border-top: 0; }
 .art-pic { display: block; overflow: visible; }
 .art-p .art-body, .art-p .art-stud, .art-p .art-fstud { stroke: var(--navy); stroke-width: 1.6; }
 .art-p .art-fring { fill: var(--art-white); opacity: 0.45; }
+.art-p .art-fhi, .art-p .art-studhi { fill: var(--art-white); opacity: 0.5; }
+.art-p .art-studsh, .art-p .art-fshadow { fill: var(--navy); opacity: 0.2; }
+.art-p .art-lit { fill: var(--art-white); opacity: 0.4; }
+.art-p .art-dark { fill: var(--navy); opacity: 0.14; }
+.art-p .art-seam { stroke: var(--navy); stroke-width: 1.1; opacity: 0.55; }
+.art-p .art-rhi { fill: none; stroke: var(--art-white); stroke-width: 1.4; stroke-linecap: round; opacity: 0.45; }
 .art-p .art-deco-f .art-fstud { stroke-width: 1.2; }
 .art-p .art-deco { stroke: var(--navy); stroke-width: 1.2; }
 .art-p .art-hub { fill: var(--stone); stroke: var(--navy); stroke-width: 1.2; }
