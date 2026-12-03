@@ -49,6 +49,11 @@ management:
     web:
       exposure:
         include: health
+  # 메일 서버 연결은 상태 검사에서 빼요. 메일 설정이 비었거나 틀려도 서버는 "건강"으로 켜져야 해요
+  # (docker compose 가 이 검사가 통과해야 웹·백업을 켜요. 2026-12-03 집 PC에서 백엔드가 unhealthy로 멈춘 원인)
+  health:
+    mail:
+      enabled: false
 
 server:
   port: 8080

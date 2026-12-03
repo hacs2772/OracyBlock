@@ -136,6 +136,8 @@ git checkout claude/oracyblock-mvp
 docker compose --env-file .env logs --tail 60 backend
 ```
 
+- "container oracyblock-backend-1 is unhealthy"로 멈추면: 서버는 켜졌는데 상태 검사(`/actuator/health`)가 통과하지 못한 거예요. 2026-12-03까지는 메일 설정이 비어 있을 때 이 검사가 실패했어요 (지금은 메일을 검사에서 빼서 `start.bat`을 다시 실행하면 돼요). 위 원인 글에서 `WARN`·`ERROR` 줄을 보세요
+
 터널 쪽:
 
 ```bash

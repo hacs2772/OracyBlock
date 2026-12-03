@@ -90,6 +90,8 @@ jobs:
           nohup java -jar build/libs/app.jar > ../server.log 2>&1 &
           for i in $(seq 1 60); do curl -sf localhost:8080/api/v1/ping && break; sleep 2; done
           curl -sf localhost:8080/api/v1/ping
+          # docker compose 가 보는 상태 검사도 UP 이어야 해요 (메일 설정이 비어도)
+          curl -sf localhost:8080/actuator/health | grep -q '"status":"UP"'
       - uses: actions/setup-node@v7
         with:
           node-version: 22
