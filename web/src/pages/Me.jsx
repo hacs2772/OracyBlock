@@ -6,7 +6,7 @@ import { store, useStore } from '../lib/store.js';
 import { speak, unlock, canSpeak, hasJaVoice } from '../lib/speech.js';
 import Brick from '../components/Brick.jsx';
 import { TopBar, Chevron, Sheet, toast, Tabs } from '../components/ui.jsx';
-import { SPEEDS, SPEED_KEYS, speedOf, crackRule } from '../lib/speed.js';
+import { SPEEDS, SPEED_KEYS, crackRule } from '../lib/speed.js';
 import { Guide, INTRO, GAME } from '../components/Guides.jsx';
 import { openContact } from '../components/Contact.jsx';
 import SoundCheck from '../components/SoundCheck.jsx';
@@ -69,8 +69,7 @@ export default function Me() {
       toast(e.message);
     }
   };
-  const sp = speedOf(pref?.speed);
-  const preValue = s.preWords == null ? sp.pre : s.preWords;
+  const preValue = s.preWords || 0;
 
   const saveNick = async () => {
     const v = draft.trim();

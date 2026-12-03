@@ -19,8 +19,7 @@ export function useStartTalk(prog) {
   const [guide, setGuide] = useState(null); // { next: 대화 id } 이면 다 본 뒤 그 대화로
   const [check, setCheck] = useState(null);
   const [pre, setPre] = useState(null); // 대화 전 단어 맞혀 보기 { talkId, words, done }
-  const sp = speedOf(prog?.speed);
-  const preCount = st.settings.preWords == null ? sp.pre : st.settings.preWords;
+  const preCount = st.settings.preWords || 0; // 기본은 끄기 (내 정보에서 켜요)
 
   // again = 다시 만나기 몇 번째인지 (0 = 그냥 대화). 대화 화면이 상대 말투를 바꾸고 끝에 다음 만남을 알려 줘요
   const againRef = useRef(0);
