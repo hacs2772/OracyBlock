@@ -849,16 +849,18 @@ button.sp-row:first-child { border-top: 0; }
 
 /* 브릭 작품 (concept 11-78) */
 .art-pic { display: block; overflow: visible; }
-.art-p .art-body, .art-p .art-stud { stroke: var(--navy); stroke-width: 1.6; }
+.art-p .art-body, .art-p .art-stud, .art-p .art-fstud { stroke: var(--navy); stroke-width: 1.6; }
+.art-p .art-fring { fill: var(--art-white); opacity: 0.45; }
+.art-p .art-deco-f .art-fstud { stroke-width: 1.2; }
 .art-p .art-deco { stroke: var(--navy); stroke-width: 1.2; }
 .art-p .art-hub { fill: var(--stone); stroke: var(--navy); stroke-width: 1.2; }
 .art-side { fill: var(--stone); stroke: var(--navy); stroke-width: 1.2; }
 .art-p .art-band { fill: var(--navy); opacity: 0.18; }
 .art-p .art-shine { fill: #fff; opacity: 0.3; }
 .art-p .art-hole { fill: var(--cream); stroke: var(--navy); stroke-width: 1.4; }
-.art-empty .art-body, .art-empty .art-stud, .art-todo .art-body, .art-todo .art-stud, .art-next .art-body, .art-next .art-stud { fill: none; stroke-dasharray: 3 2.4; stroke-width: 1.3; }
+.art-empty .art-body, .art-empty .art-stud, .art-todo .art-body, .art-todo .art-stud, .art-next .art-body, .art-next .art-stud, .art-empty .art-fstud, .art-todo .art-fstud, .art-next .art-fstud { fill: none; stroke-dasharray: 3 2.4; stroke-width: 1.3; }
 .art-todo .art-body { stroke: var(--stone); }
-.art-todo .art-stud { display: none; }
+.art-todo .art-stud, .art-todo .art-fstud { display: none; }
 .art-empty .art-body, .art-empty .art-stud { stroke: var(--coral-ink); }
 .art-next .art-body, .art-next .art-stud { stroke: var(--coral); stroke-width: 1.8; animation: artBlink 1.1s infinite; }
 .art-focus { animation: artBlink 1.1s infinite; }

@@ -13,12 +13,22 @@ const ANIM = { 'b-drop': 'art-in', 'b-tilt': 'art-tiltin', 'b-stand': 'art-stand
 const SOLID = new Set(['ok', 'tilt', 'miss', 'auto']);
 
 /** 대화 id → 그 대화 칸 수만큼 나눈 작품 */
-export function artFor(talk) {
+export function artFor(talk, studs) {
   const { key, swap } = placeArt(talk.id);
-  return artPieces(key, artSize(talk), swap);
+  return artPieces(key, artSize(talk), swap, studs);
 }
 
 const fillOf = (tone) => `var(${VAR[tone] || '--coral'})`;
+
+/** 정면 돌기 하나 (앞에서 본 둥근 돌기: 바깥 원 + 안쪽 고리) */
+function FrontStud({ cx, cy, r, fill, line }) {
+  return (
+    <g>
+      <circle className="art-fstud" cx={cx} cy={cy} r={r} fill={fill} />
+      {!line && <circle className="art-fring" cx={cx} cy={cy} r={r * 0.55} />}
+    </g>
+  );
+}
 
 function Brick({ b, line, filled, hole }) {
   const x = b.x * U;
@@ -26,28 +36,51 @@ function Brick({ b, line, filled, hole }) {
   const w = b.w * U;
   const h = b.h * BH;
   const fill = line ? undefined : fillOf(b.tone);
-  if (b.deco) return line ? null : <rect className="art-deco" x={x + 1} y={y + 1} width={w - 2} height={h - 2} rx="1.5" fill={fill} />;
+  const free = (cx, cy) => !filled.has(cx + ',' + cy);
+  if (b.deco) {
+    if (line) return null;
+    // 정면 돌기 무늬 (눈 · 단추 · 불빛): 칸마다 둥근 돌기
+    if (b.face === 'f') {
+      const out = [];
+      for (let i = 0; i < b.w; i++) for (let j = 0; j < b.h; j++) out.push(<FrontStud key={i + ':' + j} cx={x + (i + 0.5) * U} cy={y + (j + 0.5) * BH} r={Math.min(U, BH) * 0.36} fill={fill} />);
+      return <g className="art-deco-f">{out}</g>;
+    }
+    return <rect className="art-deco" x={x + 1} y={y + 1} width={w - 2} height={h - 2} rx="1.5" fill={fill} />;
+  }
   if (b.round) {
     const r = Math.min(w, h) / 2 - 0.5;
     return (
       <g>
         <ellipse className="art-body" cx={x + w / 2} cy={y + h / 2} rx={w / 2 - 0.5} ry={h / 2 - 0.5} fill={fill} />
-        {!line && <circle className="art-hub" cx={x + w / 2} cy={y + h / 2} r={r * 0.36} />}
+        {!line && (b.face === 'f' ? <FrontStud cx={x + w / 2} cy={y + h / 2} r={r * 0.6} fill={fill} /> : <circle className="art-hub" cx={x + w / 2} cy={y + h / 2} r={r * 0.36} />)}
       </g>
     );
   }
+  const face = b.face || 'u';
   const studs = [];
-  for (let i = 0; i < b.w; i++) {
-    if (filled.has(b.x + i + ',' + (b.y - 1))) continue; // 위에 브릭이 있으면 가려져요
-    studs.push(<rect key={i} className="art-stud" x={x + i * U + U * 0.2} y={y - U * 0.26} width={U * 0.6} height={U * 0.32} rx="1" fill={fill} />);
+  const sw = U * 0.6; // 돌기 너비 (위 · 아래)
+  const sh = U * 0.32; // 돌기 높이
+  if (face === 'u') {
+    for (let i = 0; i < b.w; i++) if (free(b.x + i, b.y - 1)) studs.push(<rect key={'u' + i} className="art-stud" x={x + i * U + U * 0.2} y={y - U * 0.26} width={sw} height={sh} rx="1" fill={fill} />);
+  } else if (face === 'v') {
+    for (let i = 0; i < b.w; i++) if (free(b.x + i, b.y + b.h)) studs.push(<rect key={'v' + i} className="art-stud" x={x + i * U + U * 0.2} y={y + h - U * 0.06} width={sw} height={sh} rx="1" fill={fill} />);
+  } else if (face === '<' || face === '>') {
+    for (let j = 0; j < b.h; j++) {
+      const nx = face === '<' ? b.x - 1 : b.x + b.w;
+      if (!free(nx, b.y + j)) continue;
+      studs.push(<rect key={'s' + j} className="art-stud" x={face === '<' ? x - U * 0.26 : x + w - U * 0.06} y={y + j * BH + BH * 0.2} width={sh} height={BH * 0.6} rx="1" fill={fill} />);
+    }
   }
+  const fronts = [];
+  if (face === 'f') for (let i = 0; i < b.w; i++) for (let j = 0; j < b.h; j++) fronts.push(<FrontStud key={'f' + i + ':' + j} cx={x + (i + 0.5) * U} cy={y + j * BH + BH * 0.44} r={BH * 0.3} fill={fill} line={line} />);
   return (
     <g>
       {studs}
       <rect className="art-body" x={x} y={y} width={w} height={h} rx="2" fill={fill} />
       {!line && <rect className="art-band" x={x + 1.6} y={y + h - BH * 0.28} width={Math.max(0, w - 3.2)} height={BH * 0.28 - 1.6} />}
+      {fronts}
       {hole && <rect className="art-hole" x={x + Math.floor(b.w / 2) * U + U * 0.18} y={y + (h - BH) / 2 + BH * 0.16} width={U * 0.64} height={BH * 0.5} rx="1.5" />}
-      {!line && studs.length > 0 && <rect className="art-shine" x={x + 1.6} y={y - U * 0.26} width={Math.max(0, w - 3.2)} height={U * 0.32} />}
+      {!line && face === 'u' && studs.length > 0 && <rect className="art-shine" x={x + 1.6} y={y - U * 0.26} width={Math.max(0, w - 3.2)} height={U * 0.32} />}
     </g>
   );
 }

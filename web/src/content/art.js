@@ -188,7 +188,7 @@ export const BUILDS = {
     parts: [
       [[4, 7, 2, 2, 'no']], [[14, 7, 2, 2, 'no']],
       [[4, 6, 1, 1, 'n']], [[15, 6, 1, 1, 'n']],
-      [[2, 3, 15, 3, 'w'], [5, 4, 9, 1, 's.'], [2, 5, 15, 1, 'c.']],
+      [[2, 3, 15, 3, 'w'], [5, 4, 1, 1, 'sf.'], [7, 4, 1, 1, 'sf.'], [9, 4, 1, 1, 'sf.'], [11, 4, 1, 1, 'sf.'], [13, 4, 1, 1, 'sf.'], [2, 5, 15, 1, 'c.']],
       [[6, 6, 7, 1, 's']],
       [[8, 7, 3, 1, 't']],
       [[17, 3, 1, 3, 'w'], [18, 4, 1, 2, 'w'], [19, 5, 1, 1, 'w'], [17, 3, 1, 1, 's.']],
@@ -217,11 +217,11 @@ export const BUILDS = {
       [[3, 15, 3, 2, 'n']], [[8, 15, 3, 2, 'n']],
       [[4, 11, 2, 4, 't']], [[8, 11, 2, 4, 't']],
       [[3, 9, 8, 2, 'y']],
-      [[3, 6, 8, 3, 'c'], [5, 7, 4, 1, 'y.']],
+      [[3, 6, 8, 3, 'c'], [5, 7, 1, 1, 'yf.'], [7, 7, 1, 1, 'mf.'], [8, 7, 1, 1, 'rf.']],
       [[0, 5, 14, 1, 'n']],
       [[0, 6, 2, 4, 's']], [[12, 6, 2, 4, 's']],
-      [[6, 4, 2, 1, 't'], [4, 1, 6, 3, 'm'], [5, 2, 1, 1, 'n.'], [8, 2, 1, 1, 'n.']],
-      [[3, 2, 1, 1, 'y']], [[10, 2, 1, 1, 'y']],
+      [[6, 4, 2, 1, 't'], [4, 1, 6, 3, 'm'], [5, 2, 1, 1, 'nf.'], [8, 2, 1, 1, 'nf.']],
+      [[3, 2, 1, 1, 'yof']], [[10, 2, 1, 1, 'yof']],
       [[6, 0, 2, 1, 'r']],
     ],
   },
@@ -233,11 +233,11 @@ export const BUILDS = {
       [[1, 5, 9, 4, 'c']],
       [[10, 3, 6, 6, 's'], [11, 4, 3, 2, 'w.']],
       [[16, 6, 5, 3, 'y']],
-      [[0, 7, 1, 2, 'y']],
+      [[0, 7, 1, 2, 'yf']],
       [[3, 2, 2, 3, 'n']],
       [[9, 2, 8, 1, 'n']],
       [[6, 4, 3, 1, 'm']],
-      [[3, 1, 2, 1, 'w'], [2, 0, 4, 1, 'w']],
+      [[3, 1, 2, 1, 'wof'], [2, 0, 2, 1, 'wof'], [4, 0, 2, 1, 'wof']],
     ],
   },
   samurai: {
@@ -261,7 +261,7 @@ export const BUILDS = {
       [[2, 6, 2, 2, 'no']], [[8, 6, 2, 2, 'no']],
       [[1, 4, 10, 2, 'y']],
       [[2, 2, 8, 2, 'y'], [3, 2, 2, 1, 's.'], [6, 2, 3, 1, 's.']],
-      [[11, 4, 1, 1, 'w']], [[0, 4, 1, 1, 'r']],
+      [[11, 4, 1, 1, 'wf']], [[0, 4, 1, 1, 'rf']],
       [[3, 1, 6, 1, 'y']],
       [[5, 0, 2, 1, 'w']],
     ],
@@ -273,20 +273,28 @@ export const BUILDS = {
       [[1, 6, 12, 1, 't']],
       [[1, 4, 12, 2, 'c']],
       [[1, 2, 12, 2, 's'], [2, 2, 2, 1, 'w.'], [5, 2, 2, 1, 'w.'], [8, 2, 2, 1, 'w.'], [11, 2, 1, 2, 'w.']],
-      [[13, 4, 1, 1, 'y']],
+      [[13, 4, 1, 1, 'yf']],
       [[1, 1, 12, 1, 's']],
       [[4, 0, 6, 1, 'w']],
     ],
   },
 };
 
+/**
+ * 브릭 글자 뒤 표시: '.' 덧붙인 무늬 · 'o' 둥근 브릭 · 돌기 방향 (concept 11-85)
+ * 'f' 정면 돌기(단추처럼 앞에서 끼움) · 'v' 아래 돌기 · '<' '>' 옆 돌기 · '-' 돌기 없는 매끈한 판 · 안 적으면 끼우는 방향 따라
+ */
 function brickOf([x, y, w, h, code], swap) {
-  const deco = code.includes('.');
-  const round = code.includes('o');
+  const rest = code.slice(1);
+  const deco = rest.includes('.');
+  const round = rest.includes('o');
+  const face = rest.includes('f') ? 'f' : rest.includes('v') ? 'v' : rest.includes('<') ? '<' : rest.includes('>') ? '>' : rest.includes('-') ? '-' : '';
   const ch = code[0];
   const c = swap[ch] || ch;
-  return { x, y, w, h, tone: ART_TONE[c] || 'coral', deco, round };
+  return { x, y, w, h, tone: ART_TONE[c] || 'coral', deco, round, face };
 }
+/** 돌기 방향을 적지 않은 브릭: 위에서 끼우면 위 · 아래에 매달면 아래 · 옆에서 끼우면 바깥쪽 옆 */
+const FACE_OF_DIR = { D: 'u', U: 'v', L: '<', R: '>' };
 const solidOf = (piece) => piece.bricks.filter((b) => !b.deco);
 const cellsOf = (piece) => {
   const out = [];
@@ -316,7 +324,7 @@ export function artDir(piece, filled, h) {
   return 'D';
 }
 
-function finish(name, w, h, list) {
+function finish(name, w, h, list, studs = 'full') {
   const filled = new Set();
   const pieces = list.map((piece) => {
     const dir = artDir(piece, filled, h);
@@ -324,13 +332,15 @@ function finish(name, w, h, list) {
     const s = solidOf(piece);
     const x0 = Math.min(...s.map((b) => b.x));
     const y0 = Math.min(...s.map((b) => b.y));
-    return { ...piece, dir, x: x0, y: y0, w: Math.max(...s.map((b) => b.x + b.w)) - x0, h: Math.max(...s.map((b) => b.y + b.h)) - y0 };
+    // studs: 'up' 모두 위 (예전) · 'dir' 끼우는 방향만 · 'full' 방향 + 적어 둔 정면 · 매끈한 판
+    const bricks = piece.bricks.map((b) => ({ ...b, face: studs === 'up' ? 'u' : studs === 'dir' ? (b.deco ? '' : FACE_OF_DIR[dir]) : b.face || (b.deco ? '' : FACE_OF_DIR[dir]) }));
+    return { ...piece, bricks, dir, x: x0, y: y0, w: Math.max(...s.map((b) => b.x + b.w)) - x0, h: Math.max(...s.map((b) => b.y + b.h)) - y0 };
   });
   return { name, w, h, pieces };
 }
 
 /** 조립 작품을 n개 부품으로: 많으면 맞닿은 작은 부품끼리 합치고(꼭대기 빼고), 적으면 큰 브릭을 반으로 나눠요 */
-function buildPieces(d, n, swap) {
+function buildPieces(d, n, swap, studs) {
   const list = d.parts.map((bs) => ({ bricks: bs.map((b) => brickOf(b, swap)) }));
   while (list.length > n && list.length > 1) {
     let best = null;
@@ -372,14 +382,14 @@ function buildPieces(d, n, swap) {
     }
     list.splice(best, 1, { bricks: [one] }, { bricks: [two] });
   }
-  return finish(d.name, d.w, d.h, list);
+  return finish(d.name, d.w, d.h, list, studs);
 }
 
 /** n칸짜리 작품의 브릭들. 글자 모눈 그림은 덩어리가 n보다 적으면 가장 긴 것(같으면 아래쪽 · 왼쪽)부터 반으로 나눠요 */
-export function artPieces(key, n, swap = {}) {
-  if (BUILDS[key]) return buildPieces(BUILDS[key], n, swap);
+export function artPieces(key, n, swap = {}, studs = 'up') {
+  if (BUILDS[key]) return buildPieces(BUILDS[key], n, swap, studs);
   const d = DESIGNS[key];
-  if (!d) return buildPieces(BUILDS.house, n, swap);
+  if (!d) return buildPieces(BUILDS.house, n, swap, studs);
   const list = designRuns(d, swap);
   while (list.length < n) {
     let best = -1;
@@ -395,8 +405,8 @@ export function artPieces(key, n, swap = {}) {
   }
   list.sort((a, b) => a.row - b.row || a.x - b.x);
   const h = d.rows.length;
-  const pieces = list.map((p) => ({ bricks: [{ x: p.x, y: h - 1 - p.row, w: p.w, h: 1, tone: p.tone, deco: false, round: false }] }));
-  return finish(d.name, Math.max(...d.rows.map((r) => r.length)), h, pieces);
+  const pieces = list.map((p) => ({ bricks: [{ x: p.x, y: h - 1 - p.row, w: p.w, h: 1, tone: p.tone, deco: false, round: false, face: '' }] }));
+  return finish(d.name, Math.max(...d.rows.map((r) => r.length)), h, pieces, studs);
 }
 
 /** 브릭 하나 → 작품 칸의 모습 */
