@@ -843,6 +843,9 @@ textarea.input { height: 120px; padding: 10px 12px; resize: vertical; line-heigh
 /* 브릭 작품 (concept 11-78) */
 .art-pic { display: block; overflow: visible; }
 .art-p .art-body, .art-p .art-stud { stroke: var(--navy); stroke-width: 1.6; }
+.art-p .art-deco { stroke: var(--navy); stroke-width: 1.2; }
+.art-p .art-hub { fill: var(--stone); stroke: var(--navy); stroke-width: 1.2; }
+.art-side { fill: var(--stone); stroke: var(--navy); stroke-width: 1.2; }
 .art-p .art-band { fill: var(--navy); opacity: 0.18; }
 .art-p .art-shine { fill: #fff; opacity: 0.3; }
 .art-p .art-hole { fill: var(--cream); stroke: var(--navy); stroke-width: 1.4; }
@@ -855,18 +858,23 @@ textarea.input { height: 120px; padding: 10px 12px; resize: vertical; line-heigh
 .art-focus .art-body, .art-focus .art-stud { stroke: var(--red); stroke-width: 2.2; }
 .art-p { transform-box: fill-box; transform-origin: center; }
 .art-tilt { transform: rotate(-8deg) translateY(-2px); }
-.art-drop { animation: artDrop 0.5s both cubic-bezier(0.32, 0.02, 0.42, 1); }
+.art-in { animation: artIn 0.55s both cubic-bezier(0.32, 0.02, 0.42, 1); }
+.art-fail { pointer-events: none; animation: artFail 0.9s both cubic-bezier(0.32, 0.02, 0.42, 1); }
+.art-later { animation: artLater 0.9s both; }
 .art-tiltin { animation: artTilt 0.6s both cubic-bezier(0.32, 0.02, 0.42, 1); }
 .art-stand { animation: artStand 0.6s both; }
 .art-pop { animation: artPop 0.4s both; }
 .art-bounce { animation: artBounce 0.5s both; }
 @keyframes artBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-@keyframes artDrop { 0% { transform: translateY(-60px); opacity: 0; } 20% { opacity: 1; } 70% { transform: translateY(0); } 85% { transform: translateY(-3px); } 100% { transform: none; } }
-@keyframes artTilt { 0% { transform: translateY(-60px); opacity: 0; } 20% { opacity: 1; } 70% { transform: translateY(0); } 100% { transform: rotate(-8deg) translateY(-2px); } }
+/* 끼우는 방향(--ax, --ay)에서 날아와 가까이 멈췄다가 꾹 눌려 끼워져요 (concept 11-82) */
+@keyframes artIn { 0% { transform: translate(var(--ax), var(--ay)); opacity: 0; } 20% { opacity: 1; } 62% { transform: translate(calc(var(--ax) * 0.13), calc(var(--ay) * 0.13)); } 80% { transform: translate(calc(var(--ax) * -0.02), calc(var(--ay) * -0.02)); } 100% { transform: none; } }
+@keyframes artTilt { 0% { transform: translate(var(--ax), var(--ay)); opacity: 0; } 20% { opacity: 1; } 62% { transform: translate(calc(var(--ax) * 0.13), calc(var(--ay) * 0.13)); } 100% { transform: rotate(-8deg) translateY(-2px); } }
+@keyframes artFail { 0% { transform: translate(var(--ax), var(--ay)); opacity: 0; } 15% { opacity: 1; } 45% { transform: translate(calc(var(--ax) * 0.1), calc(var(--ay) * 0.1)); } 58% { transform: translate(calc(var(--ax) * 0.3), calc(var(--ay) * 0.3)) rotate(12deg); opacity: 1; } 100% { transform: translate(calc(var(--ax) * 0.3 + 10px), 70px) rotate(40deg); opacity: 0; } }
+@keyframes artLater { 0%, 50% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes artStand { from { transform: rotate(-8deg) translateY(-2px); } to { transform: none; } }
 @keyframes artPop { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: none; } }
 @keyframes artBounce { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 50% { transform: translateX(3px); } 75% { transform: translateX(-2px); } }
-@media (prefers-reduced-motion: reduce) { .art-drop, .art-tiltin, .art-stand, .art-pop, .art-bounce, .art-focus, .art-next .art-body, .art-next .art-stud { animation-duration: 1ms !important; animation-iteration-count: 1 !important; } }
+@media (prefers-reduced-motion: reduce) { .art-in, .art-fail, .art-later, .art-tiltin, .art-stand, .art-pop, .art-bounce, .art-focus, .art-next .art-body, .art-next .art-stud { animation-duration: 1ms !important; animation-iteration-count: 1 !important; } }
 /* 작품 모음 (내 탑 탭, concept 11-78 C) */
 .ash { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .ash-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

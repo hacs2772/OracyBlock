@@ -1,12 +1,16 @@
-// 브릭 작품 그리기 (concept 11-78). 정면에서 본 브릭: 몸통 · 아래 띠 · 위 돌기, 남색 테두리 (브릭 모양 B와 같은 느낌)
-// 놓친 단어가 있는 칸은 몸통 가운데에 구멍 (위 돌기는 윗줄에 가려질 때가 많아서)
+// 브릭 작품 그리기 (concept 11-78, 11-82). 정면에서 본 브릭: 몸통 · 아래 띠 · 위 돌기, 남색 테두리 (브릭 모양 B와 같은 느낌)
+// 부품 하나 = 브릭 여러 개일 수 있어요 (머리 + 눈처럼). 끼울 때는 실제로 끼우는 방향(위 · 아래 · 옆)에서 날아와 꾹 눌려요
+// 놓친 단어가 있는 칸은 몸통 가운데에 구멍 · 돌기는 위가 비어 있을 때만 보여요 · 옆에서 끼우는 자리에는 옆 돌기
 // 색은 styles.css :root 의 토큰만 써요 (var(--…))
 import { artPieces, placeArt, artSize } from '../content/art.js';
 
 const VAR = { coral: '--coral', red: '--red', mint: '--mint', sky: '--sky', yellow: '--yellow', white: '--art-white', stone: '--stone', navy: '--art-navy', wood: '--art-wood', leaf: '--art-leaf', sakura: '--sakura', violet: '--art-violet' };
 const U = 12; // 돌기 한 칸 너비
 const BH = 11; // 브릭 높이
-const ANIM = { 'b-drop': 'art-drop', 'b-tilt': 'art-tiltin', 'b-stand': 'art-stand', 'b-pop': 'art-pop' };
+const FAR = 60; // 날아오기 시작하는 거리
+const FROM = { D: [0, -FAR], U: [0, FAR], L: [-FAR, 0], R: [FAR, 0] };
+const ANIM = { 'b-drop': 'art-in', 'b-tilt': 'art-tiltin', 'b-stand': 'art-stand', 'b-pop': 'art-pop' };
+const SOLID = new Set(['ok', 'tilt', 'miss', 'auto']);
 
 /** 대화 id → 그 대화 칸 수만큼 나눈 작품 */
 export function artFor(talk) {
@@ -14,26 +18,84 @@ export function artFor(talk) {
   return artPieces(key, artSize(talk), swap);
 }
 
-function Piece({ p, h, state, anim, bounce, focus }) {
-  const x = p.x * U;
-  const y = (h - 1 - p.row) * BH;
-  const w = p.w * U;
-  const fill = `var(${VAR[p.tone] || '--coral'})`;
-  const cls = ['art-p', 'art-' + state, anim ? ANIM[anim] || '' : '', bounce ? 'art-bounce' : '', focus ? 'art-focus' : ''].filter(Boolean).join(' ');
-  const line = state === 'empty' || state === 'todo' || state === 'next';
+const fillOf = (tone) => `var(${VAR[tone] || '--coral'})`;
+
+function Brick({ b, line, filled, hole }) {
+  const x = b.x * U;
+  const y = b.y * BH;
+  const w = b.w * U;
+  const h = b.h * BH;
+  const fill = line ? undefined : fillOf(b.tone);
+  if (b.deco) return line ? null : <rect className="art-deco" x={x + 1} y={y + 1} width={w - 2} height={h - 2} rx="1.5" fill={fill} />;
+  if (b.round) {
+    const r = Math.min(w, h) / 2 - 0.5;
+    return (
+      <g>
+        <ellipse className="art-body" cx={x + w / 2} cy={y + h / 2} rx={w / 2 - 0.5} ry={h / 2 - 0.5} fill={fill} />
+        {!line && <circle className="art-hub" cx={x + w / 2} cy={y + h / 2} r={r * 0.36} />}
+      </g>
+    );
+  }
   const studs = [];
-  for (let i = 0; i < p.w; i++) {
-    studs.push(<rect key={i} className="art-stud" x={x + i * U + U * 0.2} y={y - U * 0.26} width={U * 0.6} height={U * 0.32} rx="1" fill={line ? undefined : fill} />);
+  for (let i = 0; i < b.w; i++) {
+    if (filled.has(b.x + i + ',' + (b.y - 1))) continue; // 위에 브릭이 있으면 가려져요
+    studs.push(<rect key={i} className="art-stud" x={x + i * U + U * 0.2} y={y - U * 0.26} width={U * 0.6} height={U * 0.32} rx="1" fill={fill} />);
   }
   return (
-    <g className={cls}>
+    <g>
       {studs}
-      <rect className="art-body" x={x} y={y} width={w} height={BH} rx="2" fill={line ? undefined : fill} />
-      {!line && <rect className="art-band" x={x + 1.6} y={y + BH * 0.72} width={Math.max(0, w - 3.2)} height={BH * 0.28 - 1.6} />}
-      {state === 'miss' && <rect className="art-hole" x={x + Math.floor(p.w / 2) * U + U * 0.18} y={y + BH * 0.16} width={U * 0.64} height={BH * 0.5} rx="1.5" />}
-      {!line && <rect className="art-shine" x={x + 1.6} y={y - U * 0.26} width={Math.max(0, w - 3.2)} height={U * 0.32} />}
+      <rect className="art-body" x={x} y={y} width={w} height={h} rx="2" fill={fill} />
+      {!line && <rect className="art-band" x={x + 1.6} y={y + h - BH * 0.28} width={Math.max(0, w - 3.2)} height={BH * 0.28 - 1.6} />}
+      {hole && <rect className="art-hole" x={x + Math.floor(b.w / 2) * U + U * 0.18} y={y + (h - BH) / 2 + BH * 0.16} width={U * 0.64} height={BH * 0.5} rx="1.5" />}
+      {!line && studs.length > 0 && <rect className="art-shine" x={x + 1.6} y={y - U * 0.26} width={Math.max(0, w - 3.2)} height={U * 0.32} />}
     </g>
   );
+}
+
+function Piece({ p, state, anim, bounce, focus, filled }) {
+  const cls = ['art-p', 'art-' + state, anim ? ANIM[anim] || '' : '', bounce ? 'art-bounce' : '', focus ? 'art-focus' : ''].filter(Boolean).join(' ');
+  const line = state === 'empty' || state === 'todo' || state === 'next';
+  const [ax, ay] = FROM[p.dir] || FROM.D;
+  const style = { '--ax': ax + 'px', '--ay': ay + 'px' };
+  // 구멍은 가장 큰 브릭에
+  const big = p.bricks.reduce((m, b, i) => (!b.deco && !b.round && b.w * b.h > (m < 0 ? 0 : p.bricks[m].w * p.bricks[m].h) ? i : m), -1);
+  const body = (
+    <g className={cls} style={style}>
+      {p.bricks.map((b, i) => <Brick key={i} b={b} line={line} filled={filled} hole={state === 'miss' && i === big} />)}
+    </g>
+  );
+  // 못 맞혀서 빈 칸: 날아왔다가 튕겨 떨어지고 빨간 점선만 남아요
+  if (state === 'empty' && anim === 'b-drop') {
+    return (
+      <>
+        <g className="art-later">{body}</g>
+        <g className="art-p art-ok art-fail" style={style} aria-hidden="true">
+          {p.bricks.map((b, i) => <Brick key={i} b={b} line={false} filled={filled} />)}
+        </g>
+      </>
+    );
+  }
+  return body;
+}
+
+/** 옆에서 끼우는 부품(L · R)이 아직 없으면, 받아 줄 부품 옆면에 옆 돌기를 그려요 */
+function sideStuds(art, cells, filled) {
+  const out = [];
+  art.pieces.forEach((p, i) => {
+    if (p.dir !== 'L' && p.dir !== 'R') return;
+    if (SOLID.has(cells?.[i] || 'ok')) return;
+    for (const b of p.bricks) {
+      if (b.deco) continue;
+      for (let j = 0; j < b.h; j++) {
+        const y = b.y + j;
+        const nx = p.dir === 'L' ? b.x + b.w : b.x - 1;
+        if (!filled.has(nx + ',' + y)) continue;
+        const edge = p.dir === 'L' ? nx * U : (nx + 1) * U;
+        out.push(<rect key={i + ':' + j + ':' + b.x} className="art-side" x={p.dir === 'L' ? edge - U * 0.3 : edge - U * 0.02} y={y * BH + BH * 0.2} width={U * 0.32} height={BH * 0.6} rx="1" />);
+      }
+    }
+  });
+  return out;
 }
 
 /**
@@ -44,13 +106,19 @@ function Piece({ p, h, state, anim, bounce, focus }) {
 export default function ArtPic({ art, cells, next = -1, focus = -1, anims = [], bounce = 0, height, width, label, className = '' }) {
   const W = art.w * U + 8;
   const H = art.h * BH + U * 0.5 + 8;
+  const filled = new Set();
+  art.pieces.forEach((p, i) => {
+    if (!SOLID.has(cells?.[i] || 'ok')) return;
+    for (const b of p.bricks) if (!b.deco) for (let x = 0; x < b.w; x++) for (let y = 0; y < b.h; y++) filled.add(b.x + x + ',' + (b.y + y));
+  });
   return (
     <svg className={'art-pic ' + className} viewBox={`-4 ${-U * 0.5 - 4} ${W} ${H}`} style={{ height, width, maxWidth: '100%' }} preserveAspectRatio="xMidYMax meet" role="img" aria-label={label || art.name}>
       {art.pieces.map((p, i) => {
         const st = cells?.[i] || 'ok';
         const state = i === next && st === 'todo' ? 'next' : st;
-        return <Piece key={i + ':' + (state === 'next' ? 'n' + bounce : state)} p={p} h={art.h} state={state} anim={anims[i]} bounce={state === 'next' && bounce > 0} focus={i === focus} />;
+        return <Piece key={i + ':' + (state === 'next' ? 'n' + bounce : state)} p={p} state={state} anim={anims[i]} bounce={state === 'next' && bounce > 0} focus={i === focus} filled={filled} />;
       })}
+      {sideStuds(art, cells, filled)}
     </svg>
   );
 }

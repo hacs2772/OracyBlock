@@ -1,8 +1,8 @@
-// 브릭 작품 (concept 11-78): 대화 하나 = 작품 하나. 차례마다 브릭 하나가 아래부터 작품의 제자리에 끼워져요
+// 브릭 작품 (concept 11-78, 11-82): 대화 하나 = 작품 하나. 차례마다 부품 하나가 실제로 끼우는 방향에서 날아와 제자리에 끼워져요
 // 맞히면 진하게 · 비슷하게 맞히면 비뚤게 · 못 맞히면 빈 칸 · 알아듣기 판에서 저절로 나온 내 대답은 흐리게
 // 웹과 앱(Expo)이 같이 써요 (브라우저 기능 없이, scripts/check-core.mjs)
 //
-// 그림은 글자 모눈으로 적어요 (위 줄부터). 같은 글자가 이어진 칸 = 브릭 하나, '.' = 빈 곳
+// 그림은 두 가지: 글자 모눈(DESIGNS, 위 줄부터, 같은 글자가 이어진 칸 = 브릭 하나, "." = 빈 곳)과 조립 작품(BUILDS, 아래)
 // 대화마다 차례 수가 달라서(9~15칸), 긴 브릭부터 반으로 나눠 칸 수를 맞춰요 (다 맞히면 빈틈없이 완성)
 // 글자 → 색: 색 값은 styles.css :root 의 --이름 (화면에서 var(--이름))
 export const ART_TONE = { c: 'coral', r: 'red', m: 'mint', s: 'sky', y: 'yellow', w: 'white', t: 'stone', n: 'navy', d: 'wood', g: 'leaf', p: 'sakura', v: 'violet' };
@@ -12,7 +12,6 @@ export const DESIGNS = {
   bowl: { name: '라멘 그릇', rows: ['.......d..', '......d...', '.yyywwyyy.', 'cccccccccc', '.cccccccc.', '..cccccc..', '...tttt...'] },
   beer: { name: '맥주잔', rows: ['.wwwwww...', 'wwwwwwww..', '.yyyyyyww.', '.yyyyyy.w.', '.yyyyyyww.', '.yyyyyy...'] },
   torii: { name: '도리이', rows: ['nnnnnnnnnn', '.rrrrrrrr.', '..r....r..', '.rrrrrrrr.', '..r....r..', '..r....r..'] },
-  bus: { name: '버스', rows: ['.ssssssssss.', '.swwwwwwwws.', '.ssssssssss.', '.cccccccccc.', '..nn....nn..'] },
   train: { name: '신칸센', rows: ['..wwwwwwwwww', '.wsssssssssw', 'wwwwwwwwwwww', 'ssssssssssss', '..nn....nn..'] },
   plane: { name: '비행기', rows: ['s...........', 'ssswwwwwwww.', '.wwwwwwwwwwn', '....sssss...', '.....ss.....'] },
   onsen: { name: '온천 나무통', rows: ['...w...w..', '..w...w...', 'ssssssssss', 'dddddddddd', '.dddddddd.', '.tttttttt.'] },
@@ -34,7 +33,6 @@ export const DESIGNS = {
   firework: { name: '불꽃', rows: ['....y....', '..y.y.y..', '...yyy...', 'yyyyyyyyy', '...yyy...', '....y....'] },
   moon: { name: '달과 경단', rows: ['...yyy....', '..yyyyy...', '..yyyyy...', '...yyy....', '....w.....', '...www....', '..wwwww...', '..ttttt...'] },
   star: { name: '별', rows: ['....y....', '...yyy...', 'yyyyyyyyy', '.yyyyyyy.', '..yyyyy..', '.yy...yy.'] },
-  car: { name: '자동차', rows: ['...yyyy...', '..yssssy..', 'yyyyyyyyyy', 'yyyyyyyyyy', '.nn....nn.'] },
   teabowl: { name: '찻사발', rows: ['.mmmmmmmm.', 'tttttttttt', '.tttttttt.', '..tttttt..', '...tttt...'] },
   sushi: { name: '초밥', rows: ['.ccc..ccc.', '.www..www.', 'dddddddddd', '.d......d.'] },
   fan: { name: '부채', rows: ['.cccccccc.', 'cccccccccc', '.cccccccc.', '...cccc...', '....dd....', '....dd....'] },
@@ -49,15 +47,15 @@ const PLACE = {
   guesthouse: 'house', hotel: 'house', laundry: 'house', kitchen: 'house', elevator: 'house', kotatsu: 'house', lost: 'house',
   izakaya: 'beer', nomikai: 'beer', bar: { d: 'beer', swap: { y: 'd' } }, yatai: 'lantern', sakagura: { d: 'beer', swap: { y: 'w', w: 's' } }, kushikatsu: 'beer',
   onsen: 'onsen', ashiyu: 'onsen', sauna: { d: 'onsen', swap: { s: 'c' } }, ryokan: 'onsen',
-  shinkansen: 'train', platform: 'train', train: { d: 'train', swap: { s: 'm' } }, seaside: { d: 'train', swap: { s: 'y' } }, ekiben: { d: 'bag', swap: { c: 'r' } },
-  taxi: 'car', highway: { d: 'car', swap: { y: 's' } }, busstop: 'bus', snowbus: { d: 'bus', swap: { c: 'w' } },
+  shinkansen: 'train', platform: 'steam', train: { d: 'train', swap: { s: 'm' } }, seaside: { d: 'steam', swap: { c: 's', s: 'm' } }, ekiben: { d: 'bag', swap: { c: 'r' } },
+  taxi: 'taxi', highway: { d: 'coach', swap: { c: 'g' } }, busstop: 'coach', snowbus: { d: 'coach', swap: { c: 'w', s: 'n' } },
   festival: 'lantern', dashi: 'lantern', illumi: { d: 'star', swap: { y: 'm' } }, hanabi: 'firework', tsukimi: 'moon', tenbo: { d: 'star', swap: { y: 's' } }, hotaru: { d: 'firework', swap: { y: 'm' } },
   konbini: { d: 'bag', swap: { c: 'm' } }, drugstore: { d: 'bag', swap: { c: 's' } }, omiyage: 'bag', flea: { d: 'bag', swap: { c: 'd' } }, osaka: { d: 'bag', swap: { c: 'y' } },
-  photo: 'torii', shrine: 'torii', hatsumode: 'torii', shukubo: { d: 'torii', swap: { r: 'd' } }, kodo: { d: 'mountain', swap: { s: 'g', w: 'g', g: 'd' } },
+  photo: 'samurai', shrine: 'torii', hatsumode: 'torii', shukubo: { d: 'torii', swap: { r: 'd' } }, kodo: 'samurai',
   ramen: 'bowl', udon: { d: 'bowl', swap: { y: 'w' } }, somen: { d: 'bowl', swap: { y: 'w', c: 's' } }, okonomiyaki: { d: 'bowl', swap: { y: 'd' } }, asaichi: { d: 'bowl', swap: { y: 'c', c: 'n' } },
   sushi: 'sushi', cafe: 'cup', catcafe: { d: 'cup', swap: { c: 'y' } }, sado: 'teabowl', pottery: { d: 'teabowl', swap: { m: 'd' } }, kakigori: { d: 'teabowl', swap: { m: 'p', t: 's' } },
   shincha: 'sprout', takenoko: 'sprout', taue: { d: 'sprout', swap: { d: 's' } }, matsutake: { d: 'fruit', swap: { c: 'd', g: 'd' } },
-  hairsalon: 'scissors', karaoke: 'mic', arcade: 'star', themepark: { d: 'star', swap: { y: 'c' } }, birthday: 'cake', baseball: 'ball',
+  hairsalon: 'scissors', karaoke: 'mic', arcade: 'robot', themepark: { d: 'robot', swap: { m: 'p', c: 's', s: 'c' } }, birthday: 'cake', baseball: 'ball',
   summit: 'mountain', sansou: 'mountain', skilift: 'mountain', skirental: { d: 'mountain', swap: { s: 'n' } }, yuki: 'snowman',
   hanami: 'tree', sakura: 'tree', yozakura: { d: 'tree', swap: { g: 'n' } }, boat: { d: 'boat', swap: { c: 'p' } }, ferry: 'boat',
   beach: { d: 'umbrella', swap: { c: 'y' } }, rain: 'umbrella', aquarium: 'fish', koinobori: { d: 'fish', swap: { s: 'c' } }, nara: 'deer',
@@ -101,8 +99,177 @@ export function designRuns(design, swap = {}) {
   return runs;
 }
 
-/** n칸짜리 작품의 브릭들. 덩어리가 n보다 적으면 가장 긴 것(같으면 아래쪽 · 왼쪽)부터 반으로 나눠요 */
+// 조립 작품 (concept 11-82): 부품마다 브릭 [x, y, 너비, 높이, 글자] (y는 위에서부터), 끼우는 순서대로 적어요
+// 부품 이름 뒤 '.'은 덧붙인 무늬(눈 · 창문): 부품 위에 그려지고, 칸을 차지하지 않아요 · 'o'는 둥근 바퀴
+// 끼우는 방향은 적지 않아요. 먼저 끼운 부품 위치를 보고 저절로 정해져요 (artDir)
+export const BUILDS = {
+  robot: {
+    name: '로봇', w: 14, h: 17,
+    parts: [
+      [[3, 15, 3, 2, 'n']], [[8, 15, 3, 2, 'n']],
+      [[4, 11, 2, 4, 't']], [[8, 11, 2, 4, 't']],
+      [[3, 9, 8, 2, 'y']],
+      [[3, 6, 8, 3, 'c'], [5, 7, 4, 1, 'y.']],
+      [[0, 5, 14, 1, 'n']],
+      [[0, 6, 2, 4, 's']], [[12, 6, 2, 4, 's']],
+      [[6, 4, 2, 1, 't'], [4, 1, 6, 3, 'm'], [5, 2, 1, 1, 'n.'], [8, 2, 1, 1, 'n.']],
+      [[3, 2, 1, 1, 'y']], [[10, 2, 1, 1, 'y']],
+      [[6, 0, 2, 1, 'r']],
+    ],
+  },
+  steam: {
+    name: '증기 기관차', w: 22, h: 13,
+    parts: [
+      [[2, 10, 3, 3, 'no'], [6, 10, 3, 3, 'no']], [[12, 10, 3, 3, 'no'], [17, 10, 3, 3, 'no']],
+      [[1, 9, 20, 1, 't']],
+      [[1, 5, 9, 4, 'c']],
+      [[10, 3, 6, 6, 's'], [11, 4, 3, 2, 'w.']],
+      [[16, 6, 5, 3, 'y']],
+      [[0, 7, 1, 2, 'y']],
+      [[3, 2, 2, 3, 'n']],
+      [[9, 2, 8, 1, 'n']],
+      [[6, 4, 3, 1, 'm']],
+      [[3, 1, 2, 1, 'w'], [2, 0, 4, 1, 'w']],
+    ],
+  },
+  samurai: {
+    name: '사무라이 로봇', w: 17, h: 20,
+    parts: [
+      [[3, 18, 3, 2, 'n']], [[10, 18, 3, 2, 'n']],
+      [[4, 14, 2, 4, 't']], [[10, 14, 2, 4, 't']],
+      [[4, 12, 8, 2, 'c']],
+      [[4, 7, 8, 5, 'n'], [6, 8, 4, 2, 'c.']],
+      [[1, 6, 6, 1, 'c']], [[9, 6, 5, 1, 'c']],
+      [[2, 7, 2, 4, 't']],
+      [[12, 7, 2, 4, 't'], [12, 11, 4, 1, 't']],
+      [[15, 2, 1, 7, 'w'], [14, 9, 3, 1, 'y'], [15, 10, 1, 1, 'd']],
+      [[7, 5, 2, 1, 't'], [5, 2, 6, 3, 'n'], [6, 3, 4, 2, 's.']],
+      [[7, 1, 2, 1, 'y'], [6, 0, 1, 2, 'y'], [9, 0, 1, 2, 'y']],
+    ],
+  },
+  taxi: {
+    name: '택시', w: 12, h: 8,
+    parts: [
+      [[2, 6, 2, 2, 'no']], [[8, 6, 2, 2, 'no']],
+      [[1, 4, 10, 2, 'y']],
+      [[2, 2, 8, 2, 'y'], [3, 2, 2, 1, 's.'], [6, 2, 3, 1, 's.']],
+      [[11, 4, 1, 1, 'w']], [[0, 4, 1, 1, 'r']],
+      [[3, 1, 6, 1, 'y']],
+      [[5, 0, 2, 1, 'w']],
+    ],
+  },
+  coach: {
+    name: '버스', w: 14, h: 9,
+    parts: [
+      [[2, 7, 2, 2, 'no']], [[10, 7, 2, 2, 'no']],
+      [[1, 6, 12, 1, 't']],
+      [[1, 4, 12, 2, 'c']],
+      [[1, 2, 12, 2, 's'], [2, 2, 2, 1, 'w.'], [5, 2, 2, 1, 'w.'], [8, 2, 2, 1, 'w.'], [11, 2, 1, 2, 'w.']],
+      [[13, 4, 1, 1, 'y']],
+      [[1, 1, 12, 1, 's']],
+      [[4, 0, 6, 1, 'w']],
+    ],
+  },
+};
+
+function brickOf([x, y, w, h, code], swap) {
+  const deco = code.includes('.');
+  const round = code.includes('o');
+  const ch = code[0];
+  const c = swap[ch] || ch;
+  return { x, y, w, h, tone: ART_TONE[c] || 'coral', deco, round };
+}
+const solidOf = (piece) => piece.bricks.filter((b) => !b.deco);
+const cellsOf = (piece) => {
+  const out = [];
+  for (const b of solidOf(piece)) for (let i = 0; i < b.w; i++) for (let j = 0; j < b.h; j++) out.push([b.x + i, b.y + j]);
+  return out;
+};
+const keyOf = (x, y) => x + ',' + y;
+function touches(a, b) {
+  const set = new Set(cellsOf(a).map(([x, y]) => keyOf(x, y)));
+  return cellsOf(b).some(([x, y]) => set.has(keyOf(x, y)) || set.has(keyOf(x + 1, y)) || set.has(keyOf(x - 1, y)) || set.has(keyOf(x, y + 1)) || set.has(keyOf(x, y - 1)));
+}
+const areaOf = (piece) => solidOf(piece).reduce((s, b) => s + b.w * b.h, 0);
+
+/**
+ * 실제 브릭 끼우는 방향 (concept 11-82): 먼저 끼운 부품 + 바닥을 보고 정해요
+ * D 위에서 눌러 끼움(아래에 받침이 있으면) · U 아래에서 밀어 끼움(위에만 붙을 곳이 있으면)
+ * L 왼쪽에서 밀어 옆 돌기에 끼움(오른쪽에 붙을 곳) · R 오른쪽에서 · 아무것도 없으면 D
+ */
+export function artDir(piece, filled, h) {
+  const cells = cellsOf(piece);
+  const mine = new Set(cells.map(([x, y]) => keyOf(x, y)));
+  const has = (x, y) => !mine.has(keyOf(x, y)) && filled.has(keyOf(x, y));
+  if (cells.some(([x, y]) => y === h - 1 || has(x, y + 1))) return 'D';
+  if (cells.some(([x, y]) => has(x, y - 1))) return 'U';
+  if (cells.some(([x, y]) => has(x + 1, y))) return 'L';
+  if (cells.some(([x, y]) => has(x - 1, y))) return 'R';
+  return 'D';
+}
+
+function finish(name, w, h, list) {
+  const filled = new Set();
+  const pieces = list.map((piece) => {
+    const dir = artDir(piece, filled, h);
+    for (const [x, y] of cellsOf(piece)) filled.add(keyOf(x, y));
+    const s = solidOf(piece);
+    const x0 = Math.min(...s.map((b) => b.x));
+    const y0 = Math.min(...s.map((b) => b.y));
+    return { ...piece, dir, x: x0, y: y0, w: Math.max(...s.map((b) => b.x + b.w)) - x0, h: Math.max(...s.map((b) => b.y + b.h)) - y0 };
+  });
+  return { name, w, h, pieces };
+}
+
+/** 조립 작품을 n개 부품으로: 많으면 맞닿은 작은 부품끼리 합치고(꼭대기 빼고), 적으면 큰 브릭을 반으로 나눠요 */
+function buildPieces(d, n, swap) {
+  const list = d.parts.map((bs) => ({ bricks: bs.map((b) => brickOf(b, swap)) }));
+  while (list.length > n && list.length > 1) {
+    let best = null;
+    for (let i = 0; i < list.length - 1; i++) {
+      for (let j = i + 1; j < list.length - 1; j++) {
+        if (!touches(list[i], list[j])) continue;
+        const a = areaOf(list[i]) + areaOf(list[j]);
+        if (!best || a < best.a) best = { i, j, a };
+      }
+    }
+    if (!best) break;
+    list[best.i] = { bricks: [...list[best.i].bricks, ...list[best.j].bricks] };
+    list.splice(best.j, 1);
+  }
+  while (list.length < n) {
+    let best = -1;
+    list.forEach((p, i) => {
+      if (i === list.length - 1 || p.bricks.length !== 1) return;
+      const b = p.bricks[0];
+      if (b.round || (b.w < 2 && b.h < 2)) return;
+      if (best < 0 || b.w * b.h > list[best].bricks[0].w * list[best].bricks[0].h) best = i;
+    });
+    if (best < 0) break;
+    const b = list[best].bricks[0];
+    let one;
+    let two;
+    if (b.w >= b.h) {
+      const l = Math.floor(b.w / 2);
+      one = { ...b, w: l };
+      two = { ...b, x: b.x + l, w: b.w - l };
+    } else {
+      const t = Math.floor(b.h / 2);
+      two = { ...b, h: t }; // 위
+      one = { ...b, y: b.y + t, h: b.h - t }; // 아래
+      // 위에 매달린 부품(팔)은 위부터
+      const before = list.slice(0, best);
+      const below = before.some((q) => touches(q, { bricks: [{ ...one, h: one.h + 1 }] })) || one.y + one.h === d.h;
+      if (!below) [one, two] = [two, one];
+    }
+    list.splice(best, 1, { bricks: [one] }, { bricks: [two] });
+  }
+  return finish(d.name, d.w, d.h, list);
+}
+
+/** n칸짜리 작품의 브릭들. 글자 모눈 그림은 덩어리가 n보다 적으면 가장 긴 것(같으면 아래쪽 · 왼쪽)부터 반으로 나눠요 */
 export function artPieces(key, n, swap = {}) {
+  if (BUILDS[key]) return buildPieces(BUILDS[key], n, swap);
   const d = DESIGNS[key] || DESIGNS.house;
   const list = designRuns(d, swap);
   while (list.length < n) {
@@ -118,7 +285,9 @@ export function artPieces(key, n, swap = {}) {
     list.splice(best, 1, { ...p, w: left }, { ...p, x: p.x + left, w: p.w - left });
   }
   list.sort((a, b) => a.row - b.row || a.x - b.x);
-  return { name: d.name, w: Math.max(...d.rows.map((r) => r.length)), h: d.rows.length, pieces: list };
+  const h = d.rows.length;
+  const pieces = list.map((p) => ({ bricks: [{ x: p.x, y: h - 1 - p.row, w: p.w, h: 1, tone: p.tone, deco: false, round: false }] }));
+  return finish(d.name, Math.max(...d.rows.map((r) => r.length)), h, pieces);
 }
 
 /** 브릭 하나 → 작품 칸의 모습 */
