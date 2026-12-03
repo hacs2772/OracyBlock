@@ -24,7 +24,61 @@ const fillOf = (tone) => `var(${VAR[tone] || '--coral'})`;
  * 그리는 느낌 (concept 11-85): 'flat' 납작 · 'solid' 입체 돌기 + 빛 · 'real' 입체 + 실제 브릭 크기로 나눈 줄눈 + 레고 비율(조금 더 높은 브릭)
  */
 export const LookCtx = createContext('flat');
-const BH_OF = { flat: 11, solid: 11, real: 13 };
+const BH_OF = { flat: 11, solid: 11, real: 13, cube: 13 };
+/** 'cube': 살짝 위 · 오른쪽에서 본 입체 (윗면 · 옆면이 보이고 돌기는 원통) */
+const DX = 5;
+const DY = -4.5;
+
+/** 입체 브릭의 뒤쪽(윗면 · 옆면 · 위 돌기). 앞면보다 먼저 그려서, 다른 브릭 앞면이 가리면 가려지게 */
+function Depth({ b, BH, fill }) {
+  const x = b.x * U;
+  const y = b.y * BH;
+  const w = b.w * U;
+  const h = b.h * BH;
+  if (b.round) {
+    const r = Math.min(w, h) / 2 - 0.5;
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    const L = Math.hypot(DX, DY);
+    const px = (-DY / L) * r;
+    const py = (DX / L) * r;
+    return (
+      <g>
+        <circle className="art-body" cx={cx + DX} cy={cy + DY} r={r} fill={fill} />
+        <polygon className="art-face" points={`${cx + px},${cy + py} ${cx + px + DX},${cy + py + DY} ${cx - px + DX},${cy - py + DY} ${cx - px},${cy - py}`} fill={fill} />
+        <polygon className="art-sideshade" points={`${cx + px},${cy + py} ${cx + px + DX},${cy + py + DY} ${cx - px + DX},${cy - py + DY} ${cx - px},${cy - py}`} />
+      </g>
+    );
+  }
+  const top = `${x},${y} ${x + w},${y} ${x + w + DX},${y + DY} ${x + DX},${y + DY}`;
+  const side = `${x + w},${y} ${x + w + DX},${y + DY} ${x + w + DX},${y + h + DY} ${x + w},${y + h}`;
+  const studs = [];
+  if ((b.face || 'u') === 'u') {
+    const rx = U * 0.3;
+    const ry = rx * 0.42;
+    const sh = U * 0.3;
+    for (let i = 0; i < b.w; i++) {
+      const cx = x + (i + 0.5) * U + DX / 2;
+      const cy = y + DY / 2;
+      studs.push(
+        <g key={i}>
+          <path className="art-stud" d={`M ${cx - rx} ${cy - sh} L ${cx - rx} ${cy} A ${rx} ${ry} 0 0 0 ${cx + rx} ${cy} L ${cx + rx} ${cy - sh} Z`} fill={fill} />
+          <ellipse className="art-stud" cx={cx} cy={cy - sh} rx={rx} ry={ry} fill={fill} />
+          <ellipse className="art-studtop" cx={cx} cy={cy - sh} rx={rx} ry={ry} />
+        </g>,
+      );
+    }
+  }
+  return (
+    <g>
+      <polygon className="art-face" points={side} fill={fill} />
+      <polygon className="art-sideshade" points={side} />
+      <polygon className="art-face" points={top} fill={fill} />
+      <polygon className="art-topshade" points={top} />
+      {studs}
+    </g>
+  );
+}
 
 /** 정면 돌기 하나 (앞에서 본 둥근 돌기). 입체면 둥근 지붕처럼 빛이 왼쪽 위에 */
 function FrontStud({ cx, cy, r, fill, line, deep }) {
@@ -64,10 +118,12 @@ function seamsOf(b) {
   return out;
 }
 
-function Brick({ b, line, filled, hole }) {
+function Brick({ b, line, filled, hole, pass = 'front' }) {
   const look = useContext(LookCtx);
   const BH = BH_OF[look] || 11;
   const deep = look !== 'flat';
+  const cube = look === 'cube';
+  if (pass === 'back') return cube && !line && !b.deco ? <Depth b={b} BH={BH} fill={fillOf(b.tone)} /> : null;
   const x = b.x * U;
   const y = b.y * BH;
   const w = b.w * U;
@@ -100,7 +156,7 @@ function Brick({ b, line, filled, hole }) {
   const studs = [];
   const sw = U * 0.62; // 돌기 너비 (위 · 아래)
   const sh = deep ? U * 0.36 : U * 0.32; // 돌기 높이
-  if (face === 'u') {
+  if (face === 'u' && !cube) {
     for (let i = 0; i < b.w; i++) if (free(b.x + i, b.y - 1)) studs.push(<Stud key={'u' + i} x={x + i * U + U * 0.19} y={y - sh + U * 0.06} w={sw} h={sh} fill={fill} deep={deep} line={line} />);
   } else if (face === 'v') {
     for (let i = 0; i < b.w; i++) if (free(b.x + i, b.y + b.h)) studs.push(<Stud key={'v' + i} x={x + i * U + U * 0.19} y={y + h - U * 0.06} w={sw} h={sh} fill={fill} deep={deep} line={line} />);
@@ -115,7 +171,7 @@ function Brick({ b, line, filled, hole }) {
   if (face === 'f') for (let i = 0; i < b.w; i++) for (let j = 0; j < b.h; j++) fronts.push(<FrontStud key={'f' + i + ':' + j} cx={x + (i + 0.5) * U} cy={y + j * BH + BH * 0.46} r={BH * 0.3} fill={fill} line={line} deep={deep} />);
   // 줄눈 (실제 브릭 크기) · 줄마다 아래 그늘 띠
   const seams = [];
-  if (look === 'real' && !line) {
+  if ((look === 'real' || cube) && !line) {
     seamsOf(b).forEach((cuts, j) => {
       const ry = y + j * BH;
       if (j > 0) seams.push(<line key={'h' + j} className="art-seam" x1={x + 1} y1={ry} x2={x + w - 1} y2={ry} />);
@@ -129,7 +185,7 @@ function Brick({ b, line, filled, hole }) {
       <rect className="art-body" x={x} y={y} width={w} height={h} rx="2" fill={fill} />
       {!line && <rect className="art-band" x={x + 1.6} y={y + h - BH * 0.28} width={Math.max(0, w - 3.2)} height={BH * 0.28 - 1.6} />}
       {deep && !line && <rect className="art-lit" x={x + 1.8} y={y + 1.8} width={Math.max(0, w - 3.6)} height={1.6} rx="0.8" />}
-      {deep && !line && <rect className="art-dark" x={x + w - 3.2} y={y + 2} width={1.6} height={Math.max(0, h - 4)} rx="0.8" />}
+      {deep && !cube && !line && <rect className="art-dark" x={x + w - 3.2} y={y + 2} width={1.6} height={Math.max(0, h - 4)} rx="0.8" />}
       {seams}
       {fronts}
       {hole && <rect className="art-hole" x={x + Math.floor(b.w / 2) * U + U * 0.18} y={y + (h - BH) / 2 + BH * 0.16} width={U * 0.64} height={BH * 0.5} rx="1.5" />}
@@ -138,7 +194,7 @@ function Brick({ b, line, filled, hole }) {
   );
 }
 
-function Piece({ p, state, anim, bounce, focus, filled }) {
+function Piece({ p, state, anim, bounce, focus, filled, pass = 'front' }) {
   const cls = ['art-p', 'art-' + state, anim ? ANIM[anim] || '' : '', bounce ? 'art-bounce' : '', focus ? 'art-focus' : ''].filter(Boolean).join(' ');
   const line = state === 'empty' || state === 'todo' || state === 'next';
   const [ax, ay] = FROM[p.dir] || FROM.D;
@@ -147,16 +203,18 @@ function Piece({ p, state, anim, bounce, focus, filled }) {
   const big = p.bricks.reduce((m, b, i) => (!b.deco && !b.round && b.w * b.h > (m < 0 ? 0 : p.bricks[m].w * p.bricks[m].h) ? i : m), -1);
   const body = (
     <g className={cls} style={style}>
-      {p.bricks.map((b, i) => <Brick key={i} b={b} line={line} filled={filled} hole={state === 'miss' && i === big} />)}
+      {p.bricks.map((b, i) => <Brick key={i} b={b} line={line} filled={filled} hole={state === 'miss' && i === big} pass={pass} />)}
     </g>
   );
+  if (pass === 'back') return state === 'empty' && anim === 'b-drop' ? <g className="art-later">{body}</g> : body;
+  const ghost = (b, i) => <g key={i}><Brick b={b} line={false} filled={filled} pass="back" /><Brick b={b} line={false} filled={filled} /></g>;
   // 틀렸을 때: 다음 부품이 끼우는 방향에서 날아와 부딪히고, 왔던 쪽으로 튕겨 나가요 (자리는 점선 그대로)
   if (state === 'next' && bounce) {
     return (
       <>
         {body}
         <g key={'r' + bounce} className="art-p art-ok art-reject" style={style} aria-hidden="true">
-          {p.bricks.map((b, i) => <Brick key={i} b={b} line={false} filled={filled} />)}
+          {p.bricks.map(ghost)}
         </g>
       </>
     );
@@ -167,7 +225,7 @@ function Piece({ p, state, anim, bounce, focus, filled }) {
       <>
         <g className="art-later">{body}</g>
         <g className="art-p art-ok art-fail" style={style} aria-hidden="true">
-          {p.bricks.map((b, i) => <Brick key={i} b={b} line={false} filled={filled} />)}
+          {p.bricks.map(ghost)}
         </g>
       </>
     );
@@ -204,8 +262,9 @@ export default function ArtPic({ art, cells, next = -1, focus = -1, anims = [], 
   const ctxLook = useContext(LookCtx);
   const lk = look || ctxLook;
   const BH = BH_OF[lk] || 11;
-  const W = art.w * U + 8;
-  const H = art.h * BH + U * 0.5 + 8;
+  const cube = lk === 'cube';
+  const W = art.w * U + 8 + (cube ? DX : 0);
+  const H = art.h * BH + U * 0.5 + 8 + (cube ? -DY : 0);
   const filled = new Set();
   art.pieces.forEach((p, i) => {
     if (!SOLID.has(cells?.[i] || 'ok')) return;
@@ -213,7 +272,12 @@ export default function ArtPic({ art, cells, next = -1, focus = -1, anims = [], 
   });
   return (
     <LookCtx.Provider value={lk}>
-    <svg className={'art-pic ' + className} viewBox={`-4 ${-U * 0.5 - 4} ${W} ${H}`} style={{ height, width, maxWidth: '100%' }} preserveAspectRatio="xMidYMax meet" role="img" aria-label={label || art.name}>
+    <svg className={'art-pic ' + className} viewBox={`-4 ${-U * 0.5 - 4 + (cube ? DY : 0)} ${W} ${H}`} style={{ height, width, maxWidth: '100%' }} preserveAspectRatio="xMidYMax meet" role="img" aria-label={label || art.name}>
+      {cube && art.pieces.map((p, i) => {
+        const st = cells?.[i] || 'ok';
+        const state = i === next && st === 'todo' ? 'next' : st;
+        return <Piece key={'d' + i + ':' + (state === 'next' ? 'n' + bounce : state)} p={p} state={state} anim={anims[i]} focus={i === focus} filled={filled} pass="back" />;
+      })}
       {art.pieces.map((p, i) => {
         const st = cells?.[i] || 'ok';
         const state = i === next && st === 'todo' ? 'next' : st;
