@@ -1,4 +1,5 @@
-// 브릭 작품 그리기 (concept 11-78, 11-82). 정면에서 본 브릭: 몸통 · 아래 띠 · 위 돌기, 남색 테두리 (브릭 모양 B와 같은 느낌)
+// 브릭 작품 그리기 (concept 11-78, 11-82, 11-85). 살짝 위 · 오른쪽에서 본 입체 브릭(C3): 앞면 · 윗면 · 옆면 · 원통 돌기, 남색 테두리
+// 돌기는 끼우는 방향을 따라 위 · 아래 · 옆, 눈 · 단추 · 불빛은 정면 돌기, 큰 덩어리는 실제 브릭 크기(2 · 4칸) 줄눈
 // 부품 하나 = 브릭 여러 개일 수 있어요 (머리 + 눈처럼). 끼울 때는 실제로 끼우는 방향(위 · 아래 · 옆)에서 날아와 꾹 눌려요
 // 놓친 단어가 있는 칸은 몸통 가운데에 구멍 · 돌기는 위가 비어 있을 때만 보여요 · 옆에서 끼우는 자리에는 옆 돌기
 // 색은 styles.css :root 의 토큰만 써요 (var(--…))
@@ -23,7 +24,7 @@ const fillOf = (tone) => `var(${VAR[tone] || '--coral'})`;
 /**
  * 그리는 느낌 (concept 11-85): 'flat' 납작 · 'solid' 입체 돌기 + 빛 · 'real' 입체 + 실제 브릭 크기로 나눈 줄눈 + 레고 비율(조금 더 높은 브릭)
  */
-export const LookCtx = createContext('flat');
+export const LookCtx = createContext('cube');
 const BH_OF = { flat: 11, solid: 11, real: 13, cube: 13 };
 /** 'cube': 살짝 위 · 오른쪽에서 본 입체 (윗면 · 옆면이 보이고 돌기는 원통) */
 const DX = 5;
@@ -36,6 +37,7 @@ function Depth({ b, BH, fill }) {
   const w = b.w * U;
   const h = b.h * BH;
   if (b.round) {
+    if (Math.min(b.w, b.h) < 2) return null; // 작은 둥근 브릭(귀 · 연기)은 정면 원만
     const r = Math.min(w, h) / 2 - 0.5;
     const cx = x + w / 2;
     const cy = y + h / 2;
@@ -120,7 +122,7 @@ function seamsOf(b) {
 
 function Brick({ b, line, filled, hole, pass = 'front' }) {
   const look = useContext(LookCtx);
-  const BH = BH_OF[look] || 11;
+  const BH = BH_OF[look] || 13;
   const deep = look !== 'flat';
   const cube = look === 'cube';
   if (pass === 'back') return cube && !line && !b.deco ? <Depth b={b} BH={BH} fill={fillOf(b.tone)} /> : null;
@@ -261,7 +263,7 @@ function sideStuds(art, cells, filled, BH) {
 export default function ArtPic({ art, cells, next = -1, focus = -1, anims = [], bounce = 0, height, width, label, className = '', look }) {
   const ctxLook = useContext(LookCtx);
   const lk = look || ctxLook;
-  const BH = BH_OF[lk] || 11;
+  const BH = BH_OF[lk] || 13;
   const cube = lk === 'cube';
   const W = art.w * U + 8 + (cube ? DX : 0);
   const H = art.h * BH + U * 0.5 + 8 + (cube ? -DY : 0);

@@ -386,7 +386,7 @@ function buildPieces(d, n, swap, studs) {
 }
 
 /** n칸짜리 작품의 브릭들. 글자 모눈 그림은 덩어리가 n보다 적으면 가장 긴 것(같으면 아래쪽 · 왼쪽)부터 반으로 나눠요 */
-export function artPieces(key, n, swap = {}, studs = 'up') {
+export function artPieces(key, n, swap = {}, studs = 'full') {
   if (BUILDS[key]) return buildPieces(BUILDS[key], n, swap, studs);
   const d = DESIGNS[key];
   if (!d) return buildPieces(BUILDS.house, n, swap, studs);
