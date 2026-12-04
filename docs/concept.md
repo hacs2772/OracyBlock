@@ -1169,6 +1169,15 @@
 - 놓친 숫자 단어는 오늘 복습으로 (`num:` 단어). 관리자 통계 "숫자 귀 (최근 30일)"
 - 코드: 문제 `web/src/lib/numbers.js` (나눠 쓰는 규칙 파일), 화면 `web/src/pages/Numbers.jsx`, 서버 `POST /api/v1/numbers` (`num_round` 표), 검사 `check-core` · `web/e2e/numbers.mjs`
 
+## 11-94. 오사카 말 (2026-12-04, 사용자 "다하자!", 시안 https://claude.ai/artifact/4xWqSAhswbftj3K8x6u1Js 에서 B)
+
+- 원래 오사카 말로 쓴 대화(오사카 시장 · 쿠시카쓰)는 말풍선에 작은 "오사카 말" 표시, 맞힌 다음 말풍선 아래에 "도쿄 말로는 …" 한 줄 (누르면 도쿄 말로 들려줘요)
+- 보통 대화 8개(이자카야 · 편의점 · 택시 · 라멘 · 기념품(교토) · 드럭스토어 · 축제 · 스시)에 오사카 말 버전 29줄. 켜져 있으면 그 줄을 오사카 말로 들려주고, 맞힌 다음 "도쿄 말로는"에 원래 줄. 뜻 · 뜻 보기는 원래 줄 그대로
+- 핵심 단어도 오사카 말(키땅, 노마헨, 오-키니 …)이라 놓치면 그대로 복습으로
+- 내 정보 "오사카 말": 여행 따라(기본, 여행지가 오사카 · 교토 · 나라일 때) · 늘 · 끄기. 끄기여도 원래 오사카 말 대화는 그대로
+- 켜져 있으면 복습 탭에 "오사카 말" 카드: 자주 듣는 말 14개 (홈마 · 멧챠 · 오-키니 · 남보 …), 뜻 + 도쿄 말 한글 발음, 누르면 들려줘요
+- 코드: `web/src/content/kansai.js` (나눠 쓰는 규칙 파일: `KANSAI_STD` · `KANSAI_LINES` · `KANSAI_WORDS` · `kansaiOn`), 붙이기 `build.js`(`std` · `kansai`), 고르기 `Talk.jsx eff`, 검사 `check-core` · `web/e2e/kansai.mjs`
+
 ## 12. 시안
 
 - 브릭 모양·동작, 앱 화면, 웹 화면 시안: https://claude.ai/artifact/THGtU5cnuJgLRbmbrZVVNe

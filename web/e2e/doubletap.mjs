@@ -17,7 +17,7 @@ for (const [id, mode] of (process.env.CASES ? JSON.parse(process.env.CASES) : [[
   for (let g = 0; g < 60; g++) {
     if (await p.getByRole('heading', { name: '대화 하나 완성!' }).count()) break;
     if (await p.locator('.opt.mint').count()) {
-      const said = (await p.locator('.tk-b.them.guess .tk-main').innerText()).replace(/반말/, '').trim();
+      const said = (await p.locator('.tk-b.them.guess .tk-main').innerText()).replace(/반말|오사카 말/g, '').trim();
       const s = t.steps.find((x) => x.type === 'them' && (x.line.ko === said || x.alts.some((a) => a.ko === said)));
       const m = s.line.ko === said ? s.line.mean : (s.alts.find((a) => a.ko === said).mean || s.line.mean);
       await p.locator('.opt.mint', { hasText: m }).first().dblclick(); await p.waitForTimeout(500);

@@ -30,7 +30,7 @@ for (const [id, stop] of CASES) {
   let measured = false;
   for (let guard = 0; guard < 40 && !measured; guard++) {
     if (await p.locator('.opt.mint').count()) {
-      const said = (await p.locator('.tk-b.them.guess .tk-main').innerText()).replace(/반말/, '').trim();
+      const said = (await p.locator('.tk-b.them.guess .tk-main').innerText()).replace(/반말|오사카 말/g, '').trim();
       const s = talk.steps.find((x) => x.idx > last && x.type === 'them' && (x.line.ko === said || x.alts.some((a) => a.ko === said)));
       if (!s) { fail.push(`${id}: 상대 말을 못 찾음`); break; }
       last = s.idx;

@@ -22,6 +22,7 @@ export const CORE = [
   'lib/listen.js', // 소리로 듣기 줄 만들기
   'lib/noise.js', // 주변 소리 종류
   'lib/numbers.js', // 숫자 귀 문제
+  'content/kansai.js', // 오사카 말
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -127,6 +128,32 @@ const { numRound, numQuestion, numWords, NUM_WORDS, numWordChoices, numRng } = a
 }
 
 // 소개 화면용 장소 이름 목록이 대사와 맞는지 (scripts/gen-places.mjs)
+
+// 오사카 말 (concept 11-94): 줄 모양 · 핵심 단어가 한글 발음 안에 · 원래 대화에 그 차례가 있음
+const { KANSAI_STD, KANSAI_LINES, KANSAI_WORDS, kansaiOn } = await import('../src/content/kansai.js');
+const { GAME_TALKS: GT } = await import('../src/content/build.js');
+const kflat = (x) => String(x || '').replace(/[\s,.!?~\-、。「」]/g, '');
+const kbase = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && [4, 16, 21].includes(c % 28) ? w.slice(0, -1) + String.fromCharCode(0xac00 + c - (c % 28)) : w; };
+const khas = (line, w) => kflat(line).includes(kflat(w)) || kflat(line).includes(kbase(kflat(w)));
+for (const [key, l] of Object.entries(KANSAI_LINES)) {
+  const [id, idx] = key.split(':');
+  const st = GT.find((t) => t.id === id)?.steps.find((x) => x.idx === Number(idx));
+  if (!st || st.type !== 'them') fail.push(`오사카 말 ${key}: 그런 상대 차례가 없어요`);
+  else if (st.kansai !== l) fail.push(`오사카 말 ${key}: 대화에 안 붙었어요`);
+  if (!/^[\u3040-\u30ff\u4e00-\u9fff、。！？ー・]+$/.test(l.ja)) fail.push(`오사카 말 ${key}: 일본어에 이상한 글자 ${l.ja}`);
+  if (/[a-zA-Z\u3040-\u30ff]/.test(l.ko)) fail.push(`오사카 말 ${key}: 한글 발음에 다른 글자 ${l.ko}`);
+  if (!l.keys.length) fail.push(`오사카 말 ${key}: 핵심 단어가 없어요`);
+  for (const k of l.keys) if (!khas(l.ko, k.ko)) fail.push(`오사카 말 ${key}: 핵심 단어 "${k.ko}"가 "${l.ko}" 안에 없어요`);
+}
+for (const key of Object.keys(KANSAI_STD)) {
+  const [id, idx, a] = key.split(':');
+  const st = GT.find((t) => t.id === id)?.steps.find((x) => x.idx === Number(idx));
+  const std = a ? st?.alts?.[Number(a.slice(1)) - 1]?.std : st?.std;
+  if (!std?.ko) fail.push(`도쿄 말 ${key}: 대화에 안 붙었어요`);
+}
+if (KANSAI_WORDS.some((w) => !w.ko || !w.mean || !w.stdKo)) fail.push('오사카 말 단어에 빈 칸이 있어요');
+if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', 'osaka') || !kansaiOn('on', '')) fail.push('kansaiOn이 이상해요');
+
 const { placeNames } = await import('./gen-places.mjs');
 const { readFileSync: rf } = await import('node:fs');
 const saved = JSON.parse(rf(new URL('../src/lib/place-names.json', import.meta.url), 'utf8'));

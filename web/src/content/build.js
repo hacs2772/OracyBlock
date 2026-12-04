@@ -5,6 +5,7 @@
 // - 골라서 대답하기: 5개 이상 (맞는 대답 모두)
 import { TALKS, word, COGNATES, ASK_AGAIN } from './talks.js';
 import { numWordChoices } from '../lib/numbers.js';
+import { KANSAI_STD, KANSAI_LINES } from './kansai.js';
 
 export { COGNATES, ASK_AGAIN };
 
@@ -619,6 +620,12 @@ function lazy(obj, keys, make) {
   return obj;
 }
 
+/** 오사카 말로 쓴 줄의 도쿄 말 { ja, ko } (variant 0 = 기본, 1~ = alt) */
+function stdOf(id, idx, variant) {
+  const v = KANSAI_STD[id + ':' + idx + (variant ? ':a' + variant : '')];
+  return v ? { ja: v[0], ko: v[1] } : null;
+}
+
 function buildTalk(t) {
   const level = LEVEL_OF[t.id] || 1;
   const steps = [];
@@ -628,9 +635,16 @@ function buildTalk(t) {
       steps.push({
         type: 'them', idx, line, when: turn.when || null,
         // 다른 말투가 자기 뜻을 가지면 뜻 보기도 따로 만들어요 (concept 11-31)
-        alts: (line.alt || []).map((a) => (a.ownMean ? lazy({ ...a }, ['meanings', 'spareMeanings'], () => meaningSets(t, idx, { ...line, ja: a.ja, ko: a.ko, mean: a.mean, keys: a.keys }, [line.mean, ...(line.alt || []).map((b) => b.mean)])) : a)),
+        alts: (line.alt || []).map((a, k) => {
+          const std = stdOf(t.id, idx, k + 1);
+          const b = std ? { ...a, std } : a;
+          return a.ownMean ? lazy({ ...b }, ['meanings', 'spareMeanings'], () => meaningSets(t, idx, { ...line, ja: a.ja, ko: a.ko, mean: a.mean, keys: a.keys }, [line.mean, ...(line.alt || []).map((c) => c.mean)])) : b;
+        }),
         casual: isCasual(line.ja),
         keys: line.keys,
+        // 오사카 말 (concept 11-94): 원래 오사카 말이면 도쿄 말(std), 보통 대화면 오사카 말 버전(kansai)
+        std: stdOf(t.id, idx, 0),
+        kansai: KANSAI_LINES[t.id + ':' + idx] || null,
       });
       lazy(steps[steps.length - 1], ['meanings', 'spareMeanings'], () => meaningSets(t, idx, line));
     } else if (turn.me) {

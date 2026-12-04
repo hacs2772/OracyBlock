@@ -34,7 +34,7 @@ let autoN = 0;
 for (let g = 0; g < 40 && !(await done()); g++) {
   if (await p.locator('.opt-row').count()) { fail.push('알아듣기 판에 대답 보기가 나왔어요'); break; }
   if (await p.locator('.opt.mint').count()) {
-    const said = (await p.locator('.tk-b.them.guess .tk-main').innerText()).replace(/반말/, '').trim();
+    const said = (await p.locator('.tk-b.them.guess .tk-main').innerText()).replace(/반말|오사카 말/g, '').trim();
     const m = meanOf(said);
     if (!m) { fail.push('알아듣기: 상대 말을 못 찾음 ' + said); break; }
     await p.locator('.opt.mint', { hasText: m }).first().click(); await p.waitForTimeout(500);
@@ -56,7 +56,7 @@ let picked = 0;
 for (let g = 0; g < 40 && !(await done()); g++) {
   if (await p.locator('.opt.mint').count()) { fail.push('대답하기 판에 뜻 보기가 나왔어요'); break; }
   if (await p.locator('.opt-row').count()) {
-    const said = (await p.locator('.tk-b.them .tk-main').first().innerText()).replace(/반말/, '').trim();
+    const said = (await p.locator('.tk-b.them .tk-main').first().innerText()).replace(/반말|오사카 말/g, '').trim();
     const s = talk.steps.find((x, i) => x.type === 'them' && (x.line.ko === said || x.alts.some((a) => a.ko === said)) && talk.steps[i + 1]?.type === 'me');
     if (!s) { fail.push('대답하기: 상대 말을 못 찾음 ' + said); break; }
     if (!(await p.locator('.tk-b.them .tk-mean').count())) fail.push('대답하기 판에 상대 말 뜻이 안 보여요');

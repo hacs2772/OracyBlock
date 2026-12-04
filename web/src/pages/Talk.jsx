@@ -18,6 +18,8 @@ import Face, { FACE_OF } from '../components/Face.jsx';
 import { PhraseRow, PhraseBig, usePhraseStars, pickUseful } from '../components/Phrases.jsx';
 import { NOISE_KIND, noiseKind, noiseLevel } from '../lib/noise.js';
 import { startNoise, stopNoise } from '../lib/noiseAudio.js';
+import { kansaiOn } from '../content/kansai.js';
+import { tripState } from '../lib/trip.js';
 
 /** 받침에 맞게 "은/는", "이에요/예요" 고르기 */
 export function josa(w, withB, withoutB) {
@@ -183,7 +185,14 @@ export default function Talk() {
         const vmap = stats.current.variant || (stats.current.variant = {});
         if (!(s0.idx in vmap)) vmap[s0.idx] = (stats.current.again || again) ? 1 + Math.floor(Math.random() * s0.alts.length) : Math.floor(Math.random() * (s0.alts.length + 1));
         const a = vmap[s0.idx] ? s0.alts[vmap[s0.idx] - 1] : null;
-        if (a) s1 = { ...s0, line: { ...s0.line, ja: a.ja, ko: a.ko, mean: a.mean }, keys: a.keys, casual: isCasual(a.ja), meanings: a.meanings || s0.meanings, spareMeanings: a.spareMeanings || s0.spareMeanings };
+        if (a) s1 = { ...s0, line: { ...s0.line, ja: a.ja, ko: a.ko, mean: a.mean }, keys: a.keys, casual: isCasual(a.ja), std: a.std || null, meanings: a.meanings || s0.meanings, spareMeanings: a.spareMeanings || s0.spareMeanings };
+      }
+      // 오사카 말 (concept 11-94): 켜져 있으면 보통 대화도 오사카 말 버전으로. 뜻 · 뜻 보기는 원래 줄 그대로
+      if (s0.type === 'them') {
+        if (stats.current.kansai == null) stats.current.kansai = kansaiOn(store.s.settings.kansai, tripState(store.s.trip)?.area);
+        const k = stats.current.kansai && s0.kansai;
+        if (k) s1 = { ...s0, line: { ...s0.line, ja: k.ja, ko: k.ko }, keys: k.keys, casual: isCasual(k.ja), std: { ja: s0.line.ja, ko: s0.line.ko }, dialect: true };
+        else if (s1.std) s1 = { ...s1, dialect: true };
       }
       mmap[s0.idx] = mixMissed(s1, missedKeys);
     }
@@ -558,11 +567,11 @@ export default function Talk() {
     } else if (step.type === 'them') {
       const prev = steps[[...(stats.current.path || [])].filter((i) => i < si).pop() ?? -1];
       if (prev?.type === 'me' && prev.idx in said && !small) chat.push({ key: 'm' + prev.idx, side: 'me', text: said[prev.idx], skipped: said[prev.idx] === null });
-      chat.push({ key: 't' + step.idx, side: 'them', line: step.line, casual: step.casual, guess: !ph.solved });
+      chat.push({ key: 't' + step.idx, side: 'them', line: step.line, casual: step.casual, dialect: step.dialect, std: step.std, guess: !ph.solved });
     } else if (prevThem) {
       const r = ph.result;
       // 대답하기 판은 상대 말을 한글 발음 · 일본어 · 뜻 모두 (뜻은 처음부터), 나머지는 맞힌 뜻을 크게
-      chat.push({ key: 't' + prevThem.idx, side: 'them', line: prevThem.line, casual: prevThem.casual, translated: mode !== 'reply' });
+      chat.push({ key: 't' + prevThem.idx, side: 'them', line: prevThem.line, casual: prevThem.casual, dialect: prevThem.dialect, translated: mode !== 'reply' });
       chat.push({ key: 'm' + step.idx, side: 'me', text: r?.kind === 'skip' ? null : r?.placed ? r.picked : null, skipped: r?.kind === 'skip' });
     }
   }
@@ -611,9 +620,14 @@ export default function Talk() {
                   </>
                 ) : (
                   <>
-                    {st.settings.kana && <div className="tk-main">{m.line.ko}{m.casual && <span className="tag-casual">반말</span>}</div>}
+                    {st.settings.kana && <div className="tk-main">{m.line.ko}{m.dialect && <span className="tag-casual ks-tag">오사카 말</span>}{m.casual && !m.dialect && <span className="tag-casual">반말</span>}</div>}
                     <Ja>{m.line.ja}</Ja>
                     {!m.guess && <div className="tk-mean fade-up">{m.line.mean}</div>}
+                    {!m.guess && m.std && (
+                      <button className="ks-std fade-up" onClick={() => { unlock(); say(m.std.ja, rate); }} aria-label={`도쿄 말로 들어 보기: ${m.std.ko}`}>
+                        <span className="ks-std-l">도쿄 말로는</span> <span className="ks-std-t">{m.std.ko}</span>
+                      </button>
+                    )}
                   </>
                 )}
                 <button className={'icon-btn tk-play' + (needTap && m.guess ? ' tap-ring' : '')} onClick={() => { unlock(); setNeedTap(false); say(m.line.ja, rate); }} aria-label={`${partner} 말 다시 듣기`}>

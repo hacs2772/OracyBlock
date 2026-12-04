@@ -75,7 +75,7 @@ const meanOf = (said) => {
 const done = () => p.getByRole('heading', { name: '대화 하나 완성!' }).count();
 for (let g = 0; g < 50 && !(await done()); g++) {
   if (await p.locator('.opt.mint').count()) {
-    const said = (await p.locator('.tk-b.them.guess .tk-main').innerText()).replace(/반말/, '').trim();
+    const said = (await p.locator('.tk-b.them.guess .tk-main').innerText()).replace(/반말|오사카 말/g, '').trim();
     const m = meanOf(said);
     if (!m) { fail.push('상대 말을 못 찾음 ' + said); break; }
     await p.locator('.opt.mint', { hasText: m }).first().click(); await p.waitForTimeout(450);

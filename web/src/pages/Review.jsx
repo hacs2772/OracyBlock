@@ -10,6 +10,8 @@ import { PhraseRow, PhraseBig, usePhraseStars } from '../components/Phrases.jsx'
 import { finishedTalks } from './Phrases.jsx';
 import { ListenOptions } from './Listen.jsx';
 import { listenQueue, listenMinutes } from '../lib/listen.js';
+import { KANSAI_WORDS, kansaiOn } from '../content/kansai.js';
+import { tripState } from '../lib/trip.js';
 import { speak, unlock, stopSpeaking } from '../lib/speech.js';
 import Brick, { brickBox } from '../components/Brick.jsx';
 import WordQuiz, { WORD_BRICK } from '../components/WordQuiz.jsx';
@@ -55,6 +57,7 @@ export default function Review() {
   const [done, setDone] = useState(null);
   const [list, setList] = useState(false);
   const [big, setBig] = useState(null); // 바로 쓰기 "크게"
+  const [ksAll, setKsAll] = useState(false);
   const stars = usePhraseStars();
   const nav = useNavigate();
   const load = () => {
@@ -77,6 +80,7 @@ export default function Review() {
   const starred = stars.keys.map(phraseByKey).filter(Boolean);
   const preview = (starred.length ? starred : doneTalks[0] ? talkPhrases(doneTalks[0]) : []).slice(0, 2);
   const listenLines = listenQueue(doneTalks).length;
+  const kansai = kansaiOn(st.settings.kansai, tripState(st.trip)?.area);
 
   if (quiz) {
     return (
@@ -164,6 +168,25 @@ export default function Review() {
         <p className="small" style={{ margin: '2px 0 8px' }}>여행에서 제일 자주 놓치는 가격 · 시간 · 번호 · 며칠. 듣고 숫자를 골라요.</p>
         <button className="ob-btn wide" onClick={() => { unlock(); nav('/numbers'); }}><span className="t">숫자 들어 보기</span></button>
       </div>
+
+      {kansai && (
+        <div className="card ks-card">
+          <div className="ph-card-h">
+            <h2 style={{ fontSize: 20 }}>오사카 말</h2>
+            <span className="small muted">{st.settings.kansai === 'on' ? '늘 켜 둠' : '여행지에 맞춰 켜졌어요'}</span>
+          </div>
+          <p className="small" style={{ margin: '2px 0 4px' }}>오사카 · 교토에서 자주 듣는 말이에요. 눌러서 들어 보세요.</p>
+          <div className="ks-words">
+            {(ksAll ? KANSAI_WORDS : KANSAI_WORDS.slice(0, 6)).map((w) => (
+              <button key={w.ja} className="ks-word" onClick={() => { unlock(); speak(w.ja.replace('～', ''), 0.85); }} aria-label={`${w.ko}, ${w.mean}, 들어 보기`}>
+                <b>{w.ko}</b>
+                <small>{w.mean} · 도쿄 말 {w.stdKo}</small>
+              </button>
+            ))}
+          </div>
+          {!ksAll && <button className="ob-btn sm wide" onClick={() => setKsAll(true)}><span className="t">{KANSAI_WORDS.length}개 모두 보기</span></button>}
+        </div>
+      )}
 
       <h2 style={{ fontSize: 20, marginTop: 4 }}>복습 탑</h2>
       <WordTower bricks={tower.bricks} total={tower.total} />
