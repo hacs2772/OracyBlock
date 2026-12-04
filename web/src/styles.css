@@ -1116,3 +1116,24 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .ks-word { display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-height: 44px; padding: 6px 10px; border: 2px solid var(--navy); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .ks-word b { font-family: var(--display); font-size: 18px; line-height: 1.15; }
 .ks-word small { font-size: 12px; color: var(--ink2); }
+
+/* 친구에게 도전장 (concept 11-95) */
+.chs-card { display: flex; flex-direction: column; gap: 8px; }
+.chs-quote { margin: 0; padding: 8px 10px; border-left: 3px solid var(--mint); background: var(--surface); border-radius: 0 8px 8px 0; font-size: 14px; line-height: 1.5; color: var(--text); }
+.chs-nick { display: flex; flex-direction: column; gap: 4px; }
+.chs-nick .input { height: 44px; }
+.chs-sent { margin: 0; color: var(--text); }
+.chv-card { display: flex; flex-direction: column; gap: 8px; border-color: var(--coral); }
+.chv-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.chv-one { margin: 0; display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 2px solid var(--faint-line); border-radius: 10px; background: var(--surface); min-width: 0; }
+.chv-one.me { border-color: var(--navy); }
+.chv-one figcaption { display: flex; justify-content: space-between; gap: 4px; font-size: 13px; color: var(--text); }
+.chv-one figcaption b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chv-verdict { margin: 0; font-weight: 700; color: var(--text); }
+.chv-both { display: flex; flex-direction: column; gap: 2px; }
+.chv-both b { font-family: var(--display); font-size: 18px; color: var(--text); }
+.chi-page { padding-top: 16px; }
+.chi-card { display: flex; flex-direction: column; gap: 10px; }
+.chi-quote { margin: 0; font-size: 15px; line-height: 1.55; color: var(--text); }
+.chi-art { padding: 8px; border: 2px solid var(--faint-line); border-radius: 12px; background: var(--surface); }
+.chi-meta { margin: 0; color: var(--text); }

@@ -155,6 +155,9 @@ jobs:
       - name: 오사카 말
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/kansai.mjs
+      - name: 친구에게 도전장
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/challenge.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log

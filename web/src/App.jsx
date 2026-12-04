@@ -10,6 +10,7 @@ const Review = lazy(() => import('./pages/Review.jsx'));
 const Phrases = lazy(() => import('./pages/Phrases.jsx'));
 const Listen = lazy(() => import('./pages/Listen.jsx'));
 const Numbers = lazy(() => import('./pages/Numbers.jsx'));
+const ChallengeIn = lazy(() => import('./pages/ChallengeIn.jsx'));
 const TowerPage = lazy(() => import('./pages/TowerPage.jsx'));
 const Me = lazy(() => import('./pages/Me.jsx'));
 const Auth = lazy(() => import('./pages/Auth.jsx'));
@@ -95,6 +96,7 @@ export default function App() {
         <Route path="/phrases" element={<Phrases />} />
         <Route path="/listen" element={<Listen />} />
         <Route path="/numbers" element={<Numbers />} />
+        <Route path="/c/:code" element={<ChallengeIn />} />
         <Route path="/review" element={<Review />} />
         <Route path="/tower" element={<TowerPage />} />
         <Route path="/me" element={<Me />} />

@@ -20,6 +20,7 @@ import { NOISE_KIND, noiseKind, noiseLevel } from '../lib/noise.js';
 import { startNoise, stopNoise } from '../lib/noiseAudio.js';
 import { kansaiOn } from '../content/kansai.js';
 import { tripState } from '../lib/trip.js';
+import { ChallengeSend, ChallengeVs } from '../components/Challenge.jsx';
 
 /** 받침에 맞게 "은/는", "이에요/예요" 고르기 */
 export function josa(w, withB, withoutB) {
@@ -77,7 +78,10 @@ export default function Talk() {
   const st = useStore();
   const talk = useMemo(() => talkById(id), [id]);
   const art = useMemo(() => (talk ? artFor(talk) : null), [talk]); // 이 대화로 만드는 브릭 작품 (concept 11-78)
-  const again = Number(new URLSearchParams(useLocation().search).get('again')) || 0; // 다시 만나기 몇 번째 (concept 11-23)
+  const qsLoc = new URLSearchParams(useLocation().search);
+  const again = Number(qsLoc.get('again')) || 0; // 다시 만나기 몇 번째 (concept 11-23)
+  const chCode = qsLoc.get('ch'); // 친구 도전장으로 온 대화 (concept 11-95)
+  const [chVs, setChVs] = useState(null);
   const [missedKeys, setMissedKeys] = useState(null); // 내가 놓친 단어: 틀린 보기에 하나씩 섞어요
   const level = talk?.level || 1;
   const rate = LEVEL_RATE[level] || 1;
@@ -520,6 +524,12 @@ export default function Talk() {
         if (!body.crooked && level === lv && c >= 3 && lv < Math.max(...READY_LEVELS)) setLevelUp(lv + 1);
       }
     }
+    // 도전장으로 온 대화면 끝낸 기록을 보내고 보낸 사람 작품을 받아 나란히 (concept 11-95). 처음 온 사람인지 세려고 내 기록을 보낸 다음에
+    if (chCode) {
+      const mineCells = artCells(talk, finalBricks, s.tags).cells;
+      quiet(`/challenge/${encodeURIComponent(chCode)}/play`, { method: 'POST', body: { bounces: s.bounces } })
+        .then((d) => d && d.talkId === talk.id && setChVs({ data: d, cells: mineCells }));
+    }
   };
 
   // ---------- 그리기 ----------
@@ -676,6 +686,9 @@ export default function Talk() {
               {mode === 'hear' && talkModeFor(store.s.settings.talkMode, 1) === 'reply' ? ` 다시 만나면 이번엔 내가 ${partner}에게 대답해요.` : ''}
             </p>
           </div>
+          {chVs && !chVs.data.mine && (
+            <ChallengeVs data={chVs.data} talk={talk} bounces={stats.current.bounces} cells={chVs.cells} words={allWords.filter((w) => !stats.current.missed.has(w.key)).map((w) => ({ key: w.key, ko: w.ko }))} />
+          )}
           {stats.current.noise > 0 && correctNow && (
             <div className="tk-nz-done small"><span className="tk-nz-wave" aria-hidden="true"><i /><i /><i /><i /></span>시끄러운 곳에서도 알아들었어요. 작품에 표시가 붙어요</div>
           )}
@@ -706,6 +719,9 @@ export default function Talk() {
                 <button className="link-btn" onClick={() => setLevelUp(null)}>지금 레벨에서 더 할래요</button>
               </div>
             </div>
+          )}
+          {(!chCode || chVs?.data.mine) && (
+            <ChallengeSend talk={talk} bounces={stats.current.bounces} cells={artNow.cells} words={allWords.filter((w) => !stats.current.missed.has(w.key)).map((w) => ({ key: w.key, ko: w.ko }))} />
           )}
           {useful.length > 0 && (
             <div className="card ph-card">

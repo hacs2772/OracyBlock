@@ -1178,6 +1178,15 @@
 - 켜져 있으면 복습 탭에 "오사카 말" 카드: 자주 듣는 말 14개 (홈마 · 멧챠 · 오-키니 · 남보 …), 뜻 + 도쿄 말 한글 발음, 누르면 들려줘요
 - 코드: `web/src/content/kansai.js` (나눠 쓰는 규칙 파일: `KANSAI_STD` · `KANSAI_LINES` · `KANSAI_WORDS` · `kansaiOn`), 붙이기 `build.js`(`std` · `kansai`), 고르기 `Talk.jsx eff`, 검사 `check-core` · `web/e2e/kansai.mjs`
 
+## 11-95. 친구에게 도전장 (2026-12-04, 사용자 "다하자!", 시안 https://claude.ai/artifact/4xWqSAhswbftj3K8x6u1Js 에서 C)
+
+- 대화 끝 화면 "친구에게 같은 대화 보내기": 보내는 글("{장소}에서 {상대}와 일본어로 대화했어요. 나는 튕김 n번! 너도 해 볼래?") + 별명(넣지 않아도 돼요, 8자) + 보내기. 휴대폰 공유 창, 없으면 링크 복사. 이름 · 이메일은 보내지 않아요
+- 링크 `oracyblock.com/c/코드`(8자). 받은 친구는 처음 왔어도 소개(`/about`) 대신 바로 "{별명} 님의 도전장" + 보낸 사람 작품 → "도전 시작" → 같은 대화 (가입 없이)
+- 친구가 끝내면 끝 화면 맨 위에 두 사람 작품 나란히 · 튕긴 수 · "내가 덜 튕겼어요!" 같은 한 줄 · 둘 다 맞힌 핵심 단어 + "답장으로 다른 대화 보내기"(학습 판으로) · 처음 온 사람은 "OracyBlock 둘러보기"
+- 보낸 사람이 자기 링크를 열면 "내가 보낸 도전장" + 링크 복사. 한 사람이 하루에 30개까지
+- 관리자 통계 "친구에게 도전장 (최근 30일)": 보낸 도전장 · 보낸 사람 · 친구가 끝냄 · 도전장으로 온 사람(그 대화가 첫 대화)
+- 코드: 서버 `ChallengeController` (`challenge` · `challenge_play` 표, V20), 화면 `web/src/components/Challenge.jsx` · `web/src/pages/ChallengeIn.jsx`, 대화 끝 `Talk.jsx`(`?ch=코드`), 검사 `web/e2e/challenge.mjs`
+
 ## 12. 시안
 
 - 브릭 모양·동작, 앱 화면, 웹 화면 시안: https://claude.ai/artifact/THGtU5cnuJgLRbmbrZVVNe

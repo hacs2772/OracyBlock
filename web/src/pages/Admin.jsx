@@ -256,6 +256,18 @@ export default function Admin() {
             </>
           )}
 
+          {d.challenge && (
+            <>
+              <h2 style={{ fontSize: 20 }}>친구에게 도전장 (최근 30일)</h2>
+              <div className="card adm-scroll" style={{ padding: '4px 12px' }}>
+                <table className="adm-table">
+                  <thead><tr><th>보낸 도전장</th><th>보낸 사람</th><th>친구가 끝냄</th><th>도전장으로 온 사람</th></tr></thead>
+                  <tbody><tr><td>{d.challenge.sent}</td><td>{d.challenge.senders}</td><td>{d.challenge.played}</td><td>{d.challenge.newPeople}</td></tr></tbody>
+                </table>
+              </div>
+            </>
+          )}
+
           <h2 style={{ fontSize: 20 }}>대화별</h2>
           <div className="card adm-scroll" style={{ padding: '4px 12px' }}>
             <table className="adm-table">

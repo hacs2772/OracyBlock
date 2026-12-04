@@ -20,10 +20,13 @@ public class UserService {
     private final com.oracyblock.phrase.PhraseController.PhraseMapper phrases;
     private final com.oracyblock.trip.TripController.TripMapper trips;
     private final com.oracyblock.numbers.NumbersController.NumMapper nums;
+    private final com.oracyblock.challenge.ChallengeController.ChallengeMapper challenges;
 
     public UserService(UserMapper users, ShopService shop, PushMapper push, com.oracyblock.phrase.PhraseController.PhraseMapper phrases,
-                       com.oracyblock.trip.TripController.TripMapper trips, com.oracyblock.numbers.NumbersController.NumMapper nums) {
+                       com.oracyblock.trip.TripController.TripMapper trips, com.oracyblock.numbers.NumbersController.NumMapper nums,
+                       com.oracyblock.challenge.ChallengeController.ChallengeMapper challenges) {
         this.nums = nums;
+        this.challenges = challenges;
         this.push = push;
         this.phrases = phrases;
         this.trips = trips;
@@ -69,6 +72,9 @@ public class UserService {
         trips.claimOwner(from, to); // 여행에서 고른 말 (concept 11-91)
         trips.deleteOwner(from);
         nums.claimOwner(from, to); // 숫자 귀 (concept 11-93)
+        challenges.claimOwner(from, to); // 친구에게 도전장 (concept 11-95)
+        challenges.claimPlays(from, to);
+        challenges.deletePlays(from);
     }
 
     @Transactional
@@ -83,6 +89,8 @@ public class UserService {
         phrases.deleteOwner(owner);
         trips.deleteOwner(owner);
         nums.deleteOwner(owner);
+        challenges.deletePlays(owner);
+        challenges.deleteOwner(owner);
         users.delete(userId); // 대화 기록은 함께 지워짐 (ON DELETE CASCADE)
     }
 
