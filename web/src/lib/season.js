@@ -12,6 +12,7 @@ export const SEASON_TALKS = {
   snowbus: [12, 1, 2], skirental: [12, 1, 2, 3], sansou: [7, 8, 9, 10],
   nemophila: [4, 5], boat: [3, 4], koinobori: [4, 5], yozakura: [3, 4], fuji: [4, 5], shincha: [4, 5], takenoko: [4], taue: [5, 6],
   kuri: [10, 11], cosmos: [9, 10], dashi: [10], budou: [9, 10], matsutake: [9, 10], himawari: [7, 8], somen: [7, 8], hotaru: [6],
+  shichigosan: [11], shinmai: [10, 11], ropeway: [10, 11], ajisai: [6], umeshu: [6], fukubukuro: [1],
 };
 /** 한 번 끝낸 계절 대화는 이만큼 지나야 다시 권해요 (한 계절 ≈ 3달) */
 export const SEASON_DAYS = 90;
