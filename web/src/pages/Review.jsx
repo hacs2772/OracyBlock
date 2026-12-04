@@ -180,7 +180,8 @@ export default function Review() {
             {(ksAll ? KANSAI_WORDS : KANSAI_WORDS.slice(0, 6)).map((w) => (
               <button key={w.ja} className="ks-word" onClick={() => { unlock(); speak(w.ja.replace('～', ''), 0.85); }} aria-label={`${w.ko}, ${w.mean}, 들어 보기`}>
                 <b>{w.ko}</b>
-                <small>{w.mean} · 도쿄 말 {w.stdKo}</small>
+                <small>{w.mean}</small>
+                <small className="ks-word-std">도쿄 말 {w.stdKo}</small>
               </button>
             ))}
           </div>
