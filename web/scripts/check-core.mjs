@@ -80,6 +80,10 @@ const { talkById } = await import('../src/content/build.js');
 const ll = listenLines(talkById('shinmai'));
 if (ll.length !== 5 || ll[0].them.ja !== '新米ですよ、おいしいですよ。' || ll[0].me?.ja !== '一つください') fail.push('listenLines: 햅쌀 주먹밥 5줄 · 첫 줄 상대 말과 첫째 대답');
 if (listenQueue([talkById('shinmai'), talkById('plane')]).at(-1).talkNo !== 1) fail.push('listenQueue: 둘째 대화 번호');
+{
+  const lb = listenLines(talkById('bento'));
+  if (lb[0].lead?.ja !== 'おいしそうですね' || lb[0].them.ja !== 'あら、ありがとうございます。駅弁なんですよ。' || lb[1].lead) fail.push('listenLines: 먼저 말 걸기는 첫 줄에 내 첫마디(lead)');
+}
 if (listenMinutes(1) !== 1 || listenMinutes(50) !== 10) fail.push('listenMinutes');
 
 const { memoAsk, memoChoices, memoBoard, addMemo } = await import('../src/lib/trip.js');

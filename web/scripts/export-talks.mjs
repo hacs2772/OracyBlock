@@ -25,6 +25,7 @@ for (const t of GAME_TALKS) {
         if (o.react) rows.push([++n, t.level, t.place, turn, t.partner, '상대 반응', o.react.ja, o.react.ko, o.react.mean, br, '', '']);
       }
       for (const nr of s.near || []) if (nr.say) rows.push([++n, t.level, t.place, turn, '나', '어색한 대답 (일부러)', nr.say[0], nr.say[1], nr.say[2], br, '', '']);
+      if (s.opener) for (const o of t.turns[0].off || []) rows.push([++n, t.level, t.place, turn, '나', '장면에 안 맞는 첫마디 (일부러)', o.ja, o.ko, o.mean, br, '', '']);
     }
   }
   ai.push({ t, rows: rows.slice(start) });
@@ -66,7 +67,7 @@ for (const g of ai) {
 if (cur.length) parts.push(cur);
 parts.forEach((part, i) => {
   const body = part.map((g) => {
-    const head = `\n### ${g.t.place} (Lv${g.t.level}) · 상대: ${g.t.partner}, ${g.t.partnerDesc} · 상황: ${g.t.scene || ''}`;
+    const head = `\n### ${g.t.place} (Lv${g.t.level}) · 상대: ${g.t.partner}, ${g.t.partnerDesc} · 상황: ${g.t.scene || ''}${g.t.opener ? ` · 내가 먼저 말 걸기: ${g.t.opener}` : ''}`;
     return [head, ...g.rows.map((r) => [r[0], r[4], r[5] + (r[9] ? ` (가지:${r[9]})` : ''), r[6], r[7], r[8]].join(' | '))].join('\n');
   }).join('\n');
   writeFileSync(resolve(aiDir, `part-${String(i + 1).padStart(2, '0')}.txt`), PROMPT + body + '\n');
@@ -88,7 +89,7 @@ for (const g of fresh) {
 if (fcur.length) freshParts.push(fcur);
 freshParts.forEach((part, i) => {
   const body = part.map((g) => {
-    const head = `\n### ${g.t.place} (Lv${g.t.level}) · 상대: ${g.t.partner}, ${g.t.partnerDesc} · 상황: ${g.t.scene || ''}`;
+    const head = `\n### ${g.t.place} (Lv${g.t.level}) · 상대: ${g.t.partner}, ${g.t.partnerDesc} · 상황: ${g.t.scene || ''}${g.t.opener ? ` · 내가 먼저 말 걸기: ${g.t.opener}` : ''}`;
     return [head, ...g.rows.map((r) => [r[0], r[4], r[5] + (r[9] ? ` (가지:${r[9]})` : ''), r[6], r[7], r[8]].join(' | '))].join('\n');
   }).join('\n');
   writeFileSync(resolve(aiDir, `new-${i + 1}of${freshParts.length}.txt`), PROMPT + body + '\n');

@@ -830,12 +830,16 @@ button.sp-row:first-child { border-top: 0; }
 /* 소리 안 날 때 안내 (대화 화면). 아이폰 SE처럼 아주 낮은 화면은 작게 (뜻 보기 5개가 한 화면에 들어오게) */
 .tk-tap-note { color: var(--coral-ink); font-weight: 700; margin-top: -4px; }
 .tk-me-q { font-size: 22px; }
+.tk-open { display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border-radius: 12px; background: var(--sky-bg); font-size: 13px; line-height: 1.45; }
+.tk-open b { font-size: 14px; }
 @media (max-height: 599px) {
   .tk-tap-note { font-size: 12px; margin: -8px 0 -4px; }
   .opts { gap: 8px; }
   /* 내 차례: 질문을 조금 작게, 도움말은 뺌 (처음 안내 "이렇게 해요"에 같은 말이 있어요. 보기 5개가 한 화면에) */
   .tk-me-q { font-size: 19px; }
   .tk-me-help { display: none; }
+  .tk-open { padding: 6px 10px; font-size: 12px; line-height: 1.4; }
+  .tk-open b { font-size: 13px; }
 }
 
 /* 바로 쓰기 (concept 11-71): 복습 탭 카드 · /phrases · 대화 끝 "써먹을 말" · 크게 보여 주기 */

@@ -306,7 +306,7 @@ export default function Talk() {
         const sy = window.speechSynthesis;
         if (sy && !sy.speaking && !sy.pending) setNeedTap(true);
       });
-    } else if (mode === 'hear') {
+    } else if (mode === 'hear' && !step.opener) {
       // 알아듣기 판: 내 대답은 맞는 대답 중 하나로 저절로 (말풍선 + 소리). 이 차례 브릭 자리는 빈자리
       const oi = Math.floor(Math.random() * step.options.length);
       const o = step.options[oi];
@@ -389,7 +389,7 @@ export default function Talk() {
 
   // ---------- 내 차례: 하고 싶은 대답을 골라요 (말하기·글자 입력은 뺐어요, concept 11-5) ----------
   const pickAnswer = (o, i) => {
-    if (!ready() || mode === 'hear') return; // 알아듣기 판은 대답을 고르지 않아요
+    if (!ready() || (mode === 'hear' && !step.opener)) return; // 알아듣기 판은 대답을 고르지 않아요 (먼저 말 걸기 첫마디는 골라요)
     const r = ph.result;
     const fixing = r?.kind === 'near' && r.placed;
     if (r?.placed && !fixing) return;
@@ -444,7 +444,7 @@ export default function Talk() {
       setPh({ ...ph, wrong, shake: i, n: ph.n + 1, fb: '', result: { kind: 'skip', picked: o.ko, placed: true } });
       return;
     }
-    setPh({ ...ph, wrong, shake: i, n: ph.n + 1, fb: '퉁! 이 대답은 튕겨 나가요. 한 번 더 골라 보세요.' });
+    setPh({ ...ph, wrong, shake: i, n: ph.n + 1, fb: step.opener ? '퉁! 이 장면엔 안 맞는 말이에요.' : '퉁! 이 대답은 튕겨 나가요. 한 번 더 골라 보세요.' });
   };
 
   const goNext = () => {
@@ -515,7 +515,7 @@ export default function Talk() {
 
   // ---------- 그리기 ----------
   // 브릭 작품 (concept 11-78): 차례마다 한 칸씩 채워져요. 다음 칸은 깜박이고, 틀리면 그 칸이 튕겨요
-  const skipsBrick = (mode === 'hear' && step?.type === 'me') || (mode === 'reply' && step?.type === 'them');
+  const skipsBrick = (mode === 'hear' && step?.type === 'me' && !step.opener) || (mode === 'reply' && step?.type === 'them');
   const artNow = artCells(talk, bricks, stats.current.tags);
   const artTally = done ? artCount(artNow.cells) : null;
 
@@ -649,7 +649,7 @@ export default function Talk() {
       )}
 
       {!done && ph.at === si && step?.type === 'me' && (
-        <MePanel talkId={talk.id} step={step} ph={ph} partner={partner} pickAnswer={pickAnswer} goNext={goNext} isLast={nextIdx(si) === -1 && !step.options.some((o) => o.go)} nextIsThem={steps[nextIdx(si)]?.type === 'them' || step.options.some((o) => o.go)} />
+        <MePanel talkId={talk.id} opener={step.opener ? talk.opener : null} step={step} ph={ph} partner={partner} pickAnswer={pickAnswer} goNext={goNext} isLast={nextIdx(si) === -1 && !step.options.some((o) => o.go)} nextIsThem={steps[nextIdx(si)]?.type === 'them' || step.options.some((o) => o.go)} />
       )}
 
       {done && (
@@ -756,7 +756,7 @@ function ThemPanel({ mode, say, talkId, step, ph, setPh, partner, rate, pick, ne
   );
 }
 
-function MePanel({ talkId, step, ph, partner, pickAnswer, goNext, isLast, nextIsThem }) {
+function MePanel({ talkId, opener, step, ph, partner, pickAnswer, goNext, isLast, nextIsThem }) {
   const r = ph.result;
   const nextLabel = isLast ? '대화 마무리' : nextIsThem ? `${partner} 말 듣기` : '다음';
 
@@ -832,10 +832,18 @@ function MePanel({ talkId, step, ph, partner, pickAnswer, goNext, isLast, nextIs
           <LineReport key={talkId + step.idx} kind="me" talkId={talkId} turnIdx={step.idx} line={`(어색한 대답) ${r.picked}`} />
         </div>
       ) : (
-        <>
-          <h2 className="tk-me-q">{partner}에게 뭐라고 대답할까요?</h2>
-          <p className="small muted tk-me-help">하고 싶은 말을 골라요. 맞는 대답이 여러 개일 수 있어요. 두 번 튕기면 답을 보고 넘어가요.</p>
-        </>
+        opener ? (
+          <>
+            {/* 먼저 말 걸기 (concept 11-92): 장면을 보고 첫마디를 골라요 */}
+            <div className="tk-open"><b>먼저 말 걸어 볼까요?</b><span>{opener}</span></div>
+            <h2 className="tk-me-q">{partner}에게 첫마디를 골라요</h2>
+          </>
+        ) : (
+          <>
+            <h2 className="tk-me-q">{partner}에게 뭐라고 대답할까요?</h2>
+            <p className="small muted tk-me-help">하고 싶은 말을 골라요. 맞는 대답이 여러 개일 수 있어요. 두 번 튕기면 답을 보고 넘어가요.</p>
+          </>
+        )
       )}
       {ph.fb && <p className="fb" aria-live="polite">{ph.fb}</p>}
       <div className="opts">

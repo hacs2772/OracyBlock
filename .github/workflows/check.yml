@@ -146,6 +146,9 @@ jobs:
       - name: 여행에서 써 본 말 · 기념판
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/trip-memo.mjs
+      - name: 먼저 말 걸기
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/opener.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log

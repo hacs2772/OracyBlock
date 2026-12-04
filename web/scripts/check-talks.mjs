@@ -63,6 +63,12 @@ for (const t of GAME_TALKS) {
     if (s.type === 'me') for (const o of s.options) if (o.go) made.add(o.go);
     if (s.type === 'me') {
       const prev = t.steps[s.idx - 1];
+      if (s.opener) {
+        // 먼저 말 걸기 (concept 11-92): 첫 차례만, 틀린 첫마디 4개를 적어 둬요
+        if (s.idx !== 0) errors.push(`${t.id}:${s.idx} 먼저 말 걸기는 첫 차례만 돼요`);
+        if (s.choose.length !== 5 || s.choose.filter((c) => c.kind === 'off').length !== 5 - s.options.length) errors.push(`${t.id}:0 첫마디 보기가 5개가 아니에요 (off를 ${5 - s.options.length}개 적어요)`);
+        continue;
+      }
       if (!prev || prev.type !== 'them' || prev.when !== s.when) errors.push(`${t.id}:${s.idx} 내 대답 앞에 같은 가지의 상대 말이 없어요`);
     }
   }

@@ -14,12 +14,12 @@ export const NOISE_KIND = {
 };
 
 const OF = {
-  shop: ['izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'ramen', 'nomikai', 'sushi', 'okonomiyaki', 'kushikatsu', 'yatai', 'birthday', 'cafe', 'udon', 'karaoke', 'sakagura', 'konbini', 'drugstore', 'omiyage', 'yukata', 'umeshu', 'shinmai'],
-  crowd: ['festival', 'hanabi', 'baseball', 'themepark', 'hatsumode', 'osaka', 'flea', 'asaichi', 'yuki', 'illumi', 'dashi', 'fukubukuro', 'kakigori', 'arcade', 'photo', 'shrine', 'nara', 'aquarium', 'ekiben', 'kuri', 'yakiimo', 'tsukimi', 'shichigosan', 'matsutake', 'ropeway', 'yozakura', 'lost'],
-  station: ['platform', 'train', 'shinkansen', 'shinkansen2', 'seaside', 'gate', 'busstop', 'snowbus', 'elevator'],
+  shop: ['izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'ramen', 'nomikai', 'sushi', 'okonomiyaki', 'kushikatsu', 'yatai', 'birthday', 'cafe', 'udon', 'karaoke', 'sakagura', 'konbini', 'drugstore', 'omiyage', 'yukata', 'umeshu', 'shinmai', 'tonari'],
+  crowd: ['festival', 'hanabi', 'baseball', 'themepark', 'hatsumode', 'osaka', 'flea', 'asaichi', 'yuki', 'illumi', 'dashi', 'fukubukuro', 'kakigori', 'arcade', 'photo', 'shrine', 'nara', 'aquarium', 'ekiben', 'kuri', 'yakiimo', 'tsukimi', 'shichigosan', 'matsutake', 'ropeway', 'yozakura', 'lost', 'gyouretsu'],
+  station: ['platform', 'train', 'shinkansen', 'shinkansen2', 'seaside', 'gate', 'busstop', 'snowbus', 'elevator', 'bento'],
   engine: ['plane', 'taxi', 'highway', 'ferry', 'skilift'],
   rain: ['rain', 'ajisai', 'taue'],
-  outdoor: ['park', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'cosmos', 'himawari', 'nemophila', 'kodo', 'takenoko', 'shincha', 'budou', 'ichigo', 'tenbo', 'guesthouse3', 'koinobori', 'fuji', 'skirental'],
+  outdoor: ['park', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'cosmos', 'himawari', 'nemophila', 'kodo', 'takenoko', 'shincha', 'budou', 'ichigo', 'tenbo', 'guesthouse3', 'koinobori', 'fuji', 'skirental', 'askphoto', 'inu'],
   water: ['onsen', 'onsen2', 'ashiyu', 'beach', 'sauna', 'hotaru', 'somen', 'boat'],
 };
 const KIND_OF = {};

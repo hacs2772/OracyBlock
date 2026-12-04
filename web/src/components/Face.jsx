@@ -46,6 +46,7 @@ export const FACE_OF = {
   nemophila: 'auntie2', boat: 'driver', koinobori: 'grandpa', yozakura: 'office', fuji: 'grandma', shincha: 'auntie', takenoko: 'master', taue: 'host',
   kuri: 'chef', cosmos: 'grandma', dashi: 'youngM', budou: 'auntie2', matsutake: 'master', himawari: 'youngW2', somen: 'student', hotaru: 'grandpa',
   shichigosan: 'grandpa', shinmai: 'auntie', ropeway: 'youngM', ajisai: 'auntie3', umeshu: 'auntie2', fukubukuro: 'student',
+  bento: 'auntie2', askphoto: 'student', gyouretsu: 'office2', tonari: 'office', inu: 'grandma', kissa: 'master', // 내가 먼저 말 걸기
 };
 
 function hairBack(f) {

@@ -125,7 +125,7 @@ export default function Home() {
             <div style={{ minWidth: 0 }}>
               <div className="small muted">{resuming ? '하던 대화' : mustNext ? '여행에서 꼭' : '다음 대화'} · Lv{next.level}{resuming ? '' : ` · ${MODE_NAME[talkModeFor(st.settings.talkMode, 0)]}`}</div>
               <div className="hm-place">{next.place}</div>
-              <div className="small">{next.partner}{josa(next.partner, '이', '가')} 말을 걸어요</div>
+              <div className="small">{next.opener ? `내가 먼저 ${next.partner}에게 말을 걸어요` : `${next.partner}${josa(next.partner, '이', '가')} 말을 걸어요`}</div>
             </div>
           </div>
           <button className="ob-btn coral wide" style={{ minHeight: 60, marginTop: 14 }} onClick={() => start(next.id, 0)}>

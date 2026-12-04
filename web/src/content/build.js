@@ -28,6 +28,8 @@ const LEVEL_OF = {
   nemophila: 1, boat: 2, koinobori: 2, yozakura: 3, fuji: 3, shincha: 4, takenoko: 5, taue: 5,
   kuri: 1, cosmos: 2, dashi: 3, budou: 4, matsutake: 5, himawari: 1, somen: 2, hotaru: 4,
   shinmai: 1, shichigosan: 2, ajisai: 2, ropeway: 3, fukubukuro: 3, umeshu: 4,
+  // 내가 먼저 말 걸기 (concept 11-92)
+  askphoto: 1, inu: 1, bento: 2, gyouretsu: 2, kissa: 2, tonari: 3,
 };
 export const READY_LEVELS = [1, 2, 3, 4, 5];
 export const ALL_LEVELS = [1, 2, 3, 4, 5];
@@ -323,7 +325,7 @@ const ALSO_SIMILAR = [
   ['어디서 왔어? 일본어 잘하네', '어디 사람이야? 일본어 잘하네', '어디서 왔어? 이 근처엔 한국 사람도 늘었지', '어디서 왔어? 한국 사람?', '보아하니 여행인가? 어디서 왔어?', '관광 온 사람? 어느 나라에서?'],
   ['보아하니 여행인가? 어디서 왔어?', '관광 온 사람? 어느 나라에서?', '일본엔 일로? 여행으로?'],
   ['어디서 왔어? 일본어 잘하네', '어디 사람이야? 일본어 잘하네', '일본어 잘하네. 어디서 배웠어?', '일본어 잘하네. 일본에 살았었어?', '근데 일본어 잘하지 않아? 진짜로?'],
-  ['감사합니다. 또 오세요!', '수고하셨어요. 또 오세요!', '좋네요. 또 오세요', '또 일본에 오세요', '또 일본 와. 기다릴게', '오사카 즐겨! 또 와!', '고마워! 또 와', '또 놀러 와. 기다릴게', '또 놀러 오세요', '감사합니다! 또 기다릴게요', '고마워! 또 와!', '또 들러! 조심히 가!', '여긴 내가 낼게. 일본 즐기다 가', '그럼 또 봐! 도쿄 즐겨', '또 와요'],
+  ['감사합니다. 또 오세요!', '수고하셨어요. 또 오세요!', '좋네요. 또 오세요', '또 일본에 오세요', '또 일본 와. 기다릴게', '오사카 즐겨! 또 와!', '고마워! 또 와', '또 놀러 와. 기다릴게', '또 놀러 오세요', '감사합니다! 또 기다릴게요', '고마워! 또 와!', '또 들러! 조심히 가!', '여긴 내가 낼게. 일본 즐기다 가', '그럼 또 봐! 도쿄 즐겨', '또 와요', '또 오세요'],
   ['좋아, 건배하자!', '좋았어, 건배하자!', '슬슬 다시 건배할까!', '좋아, 한 번 더 건배하자!', '그럼 건배할까!', '자, 다시 한 번 건배!'],
   ['자, 도착했어요', '자, 도착! 여기야'],
   ['조심히 가!', '됐어! 그럼 조심히 가~', '그럼 조심해! 아래에서 또 봐!', '좋은 여행 되길 바라. 조심히 가거라', '수고하셨어요. 조심히 가세요!', '그럼 조심히 가세요', '괜찮아 괜찮아! 조심히 가~', '또 들러! 조심히 가!', '그럼 먼저 갈게. 조심히 가', '조심히 다녀오세요'],
@@ -335,7 +337,9 @@ const ALSO_SIMILAR = [
   ['밤엔 불이 켜져서 더 예뻐져. 놓치지 마', '밤의 눈 조각 엄청 예쁘니까 꼭 봐', '밤 벚꽃도 대박이야. 조명이 켜지거든'],
   ['그럼 즐거운 시간 보내요', '그럼 우리 먼저 갈게. 올해도 좋은 한 해 보내', '좋은 여행 되길 바라. 조심히 가거라', '그럼 편히 지내세요', '그럼 즐겁게 보내세요!', '그럼 맛있게 드세요'],
   // 계절 대화 10개 (concept 11-62)
-  ['사진 찍어 드릴까요?', '실례지만, 사진 좀 찍어 주실래요?', '사진 찍어 줄까? 우리도 찍어 줬으니까', '보답으로 사진 찍어 줄까?', '괜찮으면 가족사진 좀 찍어 줄래요?', '미안한데 셔터 좀 눌러 줄래요?', '사진 찍어 줄까요?', '수국 앞에서 한 장 어때요? 찍어 줄게요'],
+  ['사진 찍어 드릴까요?', '실례지만, 사진 좀 찍어 주실래요?', '사진 찍어 줄까? 우리도 찍어 줬으니까', '보답으로 사진 찍어 줄까?', '괜찮으면 가족사진 좀 찍어 줄래요?', '미안한데 셔터 좀 눌러 줄래요?', '사진 찍어 줄까요?', '수국 앞에서 한 장 어때요? 찍어 줄게요', '괜찮으면 저도 찍어 줄래요?', '제 사진도 부탁해도 돼요?'],
+  ['그럼, 좋은 여행 되세요', '그럼 즐겁게 보내세요', '그럼 천천히 즐기세요', '즐거운 여행 되길 바라요', '그럼, 즐기세요', '그럼 편히 지내세요'],
+  ['이거 먹을래?', '좀 먹어 볼래?'],
   ['그럼 우린 슬슬 갈게. 딸기 많이 먹어!', '그럼 우리는 슬슬 갈게. 메리 크리스마스!', '그럼 안녕. 즐겁게 보내!', '그럼 갈게. 즐거운 크리스마스 보내!'],
   ['자, 나왔어! 밥 뜨거우니까 조심해', '다 구워졌다! 뜨거울 때 먹어', '자, 나왔어! 뜨거우니까 조심해'],
   ['아, 도착했어요. 좋은 하루 보내세요', '아, 다음이네요. 그럼 먼저 갈게요', '그럼 여기서요. 좋은 하루 보내세요', '자, 도착했어요'],
@@ -475,6 +479,8 @@ const STEM_FREE = new Set(['아뇨', '아니', '그래', '그러', '정말', '�
 const meanStems = (mean) => words(mean).filter((w) => w.length >= 2).map((w) => w.slice(0, 2)).filter((w) => !STEM_FREE.has(w));
 /** 사람이 읽어 보고 "이것도 맞는 대답"이라 본 것: 틀린 보기로 쓰지 않아요 (뜻으로 적어요) */
 const NOT_WRONG = {
+  'bento:2': ['예쁘네요'], 'bento:10': ['기대돼요'], 'askphoto:6': ['처음 와 봤어요'], 'askphoto:8': ['그러네요!'], 'gyouretsu:6': ['맡길게요'], 'gyouretsu:10': ['괜찮아요, 감사합니다', '괜찮아요, 감사해요', '신세 많이 졌어요'],
+  'tonari:6': ['냄새 좋네요!'], 'inu:6': ['예쁘네요', '색이 예쁘네요', '정말 귀여워요', '정말 예쁘네요'], 'inu:8': ['처음 와 봤어요'], 'kissa:10': ['다녀올게요!', '가 볼게요!', '최고였어요!'], 'tonari:4': ['먹어 볼게요!'],
   'shichigosan:5': ['귀엽네요!'], 'shinmai:1': ['맛있어 보이네요'], 'shinmai:9': ['다녀올게요!', '가 볼게요!', '수고하세요'], 'umeshu:5': ['알겠어요, 해 볼게요'],
   'fukubukuro:5': ['모르겠어요', '아뇨, 몰라요'], 'fukubukuro:7': ['두근두근해요'],
   'okonomiyaki:3': ['해 볼게!'], 'okonomiyaki:9': ['먹어 볼게요!'], 'omiyage:3': ['뭐가 추천이에요?', '먹어 볼게요!'],
@@ -580,6 +586,14 @@ function chooseSets(talk, idx, options, near, q) {
   return { choose: shuffle([...picked, ...offs].slice(0, Math.max(5, picked.length + 1)), rnd), spares };
 }
 
+/** 먼저 말 걸기 첫마디 (concept 11-92): 틀린 보기는 대사에 적어 둔 "장면에 안 맞는 말"(off)만 써요 */
+function openerSets(talk, options, off) {
+  const rnd = seeded('open:' + talk.id);
+  const ok = options.map((o, i) => ({ kind: 'ok', option: i, ja: o.natural.ja, ko: o.natural.ko, mean: o.natural.mean }));
+  const offs = off.map((x) => ({ kind: 'off', ja: x.ja, ko: x.ko, mean: x.mean }));
+  return { choose: shuffle([...ok, ...offs].slice(0, 5), rnd), spares: [] };
+}
+
 /**
  * 보기(틀린 뜻 · 틀린 대답)는 그 차례를 처음 쓸 때 만들어요 (대화 59개를 앱을 열 때마다 다 만들면 휴대폰이 몇 초 멈춰요).
  * 차례마다 씨앗(seeded)이 따로라서 언제 만들어도 같은 보기가 나와요
@@ -622,11 +636,12 @@ function buildTalk(t) {
       const near = (NEAR[t.id + ':' + idx] || []).map((n) => ({ ...n, words: n.words.map(word), fix: n.fix.map(word) }));
       const yes = YES[t.id + ':' + idx];
       const options = yes == null ? turn.me : turn.me.map((o, i) => (i === yes ? { ...o, words: [...o.words, word(YES_WORD)] } : o));
+      const opener = idx === 0 && !!t.opener; // 먼저 말 걸기: 첫 차례가 내 차례 (concept 11-92)
       steps.push({
-        type: 'me', idx, options, near, yes: yes != null, when: turn.when || null,
+        type: 'me', idx, options, near, yes: yes != null, when: turn.when || null, opener,
         hintWords: options.flatMap((o) => o.words.slice(0, 1)),
       });
-      lazy(steps[steps.length - 1], ['choose', 'spares'], () => chooseSets(t, idx, options, near, [...t.turns.slice(0, idx)].reverse().find((y) => y.them)?.them));
+      lazy(steps[steps.length - 1], ['choose', 'spares'], () => (opener && turn.off ? openerSets(t, options, turn.off) : chooseSets(t, idx, options, near, [...t.turns.slice(0, idx)].reverse().find((y) => y.them)?.them)));
     }
   });
   return { ...t, level, steps, casualTalk: !t.polite };

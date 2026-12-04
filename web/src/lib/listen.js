@@ -6,17 +6,21 @@ export const LISTEN_PAUSE = 3000; // 상대 말 뒤 쉼 (ms)
 export const LISTEN_SEC = 12; // 한 줄에 걸리는 시간 (대충, 남은 시간 보여 줄 때)
 
 /**
- * 대화 하나 → 들을 줄 [{ talkId, turn, them: {ja, ko, mean}, me: {ja, ko, mean} | null }]
+ * 대화 하나 → 들을 줄 [{ talkId, turn, lead?: {ja, ko, mean}, them: {ja, ko, mean}, me: {ja, ko, mean} | null }]
  * 갈림길 차례(when)는 빼고 큰길만, 내 대답은 첫째 대답
  */
 export function listenLines(talk) {
   const out = [];
   const steps = (talk?.steps || []).filter((s) => !s.when);
+  // 먼저 말 걸기 (concept 11-92): 내 첫마디(lead)를 첫 줄 상대 말 앞에 붙여요
+  const open = steps[0]?.opener ? steps[0].options[0]?.natural : null;
   steps.forEach((s, i) => {
     if (s.type !== 'them') return;
     const next = steps[i + 1];
     const me = next?.type === 'me' ? next.options[0]?.natural : null;
-    out.push({ talkId: talk.id, turn: s.idx, them: { ja: s.line.ja, ko: s.line.ko, mean: s.line.mean }, me: me ? { ja: me.ja, ko: me.ko, mean: me.mean } : null });
+    const line = { talkId: talk.id, turn: s.idx, them: { ja: s.line.ja, ko: s.line.ko, mean: s.line.mean }, me: me ? { ja: me.ja, ko: me.ko, mean: me.mean } : null };
+    if (open && !out.length) line.lead = { ja: open.ja, ko: open.ko, mean: open.mean };
+    out.push(line);
   });
   return out;
 }

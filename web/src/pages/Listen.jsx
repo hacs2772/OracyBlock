@@ -38,7 +38,7 @@ export default function Listen() {
   const st = useStore();
   const [prog, setProg] = useState(null);
   const [at, setAt] = useState(0); // 몇째 줄
-  const [phase, setPhase] = useState('ready'); // ready · them · pause · mean · me · gap · end
+  const [phase, setPhase] = useState('ready'); // ready · lead · them · pause · mean · me · gap · end
   const [playing, setPlaying] = useState(false);
   const run = useRef(0);
   const lock = useRef(null);
@@ -82,6 +82,14 @@ export default function Listen() {
     for (let i = from; i < lines.length && alive(); i++) {
       const l = lines[i];
       setAt(i);
+      if (l.lead) {
+        // 먼저 말 걸기: 내 첫마디부터
+        setPhase('lead');
+        await speak(l.lead.ja, rate);
+        if (!alive()) return;
+        await wait(600, alive);
+        if (!alive()) return;
+      }
       setPhase('them');
       await speak(l.them.ja, rate);
       if (!alive()) return;
@@ -126,7 +134,7 @@ export default function Listen() {
   };
 
   // 뜻은 들려준 다음에만 (일본어만이면 한 줄이 끝난 다음)
-  const ORDER = ['ready', 'them', 'pause', 'mean', 'me', 'gap', 'end'];
+  const ORDER = ['ready', 'lead', 'them', 'pause', 'mean', 'me', 'gap', 'end'];
   const past = (p) => ORDER.indexOf(phase) >= ORDER.indexOf(p);
   const meanShown = both ? past('mean') : past('gap');
   const now = (p) => playing && phase === p;
@@ -157,6 +165,12 @@ export default function Listen() {
           </div>
 
           <ol className="lsn-steps">
+            {line.lead && (
+              <li className={now('lead') ? 'now' : ''}>
+                <span className="lsn-n">0</span>
+                <div><div className="lsn-ko">{line.lead.ko}</div><Ja>{line.lead.ja}</Ja></div>
+              </li>
+            )}
             <li className={now('them') ? 'now' : ''}>
               <span className="lsn-n">1</span>
               <div><div className="lsn-ko">{line.them.ko}</div><Ja>{line.them.ja}</Ja></div>

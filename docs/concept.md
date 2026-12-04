@@ -1149,6 +1149,16 @@
 - 기념판은 이 기기에 (최근 여행 5번). 고른 말은 서버 `trip_phrase`에도 남겨 관리자 통계 "여행에서 고른 말"(많이 고른 말 · 사람 수, 관리자 기기 뺌 `s_trip_phrase`)로 봐요. 대사를 고를 때 써요 (V18)
 - 코드: `web/src/lib/trip.js`(memoAsk · memoChoices · memoBoard), `web/src/components/TripMemo.jsx`, 서버 `trip/TripController.java`, 검사 `web/e2e/trip-memo.mjs`
 
+## 11-92. 내가 먼저 말 걸기 (2026-12-04, 사용자 "다하자!", 시안 https://claude.ai/artifact/3ynJCbMYYXRLonVebAQjwW 에서 C)
+
+- 상대가 말을 걸어 주길 기다리지 않고 내가 첫마디를 거는 대화. 6개: 신칸센 도시락(Lv2) · 전망대 사진 부탁(Lv1) · 라멘집 줄(Lv2) · 이자카야 옆자리(Lv3) · 공원 강아지(Lv1) · 오래된 찻집(Lv2). 앞 셋은 시안에 있던 장면, 뒤 셋은 더한 장면
+- 첫 화면: 무대 아래 "먼저 말 걸어 볼까요?" 장면 상자(하늘색) + "{상대}에게 첫마디를 골라요" + 첫마디 보기 5개(한글 발음만). 상대 말풍선은 첫마디를 고른 다음에
+- 보기 5개 = 맞는 첫마디 + 이 장면에 안 맞는 말(어서 오세요, 안녕히 주무세요 같은). 틀리면 "퉁! 이 장면엔 안 맞는 말이에요". 두 번 틀리면 다른 차례처럼 답을 보여 주고 넘어가요
+- 알아듣기 판이어도 첫마디는 직접 골라요 (고른 첫마디도 브릭). 그 뒤는 보통 대화처럼 갈래를 따라요
+- 홈 다음 대화 줄: "내가 먼저 {상대}에게 말을 걸어요". 소리로 듣기에서는 첫 줄 앞에 내 첫마디(0번 줄)
+- 주변 소리 · 브릭 작품(도시락 · 카메라 · 노렌 · 냄비 · 강아지 · 크림소다) · 공유 그림도 같이
+- 코드: 대사 `opener` · 첫 차례 `off` (`web/src/content/talks.js`), 보기 `openerSets` (`build.js`), 검사 `check-talks`(첫 차례만, 보기 5개) · `web/e2e/opener.mjs`
+
 ## 12. 시안
 
 - 브릭 모양·동작, 앱 화면, 웹 화면 시안: https://claude.ai/artifact/THGtU5cnuJgLRbmbrZVVNe
