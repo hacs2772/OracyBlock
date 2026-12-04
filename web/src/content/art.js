@@ -18,19 +18,19 @@ const PLACE = {
   onsen: 'onsen', ashiyu: 'onsen', sauna: 'sauna', ryokan: 'ryokan',
   shinkansen: 'train', platform: 'steam', train: { d: 'train', swap: { s: 'm' } }, seaside: { d: 'steam', swap: { c: 's', s: 'm' } }, ekiben: { d: 'bag', swap: { c: 'r' } },
   taxi: 'taxi', highway: { d: 'coach', swap: { c: 'g' } }, busstop: 'coach', snowbus: { d: 'coach', swap: { c: 'w', s: 'n' } },
-  festival: 'lantern', dashi: 'lantern', illumi: { d: 'star', swap: { y: 'm' } }, hanabi: 'firework', tsukimi: 'moon', tenbo: { d: 'star', swap: { y: 's' } }, hotaru: { d: 'firework', swap: { y: 'm' } },
+  festival: 'lantern', dashi: 'lantern', illumi: { d: 'star', swap: { y: 'm' } }, hanabi: 'firework', tsukimi: 'moon', tenbo: 'tower', hotaru: { d: 'firework', swap: { y: 'm' } },
   konbini: { d: 'bag', swap: { c: 'm' } }, drugstore: { d: 'bag', swap: { c: 's' } }, omiyage: 'bag', flea: { d: 'bag', swap: { c: 'd' } }, osaka: { d: 'bag', swap: { c: 'y' } },
   photo: 'samurai', shrine: 'torii', hatsumode: 'torii', shukubo: { d: 'torii', swap: { r: 'd' } }, kodo: 'samurai',
   ramen: 'bowl', udon: { d: 'bowl', swap: { y: 'w' } }, somen: 'flume', okonomiyaki: 'teppan', asaichi: { d: 'bowl', swap: { y: 'c', c: 'n' } },
   sushi: 'sushi', cafe: 'cup', catcafe: { d: 'cup', swap: { c: 'y' } }, sado: 'teabowl', pottery: { d: 'teabowl', swap: { m: 'd' } }, kakigori: { d: 'teabowl', swap: { m: 'p', t: 's' } },
-  shincha: 'sprout', takenoko: 'sprout', taue: { d: 'sprout', swap: { d: 's' } }, matsutake: { d: 'fruit', swap: { c: 'd', g: 'd' } },
+  shincha: 'sprout', takenoko: 'sprout', taue: { d: 'sprout', swap: { d: 's' } }, matsutake: 'mushroom',
   hairsalon: 'scissors', karaoke: 'mic', arcade: 'robot', themepark: { d: 'robot', swap: { m: 'p', c: 's', s: 'c' } }, birthday: 'cake', baseball: 'ball',
-  summit: 'mountain', sansou: 'mountain', skilift: 'mountain', skirental: { d: 'mountain', swap: { s: 'n' } }, yuki: 'snowman',
+  summit: 'mountain', sansou: 'mountain', skilift: 'lift', skirental: { d: 'mountain', swap: { s: 'n' } }, yuki: 'snowman',
   hanami: 'tree', sakura: 'tree', momiji: { d: 'tree', swap: { p: 'c' } }, yozakura: { d: 'tree', swap: { g: 'n' } }, boat: { d: 'boat', swap: { c: 'p' } }, ferry: 'boat',
-  beach: { d: 'umbrella', swap: { c: 'y' } }, rain: 'umbrella', aquarium: 'fish', koinobori: { d: 'fish', swap: { s: 'c' } }, nara: 'deer',
-  yukata: { d: 'fan', swap: { c: 'v' } }, yakiimo: { d: 'fruit', swap: { c: 'v' } }, kuri: { d: 'fruit', swap: { c: 'd', g: 'd' } }, ichigo: 'fruit', budou: { d: 'fruit', swap: { c: 'v' } },
+  beach: { d: 'umbrella', swap: { c: 'y' } }, rain: 'umbrella', aquarium: 'fish', koinobori: 'koi', nara: 'deer',
+  yukata: { d: 'fan', swap: { c: 'v' } }, yakiimo: 'potato', kuri: 'chestnut', ichigo: 'fruit', budou: { d: 'fruit', swap: { c: 'v' } },
   nemophila: { d: 'flower', swap: { y: 's' } }, cosmos: { d: 'flower', swap: { y: 'p' } }, himawari: 'flower', fuji: { d: 'flower', swap: { y: 'v' } },
-  koinobori2: 'fish',
+  koinobori2: 'koi',
 };
 
 /** 대화 id → { key, swap }. izakaya2 같은 같은 장소 다른 대화는 앞 이름으로 */
@@ -72,6 +72,85 @@ export function designRuns(design, swap = {}) {
 // 부품 이름 뒤 '.'은 덧붙인 무늬(눈 · 창문): 부품 위에 그려지고, 칸을 차지하지 않아요 · 'o'는 둥근 바퀴
 // 끼우는 방향은 적지 않아요. 먼저 끼운 부품 위치를 보고 저절로 정해져요 (artDir)
 export const BUILDS = {
+  mushroom: {
+    name: '송이버섯', w: 10, h: 10,
+    parts: [
+      [[0, 9, 10, 1, 'g']],
+      [[4, 5, 2, 4, 'w']],
+      [[8, 7, 1, 2, 'w']],
+      [[7, 6, 3, 1, 'd']],
+      [[1, 3, 8, 2, 'd'], [3, 4, 1, 1, 'wf.']],
+      [[2, 2, 6, 1, 'd']],
+      [[3, 1, 4, 1, 'd']],
+      [[4, 0, 2, 1, 'd']],
+    ],
+  },
+  chestnut: {
+    name: '밤', w: 10, h: 10,
+    parts: [
+      [[2, 9, 6, 1, 'y']],
+      [[1, 7, 8, 2, 'd']],
+      [[1, 5, 8, 2, 'd'], [3, 5, 1, 1, 'wf.']],
+      [[2, 4, 6, 1, 'd']],
+      [[3, 3, 4, 1, 'd']],
+      [[4, 2, 2, 1, 'd']],
+      [[4, 1, 2, 1, 'd']],
+      [[4, 0, 1, 1, 'd']],
+    ],
+  },
+  potato: {
+    name: '군고구마', w: 10, h: 10,
+    parts: [
+      [[0, 9, 10, 1, 't']],
+      [[1, 8, 8, 1, 't']],
+      [[2, 6, 6, 2, 'v'], [4, 6, 2, 2, 'y.']],
+      [[1, 7, 1, 1, 'v']], [[8, 7, 1, 1, 'v']],
+      [[3, 5, 4, 1, 'v']],
+      [[4, 3, 1, 2, 'w']],
+      [[3, 2, 2, 1, 'w']],
+    ],
+  },
+  koi: {
+    name: '잉어 깃발', w: 12, h: 13,
+    parts: [
+      [[4, 12, 3, 1, 't']],
+      [[5, 1, 1, 11, 'd']],
+      [[6, 8, 3, 2, 's'], [6, 8, 1, 1, 'wf.']], [[9, 8, 1, 2, 's']],
+      [[6, 5, 4, 2, 'c'], [6, 5, 1, 1, 'wf.']], [[10, 5, 1, 2, 'c']],
+      [[6, 2, 5, 2, 'n'], [6, 2, 1, 1, 'wf.']], [[11, 2, 1, 2, 'n']],
+      [[5, 0, 1, 1, 'yof']],
+    ],
+  },
+  tower: {
+    name: '전망대', w: 10, h: 14,
+    parts: [
+      [[1, 12, 2, 2, 'r']], [[7, 12, 2, 2, 'r']],
+      [[1, 11, 8, 1, 'r']],
+      [[2, 9, 6, 2, 'r'], [3, 9, 4, 1, 'w.']],
+      [[1, 8, 8, 1, 'w'], [2, 8, 1, 1, 'yf.'], [7, 8, 1, 1, 'yf.']],
+      [[2, 6, 6, 2, 'r']],
+      [[3, 5, 4, 1, 'w']],
+      [[3, 3, 4, 2, 'r'], [4, 3, 2, 1, 'w.']],
+      [[4, 2, 2, 1, 'w']],
+      [[4, 1, 2, 1, 'r']],
+      [[5, 0, 1, 1, 'r']],
+    ],
+  },
+  lift: {
+    name: '스키 리프트', w: 14, h: 12,
+    parts: [
+      [[0, 11, 14, 1, 'w']],
+      [[1, 2, 1, 9, 't']],
+      [[0, 1, 14, 1, 'n']],
+      [[8, 2, 1, 3, 't']],
+      [[6, 5, 4, 1, 's']],
+      [[9, 3, 1, 2, 's']],
+      [[6, 6, 1, 1, 's']],
+      [[12, 8, 1, 3, 'd']],
+      [[11, 6, 3, 2, 'g']],
+      [[12, 5, 1, 1, 'g']],
+    ],
+  },
   teppan: {
     name: '오코노미야키 철판', w: 12, h: 8,
     parts: [
