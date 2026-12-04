@@ -5,6 +5,26 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { GAME_TALKS, talkWords, isReviewWord } from '../src/content/build.js';
 import { SEASON_TALKS, seasonOf } from '../src/lib/season.js';
+import { build as esbuild } from 'esbuild';
+
+// 장소 그림(입체 브릭 작품, concept 11-85)을 앱과 똑같이 그려서 페이지에 넣어요 (스크립트 없는 SVG)
+// Art.jsx는 JSX라서 esbuild로 묶어 불러요
+const artBundle = await esbuild({
+  stdin: { contents: "import { renderToStaticMarkup } from 'react-dom/server'; import { createElement } from 'react'; import ArtPic, { artFor } from './src/components/Art.jsx'; export const artSvg = (talk) => { const art = artFor(talk); return renderToStaticMarkup(createElement(ArtPic, { art, cells: art.pieces.map(() => 'ok'), label: art.name })); };", resolveDir: new URL('..', import.meta.url).pathname, loader: 'jsx' },
+  bundle: true, platform: 'node', format: 'esm', write: false, jsx: 'automatic', logLevel: 'error',
+  external: ['react', 'react-dom', 'react/*', 'react-dom/*'],
+});
+// react는 node_modules에서 불러야 해서 web/ 안 임시 파일로 써서 불러요
+const artTmp = new URL('../node_modules/.art-ssr.mjs', import.meta.url);
+writeFileSync(artTmp, artBundle.outputFiles[0].text);
+const { artSvg } = await import(artTmp.href);
+// 작품 색 · 모양은 styles.css에서 그대로 (밝은 화면 :root 값 + .art- 규칙, 움직임은 빼요)
+const appCss = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+const rootAt = appCss.indexOf('\n:root');
+const rootBlock = appCss.slice(rootAt, appCss.indexOf('}', rootAt));
+const artVars = (rootBlock.match(/--(?:coral|coral-ink|red|mint|sky|yellow|stone|sakura|art-[a-z]+):\s*[^;]+;/g) || []).join('');
+const ART_CSS = `.art-fig{margin:18px 0 4px;padding:14px 12px 10px;background:var(--plate);border-radius:16px;text-align:center}.art-fig svg{display:block;margin:0 auto;height:170px;max-width:100%}.art-fig figcaption{font-size:13px;color:var(--ink2);margin-top:4px}`
+  + `.art-fig{${artVars}}` + appCss.split('\n').filter((l) => /^\.art-/.test(l) && !/animation|@keyframes|art-next|art-todo|art-empty|art-focus/.test(l)).join('');
 
 /** [12, 1, 2] → "12~2월", [12, 1] → "12·1월", [3, 4] → "3·4월" (해를 넘어가도 이어서) */
 function monthsLabel(ms) {
@@ -50,12 +70,12 @@ function crumbs(trail) {
   return `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items }).replace(/</g, '\\u003c')}</script>`;
 }
 
-function page({ title, desc, path, body, trail, image = '/og-image.png' }) {
+function page({ title, desc, path, body, trail, image = '/og-image.png', art = false }) {
   return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}${path}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="OracyBlock"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${path}"><meta property="og:image" content="${SITE}${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml"><style>${CSS}</style>${trail ? crumbs(trail) : ''}</head>
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml"><style>${CSS}${art ? ART_CSS : ''}</style>${trail ? crumbs(trail) : ''}</head>
 <body><main><a class="top" href="/">Oracy<b>Block</b></a>${body}
 <p class="foot">OracyBlock · 일본 여행 옆자리 스몰토크를 듣고 대답하는 연습. 읽기 공부 없이 한글 발음으로, 무료.<br><a href="/places/">장소 전체 보기</a> · <a href="/about">소개</a></p></main></body></html>
 `;
@@ -94,6 +114,7 @@ for (const t of GAME_TALKS) {
 <h1>${esc(t.place)} 일본어 회화</h1>
 <p class="sub">${esc(t.scene)}</p>
 <span class="chip">Lv${t.level} · ${esc(t.partnerDesc || t.partner)}${t.casualTalk ? ' · 반말' : ''}</span>${SEASON_TALKS[t.id] ? ` <span class="chip">어울리는 때 · ${monthsLabel(SEASON_TALKS[t.id])}</span>` : ''}
+<figure class="art-fig">${artSvg(t)}<figcaption>대화를 주고받을 때마다 브릭이 하나씩 끼워져 완성되는 작품</figcaption></figure>
 <h2>대화 미리보기</h2>
 ${lines.map((l) => `<div class="say${l.me ? ' me' : ''}"><div class="who">${esc(l.who)}</div><div class="ko">${esc(l.ko)}</div><div class="ja">${esc(l.ja)}</div><div class="mean">${esc(l.mean)}</div></div>`).join('\n')}
 <p class="sub">이어지는 대화는 직접 들으면서 해 봐요. 처음 만나면 상대 말을 듣고 뜻을 맞히고, 다시 만나면 하고 싶은 대답을 골라 브릭을 쌓아요.</p>
@@ -106,7 +127,7 @@ ${others.length ? `<h2>같은 레벨의 다른 대화</h2><div class="more">${ot
   mkdirSync(dir, { recursive: true });
   // 장소별 공유 그림 (scripts/og-places.mjs가 만들어요). 없으면 기본 그림
   const image = existsSync(new URL(`og/places/${t.id}.png`, dist)) ? `/og/places/${t.id}.png` : undefined;
-  writeFileSync(new URL('index.html', dir), page({ image, title: `${t.place} 일본어 회화 Lv${t.level} · ${t.partner}와 스몰토크 | OracyBlock`, desc, path, body, trail: [['OracyBlock', '/'], ['장소별 일본어 회화', '/places/'], [t.place, path]] }));
+  writeFileSync(new URL('index.html', dir), page({ image, art: true, title: `${t.place} 일본어 회화 Lv${t.level} · ${t.partner}와 스몰토크 | OracyBlock`, desc, path, body, trail: [['OracyBlock', '/'], ['장소별 일본어 회화', '/places/'], [t.place, path]] }));
   urls.push(path);
 }
 

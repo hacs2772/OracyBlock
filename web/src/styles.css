@@ -873,7 +873,7 @@ button.sp-row:first-child { border-top: 0; }
 .art-empty .art-body, .art-empty .art-stud { stroke: var(--coral-ink); }
 .art-next .art-body, .art-next .art-stud { stroke: var(--coral); stroke-width: 1.8; animation: artBlink 1.1s infinite; }
 .art-focus { animation: artBlink 1.1s infinite; }
-.art-focus .art-body, .art-focus .art-stud { stroke: var(--red); stroke-width: 2.2; }
+.art-focus .art-body, .art-focus .art-stud, .art-focus .art-face { stroke: var(--red); stroke-width: 2.2; }
 .art-p { transform-box: fill-box; transform-origin: center; }
 .art-tilt { transform: rotate(-8deg) translateY(-2px); }
 .art-in { animation: artIn 0.55s both cubic-bezier(0.32, 0.02, 0.42, 1); }
