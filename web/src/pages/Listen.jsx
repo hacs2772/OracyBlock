@@ -48,6 +48,7 @@ export default function Listen() {
   const lines = listenQueue(talks);
   const line = lines[at];
   const talk = line ? talks[line.talkNo] : null;
+  const art = talk ? artFor(talk) : null;
   const both = st.settings.listenMode !== 'ja';
   const rate = st.settings.listenSlow ? 0.75 : 0.95;
 
@@ -64,6 +65,12 @@ export default function Listen() {
     keepAwake(false);
   };
   useEffect(() => () => { run.current++; stopSpeaking(); keepAwake(false); }, []);
+  // 다른 앱에 갔다 오면 화면 켜 두기가 풀려요. 듣는 중이면 다시 걸어요
+  useEffect(() => {
+    const back = () => { if (document.visibilityState === 'visible' && playing) { lock.current = null; keepAwake(true); } };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, [playing]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 한 줄씩 끝까지: 멈추면(run이 바뀌면) 바로 그만둬요
   const play = async (from) => {
@@ -144,7 +151,7 @@ export default function Listen() {
             <Face kind={FACE_OF[talk.id]} size={28} />
             <span>{line.talkNo + 1}/{talks.length} · {talk.place} · {talk.partner}</span>
           </div>
-          <div className="lsn-art"><ArtPic art={artFor(talk)} cells={artFor(talk).pieces.map(() => 'ok')} height="100%" width="100%" label={`${talk.place} 작품`} /></div>
+          <div className="lsn-art"><ArtPic art={art} cells={art.pieces.map(() => 'ok')} height="100%" width="100%" label={`${talk.place} 작품`} /></div>
           <div className="lsn-bar" role="progressbar" aria-label="들은 줄" aria-valuemin={0} aria-valuemax={lines.length} aria-valuenow={at + (phase === 'end' ? 1 : 0)}>
             <i style={{ width: `${((at + (phase === 'end' || phase === 'gap' ? 1 : 0)) / lines.length) * 100}%` }} />
           </div>

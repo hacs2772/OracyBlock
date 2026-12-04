@@ -1014,20 +1014,20 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .lsn-opts .segs { flex: 2; }
 .lsn-opts .seg { font-size: 13px; padding: 0 6px; white-space: nowrap; }
 .lsn-opts .lsn-slow { flex: none; padding: 0 12px; border-left: 2px solid var(--navy); border-radius: 8px; }
-.lsn-page { display: flex; flex-direction: column; gap: 8px; }
+.lsn-page { display: flex; flex-direction: column; gap: 6px; }
 .lsn-where { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--ink2); }
-.lsn-art { height: 84px; display: flex; justify-content: center; }
+.lsn-art { height: 72px; display: flex; justify-content: center; }
 .lsn-bar { height: 8px; border-radius: 4px; background: var(--plate-line); overflow: hidden; }
 .lsn-bar i { display: block; height: 100%; background: var(--mint); }
 .lsn-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.lsn-steps li { display: flex; gap: 10px; align-items: flex-start; padding: 6px 10px; border: 2px solid transparent; border-radius: 10px; }
+.lsn-steps li { display: flex; gap: 10px; align-items: flex-start; padding: 4px 10px; border: 2px solid transparent; border-radius: 10px; }
 .lsn-steps li.now { background: var(--mint-bg); border-color: var(--mint); }
 .lsn-steps li.lsn-off { opacity: 0.55; }
 .lsn-n { font-family: var(--display); font-size: 15px; width: 18px; flex: none; color: var(--faint); }
 .lsn-ko { font-weight: 700; font-size: 16px; line-height: 1.35; }
 .lsn-mean { font-weight: 700; font-size: 15px; line-height: 1.35; color: var(--mint-ink); }
 .lsn-ctrl { display: flex; align-items: center; justify-content: center; gap: 24px; margin-top: 2px; }
-.lsn-play { width: 72px; height: 72px; border-radius: 50%; background: var(--mint); border: 2px solid var(--navy); box-shadow: 0 4px 0 var(--navy); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.lsn-play { width: 64px; height: 64px; border-radius: 50%; background: var(--mint); border: 2px solid var(--navy); box-shadow: 0 4px 0 var(--navy); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .lsn-play:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--navy); }
 .lsn-play:disabled { opacity: 0.5; }
 .lsn-skip:disabled { opacity: 0.35; }
