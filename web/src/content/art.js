@@ -9,14 +9,9 @@ export const ART_TONE = { c: 'coral', r: 'red', m: 'mint', s: 'sky', y: 'yellow'
 
 export const DESIGNS = {
   train: { name: '신칸센', rows: ['..wwwwwwwwww', '.wsssssssssw', 'wwwwwwwwwwww', 'ssssssssssss', '..nn....nn..'] },
-  mountain: { name: '산', rows: ['....ww....', '...wwww...', '..ssssss..', '.ssssssss.', 'ssssssssss', 'gggggggggg'] },
-  tree: { name: '벚나무', rows: ['...ppp....', '.ppppppp..', 'pppppppppp', '.pppppppp.', '....dd....', '....dd....', 'gggggggggg'] },
-  flower: { name: '꽃', rows: ['...yyy....', '..ydddy...', '...yyy....', '....g.....', '...ggg....', '....g.....', 'gggggggggg'] },
   lantern: { name: '초롱', rows: ['....nn....', '..rrrrrr..', '.rrrrrrrr.', '.rryyyyrr.', '.rrrrrrrr.', '..rrrrrr..', '....nn....'] },
-  bag: { name: '쇼핑백', rows: ['...nnnn...', '...n..n...', '.cccccccc.', '.ccwwwwcc.', '.cccccccc.', '.cccccccc.'] },
   fish: { name: '물고기', rows: ['...ssss....', '.ssssssss.s', 'snssssssss.', '.ssssssss.s', '...ssss....'] },
   snowman: { name: '눈사람', rows: ['...nnn....', '..nnnnn...', '...www....', '..wwwww...', '...ccc....', '.wwwwwww..', '.wwwwwww..', '..wwwww...'] },
-  fruit: { name: '딸기', rows: ['...ggg....', '..cccccc..', '.cccccccc.', '.cccccccc.', '..cccccc..', '...cccc...', '....cc....'] },
   umbrella: { name: '우산', rows: ['....cc....', '..cccccc..', '.cccccccc.', 'cccccccccc', '....n.....', '....n.....', '...nn.....'] },
   mic: { name: '마이크', rows: ['...ttt....', '..ttttt...', '...ttt....', '...nnn....', '....n.....', '....n.....', '...nnn....'] },
   deer: { name: '사슴', rows: ['.d...d....', '..ddd.....', '..ddd.....', '...dddddd.', '...dddddd.', '...d...d..'] },
@@ -95,6 +90,71 @@ export function designRuns(design, swap = {}) {
 // 부품 이름 뒤 '.'은 덧붙인 무늬(눈 · 창문): 부품 위에 그려지고, 칸을 차지하지 않아요 · 'o'는 둥근 바퀴
 // 끼우는 방향은 적지 않아요. 먼저 끼운 부품 위치를 보고 저절로 정해져요 (artDir)
 export const BUILDS = {
+  bag: {
+    name: '쇼핑백', w: 12, h: 11,
+    parts: [
+      [[1, 10, 10, 1, 'c']],
+      [[1, 8, 10, 2, 'c']],
+      [[1, 6, 10, 2, 'c'], [3, 7, 6, 1, 'w.']],
+      [[1, 5, 10, 1, 'w']],
+      [[3, 2, 1, 3, 'n']], [[8, 2, 1, 3, 'n']],
+      [[3, 1, 6, 1, 'n']],
+      [[5, 0, 2, 1, 'y']],
+    ],
+  },
+  fruit: {
+    name: '딸기', w: 10, h: 11,
+    parts: [
+      [[4, 10, 2, 1, 'c']],
+      [[3, 9, 4, 1, 'c']],
+      [[2, 7, 6, 2, 'c'], [3, 8, 1, 1, 'yf.'], [6, 7, 1, 1, 'yf.']],
+      [[1, 5, 8, 2, 'c'], [2, 5, 1, 1, 'yf.'], [5, 6, 1, 1, 'yf.'], [7, 5, 1, 1, 'yf.']],
+      [[1, 4, 8, 1, 'c'], [4, 4, 1, 1, 'yf.']],
+      [[1, 3, 3, 1, 'g']], [[6, 3, 3, 1, 'g']],
+      [[4, 2, 2, 2, 'g']],
+      [[4, 0, 1, 2, 'g']],
+    ],
+  },
+  mountain: {
+    name: '산', w: 14, h: 10,
+    parts: [
+      [[0, 9, 14, 1, 'g']],
+      [[1, 7, 12, 2, 's']],
+      [[0, 6, 1, 3, 'g']], [[13, 6, 1, 3, 'g']],
+      [[2, 5, 10, 2, 's']],
+      [[3, 4, 8, 1, 's']],
+      [[4, 3, 6, 1, 'w']],
+      [[5, 2, 4, 1, 'w']],
+      [[11, 4, 2, 1, 'd'], [11, 4, 1, 1, 'yf.']],
+      [[6, 1, 2, 1, 'w']],
+    ],
+  },
+  tree: {
+    name: '벚나무', w: 12, h: 12,
+    parts: [
+      [[0, 11, 12, 1, 'g']],
+      [[5, 8, 2, 3, 'd']],
+      [[1, 6, 10, 2, 'p'], [2, 6, 1, 1, 'wf.'], [8, 7, 1, 1, 'wf.']],
+      [[0, 4, 12, 2, 'p'], [4, 5, 1, 1, 'wf.'], [10, 4, 1, 1, 'wf.']],
+      [[1, 2, 10, 2, 'p'], [2, 3, 1, 1, 'wf.'], [7, 2, 1, 1, 'wf.']],
+      [[3, 1, 6, 1, 'p']],
+      [[9, 10, 1, 1, 'p']],
+      [[5, 0, 2, 1, 'p']],
+    ],
+  },
+  flower: {
+    name: '꽃', w: 10, h: 12,
+    parts: [
+      [[3, 11, 4, 1, 'd']],
+      [[2, 9, 6, 2, 'd']],
+      [[4, 6, 1, 3, 'g']],
+      [[2, 7, 2, 1, 'g']], [[5, 6, 2, 1, 'g']],
+      [[2, 3, 5, 3, 'y'], [4, 4, 1, 1, 'df.']],
+      [[1, 4, 1, 1, 'yo']], [[7, 4, 1, 1, 'yo']],
+      [[3, 2, 3, 1, 'y']],
+      [[4, 1, 1, 1, 'y']],
+    ],
+  },
   house: {
     name: '게스트하우스', w: 14, h: 11,
     parts: [
