@@ -20,6 +20,7 @@ import { TOWER_SLIDES } from '../components/LandingSlides.jsx';
 import ShareSheet from '../components/ShareCard.jsx';
 import { nameFont } from '../lib/font.js';
 import ArtShelf, { artWorks } from '../components/ArtShelf.jsx';
+import { TripBoard } from '../components/TripMemo.jsx';
 
 // 배경 꾸미기 위 높이 표시 글자색 (밤은 밝게, 노을·꽃잎은 어두운 화면에서도 진하게)
 const BG_INK = { night: 'var(--star)', sunset: 'var(--on-bright)', petals: 'var(--on-bright)' };
@@ -42,6 +43,10 @@ export default function TowerPage() {
     quiet('/tower').then(setTower);
     quiet('/progress').then(setProg);
   }, [st.user?.id]);
+  // 홈 "여행 기념판 보러 가기"로 오면 기념판까지 내려가요
+  useEffect(() => {
+    if (prog && window.location.hash === '#trip-board') document.getElementById('trip-board')?.scrollIntoView({ block: 'start' });
+  }, [prog]);
   useEffect(() => {
     if (!st.user) return;
     setRank(null);
@@ -96,6 +101,7 @@ export default function TowerPage() {
         ))}
       </div>
 
+      {prog && <TripBoard plays={prog.plays} />}
       {prog && <ArtShelf plays={prog.plays} />}
 
       <h2 style={{ fontSize: 21, marginTop: 8 }}>순위</h2>

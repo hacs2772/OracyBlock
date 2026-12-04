@@ -1,6 +1,6 @@
 // 여행 날짜에 맞춘 추천 (concept 11-87): 출발 날짜 · 가는 곳 → "여행까지 n일" + 여행에서 꼭 만날 곳 6곳
 // 웹과 앱(Expo)이 같이 쓰는 규칙 묶음이라 브라우저 기능을 쓰지 않아요 (scripts/check-core.mjs)
-import { talkById } from '../content/build.js';
+import { talkById, talkPhrases } from '../content/build.js';
 import { latestByTalk } from './progress.js';
 import { dayNum } from './tower.js';
 import { localDay } from './day.js';
@@ -79,4 +79,48 @@ export function mustPlaces(area, level, plays) {
     out.push({ name, ...p });
   }
   return out;
+}
+
+// ---------- 여행 다녀와서 "써 본 말" (concept 11-91) ----------
+export const MEMO_FROM = 2; // 여행 3일째부터 물어봐요
+export const MEMO_UNTIL = 14; // 출발하고 14일 뒤에는 저절로 사라져요 (고르기는 안 해도 돼요)
+export const MEMO_KEEP = 5; // 기념판은 최근 여행 5번까지
+
+/** 써 본 말을 물어볼 때인지: { date, area, days } 또는 null (이미 골랐거나 넘어갔으면 null) */
+export function memoAsk(trip, memos, today = localDay()) {
+  if (!trip || !isDay(trip.date)) return null;
+  const days = dayNum(trip.date) - dayNum(today);
+  if (days > -MEMO_FROM || days < -MEMO_UNTIL) return null;
+  if ((memos || []).some((m) => m.date === trip.date)) return null;
+  return { date: trip.date, area: AREA_NAME[trip.area] ? trip.area : '', days };
+}
+
+const longEnough = (ja) => ja.replace(/[、。！？!?…\s]/g, '').length >= 4;
+
+/**
+ * 고를 말: 꼭 만날 곳마다 내 대답(써 본 말) · 상대 말(못 알아들은 말)
+ * 끝낸 곳은 2개씩, 아직 안 한 곳은 1개씩
+ */
+export function memoChoices(area, level, plays) {
+  return mustPlaces(area, level, plays).map(({ name, talk, done }) => {
+    const n = done ? 2 : 1;
+    const seenTurn = new Set();
+    const said = talkPhrases(talk).filter((p) => longEnough(p.ja) && !seenTurn.has(p.turn) && seenTurn.add(p.turn)).slice(0, n);
+    const heard = talk.steps
+      .filter((s) => s.type === 'them' && !s.when)
+      .slice(0, n)
+      .map((s) => ({ key: `${talk.id}:${s.idx}`, talkId: talk.id, ko: s.line.ko, ja: s.line.ja, mean: s.line.mean, words: s.keys }));
+    return { name, talk, done, said, heard };
+  });
+}
+
+/** 기념판에 남길 것 (최근 것이 앞, MEMO_KEEP개까지) */
+export function addMemo(memos, memo) {
+  return [memo, ...(memos || []).filter((m) => m.date !== memo.date)].slice(0, MEMO_KEEP);
+}
+
+/** 기념판: 장소마다 써 본 말이 있었는지 */
+export function memoBoard(memo) {
+  const used = memo.used || [];
+  return (memo.places || []).map(talkById).filter(Boolean).map((talk) => ({ talk, used: used.some((k) => k.startsWith(talk.id + ':')) }));
 }

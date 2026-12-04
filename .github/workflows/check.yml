@@ -143,6 +143,9 @@ jobs:
       - name: 주변 소리 (시끄러운 곳에서 알아듣기)
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/noise.mjs
+      - name: 여행에서 써 본 말 · 기념판
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/trip-memo.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log

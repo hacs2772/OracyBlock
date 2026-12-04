@@ -15,6 +15,7 @@ const DEFAULTS = {
   seenCheck: false, // 첫 대화 전 소리·마이크 확인을 했는지
   seenHelp: {}, // 탭에 처음 들어올 때 설명 팝업을 봤는지 { learn, review, tower } (concept 11-20)
   trip: null, // 여행 날짜 { date: 'YYYY-MM-DD', area } (concept 11-87, lib/trip.js)
+  tripMemos: [], // 여행 다녀와서 고른 말 = 기념판 [{ date, area, used, missed, places, skip, at }] (concept 11-91)
   settings: {
     speed: 'normal', // slow | normal | fast
     voice: '', // 고른 일본어 목소리 (voiceURI). 비우면 가장 좋은 것 자동

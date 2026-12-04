@@ -82,6 +82,21 @@ if (ll.length !== 5 || ll[0].them.ja !== '新米ですよ、おいしいです�
 if (listenQueue([talkById('shinmai'), talkById('plane')]).at(-1).talkNo !== 1) fail.push('listenQueue: 둘째 대화 번호');
 if (listenMinutes(1) !== 1 || listenMinutes(50) !== 10) fail.push('listenMinutes');
 
+const { memoAsk, memoChoices, memoBoard, addMemo } = await import('../src/lib/trip.js');
+{
+  const t = { date: '2026-12-01', area: 'osaka' };
+  if (memoAsk(t, [], '2026-12-02')) fail.push('memoAsk: 여행 2일째는 아직 안 물어요');
+  if (!memoAsk(t, [], '2026-12-03')) fail.push('memoAsk: 여행 3일째부터 물어요');
+  if (!memoAsk(t, [], '2026-12-15') || memoAsk(t, [], '2026-12-16')) fail.push('memoAsk: 출발 14일 뒤까지');
+  if (memoAsk(t, [{ date: '2026-12-01' }], '2026-12-05')) fail.push('memoAsk: 이미 고른 여행은 다시 안 물어요');
+  const ch = memoChoices('osaka', 2, [{ talkId: 'plane', finishedAt: '2026-11-01', bricks: '[]' }]);
+  if (ch.length !== 6 || ch[0].talk.id !== 'plane' || ch[0].said.length !== 2 || ch[1].said.length !== 1 || !ch.every((c) => c.heard.length && c.heard[0].words.length)) fail.push('memoChoices: 6곳 · 끝낸 곳 2개 · 안 한 곳 1개 · 상대 말 단어');
+  if (ch.some((c) => c.said.some((p) => !/^[a-z0-9]+:\d+:\d$/.test(p.key))) || ch.some((c) => c.heard.some((h) => !/^[a-z0-9]+:\d+$/.test(h.key)))) fail.push('memoChoices: 서버 키 모양');
+  const b = memoBoard({ used: ['plane:1:0'], places: ['plane', 'taxi'] });
+  if (b.length !== 2 || !b[0].used || b[1].used) fail.push('memoBoard: 써 본 곳만 금색');
+  const m = addMemo([{ date: '2026-01-01' }, { date: '2026-12-01' }], { date: '2026-12-01', used: ['x'] });
+  if (m.length !== 2 || m[0].used[0] !== 'x') fail.push('addMemo: 같은 여행은 바꿔 넣기');
+}
 const { noiseKind, NOISE_KIND, noiseLevel, noiseRec, noisyDone } = await import('../src/lib/noise.js');
 if (noiseKind('izakaya') !== 'shop' || noiseKind('platform') !== 'station' || noiseKind('hotel') !== 'room') fail.push('noiseKind: 이자카야 가게 · 승강장 역 · 호텔 실내');
 for (const t of (await import('../src/content/talks.js')).TALKS) if (!NOISE_KIND[noiseKind(t.id)]) fail.push('noiseKind: 이름 없는 종류 ' + t.id);

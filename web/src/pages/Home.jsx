@@ -22,6 +22,7 @@ import { localDay } from '../lib/day.js';
 import { usePC } from '../lib/pc.js';
 import { HomeBoard } from '../components/PcBoard.jsx';
 import { tripState, mustPlaces, AREA_NAME, dayLabel } from '../lib/trip.js';
+import { TripMemoAsk, TripMemoDone } from '../components/TripMemo.jsx';
 import TripSheet from '../components/TripSheet.jsx';
 import ArtPic, { artFor } from '../components/Art.jsx';
 import { artCells } from '../content/art.js';
@@ -114,6 +115,8 @@ export default function Home() {
           <button className="hm-trip-edit" onClick={() => setTripOpen(true)}>바꾸기</button>
         </div>
       )}
+      <TripMemoAsk plays={prog?.plays} />
+      <TripMemoDone />
 
       {next && (
         <div className="card strong hm-next">

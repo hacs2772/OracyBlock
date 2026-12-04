@@ -1139,6 +1139,16 @@
 - 서버: `play.noise` (0 끄기 · 1 조금 · 2 많이, 중간에 끄면 0) 끝낼 때 보내요. `s_play` 보기도 다시 만듦 (V17)
 - 코드: `web/src/lib/noise.js`(나눠 쓰는 규칙: 장소 → 종류), `web/src/lib/noiseAudio.js`(소리 만들기), 검사 `web/e2e/noise.mjs`
 
+## 11-91. 여행 다녀와서 "써 본 말" 고르기 · 여행 기념판 (2026-12-04, 사용자 "다하자!", 시안 https://claude.ai/artifact/3ynJCbMYYXRLonVebAQjwW 에서 B)
+
+- 여행 3일째부터 출발 14일 뒤까지 홈에 "여행에서 써 본 말을 골라 주세요" 카드 (여행 카드 바로 아래). 안 해도 되고 날이 지나면 저절로 사라져요. "이번엔 넘어가기"도 있어요
+- 고를 말 = 여행에서 꼭 만날 곳 6곳의 내 대답(한글 발음 크게 · 일본어 작게 · 장소). 끝낸 곳은 2개, 안 한 곳은 1개
+- "못 알아들은 말도 있었나요?"를 누르면 같은 곳의 상대 말이 나와요. 고르면 그 말의 단어가 오늘 복습에 들어가요 (놓친 단어처럼)
+- "다 골랐어요 (n개)" → 카드 대신 "여행 기념판을 만들었어요 · 보러 가기"
+- 내 탑 "오사카 여행 기념판": 출발 날짜, 써 본 말 수 · 못 알아들은 말 수, 꼭 만날 곳 6곳 작품, 써 본 말이 나온 곳은 금색 테두리 + "써 봤어요". "기념판 공유하기"는 써 본 말 목록 글 (공유 안 되는 브라우저는 복사)
+- 기념판은 이 기기에 (최근 여행 5번). 고른 말은 서버 `trip_phrase`에도 남겨 관리자 통계 "여행에서 고른 말"(많이 고른 말 · 사람 수, 관리자 기기 뺌 `s_trip_phrase`)로 봐요. 대사를 고를 때 써요 (V18)
+- 코드: `web/src/lib/trip.js`(memoAsk · memoChoices · memoBoard), `web/src/components/TripMemo.jsx`, 서버 `trip/TripController.java`, 검사 `web/e2e/trip-memo.mjs`
+
 ## 12. 시안
 
 - 브릭 모양·동작, 앱 화면, 웹 화면 시안: https://claude.ai/artifact/THGtU5cnuJgLRbmbrZVVNe

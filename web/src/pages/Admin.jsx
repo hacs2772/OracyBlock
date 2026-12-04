@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useStore } from '../lib/store.js';
-import { talkById } from '../content/build.js';
+import { talkById, phraseByKey } from '../content/build.js';
 import { Back } from '../components/ui.jsx';
 
 function Num({ label, value, sub }) {
@@ -206,6 +206,34 @@ export default function Admin() {
                         <td>{x.avgBounces}</td>
                       </tr>
                     ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+
+          {d.tripPhrases?.top?.length > 0 && (
+            <>
+              <h2 style={{ fontSize: 20 }}>여행에서 고른 말</h2>
+              <p className="small muted">여행 {d.tripPhrases.totals.trips}번 · 써 본 말 {d.tripPhrases.totals.used} · 못 알아들은 말 {d.tripPhrases.totals.missed}</p>
+              <div className="card adm-scroll" style={{ padding: '4px 12px' }}>
+                <table className="adm-table">
+                  <thead><tr><th>종류</th><th>말</th><th>장소</th><th>고른 수</th><th>사람</th></tr></thead>
+                  <tbody>
+                    {d.tripPhrases.top.map((x) => {
+                      const [id, turn] = String(x.key).split(':');
+                      const t = talkById(id);
+                      const line = x.kind === 'used' ? phraseByKey(x.key) : t?.steps[Number(turn)]?.line;
+                      return (
+                        <tr key={x.kind + x.key}>
+                          <td>{x.kind === 'used' ? '써 봄' : '못 알아들음'}</td>
+                          <td>{line ? `${line.ko} (${line.mean})` : x.key}</td>
+                          <td>{t?.place || id}</td>
+                          <td>{x.n}</td>
+                          <td>{x.people}</td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

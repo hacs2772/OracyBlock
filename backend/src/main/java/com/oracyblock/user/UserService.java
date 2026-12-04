@@ -18,10 +18,13 @@ public class UserService {
     private final ShopService shop;
     private final PushMapper push;
     private final com.oracyblock.phrase.PhraseController.PhraseMapper phrases;
+    private final com.oracyblock.trip.TripController.TripMapper trips;
 
-    public UserService(UserMapper users, ShopService shop, PushMapper push, com.oracyblock.phrase.PhraseController.PhraseMapper phrases) {
+    public UserService(UserMapper users, ShopService shop, PushMapper push, com.oracyblock.phrase.PhraseController.PhraseMapper phrases,
+                       com.oracyblock.trip.TripController.TripMapper trips) {
         this.push = push;
         this.phrases = phrases;
+        this.trips = trips;
         this.users = users;
         this.shop = shop;
     }
@@ -61,6 +64,8 @@ public class UserService {
         push.claimOwner(from, to); // 알림 받는 기기도 계정으로
         phrases.copyOwner(from, to); // 바로 쓰기에 남긴 문장
         phrases.deleteOwner(from);
+        trips.claimOwner(from, to); // 여행에서 고른 말 (concept 11-91)
+        trips.deleteOwner(from);
     }
 
     @Transactional
@@ -73,6 +78,7 @@ public class UserService {
         shop.deleteOwner(owner);
         push.deleteOwner(owner);
         phrases.deleteOwner(owner);
+        trips.deleteOwner(owner);
         users.delete(userId); // 대화 기록은 함께 지워짐 (ON DELETE CASCADE)
     }
 
