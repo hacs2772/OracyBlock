@@ -13,6 +13,8 @@ import SoundCheck from '../components/SoundCheck.jsx';
 import VoicePick from '../components/VoicePick.jsx';
 import PushSettings from '../components/PushSettings.jsx';
 import { nameFont } from '../lib/font.js';
+import TripSheet from '../components/TripSheet.jsx';
+import { tripState, dayLabel, AREA_NAME } from '../lib/trip.js';
 
 function Switch({ on, label, onClick }) {
   return (
@@ -33,11 +35,13 @@ function Segs({ value, options, onPick, labelId }) {
 
 export default function Me() {
   const st = useStore();
+  const trip = tripState(st.trip);
   const nav = useNavigate();
   const s = st.settings;
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const [guide, setGuide] = useState(null);
+  const [tripOpen, setTripOpen] = useState(false);
   const [leave, setLeave] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
   const [pw, setPw] = useState({ current: '', next: '', busy: false, err: '' });
@@ -143,6 +147,14 @@ export default function Me() {
         </div>
       </div>
 
+      <h2 className="set-h2">여행</h2>
+      <div className="set-card">
+        <div className="set-row">
+          <span className="set-name">여행 날짜<small>{trip ? `${dayLabel(trip.date)} 출발${trip.area ? ' · ' + AREA_NAME[trip.area] : ''}` : '넣으면 홈에서 여행에 맞춰 골라 드려요'}</small></span>
+          <button className="ob-btn sm" onClick={() => setTripOpen(true)}><span style={{ fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}>{trip ? '바꾸기' : '넣기'}</span></button>
+        </div>
+      </div>
+
       <h2 className="set-h2">대화 방식</h2>
       <div className="set-card">
         <div className="set-col">
@@ -244,6 +256,7 @@ export default function Me() {
       )}
 
       <Tabs />
+      {tripOpen && <TripSheet onClose={() => setTripOpen(false)} />}
       {guide === 'intro' && <Guide slides={INTRO} label="처음 온 사람 안내" doneLabel="닫기" skipLabel="닫기" onDone={() => setGuide(null)} />}
       {guide === 'check' && <SoundCheck onDone={() => setGuide(null)} onClose={() => setGuide(null)} />}
       {guide === 'game' && <Guide slides={GAME} label="게임 방법" doneLabel="알겠어요" skipLabel="닫기" onDone={() => setGuide(null)} />}

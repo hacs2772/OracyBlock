@@ -18,6 +18,7 @@ export const CORE = [
   'lib/season.js', // 계절 대화
   'lib/looks.js', // 꾸미기 자리
   'lib/day.js', // 오늘 날짜 글자
+  'lib/trip.js', // 여행 날짜 추천
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -64,6 +65,14 @@ if (localDay(new Date(2026, 0, 5)) !== '2026-01-05') fail.push(`localDay: ${loca
 const lv1 = talksAtLevel(1);
 if (nextTalk(1, []).id !== lv1[0].id) fail.push('nextTalk: 기록이 없으면 첫 대화');
 if (nextTalk(1, [], [lv1[2].id]).id !== lv1[2].id) fail.push('nextTalk: 하던 대화가 먼저');
+const { tripState, mustPlaces, dayLabel, addDays } = await import('../src/lib/trip.js');
+if (tripState({ date: '2026-12-16', area: 'osaka' }, '2026-12-04')?.days !== 12) fail.push('tripState: 12일 전');
+if (tripState({ date: '2026-12-16' }, '2026-12-24') !== null) fail.push('tripState: 출발하고 7일 넘으면 사라져요');
+if (tripState({ date: 'x' }) !== null) fail.push('tripState: 날짜가 이상하면 없음');
+if (dayLabel('2026-12-16') !== '12월 16일 (수)') fail.push(`dayLabel: ${dayLabel('2026-12-16')}`);
+if (addDays('2026-12-30', 3) !== '2027-01-02') fail.push('addDays: 해 넘기기');
+const must = mustPlaces('osaka', 1, [{ talkId: 'taxi' }]);
+if (must.length !== 6 || !must.find((m) => m.talk.id === 'taxi' && m.done) || must[5].name !== '오사카') fail.push('mustPlaces: 6곳 · 한 택시는 했어요 · 마지막 칸은 오사카');
 
 // 소개 화면용 장소 이름 목록이 대사와 맞는지 (scripts/gen-places.mjs)
 const { placeNames } = await import('./gen-places.mjs');

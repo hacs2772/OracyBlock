@@ -18,8 +18,14 @@ import { HelpBricks } from './Landing.jsx';
 import { buildTower } from '../lib/tower.js';
 import { josa } from './Talk.jsx';
 import { seasonPick } from '../lib/season.js';
+import { localDay } from '../lib/day.js';
 import { usePC } from '../lib/pc.js';
 import { HomeBoard } from '../components/PcBoard.jsx';
+import { tripState, mustPlaces, AREA_NAME, dayLabel } from '../lib/trip.js';
+import TripSheet from '../components/TripSheet.jsx';
+import ArtPic, { artFor } from '../components/Art.jsx';
+import { artCells } from '../content/art.js';
+import { latestByTalk, parseBricks } from '../lib/progress.js';
 
 const MINI = { studs: 4, pitch: 9, h: 11, depth: 6, studH: 3 };
 
@@ -40,6 +46,7 @@ export default function Home() {
   const [shop, setShop] = useState(null);
   const [pop, setPop] = useState(null); // 'talk' | 'tower'
   const [words, setWords] = useState(null);
+  const [tripOpen, setTripOpen] = useState(false);
   const level = st.level;
 
   useEffect(() => {
@@ -52,8 +59,16 @@ export default function Home() {
   }, [st.user?.id]);
 
   const { start, showGuide, overlays } = useStartTalk(prog);
-  const next = nextTalk(level, prog?.plays, resumeIds());
+  // 여행 날짜가 있으면 (concept 11-87): 여행에서 꼭 만날 곳 6곳 중 아직 안 한 곳이 다음 대화 (하던 대화가 먼저)
+  const trip = tripState(st.trip);
+  const must = trip && prog ? mustPlaces(trip.area, level, prog.plays) : [];
+  const mustDone = must.filter((m) => m.done).length;
+  const base = nextTalk(level, prog?.plays, resumeIds());
+  const mustNext = trip && !(base && loadResume(base.id)) ? must.find((m) => !m.done)?.talk : null;
+  const next = mustNext || base;
   const resuming = next && loadResume(next.id);
+  const latest = latestByTalk(prog?.plays);
+  const playsOf = (id) => (prog?.plays || []).filter((p) => p.talkId === id).length;
   const sp = speedOf(prog?.speed);
   const cap = prog?.dayCap || sp.bricks || 1;
   const fin = Math.min(tower?.today ?? prog?.finishedToday ?? 0, cap);
@@ -69,7 +84,10 @@ export default function Home() {
   const meets = prog ? dueMeets(prog.plays, undefined, next ? [next.id] : []).slice(0, 3) : [];
   const ready = (shop?.missions || []).filter((m) => !m.claimed && m.n >= m.target).length;
   // 지금 계절 대화 (concept 11-62): 다음 대화 · 다시 만날 사람과 겹치지 않게
-  const season = prog ? seasonPick(level, prog.plays, undefined, [next?.id, ...meets.map((m) => m.talk.id)].filter(Boolean)) : null;
+  // 여행 전이면 여행 달의 계절 대화
+  const tripMonth = trip && !trip.during && trip.date.slice(0, 7) !== localDay().slice(0, 7);
+  const season = prog ? seasonPick(level, prog.plays, tripMonth ? trip.date : undefined, [next?.id, ...meets.map((m) => m.talk.id), ...must.map((m) => m.talk.id)].filter(Boolean)) : null;
+  const areaName = trip?.area ? AREA_NAME[trip.area] + ' ' : '';
 
   return (
     <div className="page has-tabs pc-wide">
@@ -82,12 +100,27 @@ export default function Home() {
       <TowerAlert tower={tower} speed={prog?.speed} />
       <h1 className="learn-h1">홈</h1>
 
+      {trip && (
+        <div className="hm-trip">
+          <div className="hm-trip-d">{trip.during ? '여행 중' : trip.days === 0 ? '오늘' : trip.days === 1 ? '내일' : `${trip.days}일`}</div>
+          <div className="hm-trip-t">
+            <b>{areaName}{trip.during ? `여행 ${1 - trip.days}일째` : trip.days <= 1 ? '여행 출발' : '여행까지'}</b>
+            <div>
+              {trip.days >= 2
+                ? `${dayLabel(trip.date)} 출발 · ${mustDone === must.length ? '꼭 만날 곳 다 했어요' : `꼭 만날 곳 ${mustDone}/${must.length}`}`
+                : <Link to="/phrases">써먹을 말 모아 보기</Link>}
+            </div>
+          </div>
+          <button className="hm-trip-edit" onClick={() => setTripOpen(true)}>바꾸기</button>
+        </div>
+      )}
+
       {next && (
         <div className="card strong hm-next">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <Face kind={FACE_OF[next.id]} size={56} />
             <div style={{ minWidth: 0 }}>
-              <div className="small muted">{resuming ? '하던 대화' : '다음 대화'} · Lv{level}{resuming ? '' : ` · ${MODE_NAME[talkModeFor(st.settings.talkMode, 0)]}`}</div>
+              <div className="small muted">{resuming ? '하던 대화' : mustNext ? '여행에서 꼭' : '다음 대화'} · Lv{next.level}{resuming ? '' : ` · ${MODE_NAME[talkModeFor(st.settings.talkMode, 0)]}`}</div>
               <div className="hm-place">{next.place}</div>
               <div className="small">{next.partner}{josa(next.partner, '이', '가')} 말을 걸어요</div>
             </div>
@@ -98,9 +131,31 @@ export default function Home() {
         </div>
       )}
 
+      {trip && must.length > 0 && (
+        <div className="card hm-must-card">
+          <div className="hm-must-h"><h2>여행에서 꼭 만날 곳</h2><span className="small muted">{mustDone}/{must.length}</span></div>
+          <div className="hm-must">
+            {must.map((m) => {
+              const p = latest.get(m.talk.id);
+              const ac = artCells(m.talk, p ? parseBricks(p.bricks) : []);
+              return (
+                <button key={m.talk.id} className={'hm-must-c' + (m.done ? ' done' : '')} onClick={() => start(m.talk.id, m.done ? playsOf(m.talk.id) : 0)}>
+                  <span className="hm-must-art"><ArtPic art={artFor(m.talk)} cells={ac.cells} height="100%" width="100%" label={`${m.talk.place} 그림`} /></span>
+                  <span className="hm-must-n">{m.talk.place}</span>
+                  <span className="hm-must-s">{m.done ? '했어요' : `Lv${m.talk.level} · 아직`}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      {!trip && prog && (
+        <button className="hm-trip-add" onClick={() => setTripOpen(true)}>여행 날짜를 넣으면 여행에 맞춰 골라 드려요<b>넣기</b></button>
+      )}
+
       {season && (
         <div className={'card hm-season hm-season-' + season.key}>
-          <div className="hm-season-h"><h2>지금 계절 대화</h2><span className="small muted">{season.month}월</span></div>
+          <div className="hm-season-h"><h2>{tripMonth ? `여행 달(${season.month}월) 계절 대화` : '지금 계절 대화'}</h2><span className="small muted">{season.month}월</span></div>
           <button className="hm-season-row" onClick={() => start(season.talk.id, 0)}>
             <Face kind={FACE_OF[season.talk.id]} size={36} />
             <span className="hm-season-t">
@@ -167,6 +222,7 @@ export default function Home() {
 
       <Tabs />
       {overlays}
+      {tripOpen && <TripSheet onClose={() => setTripOpen(false)} />}
       {pop === 'talk' && <Guide slides={TALK_SLIDES} label="사용 방법" doneLabel="알겠어요" skipLabel="닫기" onDone={() => setPop(null)} />}
       {pop === 'review' && <Guide slides={REVIEW_SLIDES} label="복습 방법" doneLabel="알겠어요" skipLabel="닫기" onDone={() => setPop(null)} />}
       {pop === 'tower' && <Guide slides={TOWER_SLIDES} label="내 탑과 순위" doneLabel="알겠어요" skipLabel="닫기" onDone={() => setPop(null)} />}
