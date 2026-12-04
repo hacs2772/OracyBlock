@@ -154,11 +154,13 @@ export function Tabs({ className = '' }) {
   );
 }
 
-/** 맨 위 줄: 로고 + (오른쪽) 더 넣을 버튼 + 내 정보 */
+/** 맨 위 줄: 로고 + (PC는 메뉴) + (오른쪽) 더 넣을 버튼 + 내 정보 */
 export function TopBar({ children, me = true }) {
   return (
     <div className="top-row">
       <Logo />
+      {/* PC에서만 보이는 위 메뉴 (휴대폰은 아래 탭, concept 11-86) */}
+      <Tabs className="tabs-top" />
       <div style={{ display: 'flex', alignItems: 'center' }}>
         {children}
         <button className="icon-btn" onClick={openContact} aria-label="문의하기 · 의견 보내기">

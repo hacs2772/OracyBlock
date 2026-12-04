@@ -14,12 +14,16 @@ import { useStartTalk } from '../lib/useStartTalk.jsx';
 import { Guide } from '../components/Guides.jsx';
 import { TALK_SLIDES } from '../components/LandingSlides.jsx';
 import { markStep } from '../lib/steps.js';
+import { usePC } from '../lib/pc.js';
+import { SpotBoard } from '../components/PcBoard.jsx';
 
 const LV_TONE = ['#29B6A5', '#FF7967', '#FFC857', '#6BB8E8', '#A792E0'];
 
 export default function Learn() {
   const st = useStore();
   const nav = useNavigate();
+  const pc = usePC();
+  const [pick, setPick] = useState(null); // PC: 오른쪽 판에 크게 볼 장소
   const [prog, setProg] = useState(null);
   const [lvOpen, setLvOpen] = useState(false);
   const [fixes, setFixes] = useState([]);
@@ -61,9 +65,23 @@ export default function Learn() {
     startTalk(id);
   };
   const tapSpot = (id) => {
+    if (pc) { setPick(id); return; } // PC는 오른쪽 판에서 크게 보고 시작해요
     if (fixCount.get(id)) setSpotSheet(id);
     else start(id);
   };
+  /** 장소 칸 하나의 상태: 장소 그림 (concept 11-78): 안 한 곳은 테두리만, 하던 곳은 끼운 데까지, 끝낸 곳은 가장 최근 작품 */
+  const spotInfo = (t) => {
+    const p = latest.get(t.id);
+    const saved = resumable.has(t.id) ? loadResume(t.id) : null;
+    const ac = artCells(t, saved ? saved.bricks : p ? parseBricks(p.bricks) : [], saved?.stats?.tags || null);
+    const now = !!(next && t.id === next.id && (!p || resumable.has(t.id)));
+    const status = resumable.has(t.id) ? '대화 중' : p ? (p.crooked ? '완성' : '완성 · 올바른 탑') : now ? '다음 차례' : '아직';
+    const color = saved ? 'var(--coral-ink)' : p ? (p.crooked ? 'var(--amber-ink)' : 'var(--mint-ink)') : now ? 'var(--coral-ink)' : 'var(--ink2)';
+    return { p, saved, ac, now, status, color };
+  };
+  const shown = pc ? talks.find((t) => t.id === pick) || talks.find((t) => t.id === next?.id) || talks[0] : null;
+  const shownInfo = shown ? spotInfo(shown) : null;
+
   const setLevel = (n) => {
     store.set({ level: n });
     if (st.user) quiet('/me', { method: 'PUT', body: { level: n } });
@@ -71,10 +89,13 @@ export default function Learn() {
   };
 
   return (
-    <div className="page has-tabs">
+    <div className="page has-tabs pc-wide">
       <TopBar>
         <button className="icon-btn" onClick={() => setHelp(true)} aria-label="사용 방법 보기"><Question /></button>
       </TopBar>
+      {/* PC는 두 칸: 왼쪽 = 레벨 + 장소 판, 오른쪽 = 고른 장소 크게 (concept 11-86) */}
+      <div className="pc-split">
+      <div className="pc-main">
       <div className="title-row">
         <h1 className="learn-h1">학습</h1>
         <span className="small muted">완성 {doneCount}곳 · 남은 곳 {talks.length - doneCount}곳</span>
@@ -115,15 +136,10 @@ export default function Learn() {
       <div className="plate">
         <div className="spots">
           {talks.map((t) => {
-            const p = latest.get(t.id);
-            const saved = resumable.has(t.id) ? loadResume(t.id) : null;
-            // 장소 그림 (concept 11-78): 안 한 곳은 테두리만, 하던 곳은 끼운 데까지, 끝낸 곳은 가장 최근 작품
-            const ac = artCells(t, saved ? saved.bricks : p ? parseBricks(p.bricks) : [], saved?.stats?.tags || null);
-            const now = next && t.id === next.id && (!p || resumable.has(t.id));
-            const status = resumable.has(t.id) ? '대화 중' : p ? (p.crooked ? '완성' : '완성 · 올바른 탑') : now ? '다음 차례' : '아직';
-            const color = saved ? 'var(--coral-ink)' : p ? (p.crooked ? 'var(--amber-ink)' : 'var(--mint-ink)') : now ? 'var(--coral-ink)' : 'var(--ink2)';
+            const { p, saved, ac, now, status, color } = spotInfo(t);
+            const picked = shown && t.id === shown.id;
             return (
-              <button key={t.id} className={'spot' + (now ? ' now' : '')} onClick={() => tapSpot(t.id)}>
+              <button key={t.id} className={'spot' + (now ? ' now' : '') + (picked ? ' picked' : '')} onClick={() => tapSpot(t.id)} aria-pressed={pc ? picked : undefined}>
                 <span className="spot-art"><ArtPic art={artFor(t)} cells={ac.cells} next={now || saved ? ac.next : -1} height="100%" width="100%" label={`${t.place} 그림`} /></span>
                 <span className="spot-name">{t.place}</span>
                 <span className="spot-st" style={{ color, fontWeight: p || now ? 700 : 400 }}>{status}</span>
@@ -132,6 +148,20 @@ export default function Learn() {
             );
           })}
         </div>
+      </div>
+      </div>
+      {shown && (
+        <SpotBoard
+          talk={shown}
+          ac={shownInfo.ac}
+          status={shownInfo.status}
+          fixN={fixCount.get(shown.id) || 0}
+          resuming={!!shownInfo.saved}
+          done={!!shownInfo.p && !shownInfo.saved}
+          onStart={() => start(shown.id)}
+          onFix={() => nav('/fix?talk=' + shown.id)}
+        />
+      )}
       </div>
 
       {lvOpen && (

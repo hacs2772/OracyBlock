@@ -26,6 +26,7 @@ import { flushOutbox } from './lib/outbox.js';
 import { sendSource } from './lib/source.js';
 import { unlock } from './lib/speech.js';
 import { applyTheme } from './lib/theme.js';
+import { PC_PAGES } from './lib/pc.js';
 
 const BASE_TITLE = 'OracyBlock · 일본 여행 스몰토크, 듣고 말하며 브릭 쌓기';
 let tokenFresh = false;
@@ -77,7 +78,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className={isLanding ? 'app-wide' : 'app'} onPointerDown={unlock}>
+    <div className={isLanding ? 'app-wide' : 'app' + (PC_PAGES.includes(pathname) && !firstVisit ? ' app-pc' : '')} onPointerDown={unlock}>
       <InAppBanner />
       <OfflineBar />
       {/* 자주 안 여는 화면은 열 때 받아요 (첫 화면을 빨리, concept 11-27). 받는 동안은 빈 바탕 */}

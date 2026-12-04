@@ -18,6 +18,8 @@ import { HelpBricks } from './Landing.jsx';
 import { buildTower } from '../lib/tower.js';
 import { josa } from './Talk.jsx';
 import { seasonPick } from '../lib/season.js';
+import { usePC } from '../lib/pc.js';
+import { HomeBoard } from '../components/PcBoard.jsx';
 
 const MINI = { studs: 4, pitch: 9, h: 11, depth: 6, studH: 3 };
 
@@ -30,6 +32,7 @@ function missedWord(talk, words) {
 
 export default function Home() {
   const st = useStore();
+  const pc = usePC();
   const [prog, setProg] = useState(null);
   const [fixes, setFixes] = useState([]);
   const [tower, setTower] = useState(null);
@@ -69,10 +72,13 @@ export default function Home() {
   const season = prog ? seasonPick(level, prog.plays, undefined, [next?.id, ...meets.map((m) => m.talk.id)].filter(Boolean)) : null;
 
   return (
-    <div className="page has-tabs">
+    <div className="page has-tabs pc-wide">
       <TopBar>
         <button className="icon-btn" onClick={showGuide} aria-label="게임 방법 보기"><Question /></button>
       </TopBar>
+      {/* PC는 두 칸: 왼쪽 = 휴대폰과 같은 내용, 오른쪽 = 내 작품 판 (concept 11-86). 휴대폰에서는 틀이 없는 것과 같아요 */}
+      <div className="pc-split">
+      <div className="pc-main">
       <TowerAlert tower={tower} speed={prog?.speed} />
       <h1 className="learn-h1">홈</h1>
 
@@ -155,6 +161,9 @@ export default function Home() {
       </Link>
 
       <HelpBricks onOpen={setPop} />
+      </div>
+      {pc && <HomeBoard next={next} resume={resuming} plays={prog?.plays} floors={floors} days={days} />}
+      </div>
 
       <Tabs />
       {overlays}

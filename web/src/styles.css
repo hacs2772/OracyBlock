@@ -931,3 +931,42 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .msk-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink2); padding: 2px 0; }
 .msk-check input { width: 18px; height: 18px; accent-color: var(--coral); margin: 0; }
 
+
+/* PC 화면 (concept 11-86, 시안 B): 폭 1024px 이상에서만. 아래 탭 → 머리줄 가운데 메뉴, 홈 · 학습은 두 칸(왼쪽 = 휴대폰 내용, 오른쪽 = 큰 판)
+   나머지 탭 화면은 머리줄 아래 가운데 기둥(480). 휴대폰 · 태블릿은 그대로 */
+.tabs-top { display: none; }
+.pc-split, .pc-main { display: contents; }
+@media (min-width: 1024px) {
+  .app.app-pc { max-width: none; box-shadow: none; }
+  .app-pc .page { --pc-top: max(40px, calc((100vw - 1196px) / 2)); --pc-pad: max(40px, calc((100vw - 496px) / 2)); padding: 12px var(--pc-pad) 48px; }
+  .app-pc .page.pc-wide { --pc-pad: var(--pc-top); }
+  .app-pc .top-row { gap: 16px; margin: 0 calc(var(--pc-top) - var(--pc-pad)) 6px; padding-bottom: 10px; border-bottom: 2px solid var(--line); }
+  .app-pc .tabs:not(.tabs-top) { display: none; }
+  .app-pc .tabs.tabs-top { display: flex; position: static; transform: none; width: auto; max-width: none; padding: 0; border: 0; background: none; gap: 2px; }
+  .app-pc .tabs-top .tab { flex-direction: row; align-items: center; min-height: 0; padding: 10px 10px 6px; gap: 8px; font-size: 15px; }
+  .app-pc .tabs-top .tab-brick { width: 40px; height: 26px; }
+  .app-pc .contact-fab.above-tabs { bottom: 24px; }
+  .app-pc .pc-split { display: grid; grid-template-columns: 480px minmax(0, 1fr); gap: 36px; align-items: start; }
+  .app-pc .pc-main { display: flex; flex-direction: column; gap: 12px; }
+  .app-pc .spot.picked { outline: 3px solid var(--text); outline-offset: 1px; }
+}
+.pcb { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 12px; min-height: 540px; padding: 16px 18px 18px; border-radius: 16px; border: 2px solid var(--plate-line); box-shadow: 0 6px 0 var(--plate-line); background-color: var(--plate); background-image: radial-gradient(circle, var(--dot) 2.6px, transparent 3px); background-size: 20px 20px; background-position: 10px 10px; }
+.pcb-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.pcb-h h2 { font-size: 22px; }
+.pcb-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+.pcb-next { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 2px dashed var(--red); border-radius: 12px; background: var(--spot-now); }
+.pcb-tag { font-size: 13px; font-weight: 700; color: var(--coral-ink); }
+.pcb-big { flex: none; display: flex; align-items: flex-end; justify-content: center; height: 360px; padding: 8px 4px; overflow: hidden; }
+.pcb-big > svg { max-height: 100%; }
+.pcb-shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; }
+.pcb-work { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border-radius: 10px; color: var(--text); text-decoration: none; }
+.pcb-work:hover { background: var(--spot-now); }
+.pcb-art { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100px; }
+.pcb-name { max-width: 100%; font-size: 12px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcb-more { grid-column: 1 / -1; justify-self: center; color: var(--text); }
+.pcb-empty { grid-column: 1 / -1; }
+.pcb-who { display: flex; align-items: center; gap: 14px; }
+.pcb-place { font-size: 34px; line-height: 1.1; }
+.pcb-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.pcb-btns { display: flex; gap: 10px; flex-shrink: 0; }
+.pcb-btns .ob-btn { min-width: 170px; min-height: 56px; }
