@@ -1,0 +1,168 @@
+// 짧은 연습 한 판 (내 소개 질문 귀 · 맞장구 · 길 귀가 같이 써요)
+// 상대 말 듣기 → 보기 5개 중 고르기 → 맞히면 결과 카드. 두 번 튕기면 답을 보여 주고 그 문제는 복습으로
+// 숫자 귀(Numbers.jsx)와 같은 흐름이에요. 끝나면 /drill 에 한 번 보내요 (놓친 단어는 오늘 복습)
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { talkById } from '../content/build.js';
+import { speak, unlock, stopSpeaking, sfx } from '../lib/speech.js';
+import { quiet } from '../lib/api.js';
+import { useStore } from '../lib/store.js';
+import Face, { FACE_OF } from './Face.jsx';
+import ArtPic, { artFor } from './Art.jsx';
+import { Back, Play, Ja } from './ui.jsx';
+
+const fresh = { wrong: 0, shake: -1, n: 0, fb: '', solved: false, skipped: false };
+
+/**
+ * game: 'intro' | 'aiz' | 'road', qs: 문제들 { ja, ko, say, talk, options, answer, after: 맞힌 뒤 들려줄 말 }
+ * ask: 문제 위 큰 글씨, stage: 장소 그림을 보일지, optsClass · renderOpt: 보기 모양
+ * result(q, ph): 맞힌 다음 카드 안쪽, words(missedQs): 복습에 넣을 단어
+ */
+export default function Drill({ game, title, qs, ask, stage = true, optsClass = 'dr-opts', renderOpt, optLabel, result, words, nextLabel, endNote, onBack, onAgain, again2 }) {
+  const st = useStore();
+  const [i, setI] = useState(0);
+  const [ph, setPh] = useState(fresh);
+  const [marks, setMarks] = useState([]);
+  const sent = useRef(false);
+  const resultAt = useRef(0);
+  const total = qs.length;
+  const q = qs[i];
+  const done = i >= total;
+  const rate = st.settings.listenSlow ? 0.75 : 0.9;
+
+  useEffect(() => {
+    if (done || !q) return undefined;
+    const t = setTimeout(() => speak(q.say, rate), 350);
+    return () => clearTimeout(t);
+  }, [done, q]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => stopSpeaking(), []);
+
+  useEffect(() => {
+    if (!done || sent.current) return;
+    sent.current = true;
+    const missed = qs.filter((_, k) => marks[k] === 'miss');
+    quiet('/drill', { method: 'POST', body: { game, total, ok: marks.filter((m) => m === 'ok').length, words: words(missed) } });
+  }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const pick = (opt, idx) => {
+    if (ph.solved || Date.now() - resultAt.current < 300) return;
+    if (opt === q.answer) {
+      sfx('snap');
+      resultAt.current = Date.now();
+      setPh({ ...ph, solved: true, fb: '' });
+      setMarks((m) => [...m, ph.wrong ? 'miss' : 'ok']);
+      setTimeout(() => speak(q.after || q.say, rate), 300);
+      return;
+    }
+    sfx('bounce');
+    const wrong = ph.wrong + 1;
+    if (wrong >= 2) {
+      resultAt.current = Date.now();
+      setPh({ ...ph, wrong, shake: idx, n: ph.n + 1, solved: true, skipped: true, fb: '' });
+      setMarks((m) => [...m, 'miss']);
+      return;
+    }
+    setPh({ ...ph, wrong, shake: idx, n: ph.n + 1, fb: '퉁! 한 번 더 들어 보세요.' });
+    setTimeout(() => speak(q.say, 0.75), 450);
+  };
+  const next = () => {
+    if (Date.now() - resultAt.current < 400) return;
+    setI((x) => x + 1);
+    setPh(fresh);
+  };
+
+  const top = (
+    <div className="talk-top">
+      <button className="icon-btn" onClick={onBack} aria-label="뒤로"><Back /></button>
+      <div className="ttl">{title}{!done ? <span className="small muted dr-sub">{i + 1}/{total}</span> : null}</div>
+      <span style={{ width: 44 }} />
+    </div>
+  );
+
+  if (done) {
+    const ok = marks.filter((m) => m === 'ok').length;
+    const missed = words(qs.filter((_, k) => marks[k] === 'miss'));
+    return (
+      <div className="page">
+        {top}
+        <div className="result" style={{ marginTop: 12 }}>
+          <h3>{total}개 중 {ok}개 알아들었어요</h3>
+          <DrillDots marks={marks} total={total} />
+          {missed.length ? (
+            <>
+              <p className="small muted">헷갈린 단어 {missed.length}개는 오늘 복습에 넣었어요.</p>
+              <div className="dr-parts">{missed.map((w) => <DrillPiece key={w.key} ko={w.ko} mean={w.mean} say={w.say} />)}</div>
+            </>
+          ) : <p className="small muted">{endNote || '하나도 안 놓쳤어요.'}</p>}
+          <button className="ob-btn coral" onClick={onAgain}><span className="t">한 판 더</span></button>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            {again2 || <button className="ob-btn sm" onClick={onBack}><span className="t">처음으로</span></button>}
+            <Link className="ob-btn sm" to="/review"><span className="t">복습으로</span></Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const talk = talkById(q.talk);
+  const art = artFor(talk);
+  return (
+    <div className="page dr-page">
+      {top}
+      <DrillDots marks={marks} total={total} now={i} />
+      {stage && (
+        <div className="dr-stage">
+          <ArtPic art={art} cells={art.pieces.map(() => 'ok')} height="100%" width="100%" label={`${talk.place} 그림`} />
+        </div>
+      )}
+      <div className="tk-row them">
+        <Face kind={FACE_OF[talk.id]} />
+        <div className={'tk-b them' + (ph.solved ? '' : ' guess')}>
+          {st.settings.kana && <div className="tk-main">{q.ko}</div>}
+          <Ja>{q.ja}</Ja>
+          <button className="icon-btn tk-play" onClick={() => { unlock(); speak(q.say, rate); }} aria-label={`${talk.partner} 말 다시 듣기`}>
+            <span className="play-dot sm"><Play size={10} /></span>
+          </button>
+        </div>
+      </div>
+      {ph.solved ? (
+        <div className="result dr-ok">
+          <h3>{ph.skipped ? '퉁. 이번에는 놓쳤어요' : ph.wrong ? '딸깍! 다시 듣고 알아들었어요' : '딸깍! 알아들었어요'}</h3>
+          {result(q, ph, talk)}
+          <button className="ob-btn coral" onClick={next}><span className="t">{i + 1 < total ? nextLabel : '결과 보기'}</span></button>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <h2 className="tk-qh" style={{ fontSize: 21, marginTop: 2 }}>{ask}</h2>
+          {ph.fb && <p className="fb" aria-live="polite">{ph.fb}</p>}
+          <div className={optsClass}>
+            {q.options.map((m, k) => (
+              <button key={m} data-k={m} className={'opt dr-opt' + (ph.shake === k ? ' shake-' + (ph.n % 2) : '')} onClick={() => pick(m, k)} aria-label={optLabel ? optLabel(m) : undefined}>
+                {renderOpt ? renderOpt(m, q) : m}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** 단어 조각: 누르면 그 말만 들려줘요 */
+export function DrillPiece({ ko, mean, say }) {
+  return (
+    <button className="dr-piece" onClick={() => { unlock(); speak(say, 0.8); }} aria-label={`${ko}, ${mean}, 들어 보기`}>
+      <b>{ko}</b>
+      <small>{mean}</small>
+    </button>
+  );
+}
+
+/** 한 판: 맞힌 것은 민트 브릭, 놓친 것은 코랄, 지금 문제는 테두리 */
+export function DrillDots({ marks, total, now = -1 }) {
+  return (
+    <div className="dr-dots" role="img" aria-label={`${total}문제 중 ${marks.length}개 했어요`} style={{ gridTemplateColumns: `repeat(${total}, 1fr)` }}>
+      {Array.from({ length: total }, (_, k) => <i key={k} className={marks[k] || (k === now ? 'now' : '')} />)}
+    </div>
+  );
+}

@@ -23,6 +23,7 @@ public class AdminController {
     private final com.oracyblock.trip.TripController.TripMapper trips;
     private final com.oracyblock.numbers.NumbersController.NumMapper nums;
     private final com.oracyblock.challenge.ChallengeController.ChallengeMapper challenges;
+    private final com.oracyblock.drill.DrillController.DrillMapper drills;
 
     private final org.springframework.security.crypto.password.PasswordEncoder encoder;
     private static final java.security.SecureRandom RANDOM = new java.security.SecureRandom();
@@ -31,7 +32,9 @@ public class AdminController {
     public AdminController(AdminMapper admin, UserMapper users, ReportMapper reports, com.oracyblock.error.ErrorController.ErrorMapper errors,
                            org.springframework.security.crypto.password.PasswordEncoder encoder, com.oracyblock.trip.TripController.TripMapper trips,
                            com.oracyblock.numbers.NumbersController.NumMapper nums,
-                           com.oracyblock.challenge.ChallengeController.ChallengeMapper challenges) {
+                           com.oracyblock.challenge.ChallengeController.ChallengeMapper challenges,
+                           com.oracyblock.drill.DrillController.DrillMapper drills) {
+        this.drills = drills;
         this.nums = nums;
         this.challenges = challenges;
         this.encoder = encoder;
@@ -61,6 +64,7 @@ public class AdminController {
         m.put("tripPhrases", Map.of("totals", trips.totals(), "top", trips.top()));
         m.put("numbers", nums.byKind(today.minusDays(29))); // 숫자 귀 (concept 11-93)
         m.put("challenge", challenges.stats(today.minusDays(29))); // 친구에게 도전장 (concept 11-95)
+        m.put("drills", drills.byGame(today.minusDays(29))); // 내 소개 · 맞장구 · 길 귀 (concept 11-96~98)
         m.put("shop", shop());
         m.put("openFeedback", admin.openFeedback());
         m.put("openReports", reports.openCount());

@@ -23,6 +23,9 @@ export const CORE = [
   'lib/noise.js', // 주변 소리 종류
   'lib/numbers.js', // 숫자 귀 문제
   'content/kansai.js', // 오사카 말
+  'lib/intro.js', // 내 소개 · 질문 귀
+  'lib/aizuchi.js', // 맞장구
+  'lib/road.js', // 길 귀
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -153,6 +156,57 @@ for (const key of Object.keys(KANSAI_STD)) {
 }
 if (KANSAI_WORDS.some((w) => !w.ko || !w.mean || !w.stdKo)) fail.push('오사카 말 단어에 빈 칸이 있어요');
 if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', 'osaka') || !kansaiOn('on', '')) fail.push('kansaiOn이 이상해요');
+
+// 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
+const DRILL_KEY = /^(intro|aiz|road):[ぁ-んァ-ヶー]{1,16}$/;
+const checkRound = (name, qs, words, n) => {
+  if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
+  qs.forEach((q, i) => {
+    if (q.options.length !== 5 || new Set(q.options).size !== 5) fail.push(`${name} ${i}: 보기가 5개가 아니거나 겹쳐요`);
+    if (!q.options.includes(q.answer)) fail.push(`${name} ${i}: 답이 보기에 없어요`);
+    if (q.talk && !GT.find((t) => t.id === q.talk)) fail.push(`${name} ${i}: 없는 대화 ${q.talk}`);
+    if (!q.ja || !q.ko || !q.mean) fail.push(`${name} ${i}: 빈 칸`);
+  });
+  for (const w of words(qs)) if (!DRILL_KEY.test(w.key) || !w.ko || !w.mean || !w.say) fail.push(`${name}: 복습 단어 ${w.key}가 서버 규칙과 안 맞아요`);
+};
+const { INTRO_FACTS, INTRO_QS, introRound, introWords, introLines } = await import('../src/lib/intro.js');
+for (const [k, , list] of INTRO_FACTS) {
+  if (!INTRO_QS[k]) fail.push(`내 소개 ${k}: 질문이 없어요`);
+  for (const q of INTRO_QS[k] || []) if (!khas(q[1], q[3][1])) fail.push(`내 소개 질문: "${q[3][1]}"가 "${q[1]}" 안에 없어요`);
+  if (new Set(list.map((x) => x[2].ko)).size !== list.length) fail.push(`내 소개 ${k}: 대답이 겹쳐요`);
+}
+for (const pickIdx of [0, 1, 2]) {
+  const saved = Object.fromEntries(INTRO_FACTS.map(([k, , list]) => [k, list[pickIdx % list.length][0]]));
+  const qs = introRound(saved, '2026-12-04', pickIdx);
+  checkRound('내 소개', qs, introWords, 10);
+  if (JSON.stringify(qs) !== JSON.stringify(introRound(saved, '2026-12-04', pickIdx))) fail.push('내 소개: 같은 날 같은 판인데 문제가 달라요');
+  qs.forEach((q, i) => { if (i && q.fact === qs[i - 1].fact) fail.push('내 소개: 같은 칸 질문이 연달아 나와요'); });
+  if (new Set(introLines(saved).map((l) => l.ko)).size !== 5) fail.push('내 소개: 내 대답 5줄이 겹쳐요');
+}
+const { AIZ, AIZ_STORIES, AIZ_OPPOSITE, aizRound, aizWords } = await import('../src/lib/aizuchi.js');
+for (const s of AIZ_STORIES) {
+  if (!AIZ[s[3]]) fail.push(`맞장구 이야기 "${s[1]}": 없는 맞장구 ${s[3]}`);
+  if (!khas(s[1], s[4][1])) fail.push(`맞장구 이야기: "${s[4][1]}"가 "${s[1]}" 안에 없어요`);
+}
+for (const [k, list] of Object.entries(AIZ_OPPOSITE)) if (list.some((x) => x === 'he' || x === 'sou' || x === k)) fail.push(`맞장구 ${k}: 어디에나 맞는 말을 틀린 보기로 써요`);
+for (let n = 0; n < 4; n++) {
+  const qs = aizRound('2026-12-04', n);
+  checkRound('맞장구', qs, aizWords, 10);
+  qs.forEach((q) => {
+    const other = q.options.filter((o) => o !== q.answer);
+    const near = Object.entries(AIZ).filter(([k]) => k !== q.react && !AIZ_OPPOSITE[q.react].includes(k)).map(([, a]) => a.ko);
+    if (other.some((o) => near.includes(o))) fail.push(`맞장구 "${q.ko}": 뜻이 비슷한 맞장구가 틀린 보기에 있어요`);
+  });
+}
+const { roadRound, roadWords, roadParse } = await import('../src/lib/road.js');
+for (let n = 0; n < 6; n++) {
+  const qs = roadRound('2026-12-04', n);
+  checkRound('길 귀', qs, roadWords, 10);
+  qs.forEach((q) => {
+    if (q.options.some((o) => roadParse(o).kind === 'e') && !q.tee) fail.push(`길 귀 "${q.ko}": 막힌 길 보기인데 지도가 안 막혀 있어요`);
+    for (const p of q.parts) if (!khas(q.ko, p.ko)) fail.push(`길 귀: "${p.ko}"가 "${q.ko}" 안에 없어요`);
+  });
+}
 
 const { placeNames } = await import('./gen-places.mjs');
 const { readFileSync: rf } = await import('node:fs');

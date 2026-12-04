@@ -256,6 +256,22 @@ export default function Admin() {
             </>
           )}
 
+          {d.drills?.length > 0 && (
+            <>
+              <h2 style={{ fontSize: 20 }}>짧은 연습 (최근 30일)</h2>
+              <div className="card adm-scroll" style={{ padding: '4px 12px' }}>
+                <table className="adm-table">
+                  <thead><tr><th>연습</th><th>판</th><th>사람</th><th>평균 맞힘 (10개 중)</th></tr></thead>
+                  <tbody>
+                    {d.drills.map((x) => (
+                      <tr key={x.game}><td>{{ intro: '내 소개', aiz: '맞장구', road: '길 귀' }[x.game] || x.game}</td><td>{x.rounds}</td><td>{x.people}</td><td>{x.avgOk}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+
           {d.challenge && (
             <>
               <h2 style={{ fontSize: 20 }}>친구에게 도전장 (최근 30일)</h2>

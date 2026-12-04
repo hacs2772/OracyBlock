@@ -5,6 +5,7 @@ import { quiet } from '../lib/api.js';
 import { useStore } from '../lib/store.js';
 import { talkById, talkPhrases, phraseByKey } from '../content/build.js';
 import { Back } from '../components/ui.jsx';
+import { IntroLines } from './Intro.jsx';
 import { PhraseRow, PhraseBig, usePhraseStars, readPhraseCache, savePhraseCache } from '../components/Phrases.jsx';
 
 /**
@@ -80,6 +81,15 @@ export default function Phrases() {
         ) : (
           <p className="card small">대화를 하나 끝내면 그 대화의 내 대답이 여기에 모여요.</p>
         )
+      )}
+      {st.settings.intro && (
+        <div className="card ph-intro">
+          <div className="ph-card-h">
+            <h2 style={{ fontSize: 18 }}>내 소개</h2>
+            <Link className="small" to="/intro">바꾸기</Link>
+          </div>
+          <IntroLines saved={st.settings.intro} />
+        </div>
       )}
       {total > 0 && <p className="small muted" style={{ textAlign: 'center' }}>끝낸 대화의 문장 모두 {total}개</p>}
       {big && <PhraseBig p={big} onClose={() => setBig(null)} />}

@@ -169,6 +169,19 @@ export default function Review() {
         <button className="ob-btn wide" onClick={() => { unlock(); nav('/numbers'); }}><span className="t">숫자 들어 보기</span></button>
       </div>
 
+      <div className="card drl-card">
+        <div className="ph-card-h">
+          <h2 style={{ fontSize: 20 }}>짧은 연습</h2>
+          <span className="small muted">한 판 10문제</span>
+        </div>
+        <p className="small" style={{ margin: '2px 0 4px' }}>옆자리 사람이 꼭 묻는 말, 맞장구, 길 알려 주는 말.</p>
+        <div className="drl-go">
+          <button className="ob-btn sm" onClick={() => { unlock(); nav('/intro'); }}><span className="t">내 소개</span><span className="s">묻는 말</span></button>
+          <button className="ob-btn sm" onClick={() => { unlock(); nav('/aizuchi'); }}><span className="t">맞장구</span><span className="s">한마디</span></button>
+          <button className="ob-btn sm" onClick={() => { unlock(); nav('/road'); }}><span className="t">길 귀</span><span className="s">길 듣기</span></button>
+        </div>
+      </div>
+
       {kansai && (
         <div className="card ks-card">
           <div className="ph-card-h">

@@ -21,10 +21,13 @@ public class UserService {
     private final com.oracyblock.trip.TripController.TripMapper trips;
     private final com.oracyblock.numbers.NumbersController.NumMapper nums;
     private final com.oracyblock.challenge.ChallengeController.ChallengeMapper challenges;
+    private final com.oracyblock.drill.DrillController.DrillMapper drills;
 
     public UserService(UserMapper users, ShopService shop, PushMapper push, com.oracyblock.phrase.PhraseController.PhraseMapper phrases,
                        com.oracyblock.trip.TripController.TripMapper trips, com.oracyblock.numbers.NumbersController.NumMapper nums,
-                       com.oracyblock.challenge.ChallengeController.ChallengeMapper challenges) {
+                       com.oracyblock.challenge.ChallengeController.ChallengeMapper challenges,
+                       com.oracyblock.drill.DrillController.DrillMapper drills) {
+        this.drills = drills;
         this.nums = nums;
         this.challenges = challenges;
         this.push = push;
@@ -75,6 +78,7 @@ public class UserService {
         challenges.claimOwner(from, to); // 친구에게 도전장 (concept 11-95)
         challenges.claimPlays(from, to);
         challenges.deletePlays(from);
+        drills.claimOwner(from, to); // 짧은 연습 (concept 11-96~98)
     }
 
     @Transactional
@@ -91,6 +95,7 @@ public class UserService {
         nums.deleteOwner(owner);
         challenges.deletePlays(owner);
         challenges.deleteOwner(owner);
+        drills.deleteOwner(owner);
         users.delete(userId); // 대화 기록은 함께 지워짐 (ON DELETE CASCADE)
     }
 

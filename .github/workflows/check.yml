@@ -158,6 +158,9 @@ jobs:
       - name: 친구에게 도전장
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/challenge.mjs
+      - name: 짧은 연습 (내 소개 · 맞장구 · 길 귀)
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/drills.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log
