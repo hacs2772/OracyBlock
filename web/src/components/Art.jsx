@@ -201,10 +201,23 @@ function Piece({ p, state, anim, bounce, focus, filled, pass = 'front' }) {
   const line = state === 'empty' || state === 'todo' || state === 'next';
   const [ax, ay] = FROM[p.dir] || FROM.D;
   const style = { '--ax': ax + 'px', '--ay': ay + 'px' };
+  // 입체에서는 앞면 묶음과 뒤쪽(윗면 · 옆면) 묶음이 같은 중심으로 돌고 커지게, 두 묶음에 같은 크기의 빈 상자를 넣어요
+  const look = useContext(LookCtx);
+  const BH = BH_OF[look] || 13;
+  // 상자 = 부품의 모든 브릭(무늬 포함) + 옆 · 아래 돌기와 윗면이 들어갈 여유
+  let box = null;
+  if (look === 'cube') {
+    const x0 = Math.min(...p.bricks.map((b) => b.x)) * U - U * 0.5;
+    const y0 = Math.min(...p.bricks.map((b) => b.y)) * BH + DY - U * 0.5;
+    const x1 = Math.max(...p.bricks.map((b) => b.x + b.w)) * U + DX + U * 0.5;
+    const y1 = Math.max(...p.bricks.map((b) => b.y + b.h)) * BH + U * 0.5;
+    box = <rect className="art-box" x={x0} y={y0} width={x1 - x0} height={y1 - y0} fill="none" stroke="none" />;
+  }
   // 구멍은 가장 큰 브릭에
   const big = p.bricks.reduce((m, b, i) => (!b.deco && !b.round && b.w * b.h > (m < 0 ? 0 : p.bricks[m].w * p.bricks[m].h) ? i : m), -1);
   const body = (
     <g className={cls} style={style}>
+      {box}
       {p.bricks.map((b, i) => <Brick key={i} b={b} line={line} filled={filled} hole={state === 'miss' && i === big} pass={pass} />)}
     </g>
   );
@@ -216,6 +229,7 @@ function Piece({ p, state, anim, bounce, focus, filled, pass = 'front' }) {
       <>
         {body}
         <g key={'r' + bounce} className="art-p art-ok art-reject" style={style} aria-hidden="true">
+          {box}
           {p.bricks.map(ghost)}
         </g>
       </>
@@ -227,6 +241,7 @@ function Piece({ p, state, anim, bounce, focus, filled, pass = 'front' }) {
       <>
         <g className="art-later">{body}</g>
         <g className="art-p art-ok art-fail" style={style} aria-hidden="true">
+          {box}
           {p.bricks.map(ghost)}
         </g>
       </>
