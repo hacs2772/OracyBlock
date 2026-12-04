@@ -19,6 +19,7 @@ export const CORE = [
   'lib/looks.js', // 꾸미기 자리
   'lib/day.js', // 오늘 날짜 글자
   'lib/trip.js', // 여행 날짜 추천
+  'lib/listen.js', // 소리로 듣기 줄 만들기
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -73,6 +74,12 @@ if (dayLabel('2026-12-16') !== '12월 16일 (수)') fail.push(`dayLabel: ${dayLa
 if (addDays('2026-12-30', 3) !== '2027-01-02') fail.push('addDays: 해 넘기기');
 const must = mustPlaces('osaka', 1, [{ talkId: 'taxi' }]);
 if (must.length !== 6 || !must.find((m) => m.talk.id === 'taxi' && m.done) || must[5].name !== '오사카') fail.push('mustPlaces: 6곳 · 한 택시는 했어요 · 마지막 칸은 오사카');
+const { listenLines, listenQueue, listenMinutes } = await import('../src/lib/listen.js');
+const { talkById } = await import('../src/content/build.js');
+const ll = listenLines(talkById('shinmai'));
+if (ll.length !== 5 || ll[0].them.ja !== '新米ですよ、おいしいですよ。' || ll[0].me?.ja !== '一つください') fail.push('listenLines: 햅쌀 주먹밥 5줄 · 첫 줄 상대 말과 첫째 대답');
+if (listenQueue([talkById('shinmai'), talkById('plane')]).at(-1).talkNo !== 1) fail.push('listenQueue: 둘째 대화 번호');
+if (listenMinutes(1) !== 1 || listenMinutes(50) !== 10) fail.push('listenMinutes');
 
 // 소개 화면용 장소 이름 목록이 대사와 맞는지 (scripts/gen-places.mjs)
 const { placeNames } = await import('./gen-places.mjs');

@@ -1,0 +1,30 @@
+// 소리로 듣기 (concept 11-89): 끝낸 대화를 라디오처럼 이어서 들려줘요
+// 한 줄 = 상대 말 → 잠깐 쉼(속으로 뜻 떠올리기) → 한국어 뜻 → 내 대답
+// 웹과 앱(Expo)이 같이 쓰는 규칙 묶음이라 브라우저 기능을 쓰지 않아요 (scripts/check-core.mjs)
+
+export const LISTEN_PAUSE = 3000; // 상대 말 뒤 쉼 (ms)
+export const LISTEN_SEC = 12; // 한 줄에 걸리는 시간 (대충, 남은 시간 보여 줄 때)
+
+/**
+ * 대화 하나 → 들을 줄 [{ talkId, turn, them: {ja, ko, mean}, me: {ja, ko, mean} | null }]
+ * 갈림길 차례(when)는 빼고 큰길만, 내 대답은 첫째 대답
+ */
+export function listenLines(talk) {
+  const out = [];
+  const steps = (talk?.steps || []).filter((s) => !s.when);
+  steps.forEach((s, i) => {
+    if (s.type !== 'them') return;
+    const next = steps[i + 1];
+    const me = next?.type === 'me' ? next.options[0]?.natural : null;
+    out.push({ talkId: talk.id, turn: s.idx, them: { ja: s.line.ja, ko: s.line.ko, mean: s.line.mean }, me: me ? { ja: me.ja, ko: me.ko, mean: me.mean } : null });
+  });
+  return out;
+}
+
+/** 여러 대화를 이어서: 줄마다 몇째 대화인지(talkNo) 붙여요 */
+export function listenQueue(talks) {
+  return (talks || []).flatMap((t, n) => listenLines(t).map((l) => ({ ...l, talkNo: n })));
+}
+
+/** 대충 몇 분 (1분 아래는 1분) */
+export const listenMinutes = (lines) => Math.max(1, Math.round((lines * LISTEN_SEC) / 60));

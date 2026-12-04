@@ -157,6 +157,36 @@ export function speak(text, rate = 1, voice = null, retried = false) {
     if (synth.paused) synth.resume();
   });
 }
+/** 한국어 목소리 (소리로 듣기의 뜻, concept 11-89). 기기 안 목소리를 먼저 */
+function koVoice() {
+  const list = synth.getVoices().filter((v) => /^ko([-_]|$)/i.test(v.lang));
+  return list.find((v) => v.localService) || list[0] || null;
+}
+/** 한국어를 읽어요 (뜻). 한국어 목소리가 없는 기기는 기본 목소리가 ko-KR로 읽어요 */
+export function speakKo(text, rate = 1) {
+  if (!canSpeak || !text) return Promise.resolve(false);
+  const my = ++seq;
+  synth.cancel();
+  return new Promise((resolve) => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR';
+    const v = koVoice();
+    if (v) u.voice = v;
+    u.rate = Math.max(0.5, Math.min(1.6, rate));
+    let done = false;
+    const fin = (ok) => {
+      if (done) return;
+      done = true;
+      clearTimeout(guard);
+      resolve(ok && my === seq);
+    };
+    u.onend = () => fin(true);
+    u.onerror = () => fin(false);
+    const guard = setTimeout(() => fin(true), 1500 + (text.length * 260) / u.rate);
+    synth.speak(u);
+    if (synth.paused) synth.resume();
+  });
+}
 export function stopSpeaking() {
   seq++;
   if (canSpeak) synth.cancel();

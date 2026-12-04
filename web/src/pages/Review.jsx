@@ -5,9 +5,11 @@ import { store, useStore } from '../lib/store.js';
 import { speedOf } from '../lib/speed.js';
 import { dayTone } from '../lib/progress.js';
 import { dailyCognate, talkPhrases, phraseByKey } from '../content/build.js';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { PhraseRow, PhraseBig, usePhraseStars } from '../components/Phrases.jsx';
 import { finishedTalks } from './Phrases.jsx';
+import { ListenOptions } from './Listen.jsx';
+import { listenQueue, listenMinutes } from '../lib/listen.js';
 import { speak, unlock, stopSpeaking } from '../lib/speech.js';
 import Brick, { brickBox } from '../components/Brick.jsx';
 import WordQuiz, { WORD_BRICK } from '../components/WordQuiz.jsx';
@@ -54,6 +56,7 @@ export default function Review() {
   const [list, setList] = useState(false);
   const [big, setBig] = useState(null); // 바로 쓰기 "크게"
   const stars = usePhraseStars();
+  const nav = useNavigate();
   const load = () => {
     quiet('/words').then((w) => setWords(w || []));
     quiet('/review-tower').then((t) => t && setTower(t));
@@ -73,6 +76,7 @@ export default function Review() {
   const phraseTotal = doneTalks.reduce((n, t) => n + talkPhrases(t).length, 0);
   const starred = stars.keys.map(phraseByKey).filter(Boolean);
   const preview = (starred.length ? starred : doneTalks[0] ? talkPhrases(doneTalks[0]) : []).slice(0, 2);
+  const listenLines = listenQueue(doneTalks).length;
 
   if (quiz) {
     return (
@@ -133,6 +137,22 @@ export default function Review() {
           </>
         ) : (
           <p className="small" style={{ margin: 0 }}>대화를 하나 끝내면 내가 한 대답이 여기에 모여요. 여행 중에 눌러서 들려주거나 크게 보여 줄 수 있어요.</p>
+        )}
+      </div>
+
+      <div className="card lsn-card">
+        <div className="ph-card-h">
+          <h2 style={{ fontSize: 20 }}>소리로 듣기</h2>
+          {listenLines > 0 && <span className="small muted">끝낸 대화 {doneTalks.length}개 · 약 {listenMinutes(listenLines)}분</span>}
+        </div>
+        {listenLines > 0 ? (
+          <>
+            <p className="small" style={{ margin: '2px 0 8px' }}>화면을 안 봐도 돼요. 상대 말 → 잠깐 쉼 → 뜻 → 내 대답</p>
+            <ListenOptions />
+            <button className="ob-btn mint wide" onClick={() => { unlock(); nav('/listen'); }}><span className="t">듣기 시작</span></button>
+          </>
+        ) : (
+          <p className="small" style={{ margin: 0 }}>대화를 하나 끝내면 끝낸 대화를 라디오처럼 이어서 들을 수 있어요.</p>
         )}
       </div>
 

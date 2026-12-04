@@ -137,6 +137,9 @@ jobs:
       - name: 여행 날짜 (여행까지 n일 · 꼭 만날 곳 6곳 · 지우기)
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/trip.mjs
+      - name: 소리로 듣기 (상대 말 → 쉼 → 뜻 → 내 대답)
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/listen.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log
