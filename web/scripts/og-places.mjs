@@ -4,6 +4,7 @@
 // 만든 뒤 색을 96개로 줄여 저장하면 4.2MB → 1.2MB (67개). 파이썬 PIL: Image.open(f).convert('RGB').quantize(96, dither=0).save(f, optimize=True)
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { GAME_TALKS } from '../src/content/build.js';
+import { artSvg, ART_VARS, ART_RULES } from './art-ssr.mjs';
 
 const pw = await import(process.env.PW || 'playwright');
 const { chromium } = pw.default || pw;
@@ -13,8 +14,6 @@ const faces = readdirSync(fontDir).filter((f) => f.endsWith('400-normal.woff2'))
 // 도현체에 없는 글자(춋 · 쥽 …)는 OracyBlock Fill로 (맨 앞에 두면 도현체에 없을 때만 써요)
 const fill = `@font-face{font-family:DH;src:url(data:font/woff2;base64,${readFileSync(new URL('../src/fonts/oracy-fill.woff2', import.meta.url)).toString('base64')}) format('woff2')}`;
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const TONES = ['#29B6A5', '#FF7967', '#5AB0E6', '#FFC857'];
-const brick = (x, y, c, w = 120) => `<g transform="translate(${x},${y})"><polygon points="0,22 22,0 ${w + 22},0 ${w},22" fill="${c}" stroke="#24324A" stroke-width="4" stroke-linejoin="round"/><rect x="0" y="22" width="${w}" height="46" fill="${c}" stroke="#24324A" stroke-width="4"/><polygon points="${w},22 ${w + 22},0 ${w + 22},46 ${w},68" fill="${c}" stroke="#24324A" stroke-width="4" stroke-linejoin="round"/><rect x="2" y="54" width="${w - 4}" height="12" fill="rgba(0,0,0,.18)"/></g>`;
 const LOGO = '<svg width="56" height="50" viewBox="0 0 34 30"><g stroke="#24324A" stroke-width="2" stroke-linejoin="round" fill="#FF7967"><path d="M8 8V4.5A1.5 1.5 0 0 1 9.5 3h4A1.5 1.5 0 0 1 15 4.5V8"/><path d="M19 8V4.5A1.5 1.5 0 0 1 20.5 3h4A1.5 1.5 0 0 1 26 4.5V8"/><path d="M4 7h26a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H13l-6 5v-5H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/></g><path d="M9 13.5v3M13 12v6M17 13v4M21 11.5v7M25 13.5v3" fill="none" stroke="#24324A" stroke-width="2" stroke-linecap="round"/></svg>';
 
 /** 첫 상대 말: 너무 길면 첫 문장만 */
@@ -33,19 +32,19 @@ function firstLine(t) {
 
 function html(t) {
   const l = firstLine(t);
-  const n = 2 + t.level; // 레벨이 높을수록 탑이 높아요
-  const tower = Array.from({ length: n }, (_, i) => brick(80, 430 - i * 50, TONES[(i + t.level) % TONES.length])).join('');
   return `<html><head><style>${fill}${faces}
   body{margin:0;width:1200px;height:630px;background:#FFF9F0;font-family:DH,sans-serif;color:#24324A;position:relative;overflow:hidden}
   .dots{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(36,50,74,.07) 4px,transparent 5px);background-size:36px 36px}
-  .bub{position:absolute;left:80px;top:330px;width:700px;padding:22px 30px;background:#fff;border:4px solid #1B776C;border-radius:8px 34px 34px 34px}
+  .bub{position:absolute;left:80px;top:330px;width:620px;padding:22px 30px;background:#fff;border:4px solid #1B776C;border-radius:8px 34px 34px 34px}
+  .og-art{position:absolute;right:40px;top:60px;width:380px;height:510px;display:flex;align-items:flex-end;justify-content:center;${ART_VARS}}.og-art svg{width:380px;height:470px}
+  ${ART_RULES}
   .ko{font-size:46px;line-height:1.2}.ja{font-family:'Noto Sans CJK JP','IPAGothic',sans-serif;font-size:24px;color:#6B7587;margin-top:8px}
   </style></head><body><div class="dots"></div>
   <div style="position:absolute;left:80px;top:56px;display:flex;align-items:center;gap:12px">${LOGO}<span style="font-size:44px">Oracy<span style="color:#E0533F">Block</span></span></div>
   <div style="position:absolute;left:82px;top:142px;font-size:84px;line-height:1.1;max-width:760px">${esc(t.place)}</div>
   <div style="position:absolute;left:86px;top:252px;font-size:34px;color:#B9473A">일본어 회화 Lv${t.level} · ${esc(t.partnerDesc || t.partner)}${t.casualTalk ? ' · 반말' : ''}</div>
   <div class="bub"><div class="ko">${esc(l.ko)}</div><div class="ja">${esc(l.ja)}</div></div>
-  <svg width="300" height="540" style="position:absolute;right:60px;bottom:30px">${tower}<rect x="20" y="498" width="260" height="20" rx="5" fill="#E2CB9C" stroke="#24324A" stroke-width="4"/></svg>
+  <div class="og-art">${artSvg(t)}</div>
   </body></html>`;
 }
 

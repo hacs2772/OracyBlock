@@ -5,26 +5,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { GAME_TALKS, talkWords, isReviewWord } from '../src/content/build.js';
 import { SEASON_TALKS, seasonOf } from '../src/lib/season.js';
-import { build as esbuild } from 'esbuild';
+import { artSvg, ART_VARS, ART_RULES } from './art-ssr.mjs';
 
-// 장소 그림(입체 브릭 작품, concept 11-85)을 앱과 똑같이 그려서 페이지에 넣어요 (스크립트 없는 SVG)
-// Art.jsx는 JSX라서 esbuild로 묶어 불러요
-const artBundle = await esbuild({
-  stdin: { contents: "import { renderToStaticMarkup } from 'react-dom/server'; import { createElement } from 'react'; import ArtPic, { artFor } from './src/components/Art.jsx'; export const artSvg = (talk) => { const art = artFor(talk); return renderToStaticMarkup(createElement(ArtPic, { art, cells: art.pieces.map(() => 'ok'), label: art.name })); };", resolveDir: new URL('..', import.meta.url).pathname, loader: 'jsx' },
-  bundle: true, platform: 'node', format: 'esm', write: false, jsx: 'automatic', logLevel: 'error',
-  external: ['react', 'react-dom', 'react/*', 'react-dom/*'],
-});
-// react는 node_modules에서 불러야 해서 web/ 안 임시 파일로 써서 불러요
-const artTmp = new URL('../node_modules/.art-ssr.mjs', import.meta.url);
-writeFileSync(artTmp, artBundle.outputFiles[0].text);
-const { artSvg } = await import(artTmp.href);
-// 작품 색 · 모양은 styles.css에서 그대로 (밝은 화면 :root 값 + .art- 규칙, 움직임은 빼요)
-const appCss = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
-const rootAt = appCss.indexOf('\n:root');
-const rootBlock = appCss.slice(rootAt, appCss.indexOf('}', rootAt));
-const artVars = (rootBlock.match(/--(?:coral|coral-ink|red|mint|sky|yellow|stone|sakura|art-[a-z]+):\s*[^;]+;/g) || []).join('');
 const ART_CSS = `.art-fig{margin:18px 0 4px;padding:14px 12px 10px;background:var(--plate);border-radius:16px;text-align:center}.art-fig svg{display:block;margin:0 auto;height:170px;max-width:100%}.art-fig figcaption{font-size:13px;color:var(--ink2);margin-top:4px}`
-  + `.art-fig{${artVars}}` + appCss.split('\n').filter((l) => /^\.art-/.test(l) && !/animation|@keyframes|art-next|art-todo|art-empty|art-focus/.test(l)).join('');
+  + `.art-fig{${ART_VARS}}` + ART_RULES;
 
 /** [12, 1, 2] → "12~2월", [12, 1] → "12·1월", [3, 4] → "3·4월" (해를 넘어가도 이어서) */
 function monthsLabel(ms) {
