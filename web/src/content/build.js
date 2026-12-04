@@ -4,6 +4,7 @@
 // - 내 대답 판정: 딱 맞음 / 어긋남 / 살리는 말 / 튕김
 // - 골라서 대답하기: 5개 이상 (맞는 대답 모두)
 import { TALKS, word, COGNATES, ASK_AGAIN } from './talks.js';
+import { numWordChoices } from '../lib/numbers.js';
 
 export { COGNATES, ASK_AGAIN };
 
@@ -699,6 +700,8 @@ const ALL_WORDS = (() => {
 })();
 export function wordChoices(w, salt = '') {
   const rnd = seeded('w:' + w.key + salt);
+  // 숫자 귀에서 놓친 숫자 단어는 같은 종류 숫자끼리 (concept 11-93)
+  if (String(w.key).startsWith('num:')) return numWordChoices(w, rnd);
   // 소리가 비슷한 단어(첫 글자·두 글자 겹침)부터 틀린 보기로. 뜻이 같은 단어는 빼요
   const g = bigrams(w.ko);
   // 한쪽 뜻이 다른 쪽을 품으면("돌아가다" ⊂ "돌아가 버리다", "좋았다" ⊂ "기분 좋았다") 문법 차이라 빼요. 있다/없다처럼 뜻이 뒤집히는 건 남겨요

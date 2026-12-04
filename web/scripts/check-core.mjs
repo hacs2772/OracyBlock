@@ -21,6 +21,7 @@ export const CORE = [
   'lib/trip.js', // 여행 날짜 추천
   'lib/listen.js', // 소리로 듣기 줄 만들기
   'lib/noise.js', // 주변 소리 종류
+  'lib/numbers.js', // 숫자 귀 문제
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -108,6 +109,22 @@ if (noiseLevel(undefined) !== 0 || noiseLevel(2) !== 2 || noiseLevel(5) !== 0) f
 if (noiseRec(0) !== 0 || noiseRec(2) !== 1) fail.push('noiseRec: 다시 만남부터 조금');
 const nd = noisyDone([{ talkId: 'izakaya', noise: 1, crooked: false }, { talkId: 'bar', noise: 2, crooked: true }, { talkId: 'park', noise: 0, crooked: false }]);
 if (nd.size !== 1 || !nd.has('izakaya')) fail.push('noisyDone: 비뚤지 않게 시끄러운 곳에서 끝낸 곳만');
+const { numRound, numQuestion, numWords, NUM_WORDS, numWordChoices, numRng } = await import('../src/lib/numbers.js');
+{
+  const { talkById } = await import('../src/content/build.js');
+  for (const k of ['mix', 'price', 'time', 'no', 'date']) for (let n = 0; n < 60; n++) for (const q of numRound(k, '2026-01-01', n)) {
+    if (new Set(q.options).size !== 5 || !q.options.includes(q.answer)) { fail.push(`numRound ${k}: 보기 5개가 아니에요 ${q.answer}`); break; }
+    if (!talkById(q.talk)) fail.push('numRound: 없는 장소 ' + q.talk);
+    if (!/^[가-힣0-9 ,.\-]+$/.test(q.ko.replace(/[!?]/g, ''))) fail.push('numRound: 한글 발음에 다른 글자 ' + q.ko);
+    if (!/^[ぁ-んァ-ヶー、 ]+$/.test(q.ja)) fail.push('numRound: 일본어가 가나만이 아니에요 ' + q.ja);
+  }
+  if (JSON.stringify(numRound('price', 'd', 0)) !== JSON.stringify(numRound('price', 'd', 0))) fail.push('numRound: 같은 날 같은 문제');
+  const q = numQuestion('price', 'x');
+  if (!numWords([q]).every((w) => w.key.startsWith('num:') && w.say && w.mean)) fail.push('numWords: 복습 단어 모양');
+  if (new Set(NUM_WORDS.map((w) => w.key)).size !== NUM_WORDS.length) fail.push('NUM_WORDS: 키가 겹쳐요');
+  const c = numWordChoices(NUM_WORDS.find((w) => w.mean === '800'), numRng('t'));
+  if (c.length !== 5 || !c.includes('800') || c.some((m) => /[시월일분]/.test(m))) fail.push('numWordChoices: 같은 종류 숫자 5개');
+}
 
 // 소개 화면용 장소 이름 목록이 대사와 맞는지 (scripts/gen-places.mjs)
 const { placeNames } = await import('./gen-places.mjs');

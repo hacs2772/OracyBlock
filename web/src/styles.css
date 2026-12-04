@@ -1082,3 +1082,27 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .tmb-cell b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
 .tmb-art { display: block; width: 100%; height: 52px; }
 .tmb-tag { position: absolute; top: -9px; right: 4px; z-index: 1; padding: 0 5px; border: 1.5px solid var(--navy); border-radius: 5px; background: var(--yellow); color: var(--on-bright); font-size: 10px; font-weight: 700; line-height: 16px; white-space: nowrap; }
+
+/* 숫자 귀 (concept 11-93) */
+.nm-page { display: flex; flex-direction: column; gap: 10px; }
+.nm-sub { display: block; font-family: inherit; font-size: 12px; line-height: 1.2; }
+.nm-pick { display: flex; flex-direction: column; gap: 6px; }
+.nm-kinds { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+.nm-kinds .ob-btn { text-align: left; }
+.nm-dots { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.nm-dots i { height: 10px; border-radius: 3px; border: 2px solid var(--card-line); background: var(--surface); }
+.nm-dots i.ok { background: var(--mint); border-color: var(--navy); }
+.nm-dots i.miss { background: var(--coral); border-color: var(--navy); }
+.nm-dots i.now { border-color: var(--navy); }
+.nm-stage { height: 76px; display: flex; justify-content: center; }
+.nm-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 8px; margin-top: 6px; }
+.nm-opts .nm-opt { justify-content: center; font-family: var(--display); font-size: 21px; font-weight: 400; padding: 6px 4px; white-space: nowrap; }
+.nm-opts .nm-opt:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.nm-ok { text-align: center; }
+.nm-big { font-family: var(--display); font-size: 44px; line-height: 1; }
+.nm-where { margin: 0; }
+.nm-parts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.nm-piece { appearance: none; display: flex; flex-direction: column; align-items: center; min-width: 52px; padding: 5px 9px; border: 2px solid var(--navy); border-radius: 9px; background: var(--surface); color: var(--text); box-shadow: 0 2px 0 var(--navy); cursor: pointer; line-height: 1.2; }
+.nm-piece b { font-family: var(--display); font-size: 20px; font-weight: 400; }
+.nm-piece small { font-size: 11px; color: var(--faint); }
+.nm-hint { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; background: var(--yellow-bg); border: 2px solid var(--yellow-line); font-size: 13px; text-align: left; word-break: keep-all; }

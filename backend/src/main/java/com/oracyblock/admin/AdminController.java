@@ -21,13 +21,16 @@ public class AdminController {
     private final ReportMapper reports;
     private final com.oracyblock.error.ErrorController.ErrorMapper errors;
     private final com.oracyblock.trip.TripController.TripMapper trips;
+    private final com.oracyblock.numbers.NumbersController.NumMapper nums;
 
     private final org.springframework.security.crypto.password.PasswordEncoder encoder;
     private static final java.security.SecureRandom RANDOM = new java.security.SecureRandom();
     private static final String TEMP_CHARS = "abcdefghjkmnpqrstuvwxyz23456789"; // 헷갈리는 글자(l·1·o·0·i) 뺌
 
     public AdminController(AdminMapper admin, UserMapper users, ReportMapper reports, com.oracyblock.error.ErrorController.ErrorMapper errors,
-                           org.springframework.security.crypto.password.PasswordEncoder encoder, com.oracyblock.trip.TripController.TripMapper trips) {
+                           org.springframework.security.crypto.password.PasswordEncoder encoder, com.oracyblock.trip.TripController.TripMapper trips,
+                           com.oracyblock.numbers.NumbersController.NumMapper nums) {
+        this.nums = nums;
         this.encoder = encoder;
         this.trips = trips;
         this.errors = errors;
@@ -53,6 +56,7 @@ public class AdminController {
         m.put("modes", admin.modes());
         // 여행에서 써 본 말 · 못 알아들은 말 (concept 11-91)
         m.put("tripPhrases", Map.of("totals", trips.totals(), "top", trips.top()));
+        m.put("numbers", nums.byKind(today.minusDays(29))); // 숫자 귀 (concept 11-93)
         m.put("shop", shop());
         m.put("openFeedback", admin.openFeedback());
         m.put("openReports", reports.openCount());

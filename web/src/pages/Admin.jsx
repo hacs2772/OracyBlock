@@ -240,6 +240,22 @@ export default function Admin() {
             </>
           )}
 
+          {d.numbers?.length > 0 && (
+            <>
+              <h2 style={{ fontSize: 20 }}>숫자 귀 (최근 30일)</h2>
+              <div className="card adm-scroll" style={{ padding: '4px 12px' }}>
+                <table className="adm-table">
+                  <thead><tr><th>종류</th><th>판</th><th>사람</th><th>평균 맞힘 (10개 중)</th></tr></thead>
+                  <tbody>
+                    {d.numbers.map((x) => (
+                      <tr key={x.kind}><td>{{ mix: '섞어서', price: '가격', time: '시간', no: '번호', date: '며칠' }[x.kind] || x.kind}</td><td>{x.rounds}</td><td>{x.people}</td><td>{x.avgOk}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+
           <h2 style={{ fontSize: 20 }}>대화별</h2>
           <div className="card adm-scroll" style={{ padding: '4px 12px' }}>
             <table className="adm-table">

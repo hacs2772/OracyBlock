@@ -149,6 +149,9 @@ jobs:
       - name: 먼저 말 걸기
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/opener.mjs
+      - name: 숫자 귀
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/numbers.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log

@@ -156,6 +156,15 @@ export default function Review() {
         )}
       </div>
 
+      <div className="card nm-card">
+        <div className="ph-card-h">
+          <h2 style={{ fontSize: 20 }}>숫자 귀</h2>
+          <span className="small muted">한 판 10문제 · 2~3분</span>
+        </div>
+        <p className="small" style={{ margin: '2px 0 8px' }}>여행에서 제일 자주 놓치는 가격 · 시간 · 번호 · 며칠. 듣고 숫자를 골라요.</p>
+        <button className="ob-btn wide" onClick={() => { unlock(); nav('/numbers'); }}><span className="t">숫자 들어 보기</span></button>
+      </div>
+
       <h2 style={{ fontSize: 20, marginTop: 4 }}>복습 탑</h2>
       <WordTower bricks={tower.bricks} total={tower.total} />
 
