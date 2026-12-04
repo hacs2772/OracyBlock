@@ -28,6 +28,7 @@ const DEFAULTS = {
     theme: 'auto', // 화면 밝기 auto(휴대폰 따라) | light | dark (concept 11-80)
     listenMode: 'both', // 소리로 듣기: both(뜻도 들려주기) | ja(일본어만) (concept 11-89)
     listenSlow: false, // 소리로 듣기: 천천히
+    noise: 0, // 대화 중 주변 소리 0 끄기 | 1 조금 | 2 많이 (concept 11-90)
   },
 };
 

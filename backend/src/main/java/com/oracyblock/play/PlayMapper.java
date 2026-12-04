@@ -19,10 +19,10 @@ public interface PlayMapper {
     @Update("""
         UPDATE play SET finished_at = now(), day = #{day}, crooked = #{f.crooked}, bounces = #{f.bounces}, hints = #{f.hints},
           speak_n = #{f.speakN}, write_n = #{f.writeN}, choose_n = #{f.chooseN}, ok_n = #{f.okN}, near_n = #{f.nearN},
-          rescue_n = #{f.rescueN}, bricks = #{f.bricks}, day_cap = #{dayCap}
+          rescue_n = #{f.rescueN}, bricks = #{f.bricks}, day_cap = #{dayCap}, noise = #{noise}
         WHERE id = #{id} AND finished_at IS NULL
         """)
-    int finish(@Param("id") long id, @Param("day") LocalDate day, @Param("dayCap") int dayCap, @Param("f") PlayController.FinishRequest f);
+    int finish(@Param("id") long id, @Param("day") LocalDate day, @Param("dayCap") int dayCap, @Param("noise") Integer noise, @Param("f") PlayController.FinishRequest f);
 
     @Update("UPDATE play SET last_turn = GREATEST(COALESCE(last_turn, -1), #{turn}) WHERE id = #{id} AND owner = #{owner} AND finished_at IS NULL")
     void reach(@Param("id") long id, @Param("owner") String owner, @Param("turn") int turn);
@@ -58,7 +58,7 @@ public interface PlayMapper {
                     @Param("due") LocalDate due, @Param("missedInc") int missedInc);
 
     @Select("""
-        SELECT id, talk_id AS "talkId", level, crooked, bounces, bricks, to_char(day, 'YYYY-MM-DD') AS day,
+        SELECT id, talk_id AS "talkId", level, crooked, bounces, bricks, COALESCE(noise, 0) AS noise, to_char(day, 'YYYY-MM-DD') AS day,
           to_char(finished_at AT TIME ZONE 'Asia/Seoul', 'YYYY-MM-DD"T"HH24:MI:SS"+09:00"') AS "finishedAt"
         FROM play WHERE id IN (
           (SELECT id FROM play WHERE owner = #{owner} AND finished_at IS NOT NULL ORDER BY finished_at DESC LIMIT 300)

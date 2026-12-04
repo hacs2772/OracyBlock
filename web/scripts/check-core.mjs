@@ -20,6 +20,7 @@ export const CORE = [
   'lib/day.js', // 오늘 날짜 글자
   'lib/trip.js', // 여행 날짜 추천
   'lib/listen.js', // 소리로 듣기 줄 만들기
+  'lib/noise.js', // 주변 소리 종류
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -80,6 +81,14 @@ const ll = listenLines(talkById('shinmai'));
 if (ll.length !== 5 || ll[0].them.ja !== '新米ですよ、おいしいですよ。' || ll[0].me?.ja !== '一つください') fail.push('listenLines: 햅쌀 주먹밥 5줄 · 첫 줄 상대 말과 첫째 대답');
 if (listenQueue([talkById('shinmai'), talkById('plane')]).at(-1).talkNo !== 1) fail.push('listenQueue: 둘째 대화 번호');
 if (listenMinutes(1) !== 1 || listenMinutes(50) !== 10) fail.push('listenMinutes');
+
+const { noiseKind, NOISE_KIND, noiseLevel, noiseRec, noisyDone } = await import('../src/lib/noise.js');
+if (noiseKind('izakaya') !== 'shop' || noiseKind('platform') !== 'station' || noiseKind('hotel') !== 'room') fail.push('noiseKind: 이자카야 가게 · 승강장 역 · 호텔 실내');
+for (const t of (await import('../src/content/talks.js')).TALKS) if (!NOISE_KIND[noiseKind(t.id)]) fail.push('noiseKind: 이름 없는 종류 ' + t.id);
+if (noiseLevel(undefined) !== 0 || noiseLevel(2) !== 2 || noiseLevel(5) !== 0) fail.push('noiseLevel');
+if (noiseRec(0) !== 0 || noiseRec(2) !== 1) fail.push('noiseRec: 다시 만남부터 조금');
+const nd = noisyDone([{ talkId: 'izakaya', noise: 1, crooked: false }, { talkId: 'bar', noise: 2, crooked: true }, { talkId: 'park', noise: 0, crooked: false }]);
+if (nd.size !== 1 || !nd.has('izakaya')) fail.push('noisyDone: 비뚤지 않게 시끄러운 곳에서 끝낸 곳만');
 
 // 소개 화면용 장소 이름 목록이 대사와 맞는지 (scripts/gen-places.mjs)
 const { placeNames } = await import('./gen-places.mjs');

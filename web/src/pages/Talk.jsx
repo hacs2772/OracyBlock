@@ -16,6 +16,8 @@ import { finishPlay } from '../lib/outbox.js';
 import LineReport from '../components/LineReport.jsx';
 import Face, { FACE_OF } from '../components/Face.jsx';
 import { PhraseRow, PhraseBig, usePhraseStars, pickUseful } from '../components/Phrases.jsx';
+import { NOISE_KIND, noiseKind, noiseLevel } from '../lib/noise.js';
+import { startNoise, stopNoise } from '../lib/noiseAudio.js';
 
 /** 받침에 맞게 "은/는", "이에요/예요" 고르기 */
 export function josa(w, withB, withoutB) {
@@ -95,6 +97,8 @@ export default function Talk() {
   const modeQ = new URLSearchParams(useLocation().search).get('mode'); // 시작할 때 고른 방식 (concept 11-84)
   const freshMode = () => (MODE_NAME[modeQ] ? modeQ : talkModeFor(store.s.settings.talkMode, again));
   const [mode, setMode] = useState(() => { const r = loadResume(id); return r ? r.stats.mode || 'both' : freshMode(); });
+  // 주변 소리 (concept 11-90): 시작할 때 고른 세기. 이어 하기는 하던 그대로
+  const [noise, setNoise] = useState(() => { const r = loadResume(id); return r ? noiseLevel(r.stats.noise) : noiseLevel(store.s.settings.noise); });
   const [needTap, setNeedTap] = useState(false); // 아이폰처럼 소리가 저절로 안 나면 "눌러서 들어 보세요"
   const [help, setHelp] = useState(false); // ? → 게임 방법 다시 보기
   const [talking, setTalking] = useState(false); // 상대가 말하는 중 (얼굴 입이 움직여요)
@@ -126,6 +130,8 @@ export default function Talk() {
     playId.current = null;
     stats.current.again = again; // 이어 하기에서도 다시 만나기인 걸 기억해요
     stats.current.mode = m;
+    stats.current.noise = noiseLevel(store.s.settings.noise);
+    setNoise(stats.current.noise);
     api('/plays', { method: 'POST', body: { talkId: talk.id, level, mode: m } })
       .then((r) => { playId.current = r?.id || null; })
       .catch(() => {});
@@ -138,6 +144,7 @@ export default function Talk() {
     stats.current = { ...r.stats, mix: undefined, missed: new Map((r.stats.missed || []).map((w) => [w.key, w])) };
     setBricks(r.bricks.map((b, i) => ({ ...b, cls: '', key: i })));
     setMode(r.stats.mode || 'both');
+    setNoise(noiseLevel(r.stats.noise));
     setResumeAsk(null);
     setSi(r.si);
     if (!r.playId) newPlay();
@@ -187,6 +194,19 @@ export default function Talk() {
     const all = talk?.steps || [];
     for (let j = from + 1; j < all.length; j++) if (!all[j].when || tags.includes(all[j].when)) return j;
     return -1;
+  };
+  // 주변 소리: 대화하는 동안만. 다른 앱에 가 있는 동안은 멈춰요
+  useEffect(() => {
+    if (!talk || done || resumeAsk || !noise) return undefined;
+    const on = () => (document.visibilityState === 'visible' ? startNoise(noiseKind(talk.id), noise) : stopNoise());
+    on();
+    document.addEventListener('visibilitychange', on);
+    return () => { document.removeEventListener('visibilitychange', on); stopNoise(); };
+  }, [talk, done, resumeAsk, noise]);
+  const noiseOff = () => {
+    stats.current.noise = 0; // 중간에 끄면 시끄러운 곳 표시는 붙지 않아요
+    setNoise(0);
+    toast('주변 소리를 껐어요. 내 정보에서 다시 켤 수 있어요');
   };
   useEffect(() => {
     if (talk) document.title = `${talk.place} · OracyBlock`;
@@ -479,6 +499,7 @@ export default function Talk() {
       words: words.filter(isReviewWord).map((w) => ({ key: w.key, ko: w.ko, mean: w.mean, say: w.say, missed: s.missed.has(w.key) })),
       fixes: s.fixes,
       turns: Object.entries(s.turns || {}).map(([i, v]) => ({ i: Number(i), w: v.w || 0, s: v.s || 0, h: v.h || 0, n: v.n || 0 })),
+      noise: noiseLevel(s.noise),
     };
     // 인터넷이 끊겨 못 보냈으면 기기에 두었다가 다시 이어지면 보내요 (lib/outbox.js)
     if (await finishPlay({ playId: playId.current, talkId: talk.id, level, mode: s.mode, body })) {
@@ -567,6 +588,11 @@ export default function Talk() {
             <button className={'pill' + (ph.hint ? ' on' : '')} onClick={() => setPh({ ...ph, hint: true })} aria-expanded={ph.hint} aria-label="힌트 보기 (쓰면 브릭이 살짝 비뚤게 쌓여요)">힌트</button>
           </div>
         )}
+        {!done && noise > 0 && (
+          <button className="pill tk-nz" onClick={noiseOff} aria-label={`주변 소리 끄기 (지금 ${NOISE_KIND[noiseKind(talk.id)].sounds}, ${noise === 2 ? '많이' : '조금'})`}>
+            <span className="tk-nz-wave" aria-hidden="true"><i /><i /><i /><i /></span>{noise === 2 ? '많이' : '조금'}
+          </button>
+        )}
         <div className="tk-art">
           <ArtPic art={art} cells={artNow.cells} next={!done && !skipsBrick ? artNow.next : -1} anims={artNow.src.map((i) => bricks[i]?.cls)} bounce={mover?.n || 0} height="100%" width="100%" label={`${talk.place} 작품, 브릭 ${bricks.filter((b) => !b.gone).length}개`} />
         </div>
@@ -636,6 +662,9 @@ export default function Talk() {
               {mode === 'hear' && talkModeFor(store.s.settings.talkMode, 1) === 'reply' ? ` 다시 만나면 이번엔 내가 ${partner}에게 대답해요.` : ''}
             </p>
           </div>
+          {stats.current.noise > 0 && correctNow && (
+            <div className="tk-nz-done small"><span className="tk-nz-wave" aria-hidden="true"><i /><i /><i /><i /></span>시끄러운 곳에서도 알아들었어요. 작품에 표시가 붙어요</div>
+          )}
           {meetN > 0 && (
             <div className="card tk-meet">
               <Face kind={FACE_OF[talk.id]} size={44} />

@@ -15,6 +15,7 @@ import { talkModeFor, MODE_NAME } from './progress.js';
 import WordQuiz, { BigWordRow } from '../components/WordQuiz.jsx';
 import SoundCheck from '../components/SoundCheck.jsx';
 import { Guide, GAME } from '../components/Guides.jsx';
+import { NOISE_KIND, NOISE_LEVELS, noiseKind, noiseLevel, noiseRec } from './noise.js';
 
 export function useStartTalk(prog) {
   const st = useStore();
@@ -82,6 +83,18 @@ export function useStartTalk(prog) {
             <div className="msk-who">
               <Face kind={FACE_OF[askTalk.id]} size={34} />
               <span className="small"><b>{askTalk.place}</b><br /><span className="muted">{againRef.current ? `${againRef.current + 1}번째 만남` : '처음 만나는 사람'}</span></span>
+            </div>
+            <div className="msk-nz">
+              <div className="msk-nz-top">
+                <b id="msk-nz-h">주변 소리</b>
+                <span className="small muted">{noiseRec(againRef.current) && !noiseLevel(st.settings.noise) ? '다시 만난 사람이에요. 조금 켜 볼까요?' : NOISE_KIND[noiseKind(askTalk.id)].sounds}</span>
+              </div>
+              <div className="segs" role="group" aria-labelledby="msk-nz-h">
+                {NOISE_LEVELS.map(([v, l]) => {
+                  const on = noiseLevel(st.settings.noise) === v;
+                  return <button key={v} className={'seg' + (on ? ' on' : '') + (noiseRec(againRef.current) === v && v ? ' msk-nz-rec' : '')} aria-pressed={on} onClick={() => store.setSettings({ noise: v })}>{l}</button>;
+                })}
+              </div>
             </div>
             {modeCard('hear', '상대 말의 뜻만 맞혀요. 내 대답은 저절로 나가요')}
             {modeCard('reply', '상대 말 뜻은 보여 줘요. 내 대답만 골라요')}

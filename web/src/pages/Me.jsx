@@ -15,6 +15,7 @@ import PushSettings from '../components/PushSettings.jsx';
 import { nameFont } from '../lib/font.js';
 import TripSheet from '../components/TripSheet.jsx';
 import { tripState, dayLabel, AREA_NAME } from '../lib/trip.js';
+import { NOISE_LEVELS, noiseLevel } from '../lib/noise.js';
 
 function Switch({ on, label, onClick }) {
   return (
@@ -169,6 +170,10 @@ export default function Me() {
         <div className="set-row">
           <span className="set-name">대화 시작할 때 묻기<small>{s.askMode !== false ? '시작할 때마다 고르고, 위 설정은 추천으로 보여 줘요' : '묻지 않고 위 설정대로 바로 시작해요'}</small></span>
           <Switch on={s.askMode !== false} label="대화 시작할 때 묻기" onClick={() => store.setSettings({ askMode: s.askMode === false })} />
+        </div>
+        <div className="set-col">
+          <span className="set-name" id="set-noise">주변 소리<small>{noiseLevel(s.noise) ? '대화하는 동안 그 장소 소리(가게 웅성거림, 역 소리)를 깔아 줘요' : '조용한 곳에서 대화해요. 다시 만난 사람부터 켜 보면 좋아요'}</small></span>
+          <Segs labelId="set-noise" value={noiseLevel(s.noise)} options={NOISE_LEVELS} onPick={(v) => store.setSettings({ noise: v })} />
         </div>
       </div>
 

@@ -140,6 +140,9 @@ jobs:
       - name: 소리로 듣기 (상대 말 → 쉼 → 뜻 → 내 대답)
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/listen.mjs
+      - name: 주변 소리 (시끄러운 곳에서 알아듣기)
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/noise.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log

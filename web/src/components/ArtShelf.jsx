@@ -5,6 +5,7 @@ import { talkById, GAME_TALKS } from '../content/build.js';
 import { latestByTalk, parseBricks } from '../lib/progress.js';
 import { artCells, artCount } from '../content/art.js';
 import ArtPic, { artFor } from './Art.jsx';
+import { noisyDone } from '../lib/noise.js';
 
 const FIRST = 9; // 하나씩 보기에서 처음 보여 줄 수
 
@@ -25,6 +26,8 @@ export function artWorks(plays) {
 
 export default function ArtShelf({ plays }) {
   const works = useMemo(() => artWorks(plays), [plays]);
+  const noisy = useMemo(() => noisyDone(plays), [plays]); // 시끄러운 곳에서 해낸 장소 (concept 11-90)
+  const nz = (id) => noisy.has(id) && <span className="ash-nz" title="시끄러운 곳에서 해냈어요"><i /><i /><i /></span>;
   const [view, setView] = useState('one');
   const [all, setAll] = useState(false);
   const whole = works.filter((w) => w.whole).length;
@@ -49,7 +52,8 @@ export default function ArtShelf({ plays }) {
                 {list.map((w) => {
                   const body = (
                     <>
-                      <ArtPic art={w.art} cells={w.cells} height={58} width="100%" label={`${w.talk.place} ${w.art.name}`} />
+                      {nz(w.talk.id)}
+                      <ArtPic art={w.art} cells={w.cells} height={58} width="100%" label={`${w.talk.place} ${w.art.name}${noisy.has(w.talk.id) ? ', 시끄러운 곳에서 해냈어요' : ''}`} />
                       <span className="ash-name">{w.talk.place}</span>
                       <span className={'ash-st' + (w.whole ? '' : ' fix')}>{w.whole ? '완성' : w.gaps ? `빈 칸 ${w.gaps}` : w.bent ? `비뚤 ${w.bent}` : `구멍 ${w.holes}`}</span>
                     </>
@@ -71,11 +75,12 @@ export default function ArtShelf({ plays }) {
               <div className="plate ash-board" role="list" aria-label={`나의 여행 판, 작품 ${works.length}개`}>
                 {works.map((w) => (
                   <div key={w.talk.id} role="listitem" className="ash-piece">
+                    {nz(w.talk.id)}
                     <ArtPic art={w.art} cells={w.cells} height={46} label={`${w.talk.place} ${w.art.name}`} />
                   </div>
                 ))}
               </div>
-              <p className="small muted">완성한 작품 {whole}개 · 고칠 작품 {works.length - whole}개</p>
+              <p className="small muted">완성한 작품 {whole}개 · 고칠 작품 {works.length - whole}개{noisy.size ? ` · 시끄러운 곳에서 ${works.filter((w) => noisy.has(w.talk.id)).length}개` : ''}</p>
             </>
           )}
         </>

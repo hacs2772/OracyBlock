@@ -281,6 +281,8 @@ function ac() {
     return null;
   }
 }
+/** 효과음과 주변 소리(lib/noiseAudio.js)가 같이 써요 */
+export const audioCtx = () => ac();
 function beep(f1, f2, dur, type, gain, delay = 0) {
   const a = ac();
   if (!a) return;
