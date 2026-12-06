@@ -1,7 +1,7 @@
 // 대화 화면: 상대 말 뜻 맞히기 → 내 차례(고르기) → 대화 끝
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { talkById, mixMissed, talkWords, isReviewWord, isCasual, LEVEL_RATE, RESCUE_LINES, ASK_AGAIN, READY_LEVELS } from '../content/build.js';
+import { talkById, mixMissed, talkWords, isReviewWord, isCasual, LEVEL_RATE, RESCUE_LINES, ASK_AGAIN, READY_LEVELS, REPAIR } from '../content/build.js';
 import { speak, stopSpeaking, stopListening, sfx, unlock } from '../lib/speech.js';
 import { api, quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
@@ -131,6 +131,32 @@ export default function Talk() {
     // 앞 말이 끊기고 새 말이 시작됐으면, 끊긴 말이 끝났다고 입을 멈추지 않아요
     return speak(text, r).then((ok) => { if (n === sayN.current) setTalking(false); return ok; });
   };
+  // 되묻기 (concept 11-99): "모- 이찌도" · "육꾸리"를 누르면 내가 되묻고, 상대가 (천천히) 다시 말해요. 튕김으로 세지 않아요
+  const [rep, setRep] = useState(null); // { kind, who: 'me' | 'them' }
+  const repRun = useRef(0); // 차례가 바뀌면 하던 되묻기는 그만
+  const doRepair = (kind) => {
+    if (rep || !step || step.type !== 'them') return;
+    unlock(); setNeedTap(false);
+    const R = REPAIR[kind];
+    const line = step.line;
+    const s = stats.current;
+    s.repairs = { ...(s.repairs || {}), [kind]: ((s.repairs || {})[kind] || 0) + 1 };
+    // 목소리가 없는 기기에서도 말풍선은 읽을 만큼 보여요
+    const atLeast = (pr, ms) => Promise.all([pr, new Promise((r) => { later(ms, r); })]);
+    const run = ++repRun.current;
+    setRep({ kind, who: 'me' });
+    const p = say(R.ja, 1);
+    const n0 = sayN.current;
+    atLeast(p, 1400).then(() => {
+      if (run !== repRun.current) return null;
+      if (sayN.current !== n0) return setRep(null); // 그 사이에 다른 말이 시작됐어요
+      setRep({ kind, who: 'them' });
+      const p2 = say(R.ack.ja + line.ja, kind === 'slow' ? rate * 0.7 : rate);
+      const n1 = sayN.current;
+      return atLeast(p2, 1600).then(() => { if (run === repRun.current && sayN.current === n1) setRep(null); });
+    });
+  };
+  useEffect(() => { repRun.current++; setRep(null); }, [si]);
 
   const newPlay = (m = mode) => {
     playId.current = null;
@@ -509,7 +535,10 @@ export default function Talk() {
       crooked: finalBricks.some((b) => b.tilt || (b.gone && !b.path)),
       bounces: s.bounces, hints: s.hints, speakN: s.speakN, writeN: s.writeN, chooseN: s.chooseN, okN: s.okN, nearN: s.nearN, rescueN: s.rescueN,
       bricks: JSON.stringify(finalBricks.map((b) => ({ t: b.tone, s: b.shine ? 1 : 0, k: b.tilt ? 1 : 0, m: b.missing || '', ...(b.gone ? { g: 1 } : {}), ...(b.path ? { p: 1 } : {}) }))),
-      words: words.filter(isReviewWord).map((w) => ({ key: w.key, ko: w.ko, mean: w.mean, say: w.say, missed: s.missed.has(w.key) })),
+      words: [
+        ...words.filter(isReviewWord).map((w) => ({ key: w.key, ko: w.ko, mean: w.mean, say: w.say, missed: s.missed.has(w.key) })),
+        ...Object.keys(s.repairs || {}).filter((k) => REPAIR[k]).map((k) => ({ ...REPAIR[k].word, missed: false })), // 써 본 되묻기 (concept 11-99)
+      ],
       fixes: s.fixes,
       turns: Object.entries(s.turns || {}).map(([i, v]) => ({ i: Number(i), w: v.w || 0, s: v.s || 0, h: v.h || 0, n: v.n || 0 })),
       noise: noiseLevel(s.noise),
@@ -537,6 +566,7 @@ export default function Talk() {
   const skipsBrick = (mode === 'hear' && step?.type === 'me' && !step.opener) || (mode === 'reply' && step?.type === 'them');
   const artNow = artCells(talk, bricks, stats.current.tags);
   const artTally = done ? artCount(artNow.cells) : null;
+  const repN = Object.values(stats.current.repairs || {}).reduce((a, b) => a + b, 0);
 
   // 이번 판에 지나간 차례의 단어만 (고른 말투·가지 기준)
   function pathWords() {
@@ -601,16 +631,28 @@ export default function Talk() {
       {help && <Guide slides={GAME} label="게임 방법" doneLabel="알겠어요" skipLabel="닫기" onDone={() => setHelp(false)} />}
 
       <div className={'stage plate' + (small ? '' : ' tk-tall')} style={{ boxShadow: 'none', padding: 0, height: stageH }}>
-        {!done && step?.type === 'them' && !ph.solved && (
+        {!done && step?.type === 'them' && !ph.solved && !rep && (
           <div className="tk-tools">
-            <button className="pill" onClick={() => { unlock(); setNeedTap(false); say(step.line.ja, rate * 0.7); }}><span className="play-dot sm"><Play size={10} /></span>느리게</button>
-            <button className={'pill' + (ph.hint ? ' on' : '')} onClick={() => setPh({ ...ph, hint: true })} aria-expanded={ph.hint} aria-label="힌트 보기 (쓰면 브릭이 살짝 비뚤게 쌓여요)">힌트</button>
+            <button className="pill tk-rp" onClick={() => doRepair('again')} aria-label={`${partner}에게 한 번 더 말해 달라고 하기 (${REPAIR.again.ko})`}><span className="play-dot sm"><Play size={10} /></span>{REPAIR.again.short}</button>
+            <button className="pill tk-rp" onClick={() => doRepair('slow')} aria-label={`${partner}에게 천천히 말해 달라고 하기 (${REPAIR.slow.ko})`}><span className="play-dot sm"><Play size={10} /></span>{REPAIR.slow.short}</button>
           </div>
         )}
-        {!done && noise > 0 && (
-          <button className="pill tk-nz" onClick={noiseOff} aria-label={`주변 소리 끄기 (지금 ${NOISE_KIND[noiseKind(talk.id)].sounds}, ${noise === 2 ? '많이' : '조금'})`}>
-            <span className="tk-nz-wave" aria-hidden="true"><i /><i /><i /><i /></span>{noise === 2 ? '많이' : '조금'}
-          </button>
+        {!done && rep && (
+          <div className={'tk-rep ' + rep.who} aria-live="polite">
+            {rep.who === 'me' ? REPAIR[rep.kind].ko : <>{REPAIR[rep.kind].ack.ko}{rep.kind === 'slow' ? ' 천천히 다시 말해요' : ' 한 번 더 말해요'}</>}
+          </div>
+        )}
+        {!done && (noise > 0 || (step?.type === 'them' && !ph.solved && !rep)) && (
+          <div className="tk-rt">
+            {noise > 0 && (
+              <button className="pill tk-nz" onClick={noiseOff} aria-label={`주변 소리 끄기 (지금 ${NOISE_KIND[noiseKind(talk.id)].sounds}, ${noise === 2 ? '많이' : '조금'})`}>
+                <span className="tk-nz-wave" aria-hidden="true"><i /><i /><i /><i /></span>{noise === 2 ? '많이' : '조금'}
+              </button>
+            )}
+            {step?.type === 'them' && !ph.solved && !rep && (
+              <button className={'pill' + (ph.hint ? ' on' : '')} onClick={() => setPh({ ...ph, hint: true })} aria-expanded={ph.hint} aria-label="힌트 보기 (쓰면 브릭이 살짝 비뚤게 쌓여요)">힌트</button>
+            )}
+          </div>
         )}
         <div className="tk-art">
           <ArtPic art={art} cells={artNow.cells} next={!done && !skipsBrick ? artNow.next : -1} anims={artNow.src.map((i) => bricks[i]?.cls)} bounce={mover?.n || 0} height="100%" width="100%" label={`${talk.place} 작품, 브릭 ${bricks.filter((b) => !b.gone).length}개`} />
@@ -688,6 +730,9 @@ export default function Talk() {
           </div>
           {chVs && !chVs.data.mine && (
             <ChallengeVs data={chVs.data} talk={talk} bounces={stats.current.bounces} cells={chVs.cells} words={allWords.filter((w) => !stats.current.missed.has(w.key)).map((w) => ({ key: w.key, ko: w.ko }))} />
+          )}
+          {repN > 0 && (
+            <div className="tk-rp-done small">써 본 되묻기 {repN}번 · {Object.keys(stats.current.repairs).map((k) => REPAIR[k].short).join(' · ')}</div>
           )}
           {stats.current.noise > 0 && correctNow && (
             <div className="tk-nz-done small"><span className="tk-nz-wave" aria-hidden="true"><i /><i /><i /><i /></span>시끄러운 곳에서도 알아들었어요. 작품에 표시가 붙어요</div>

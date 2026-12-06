@@ -552,7 +552,15 @@ textarea.input { height: 120px; padding: 10px 12px; resize: vertical; line-heigh
 @media (prefers-reduced-motion: reduce) { .face-mouth, .tk-b.me.ask { animation: none; } }
 .tk-tools { position: absolute; left: 8px; top: 8px; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .tk-tools .pill { min-height: 34px; }
-.tk-nz { position: absolute; right: 8px; top: 8px; z-index: 2; min-height: 34px; gap: 6px; padding: 0 10px; }
+.tk-rt { position: absolute; right: 8px; top: 8px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.stage.tk-tall .tk-rt { flex-direction: row-reverse; }
+.tk-rt .pill { min-height: 34px; }
+.tk-nz { gap: 6px; padding: 0 10px; }
+.tk-tools .tk-rp { font-family: var(--display); font-size: 15px; font-weight: 400; background: var(--yellow-bg); border-color: var(--navy); }
+.tk-rep { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3; padding: 6px 10px; border-radius: 12px; border: 2px solid var(--navy); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 700; line-height: 1.3; word-break: keep-all; animation: fadeUp 0.2s both ease-out; }
+.tk-rep.me { margin-left: 18%; background: var(--mint-bg); border-color: var(--mint); text-align: right; }
+.tk-rep.them { margin-right: 18%; }
+.tk-rp-done { text-align: center; color: var(--ink2); }
 .tk-nz-wave { display: inline-flex; align-items: center; gap: 2px; height: 14px; }
 .tk-nz-wave i { display: block; width: 3px; border-radius: 2px; background: var(--coral); animation: tk-nz-beat 1.1s ease-in-out infinite; }
 .tk-nz-wave i:nth-child(1) { height: 6px; }
@@ -1112,7 +1120,7 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .ks-std { display: block; margin-top: 4px; padding: 3px 0 2px; border: 0; border-top: 1.5px dashed var(--faint-line); background: none; color: var(--text); text-align: left; font: inherit; font-size: 13px; line-height: 1.35; cursor: pointer; }
 .ks-std-l { color: var(--ink2); font-size: 12px; }
 .ks-std-t { font-weight: 700; text-decoration: underline dotted var(--ink2); text-underline-offset: 3px; }
-.ks-card .ks-words { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 8px; }
+.ks-words { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 8px; }
 .ks-word { display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-height: 44px; padding: 6px 10px; border: 2px solid var(--navy); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .ks-word b { font-family: var(--display); font-size: 18px; line-height: 1.15; }
 .ks-word small { font-size: 12px; color: var(--ink2); }
@@ -1166,7 +1174,7 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .in-set { display: flex; flex-direction: column; gap: 4px; }
 .in-fact { display: grid; grid-template-columns: 48px 1fr; gap: 6px; align-items: center; padding: 7px 0; border-top: 1.5px solid var(--divider); }
 .in-fact:first-of-type { border-top: 0; }
-.in-fact > b { font-size: 13px; }
+.in-fact > b { font-size: 13px; line-height: 1.2; word-break: keep-all; }
 .in-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .in-chip { appearance: none; min-height: 34px; padding: 3px 7px; border: 2px solid var(--card-line); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; }
 .in-chip.on { border-color: var(--navy); background: var(--yellow); color: var(--on-bright); }
@@ -1207,7 +1215,13 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .rd-k.dest { border-radius: 3px; background: var(--yellow); }
 .rd-k.sig { border-radius: 50%; background: var(--mint); }
 
-.drl-card .drl-go { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
-.drl-card .drl-go .ob-btn { padding-left: 4px; padding-right: 4px; }
-.drl-card .drl-go .s { font-size: 11px; }
 .ph-intro .in-parts { justify-content: flex-start; margin-top: 6px; }
+
+/* 복습 탭 연습장 (concept 11-101): 연습을 작은 브릭 타일로 */
+.rv-h { font-size: 20px; margin-top: 4px; }
+.rv-tiles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.rv-tile { appearance: none; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 58px; padding: 8px 10px; border: 2px solid var(--navy); border-radius: 10px; background: var(--surface); color: var(--text); box-shadow: 0 3px 0 var(--navy); text-align: left; cursor: pointer; line-height: 1.25; }
+.rv-tile b { font-family: var(--display); font-size: 18px; font-weight: 400; }
+.rv-tile small { font-size: 11px; color: var(--ink2); word-break: keep-all; }
+.rv-tile.ks { background: var(--yellow-bg); }
+.rv-tile:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy); }

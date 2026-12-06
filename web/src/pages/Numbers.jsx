@@ -45,7 +45,9 @@ export default function Numbers() {
     if (!done || sent) return;
     setSent(true);
     const missed = qs.filter((_, k) => marks[k] === 'miss');
-    quiet('/numbers', { method: 'POST', body: { kind, total: NUM_ROUND, ok: marks.filter((m) => m === 'ok').length, words: numWords(missed) } });
+    const ok = marks.filter((m) => m === 'ok').length;
+    quiet('/numbers', { method: 'POST', body: { kind, total: NUM_ROUND, ok, words: numWords(missed) } });
+    store.set({ lastDrill: { ...(store.s.lastDrill || {}), numbers: { ok, total: NUM_ROUND } } }); // 복습 탭 연습장 타일 (concept 11-101)
   }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const start = (k) => {
@@ -144,9 +146,11 @@ export default function Numbers() {
     <div className="page nm-page">
       {top}
       <NumDots marks={marks} now={i} />
-      <div className="nm-stage">
-        <ArtPic art={art} cells={art.pieces.map(() => 'ok')} height="100%" width="100%" label={`${talk.place} 그림`} />
-      </div>
+      {!ph.solved && ( /* 맞힌 뒤엔 그림을 접어서 숫자 조각 · 다음 버튼이 SE 화면 안에 */
+        <div className="nm-stage">
+          <ArtPic art={art} cells={art.pieces.map(() => 'ok')} height="100%" width="100%" label={`${talk.place} 그림`} />
+        </div>
+      )}
       <div className="tk-row them">
         <Face kind={FACE_OF[talk.id]} />
         <div className={'tk-b them' + (ph.solved ? '' : ' guess')}>

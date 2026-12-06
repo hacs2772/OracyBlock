@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { talkById } from '../content/build.js';
 import { speak, unlock, stopSpeaking, sfx } from '../lib/speech.js';
 import { quiet } from '../lib/api.js';
-import { useStore } from '../lib/store.js';
+import { store, useStore } from '../lib/store.js';
 import Face, { FACE_OF } from './Face.jsx';
 import ArtPic, { artFor } from './Art.jsx';
 import { Back, Play, Ja } from './ui.jsx';
@@ -41,7 +41,9 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
     if (!done || sent.current) return;
     sent.current = true;
     const missed = qs.filter((_, k) => marks[k] === 'miss');
-    quiet('/drill', { method: 'POST', body: { game, total, ok: marks.filter((m) => m === 'ok').length, words: words(missed) } });
+    const ok = marks.filter((m) => m === 'ok').length;
+    quiet('/drill', { method: 'POST', body: { game, total, ok, words: words(missed) } });
+    store.set({ lastDrill: { ...(store.s.lastDrill || {}), [game]: { ok, total } } }); // 복습 탭 연습장 타일의 "지난번" (concept 11-101)
   }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (opt, idx) => {

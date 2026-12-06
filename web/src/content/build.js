@@ -3,11 +3,11 @@
 // - 상대 말 뜻 맞히기: 5지선다 (뜻이 비슷한 말은 틀린 보기로 안 넣어요)
 // - 내 대답 판정: 딱 맞음 / 어긋남 / 살리는 말 / 튕김
 // - 골라서 대답하기: 5개 이상 (맞는 대답 모두)
-import { TALKS, word, COGNATES, ASK_AGAIN } from './talks.js';
+import { TALKS, word, COGNATES, ASK_AGAIN, REPAIR } from './talks.js';
 import { numWordChoices } from '../lib/numbers.js';
 import { KANSAI_STD, KANSAI_LINES } from './kansai.js';
 
-export { COGNATES, ASK_AGAIN };
+export { COGNATES, ASK_AGAIN, REPAIR };
 
 /** 대화마다 레벨 (Lv1~5) */
 const LEVEL_OF = {

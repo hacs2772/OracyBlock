@@ -169,19 +169,21 @@ const checkRound = (name, qs, words, n) => {
   });
   for (const w of words(qs)) if (!DRILL_KEY.test(w.key) || !w.ko || !w.mean || !w.say) fail.push(`${name}: 복습 단어 ${w.key}가 서버 규칙과 안 맞아요`);
 };
-const { INTRO_FACTS, INTRO_QS, introRound, introWords, introLines } = await import('../src/lib/intro.js');
+const { INTRO_FACTS, INTRO_QS, INTRO_CLASH, introRound, introWords, introLines } = await import('../src/lib/intro.js');
 for (const [k, , list] of INTRO_FACTS) {
   if (!INTRO_QS[k]) fail.push(`내 소개 ${k}: 질문이 없어요`);
   for (const q of INTRO_QS[k] || []) if (!khas(q[1], q[3][1])) fail.push(`내 소개 질문: "${q[3][1]}"가 "${q[1]}" 안에 없어요`);
   if (new Set(list.map((x) => x[2].ko)).size !== list.length) fail.push(`내 소개 ${k}: 대답이 겹쳐요`);
+  if (!INTRO_QS[k] || INTRO_QS[k].length < 2) fail.push(`내 소개 ${k}: 말투가 두 가지보다 적어요`);
 }
-for (const pickIdx of [0, 1, 2]) {
+for (const pickIdx of [0, 1, 2, 3, 4, 5]) {
   const saved = Object.fromEntries(INTRO_FACTS.map(([k, , list]) => [k, list[pickIdx % list.length][0]]));
   const qs = introRound(saved, '2026-12-04', pickIdx);
   checkRound('내 소개', qs, introWords, 10);
   if (JSON.stringify(qs) !== JSON.stringify(introRound(saved, '2026-12-04', pickIdx))) fail.push('내 소개: 같은 날 같은 판인데 문제가 달라요');
   qs.forEach((q, i) => { if (i && q.fact === qs[i - 1].fact) fail.push('내 소개: 같은 칸 질문이 연달아 나와요'); });
-  if (new Set(introLines(saved).map((l) => l.ko)).size !== 5) fail.push('내 소개: 내 대답 5줄이 겹쳐요');
+  if (new Set(introLines(saved).map((l) => l.ko)).size !== INTRO_FACTS.length) fail.push('내 소개: 내 대답이 겹쳐요');
+  qs.forEach((q) => { for (const c of INTRO_CLASH[q.fact] || []) if (q.options.includes(introLines(saved).find((l) => l.fact === c).ko)) fail.push(`내 소개 ${q.fact}: 같이 맞을 수 있는 ${c} 대답이 보기에 있어요`); });
 }
 const { AIZ, AIZ_STORIES, AIZ_OPPOSITE, aizRound, aizWords } = await import('../src/lib/aizuchi.js');
 for (const s of AIZ_STORIES) {
@@ -197,6 +199,12 @@ for (let n = 0; n < 4; n++) {
     const near = Object.entries(AIZ).filter(([k]) => k !== q.react && !AIZ_OPPOSITE[q.react].includes(k)).map(([, a]) => a.ko);
     if (other.some((o) => near.includes(o))) fail.push(`맞장구 "${q.ko}": 뜻이 비슷한 맞장구가 틀린 보기에 있어요`);
   });
+}
+// 되묻기 (concept 11-99): 브릭 이름 · 복습 단어가 내 말 안에 있어요
+const { REPAIR } = await import('../src/content/talks.js');
+for (const [k, R] of Object.entries(REPAIR)) {
+  if (!khas(R.ko, R.short) || !khas(R.ko, R.word.ko)) fail.push(`되묻기 ${k}: "${R.short}"가 "${R.ko}" 안에 없어요`);
+  if (!/^rep:[ぁ-んァ-ヶー]{1,16}$/.test(R.word.key) || !R.ack?.ja || !R.mean) fail.push(`되묻기 ${k}: 빈 칸이 있어요`);
 }
 const { roadRound, roadWords, roadParse } = await import('../src/lib/road.js');
 for (let n = 0; n < 6; n++) {

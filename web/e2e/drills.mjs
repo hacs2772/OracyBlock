@@ -1,6 +1,6 @@
 // 짧은 연습 셋 해 보기: 내 소개 (11-96) · 맞장구 (11-97) · 길 귀 (11-98)
-//  - 복습 탭 "짧은 연습" 카드 → 각 연습
-//  - 내 소개: 사실을 고르면 내 대답 5줄이 바뀌고, 질문 귀 보기 = 내 대답 5줄
+//  - 복습 탭 연습장 타일 → 각 연습 (끝나면 타일에 "지난번 n/10", concept 11-101)
+//  - 내 소개: 사실을 고르면 내 대답 9줄이 바뀌고 (칭찬 받으면 한 줄은 늘, 11-100), 질문 귀 보기 = 내 대답 중 5개
 //  - 문제 화면: 말풍선 + 보기 5개가 아이폰 SE(320×568) 안에, 가로로 넘치지 않음. 맞힌 뒤 "다음" 버튼도 화면 안에
 //  - 두 번 튕기면 답을 보여 주고 놓친 것으로. 끝: "10개 중 n개", 놓친 단어가 오늘 복습에 (서버 /words, intro: · aiz: · road: 키)
 // 로컬: BASE=http://localhost:8090 PW=/opt/node-tools/node_modules/playwright/index.js node e2e/drills.mjs
@@ -64,19 +64,21 @@ async function play(name, qs, nextLabel) {
 
 // 내 소개
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-ok(await p.getByRole('heading', { name: '짧은 연습' }).count(), '복습 탭에 짧은 연습 카드가 없어요');
-await p.getByRole('button', { name: /^내 소개/ }).click(); await p.waitForTimeout(600);
+ok(await p.getByRole('heading', { name: '연습장' }).count(), '복습 탭에 연습장이 없어요');
+await p.locator('.rv-tile', { hasText: '내 소개' }).click(); await p.waitForTimeout(600);
 ok(await p.getByRole('heading', { name: '나를 골라요' }).count(), '내 소개 고르기 화면이 없어요');
 ok(!(await wide()), '내 소개 고르기가 320 폭을 넘쳐요');
 for (const [g, v] of [['어디서', '부산'], ['일본은', '두 번째'], ['하는 일', '학생'], ['누구랑', '친구']]) {
   await p.getByRole('group', { name: g }).getByRole('button', { name: v, exact: true }).click(); await p.waitForTimeout(100);
 }
+await p.getByRole('group', { name: '일본 음식' }).getByRole('button', { name: '스시', exact: true }).click(); await p.waitForTimeout(100);
 const lines = (await p.locator('.in-line b').allInnerTexts()).map((t) => t.trim());
-ok(lines.join('/') === '푸상까라 키마시따/니까이메데스/밋까 이마스/각세-데스/토모다찌또데스', `내 대답 5줄이 고른 것과 달라요: ${lines.join('/')}`);
+ok(lines.join('/') === '푸상까라 키마시따/니까이메데스/밋까 이마스/각세-데스/토모다찌또데스/스시가 스끼데스/온셍가 요깟따데스/치킹가 오스스메데스/이에이에, 마다마다데스', `내 대답이 고른 것과 달라요: ${lines.join('/')}`);
 await p.getByRole('button', { name: '질문 들어 보기' }).click(); await p.waitForTimeout(700);
-const saved = { from: 'busan', times: 'second', days: '3', job: 'student', with: 'friend' };
+const saved = { from: 'busan', times: 'second', days: '3', job: 'student', with: 'friend', food: 'sushi' };
 const iq = introRound(saved, today, 0);
-ok(iq.every((q) => q.options.every((o) => lines.includes(o))), '질문 귀 보기가 내 대답 5줄이 아니에요');
+ok(iq.every((q) => q.options.every((o) => lines.includes(o))), '질문 귀 보기가 내 대답이 아니에요');
+ok(iq.some((q) => q.fact === 'praise'), '칭찬 질문이 한 판에 없어요');
 await play('내 소개', iq, '다음 질문');
 
 // 맞장구
@@ -99,6 +101,11 @@ ok((await p.locator('.tk-b.them .tk-main').innerText()).trim() === roadRound(tod
 const words = await (await fetch(BASE + '/api/v1/words', { headers: { 'X-Visitor-Id': VIS } })).json();
 const got = Object.fromEntries(['intro', 'aiz', 'road'].map((g) => [g, words.filter((w) => w.key.startsWith(g + ':'))]));
 for (const [g, list] of Object.entries(got)) ok(list.length >= 1 && list.every((w) => w.dueDay === today), `${g}: 놓친 단어가 오늘 복습에 없어요 (${list.length})`);
+
+// 복습 탭 타일에 지난번 결과
+await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
+for (const name of ['내 소개', '맞장구', '길 귀']) ok((await p.locator('.rv-tile', { hasText: name }).innerText()).includes('지난번 9/10'), `${name} 타일에 지난번 9/10이 없어요`);
+ok(!(await wide()), '복습 탭이 320 폭을 넘쳐요');
 
 // 바로 쓰기에 내 소개
 await p.goto(BASE + '/phrases'); await p.waitForTimeout(900);

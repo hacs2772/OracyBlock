@@ -25,8 +25,8 @@ const wide = () => p.evaluate(() => document.documentElement.scrollWidth > inner
 const bottom = (sel) => p.evaluate((s) => Math.round(Math.max(-1, ...[...document.querySelectorAll(s)].map((o) => o.getBoundingClientRect().bottom))), sel);
 
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-ok(await p.getByRole('heading', { name: '숫자 귀' }).count(), '복습 탭에 숫자 귀 카드가 없어요');
-await p.getByRole('button', { name: '숫자 들어 보기' }).click(); await p.waitForTimeout(600);
+ok(await p.locator('.rv-tile', { hasText: '숫자 귀' }).count(), '복습 탭에 숫자 귀 타일이 없어요');
+await p.locator('.rv-tile', { hasText: '숫자 귀' }).click(); await p.waitForTimeout(600);
 ok(await p.getByRole('heading', { name: '무슨 숫자를 들어 볼까요?' }).count(), '종류 고르기 화면이 없어요');
 ok(!(await wide()), '종류 고르기가 320 폭을 넘쳐요');
 await p.getByRole('button', { name: /^가격/ }).click(); await p.waitForTimeout(700);

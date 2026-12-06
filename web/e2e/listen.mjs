@@ -39,11 +39,11 @@ const over = async (where) => {
 };
 
 await p.goto(BASE + '/review'); await p.waitForTimeout(1500);
-const card = p.locator('.lsn-card');
-ok(await card.count() === 1, '복습 탭에 소리로 듣기 카드가 없어요');
-ok((await card.innerText()).includes('끝낸 대화 2개'), '카드에 끝낸 대화 2개가 없어요');
+const card = p.locator('.rv-tile', { hasText: '소리로 듣기' });
+ok(await card.count() === 1, '복습 탭에 소리로 듣기 타일이 없어요');
+ok((await card.innerText()).includes('끝낸 대화 2개'), '타일에 끝낸 대화 2개가 없어요');
 await over('복습 탭');
-await card.getByRole('button', { name: '듣기 시작' }).click(); await p.waitForTimeout(800);
+await card.click(); await p.waitForTimeout(800);
 ok(/\/listen$/.test(p.url()), '듣기 시작을 눌렀는데 듣기 화면이 아니에요');
 await over('듣기 화면');
 const playBox = await p.locator('.lsn-play').boundingBox();

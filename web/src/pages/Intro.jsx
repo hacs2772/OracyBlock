@@ -1,11 +1,14 @@
 // 내 소개 + 질문 귀 (concept 11-96)
-// 처음: 내 사실 다섯 가지를 고르면 "내 대답 5줄". 그다음: 옆자리 사람이 여러 말투로 물으면 내 대답 중에서 골라요
+// 처음: 내 사실(어디서 · 일본 몇 번째 · 며칠 · 하는 일 · 누구랑 · 일본 음식 · 좋았던 것 · 한국 추천)을 고르면 "내 대답" 9줄 (칭찬 받으면 한 줄은 늘, concept 11-100). 그다음: 옆자리 사람이 여러 말투로 물으면 내 대답 중에서 골라요
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { INTRO_FACTS, introFacts, introLines, introRound, introWords } from '../lib/intro.js';
 import { speak, unlock } from '../lib/speech.js';
 import { store, useStore } from '../lib/store.js';
 import Drill, { DrillPiece } from '../components/Drill.jsx';
+
+/** 고를 것 없이 늘 들어가는 칸 → 이름 (칭찬 받으면) */
+const ONE = Object.fromEntries(INTRO_FACTS.filter(([, , list]) => list.length === 1).map(([k, name]) => [k, name]));
 import { Back, Play } from '../components/ui.jsx';
 
 export default function Intro() {
@@ -56,8 +59,8 @@ export default function Intro() {
       </div>
       <div className="card in-set">
         <h2 style={{ fontSize: 21 }}>나를 골라요</h2>
-        <p className="small muted" style={{ margin: 0 }}>옆자리 사람이 꼭 묻는 다섯 가지예요.</p>
-        {INTRO_FACTS.map(([k, name, list]) => (
+        <p className="small muted" style={{ margin: 0 }}>옆자리 사람이 자주 묻는 것들이에요.</p>
+        {INTRO_FACTS.filter(([, , list]) => list.length > 1).map(([k, name, list]) => (
           <div className="in-fact" key={k} role="group" aria-label={name}>
             <b>{name}</b>
             <div className="in-chips">
@@ -68,11 +71,11 @@ export default function Intro() {
           </div>
         ))}
       </div>
-      <h2 className="in-h">내 대답 5줄</h2>
+      <h2 className="in-h">내 대답 {lines.length}줄</h2>
       <div className="in-mine">
         {lines.map((l) => (
           <button key={l.fact} className="in-line" onClick={() => { unlock(); speak(l.ja, 0.85); }} aria-label={`${l.ko}, ${l.mean}, 들어 보기`}>
-            <span><b>{l.ko}</b><small>{l.mean}</small></span>
+            <span><b>{l.ko}</b><small>{l.mean}{ONE[l.fact] ? ` (${ONE[l.fact]})` : ''}</small></span>
             <span className="play-dot sm"><Play size={10} /></span>
           </button>
         ))}

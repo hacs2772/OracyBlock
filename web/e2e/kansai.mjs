@@ -6,7 +6,7 @@
 //  - 내 정보에 "오사카 말" 줄 (여행 따라 · 늘 · 끄기), 320 폭에서 넘치지 않아요
 // 로컬: BASE=http://localhost:8090 PW=/opt/node-tools/node_modules/playwright/index.js node e2e/kansai.mjs
 import { talkById } from '../src/content/build.js';
-import { KANSAI_LINES } from '../src/content/kansai.js';
+import { KANSAI_LINES, KANSAI_WORDS } from '../src/content/kansai.js';
 
 const pw = await import(process.env.PW || 'playwright');
 const lib = pw.default || pw;
@@ -39,7 +39,7 @@ const meanOf = (talk, ko) => {
 
 // 1) 여행지 없음: 도쿄 말
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-ok(!(await p.getByRole('heading', { name: '오사카 말' }).count()), '여행지가 없는데 복습 탭에 오사카 말 카드가 있어요');
+ok(!(await p.locator('.rv-tile', { hasText: '오사카 말' }).count()), '여행지가 없는데 복습 탭에 오사카 말 타일이 있어요');
 await p.goto(BASE + '/talk/izakaya'); await p.waitForTimeout(1500);
 ok(!(await p.locator('.ks-tag').count()), '여행지가 없는데 이자카야에 "오사카 말" 표시가 있어요');
 ok((await said()) !== KANSAI_LINES['izakaya:0'].ko, '여행지가 없는데 오사카 말로 들려줘요');
@@ -48,8 +48,11 @@ ok((await said()) !== KANSAI_LINES['izakaya:0'].ko, '여행지가 없는데 오�
 const d = new Date(Date.now() + 10 * 864e5).toLocaleDateString('sv-SE');
 await setStore({ trip: { date: d, area: 'osaka' } });
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-ok(await p.getByRole('heading', { name: '오사카 말' }).count(), '여행지가 오사카인데 복습 탭에 오사카 말 카드가 없어요');
-ok((await p.locator('.ks-word').count()) === 6, '오사카 말 카드 단어가 6개가 아니에요');
+ok(await p.locator('.rv-tile', { hasText: '오사카 말' }).count(), '여행지가 오사카인데 복습 탭에 오사카 말 타일이 없어요');
+await p.locator('.rv-tile', { hasText: '오사카 말' }).click(); await p.waitForTimeout(500);
+ok((await p.locator('.ks-word').count()) === KANSAI_WORDS.length, `오사카 말 단어가 ${KANSAI_WORDS.length}개가 아니에요`);
+ok(!(await wide()), '오사카 말 창이 320 폭을 넘쳐요');
+await p.keyboard.press('Escape'); await p.waitForTimeout(300);
 ok(!(await wide()), '복습 탭이 320 폭을 넘쳐요');
 await p.goto(BASE + '/talk/izakaya'); await p.waitForTimeout(1500);
 const iz = talkById('izakaya');

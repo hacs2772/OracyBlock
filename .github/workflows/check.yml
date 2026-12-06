@@ -161,6 +161,9 @@ jobs:
       - name: 짧은 연습 (내 소개 · 맞장구 · 길 귀)
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/drills.mjs
+      - name: 되묻기 (모- 이찌도 · 육꾸리)
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/repair.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log
