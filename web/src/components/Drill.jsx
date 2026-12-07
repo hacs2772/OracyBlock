@@ -1,4 +1,4 @@
-// 짧은 연습 한 판 (내 소개 질문 귀 · 맞장구 · 길 귀가 같이 써요)
+// 짧은 연습 한 판 (내 소개 질문 귀 · 맞장구 · 길 귀 · 반말 귀 · 헤어질 때 · 출발 전 한 판이 같이 써요)
 // 상대 말 듣기 → 보기 5개 중 고르기 → 맞히면 결과 카드. 두 번 튕기면 답을 보여 주고 그 문제는 복습으로
 // 숫자 귀(Numbers.jsx)와 같은 흐름이에요. 끝나면 /drill 에 한 번 보내요 (놓친 단어는 오늘 복습)
 import { useEffect, useRef, useState } from 'react';
@@ -14,11 +14,12 @@ import { Back, Play, Ja } from './ui.jsx';
 const fresh = { wrong: 0, shake: -1, n: 0, fb: '', solved: false, skipped: false };
 
 /**
- * game: 'intro' | 'aiz' | 'road', qs: 문제들 { ja, ko, say, talk, options, answer, after: 맞힌 뒤 들려줄 말 }
- * ask: 문제 위 큰 글씨, stage: 장소 그림을 보일지, optsClass · renderOpt: 보기 모양
+ * game: 'intro' | 'aiz' | 'road' | 'cas' | 'bye' | 'mix', qs: 문제들 { ja, ko, say, talk, options, answer, after: 맞힌 뒤 들려줄 말, rate · afterRate: 빠르기, casual: 반말 표시 }
+ * ask: 문제 위 큰 글씨, stage: 장소 그림을 보일지, optsClass · renderOpt: 보기 모양 (ask · stage · optsClass · nextLabel은 문제마다 다르게 함수로 줘도 돼요)
  * result(q, ph): 맞힌 다음 카드 안쪽, words(missedQs): 복습에 넣을 단어
+ * tag(q): 문제 위 작은 꼬리표, fold: 맞힌 뒤 그림을 접어요 (결과 카드가 길 때), endExtra(marks): 끝 화면 점 아래
  */
-export default function Drill({ game, title, qs, ask, stage = true, optsClass = 'dr-opts', renderOpt, optLabel, result, words, nextLabel, endNote, onBack, onAgain, again2 }) {
+export default function Drill({ game, title, qs, ask, stage = true, optsClass = 'dr-opts', renderOpt, optLabel, result, words, nextLabel, endNote, onBack, onAgain, again2, tag, fold, endExtra }) {
   const st = useStore();
   const [i, setI] = useState(0);
   const [ph, setPh] = useState(fresh);
@@ -29,10 +30,12 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
   const q = qs[i];
   const done = i >= total;
   const rate = st.settings.listenSlow ? 0.75 : 0.9;
+  const per = (v) => (typeof v === 'function' ? v(q) : v);
+  const sayRate = (r) => r || rate; // 되묻기 문제는 일부러 빠르게 · 느리게
 
   useEffect(() => {
     if (done || !q) return undefined;
-    const t = setTimeout(() => speak(q.say, rate), 350);
+    const t = setTimeout(() => speak(q.say, sayRate(q.rate)), 350);
     return () => clearTimeout(t);
   }, [done, q]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => stopSpeaking(), []);
@@ -53,7 +56,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
       resultAt.current = Date.now();
       setPh({ ...ph, solved: true, fb: '' });
       setMarks((m) => [...m, ph.wrong ? 'miss' : 'ok']);
-      setTimeout(() => speak(q.after || q.say, rate), 300);
+      setTimeout(() => speak(q.after || q.say, q.after ? sayRate(q.afterRate) : sayRate(q.rate)), 300);
       return;
     }
     sfx('bounce');
@@ -76,7 +79,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
   const top = (
     <div className="talk-top">
       <button className="icon-btn" onClick={onBack} aria-label="뒤로"><Back /></button>
-      <div className="ttl">{title}{!done ? <span className="small muted dr-sub">{i + 1}/{total}</span> : null}</div>
+      <div className="ttl">{title}{!done ? <span className="small muted dr-sub">{i + 1}/{total}{tag && q ? <span className="dr-tag">{tag(q)}</span> : null}</span> : null}</div>
       <span style={{ width: 44 }} />
     </div>
   );
@@ -90,6 +93,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
         <div className="result" style={{ marginTop: 12 }}>
           <h3>{total}개 중 {ok}개 알아들었어요</h3>
           <DrillDots marks={marks} total={total} />
+          {endExtra && endExtra(marks)}
           {missed.length ? (
             <>
               <p className="small muted">헷갈린 단어 {missed.length}개는 오늘 복습에 넣었어요.</p>
@@ -112,7 +116,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
     <div className="page dr-page">
       {top}
       <DrillDots marks={marks} total={total} now={i} />
-      {stage && (
+      {per(stage) && !(fold && ph.solved) && (
         <div className="dr-stage">
           <ArtPic art={art} cells={art.pieces.map(() => 'ok')} height="100%" width="100%" label={`${talk.place} 그림`} />
         </div>
@@ -120,9 +124,9 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
       <div className="tk-row them">
         <Face kind={FACE_OF[talk.id]} />
         <div className={'tk-b them' + (ph.solved ? '' : ' guess')}>
-          {st.settings.kana && <div className="tk-main">{q.ko}</div>}
+          {st.settings.kana && <div className="tk-main">{q.ko}{q.casual && <span className="tag-casual">반말</span>}</div>}
           <Ja>{q.ja}</Ja>
-          <button className="icon-btn tk-play" onClick={() => { unlock(); speak(q.say, rate); }} aria-label={`${talk.partner} 말 다시 듣기`}>
+          <button className="icon-btn tk-play" onClick={() => { unlock(); speak(q.say, sayRate(q.rate)); }} aria-label={`${talk.partner} 말 다시 듣기`}>
             <span className="play-dot sm"><Play size={10} /></span>
           </button>
         </div>
@@ -131,15 +135,15 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
         <div className="result dr-ok">
           <h3>{ph.skipped ? '퉁. 이번에는 놓쳤어요' : ph.wrong ? '딸깍! 다시 듣고 알아들었어요' : '딸깍! 알아들었어요'}</h3>
           {result(q, ph, talk)}
-          <button className="ob-btn coral" onClick={next}><span className="t">{i + 1 < total ? nextLabel : '결과 보기'}</span></button>
+          <button className="ob-btn coral" onClick={next}><span className="t">{i + 1 < total ? per(nextLabel) : '결과 보기'}</span></button>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <h2 className="tk-qh" style={{ fontSize: 21, marginTop: 2 }}>{ask}</h2>
+          <h2 className="tk-qh" style={{ fontSize: 21, marginTop: 2 }}>{per(ask)}</h2>
           {ph.fb && <p className="fb" aria-live="polite">{ph.fb}</p>}
-          <div className={optsClass}>
+          <div className={per(optsClass)}>
             {q.options.map((m, k) => (
-              <button key={m} data-k={m} className={'opt dr-opt' + (ph.shake === k ? ' shake-' + (ph.n % 2) : '')} onClick={() => pick(m, k)} aria-label={optLabel ? optLabel(m) : undefined}>
+              <button key={m} data-k={m} className={'opt dr-opt' + (ph.shake === k ? ' shake-' + (ph.n % 2) : '')} onClick={() => pick(m, k)} aria-label={optLabel ? optLabel(m, q) : undefined}>
                 {renderOpt ? renderOpt(m, q) : m}
               </button>
             ))}

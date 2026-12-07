@@ -17,14 +17,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/** 짧은 연습 한 판 (내 소개 질문 귀 · 맞장구 · 길 귀, concept 11-96~98): 기록은 통계로, 놓친 단어는 오늘 복습으로 */
+/** 짧은 연습 한 판 (내 소개 질문 귀 · 맞장구 · 길 귀 · 반말 귀 · 헤어질 때 · 섞어서, concept 11-96~98 · 102~104): 기록은 통계로, 놓친 단어는 오늘 복습으로 */
 @RestController
 @RequestMapping("/api/v1/drill")
 public class DrillController {
 
-    static final Set<String> GAMES = Set.of("intro", "aiz", "road");
-    /** 단어 키 = 연습이름:가나 */
-    static final Pattern KEY = Pattern.compile("^(intro|aiz|road):[ぁ-んァ-ヶー]{1,16}$");
+    static final Set<String> GAMES = Set.of("intro", "aiz", "road", "cas", "bye", "mix");
+    /** 단어 키 = 연습이름:가나 (섞어서 한 판은 숫자 귀 num · 되묻기 rep 단어도 와요) */
+    static final Pattern KEY = Pattern.compile("^(intro|aiz|road|cas|bye|num|rep):[ぁ-んァ-ヶー]{1,16}$");
 
     @Mapper
     public interface DrillMapper {
@@ -71,7 +71,7 @@ public class DrillController {
         drills.add(who.owner(), who.visitorId(), body.game(), total, ok, today);
         if (body.words() != null) {
             for (DrillWord w : body.words().stream().limit(30).toList()) {
-                if (w == null || w.key() == null || !KEY.matcher(w.key()).matches() || !w.key().startsWith(body.game() + ":")) continue;
+                if (w == null || w.key() == null || !KEY.matcher(w.key()).matches() || !(body.game().equals("mix") ? !w.key().startsWith("bye:") : w.key().startsWith(body.game() + ":"))) continue;
                 plays.upsertWord(who.owner(), new PlayController.WordIn(w.key(), cut(w.ko(), 40), cut(w.mean(), 40), cut(w.say(), 40), true), 0, today, 1);
             }
         }

@@ -26,6 +26,9 @@ export const CORE = [
   'lib/intro.js', // 내 소개 · 질문 귀
   'lib/aizuchi.js', // 맞장구
   'lib/road.js', // 길 귀
+  'lib/casual.js', // 반말 귀
+  'lib/bye.js', // 헤어질 때
+  'lib/mix.js', // 출발 전 한 판
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -158,7 +161,7 @@ if (KANSAI_WORDS.some((w) => !w.ko || !w.mean || !w.stdKo)) fail.push('오사카
 if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', 'osaka') || !kansaiOn('on', '')) fail.push('kansaiOn이 이상해요');
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road):[ぁ-んァ-ヶー]{1,16}$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep):[ぁ-んァ-ヶー]{1,16}$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -214,6 +217,55 @@ for (let n = 0; n < 6; n++) {
     if (q.options.some((o) => roadParse(o).kind === 'e') && !q.tee) fail.push(`길 귀 "${q.ko}": 막힌 길 보기인데 지도가 안 막혀 있어요`);
     for (const p of q.parts) if (!khas(q.ko, p.ko)) fail.push(`길 귀: "${p.ko}"가 "${q.ko}" 안에 없어요`);
   });
+}
+
+// 반말 귀 (concept 11-102): 줄인 말이 그 줄 안에 · 틀린 보기는 다른 줄인 말 · 다른 이야기 거리
+const { CAS_CUTS, CAS_LINES, casRound, casWords } = await import('../src/lib/casual.js');
+for (const l of CAS_LINES) {
+  if (!CAS_CUTS[l[3]]) fail.push(`반말 귀 "${l[1]}": 없는 줄인 말 ${l[3]}`);
+  if (!khas(l[1], l[5][1])) fail.push(`반말 귀: "${l[5][1]}"가 "${l[1]}" 안에 없어요`);
+  if (!/^[ぁ-んァ-ヶー]{1,16}$/.test(l[5][0])) fail.push(`반말 귀 "${l[1]}": 복습 키 ${l[5][0]}`);
+  if (/[a-zA-Z\u3040-\u30ff]/.test(l[1] + l[6][1])) fail.push(`반말 귀 "${l[1]}": 한글 발음에 다른 글자`);
+}
+for (const k of Object.keys(CAS_CUTS)) if (CAS_LINES.filter((l) => l[3] === k).length < 2) fail.push(`반말 귀 ${k}: 예문이 두 개보다 적어요`);
+if (new Set(CAS_LINES.map((l) => l[2])).size !== CAS_LINES.length) fail.push('반말 귀: 뜻이 겹치는 줄이 있어요');
+for (let n = 0; n < 6; n++) {
+  const qs = casRound('2026-12-07', n);
+  checkRound('반말 귀', qs, casWords, 10);
+  if (new Set(qs.map((q) => q.cut)).size !== 10) fail.push('반말 귀: 한 판에 같은 줄인 말이 두 번');
+  qs.forEach((q) => {
+    const line = CAS_LINES.find((l) => l[2] === q.answer);
+    for (const o of q.options) { const l = CAS_LINES.find((x) => x[2] === o); if (o !== q.answer && (l[3] === line[3] || l[4] === line[4])) fail.push(`반말 귀 "${q.ko}": 같은 줄인 말 · 이야기 거리 보기 "${o}"`); }
+  });
+}
+// 헤어질 때 (concept 11-103): 보기에 작별 대답은 하나만
+const { BYE_REPLY, BYE_LINES, BYE_OFF, byeRound, byeWords } = await import('../src/lib/bye.js');
+for (const l of BYE_LINES) {
+  if (!BYE_REPLY[l[3]]) fail.push(`헤어질 때 "${l[1]}": 없는 대답 ${l[3]}`);
+  if (!khas(l[1], l[4][1])) fail.push(`헤어질 때: "${l[4][1]}"가 "${l[1]}" 안에 없어요`);
+}
+for (const k of Object.keys(BYE_REPLY)) if (BYE_LINES.filter((l) => l[3] === k).length < 3) fail.push(`헤어질 때 ${k}: 인사가 세 개보다 적어요`);
+const byeKo = Object.values(BYE_REPLY).map((r) => r.ko);
+for (let n = 0; n < 6; n++) {
+  const qs = byeRound('2026-12-07', n);
+  checkRound('헤어질 때', qs, byeWords, 10);
+  qs.forEach((q) => { if (q.options.filter((o) => byeKo.includes(o)).length !== 1) fail.push(`헤어질 때 "${q.ko}": 작별 대답이 보기에 둘 이상`); });
+  if (new Set(qs.map((q) => q.reply)).size < 5) fail.push('헤어질 때: 한 판에 대답이 고르지 않아요');
+}
+if (BYE_OFF.some((o) => /もう|ゆっくり|また|げんき|元気/.test(o.ja))) fail.push('헤어질 때: 틀린 보기에 이 순간에 맞을 수 있는 말');
+// 출발 전 한 판 (concept 11-104): 연습마다 두 문제, 연달아 같은 연습 없음
+const { mixRound, mixWords, mixScore, MIX_KINDS, MIX_EACH } = await import('../src/lib/mix.js');
+for (const saved of [null, { from: 'busan', food: 'sushi' }]) {
+  for (let n = 0; n < 6; n++) {
+    const qs = mixRound(saved, '2026-12-07', n);
+    checkRound('섞어서', qs, mixWords, 10);
+    const count = {};
+    qs.forEach((q, i) => { count[q.kind] = (count[q.kind] || 0) + 1; if (!MIX_KINDS[q.kind]) fail.push('섞어서: 이름 없는 연습 ' + q.kind); if (i && q.kind === qs[i - 1].kind) fail.push('섞어서: 같은 연습이 연달아'); });
+    if (Object.values(count).some((c) => c !== MIX_EACH)) fail.push('섞어서: 연습마다 두 문제가 아니에요 ' + JSON.stringify(count));
+    if (saved ? !count.intro : !count.cas) fail.push('섞어서: 내 소개 / 반말 귀 바꾸기가 안 돼요');
+    if (mixScore(qs, qs.map(() => 'ok')).some((s) => s.ok !== s.total)) fail.push('섞어서: 점수 계산');
+    if (mixWords(qs).some((w) => w.key.startsWith('bye:'))) fail.push('섞어서: 서버가 안 받는 단어');
+  }
 }
 
 const { placeNames } = await import('./gen-places.mjs');

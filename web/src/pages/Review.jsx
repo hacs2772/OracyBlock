@@ -137,6 +137,9 @@ export default function Review() {
           ['intro', '내 소개', st.settings.intro || last.intro ? lastOf('intro') : '나를 골라 두기', '/intro'],
           ['aiz', '맞장구', lastOf('aiz'), '/aizuchi'],
           ['road', '길 귀', lastOf('road'), '/road'],
+          ['cas', '반말 귀', lastOf('cas'), '/casual'],
+          ['bye', '헤어질 때', lastOf('bye'), '/bye'],
+          ['mix', '섞어서', lastOf('mix'), '/mix'],
           ['phrases', '바로 쓰기', starred.length ? `남긴 문장 ${starred.length}개` : `내 문장 ${phraseTotal}개`, '/phrases'],
           kansai && ['kansai', '오사카 말', st.settings.kansai === 'on' ? '늘 켜 둠' : '여행지가 오사카라서', null],
         ].filter(Boolean).map(([k, name, sub, to]) => (

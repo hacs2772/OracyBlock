@@ -1,7 +1,7 @@
 // 홈 (시안 B, concept 11-16): 지금 할 것 하나만 크게
 // 큰 칸 = 다음 대화 + [대화 시작] · 작은 한 줄 = 오늘 탑 n층 · 복습 단어 · 고칠 곳 · 미션 보상 · 작은 내 탑 + 이번 주 순위 · 사용 방법 / 내 탑과 순위
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { quiet } from '../lib/api.js';
 import { useStore } from '../lib/store.js';
 import { freshFixes, nextTalk, dayTone, dueMeets, talkModeFor, MODE_NAME } from '../lib/progress.js';
@@ -24,6 +24,8 @@ import { HomeBoard } from '../components/PcBoard.jsx';
 import { tripState, mustPlaces, AREA_NAME, dayLabel } from '../lib/trip.js';
 import { TripMemoAsk, TripMemoDone } from '../components/TripMemo.jsx';
 import TripSheet from '../components/TripSheet.jsx';
+import MixCard from '../components/MixCard.jsx';
+import { unlock } from '../lib/speech.js';
 import ArtPic, { artFor } from '../components/Art.jsx';
 import { artCells } from '../content/art.js';
 import { latestByTalk, parseBricks } from '../lib/progress.js';
@@ -39,6 +41,7 @@ function missedWord(talk, words) {
 
 export default function Home() {
   const st = useStore();
+  const nav = useNavigate();
   const pc = usePC();
   const [prog, setProg] = useState(null);
   const [fixes, setFixes] = useState([]);
@@ -117,6 +120,8 @@ export default function Home() {
       )}
       <TripMemoAsk plays={prog?.plays} />
       <TripMemoDone />
+      {/* 출발 전 한 판 (concept 11-104): 출발 3일 전부터 출발 날까지 */}
+      {trip && !trip.during && trip.days <= 3 && <MixCard saved={st.settings.intro} last={st.lastDrill?.mix} onStart={() => { unlock(); nav('/mix?go=home'); }} />}
 
       {next && (
         <div className="card strong hm-next">

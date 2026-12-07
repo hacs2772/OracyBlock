@@ -13,6 +13,9 @@ const Numbers = lazy(() => import('./pages/Numbers.jsx'));
 const Intro = lazy(() => import('./pages/Intro.jsx'));
 const Aizuchi = lazy(() => import('./pages/Aizuchi.jsx'));
 const Road = lazy(() => import('./pages/Road.jsx'));
+const Casual = lazy(() => import('./pages/Casual.jsx'));
+const Bye = lazy(() => import('./pages/Bye.jsx'));
+const Mix = lazy(() => import('./pages/Mix.jsx'));
 const ChallengeIn = lazy(() => import('./pages/ChallengeIn.jsx'));
 const TowerPage = lazy(() => import('./pages/TowerPage.jsx'));
 const Me = lazy(() => import('./pages/Me.jsx'));
@@ -36,7 +39,7 @@ import { PC_PAGES } from './lib/pc.js';
 
 const BASE_TITLE = 'OracyBlock · 일본 여행 스몰토크, 듣고 말하며 브릭 쌓기';
 let tokenFresh = false;
-const TITLES = [['/learn', '학습'], ['/review', '복습'], ['/phrases', '바로 쓰기'], ['/listen', '소리로 듣기'], ['/numbers', '숫자 귀'], ['/intro', '내 소개'], ['/aizuchi', '맞장구'], ['/road', '길 귀'], ['/tower', '내 탑'], ['/shop', '상점·미션'], ['/me', '내 정보'], ['/fix', '고치기'], ['/login', '로그인'], ['/reset', '비밀번호 다시 정하기'], ['/terms', '이용약관'], ['/privacy', '개인정보 처리방침'], ['/admin', '관리자']];
+const TITLES = [['/learn', '학습'], ['/review', '복습'], ['/phrases', '바로 쓰기'], ['/listen', '소리로 듣기'], ['/numbers', '숫자 귀'], ['/intro', '내 소개'], ['/aizuchi', '맞장구'], ['/road', '길 귀'], ['/casual', '반말 귀'], ['/bye', '헤어질 때'], ['/mix', '섞어서 한 판'], ['/tower', '내 탑'], ['/shop', '상점·미션'], ['/me', '내 정보'], ['/fix', '고치기'], ['/login', '로그인'], ['/reset', '비밀번호 다시 정하기'], ['/terms', '이용약관'], ['/privacy', '개인정보 처리방침'], ['/admin', '관리자']];
 
 export default function App() {
   const st = useStore();
@@ -102,6 +105,9 @@ export default function App() {
         <Route path="/intro" element={<Intro />} />
         <Route path="/aizuchi" element={<Aizuchi />} />
         <Route path="/road" element={<Road />} />
+        <Route path="/casual" element={<Casual />} />
+        <Route path="/bye" element={<Bye />} />
+        <Route path="/mix" element={<Mix />} />
         <Route path="/c/:code" element={<ChallengeIn />} />
         <Route path="/review" element={<Review />} />
         <Route path="/tower" element={<TowerPage />} />

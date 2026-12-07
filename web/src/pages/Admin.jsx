@@ -264,7 +264,7 @@ export default function Admin() {
                   <thead><tr><th>연습</th><th>판</th><th>사람</th><th>평균 맞힘 (10개 중)</th></tr></thead>
                   <tbody>
                     {d.drills.map((x) => (
-                      <tr key={x.game}><td>{{ intro: '내 소개', aiz: '맞장구', road: '길 귀' }[x.game] || x.game}</td><td>{x.rounds}</td><td>{x.people}</td><td>{x.avgOk}</td></tr>
+                      <tr key={x.game}><td>{{ intro: '내 소개', aiz: '맞장구', road: '길 귀', cas: '반말 귀', bye: '헤어질 때', mix: '섞어서' }[x.game] || x.game}</td><td>{x.rounds}</td><td>{x.people}</td><td>{x.avgOk}</td></tr>
                     ))}
                   </tbody>
                 </table>

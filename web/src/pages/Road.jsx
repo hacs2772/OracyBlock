@@ -34,7 +34,7 @@ export function RoadMap({ r, tee, mark, big }) {
   );
 }
 
-const ROUTE_NAME = (k) => {
+export const ROUTE_NAME = (k) => {
   const p = roadParse(k);
   const d = p.dir === 'r' ? '오른쪽' : '왼쪽';
   if (p.kind === 's') return '똑바로';
@@ -68,12 +68,12 @@ export default function Road() {
         onBack={() => setSp({}, { replace: true })}
         onAgain={() => setRound((r) => r + 1)}
         result={(q) => (
-          <>
+          <div className="rd-ok">
             <RoadMap r={q.answer} tee={q.tee} mark={q.mark} big />
             <p className="small muted rd-where">{q.dest.mean} 가는 길을 물었을 때</p>
             <div className="dr-parts">{q.parts.map((w) => <DrillPiece key={w.ko} ko={w.ko} mean={w.mean} say={w.say} />)}</div>
             <div className="dr-hint"><b>헷갈리기 쉬워요</b><span>{q.hint}</span></div>
-          </>
+          </div>
         )}
       />
     );
