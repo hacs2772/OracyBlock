@@ -17,14 +17,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/** 짧은 연습 한 판 (내 소개 질문 귀 · 맞장구 · 길 귀 · 반말 귀 · 헤어질 때 · 섞어서, concept 11-96~98 · 102~104): 기록은 통계로, 놓친 단어는 오늘 복습으로 */
+/** 짧은 연습 한 판 (내 소개 질문 귀 · 맞장구 · 길 귀 · 반말 귀 · 헤어질 때 · 섞어서 · 점원 말 귀 · 메뉴 귀 · 이어 묻기, concept 11-96~98 · 102~107): 기록은 통계로, 놓친 단어는 오늘 복습으로 */
 @RestController
 @RequestMapping("/api/v1/drill")
 public class DrillController {
 
-    static final Set<String> GAMES = Set.of("intro", "aiz", "road", "cas", "bye", "mix");
+    static final Set<String> GAMES = Set.of("intro", "aiz", "road", "cas", "bye", "mix", "clk", "menu", "fol");
     /** 단어 키 = 연습이름:가나 (섞어서 한 판은 숫자 귀 num · 되묻기 rep 단어도 와요) */
-    static final Pattern KEY = Pattern.compile("^(intro|aiz|road|cas|bye|num|rep):[ぁ-んァ-ヶー]{1,16}$");
+    static final Pattern KEY = Pattern.compile("^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol):[ぁ-んァ-ヶー]{1,16}$");
 
     @Mapper
     public interface DrillMapper {

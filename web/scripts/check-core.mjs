@@ -29,6 +29,9 @@ export const CORE = [
   'lib/casual.js', // 반말 귀
   'lib/bye.js', // 헤어질 때
   'lib/mix.js', // 출발 전 한 판
+  'lib/clerk.js', // 점원 말 귀
+  'lib/menu.js', // 메뉴 귀
+  'lib/follow.js', // 이어 묻기
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -161,7 +164,7 @@ if (KANSAI_WORDS.some((w) => !w.ko || !w.mean || !w.stdKo)) fail.push('오사카
 if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', 'osaka') || !kansaiOn('on', '')) fail.push('kansaiOn이 이상해요');
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep):[ぁ-んァ-ヶー]{1,16}$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol):[ぁ-んァ-ヶー]{1,16}$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -267,6 +270,76 @@ for (const saved of [null, { from: 'busan', food: 'sushi' }]) {
     if (mixWords(qs).some((w) => w.key.startsWith('bye:'))) fail.push('섞어서: 서버가 안 받는 단어');
   }
 }
+
+// 단어 끝 ん(ㅇ)은 문장 안에서 뒷소리에 따라 ㄴ · ㅁ (첵꾸잉 → 첵꾸인데스까, 후지상 → 후지산니)
+const nswap = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c <= 11171 && c % 28 === 21 ? [w, w.slice(0, -1) + String.fromCharCode(0xac00 + c - 21 + 4), w.slice(0, -1) + String.fromCharCode(0xac00 + c - 21 + 16)] : [w]; };
+const khasN = (line, w) => nswap(kflat(w)).some((x) => kflat(line).includes(x));
+// 점원 말 귀 (concept 11-105): 핵심 단어가 그 말 안에 · 대답이 있음 · 틀린 보기는 다른 이야기 거리
+const { CLERK_PLACES, CLERK_LINES, CLERK_ANS, clerkRound, clerkWords } = await import('../src/lib/clerk.js');
+for (const l of CLERK_LINES) {
+  if (!CLERK_PLACES.some((p) => p[0] === l[3])) fail.push(`점원 말 "${l[1]}": 없는 장소 ${l[3]}`);
+  if (!khasN(l[1], l[5][1])) fail.push(`점원 말: "${l[5][1]}"가 "${l[1]}" 안에 없어요`);
+  if (!l[6].length || l[6].some((k) => !CLERK_ANS[k])) fail.push(`점원 말 "${l[1]}": 대답이 없어요`);
+  if (/[a-zA-Z\u3040-\u30ff]/.test(l[1])) fail.push(`점원 말 "${l[1]}": 한글 발음에 다른 글자`);
+}
+for (const [k] of CLERK_PLACES) if (CLERK_LINES.filter((l) => l[3] === k).length < 6) fail.push(`점원 말 ${k}: 여섯 마디보다 적어요`);
+if (new Set(CLERK_LINES.map((l) => l[2])).size !== CLERK_LINES.length) fail.push('점원 말: 뜻이 겹쳐요');
+for (const kind of ['mix', ...CLERK_PLACES.map((p) => p[0])]) {
+  for (let n = 0; n < 3; n++) {
+    const qs = clerkRound(kind, '2026-12-07', n);
+    checkRound('점원 말 ' + kind, qs, clerkWords, kind === 'mix' ? 10 : 6);
+    if (new Set(qs.map((q) => q.ja)).size !== qs.length) fail.push(`점원 말 ${kind}: 한 판에 같은 말이 두 번`);
+    qs.forEach((q) => {
+      const line = CLERK_LINES.find((l) => l[2] === q.answer);
+      for (const o of q.options) { const l = CLERK_LINES.find((x) => x[2] === o); if (o !== q.answer && l[4] === line[4]) fail.push(`점원 말 "${q.ko}": 같은 이야기 거리 보기 "${o}"`); }
+    });
+  }
+}
+// 메뉴 귀 (concept 11-106)
+const { MENU_ITEMS, MENU_GROUPS, menuRound, menuWords } = await import('../src/lib/menu.js');
+for (const it of MENU_ITEMS) {
+  if (!MENU_GROUPS.some((g) => g[0] === it[4])) fail.push(`메뉴 ${it[0]}: 없는 묶음`);
+  if (!/^[ぁ-んァ-ヶー]{1,16}$/.test(it[1])) fail.push(`메뉴 ${it[0]}: 복습 키 ${it[1]}`);
+  if (/[a-zA-Z\u3040-\u30ff]/.test(it[2])) fail.push(`메뉴 ${it[0]}: 한글 발음에 다른 글자`);
+}
+if (new Set(MENU_ITEMS.map((x) => x[3])).size !== MENU_ITEMS.length) fail.push('메뉴: 뜻이 겹쳐요');
+for (const kind of ['mix', ...MENU_GROUPS.map((g) => g[0])]) {
+  for (let n = 0; n < 3; n++) {
+    const qs = menuRound(kind, '2026-12-07', n);
+    checkRound('메뉴 ' + kind, qs, menuWords, 10);
+    qs.forEach((q) => {
+      if (!khas(q.ko, q.item.ko)) fail.push(`메뉴: "${q.item.ko}"가 "${q.ko}" 안에 없어요`);
+      const it = MENU_ITEMS.find((x) => x[3] === q.answer);
+      for (const o of q.options) { const x = MENU_ITEMS.find((y) => y[3] === o); if (o !== q.answer && (x[4] !== it[4] || x[5] === it[5])) fail.push(`메뉴 "${q.ko}": 다른 묶음 · 비슷한 메뉴 보기 "${o}"`); }
+    });
+  }
+}
+// 이어 묻기 (concept 11-107): 보기 중 맞는 질문은 하나 (나머지는 이미 말한 것 · 안 맞는 말)
+const { FOLLOW_Q, FOLLOW_STORIES, FOLLOW_OFF, followRound, followWords } = await import('../src/lib/follow.js');
+for (const st of FOLLOW_STORIES) {
+  if (!FOLLOW_Q[st[3]]) fail.push(`이어 묻기 "${st[1]}": 없는 질문 ${st[3]}`);
+  if (st[4][st[3]]) fail.push(`이어 묻기 "${st[1]}": 맞는 질문을 이미 말했대요`);
+  if (Object.keys(st[4]).length < 2) fail.push(`이어 묻기 "${st[1]}": 이미 말한 것이 둘보다 적어요`);
+  for (const [k, w] of Object.entries(st[4])) {
+    if (!FOLLOW_Q[k]) fail.push(`이어 묻기 "${st[1]}": 없는 질문 ${k}`);
+    if (!khasN(st[1], w[1])) fail.push(`이어 묻기: "${w[1]}"가 "${st[1]}" 안에 없어요`);
+  }
+}
+const fqKo = Object.values(FOLLOW_Q).map((q) => q.ko);
+for (let n = 0; n < 6; n++) {
+  const qs = followRound('2026-12-07', n);
+  checkRound('이어 묻기', qs, followWords, 10);
+  qs.forEach((q) => {
+    const st = FOLLOW_STORIES.find((x) => x[0] === q.ja);
+    for (const o of q.options) {
+      if (o === q.answer) continue;
+      const k = Object.keys(FOLLOW_Q).find((x) => FOLLOW_Q[x].ko === o);
+      if (k && !st[4][k]) fail.push(`이어 묻기 "${q.ko}": 아직 안 말한 다른 질문 "${o}"가 보기에 있어요`);
+      if (!k && !FOLLOW_OFF.some((x) => x.ko === o)) fail.push(`이어 묻기 "${q.ko}": 모르는 보기 "${o}"`);
+    }
+  });
+}
+if (fqKo.length !== new Set(fqKo).size) fail.push('이어 묻기: 질문이 겹쳐요');
 
 const { placeNames } = await import('./gen-places.mjs');
 const { readFileSync: rf } = await import('node:fs');

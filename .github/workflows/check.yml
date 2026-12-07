@@ -167,6 +167,9 @@ jobs:
       - name: 반말 귀 · 헤어질 때 · 출발 전 한 판
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/drills2.mjs
+      - name: 점원 말 귀 · 메뉴 귀 · 이어 묻기
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/drills3.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log

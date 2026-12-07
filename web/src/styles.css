@@ -1248,6 +1248,30 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .mx-row.weak span { color: var(--coral-ink); font-weight: 700; }
 .mx-row a { font-size: 13px; font-weight: 700; color: var(--mint-ink); text-align: right; }
 
+/* 점원 말 귀 · 메뉴 귀 · 이어 묻기 (concept 11-105~107) */
+.cl-places { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cl-places .ob-btn:first-child { grid-column: 1 / -1; }
+.cl-tip { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--ink2); word-break: keep-all; }
+.cl-tip b { font-family: var(--display); font-size: 17px; font-weight: 400; color: var(--text); }
+.cl-ans { display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; border-radius: 12px; background: var(--yellow-bg); border: 2px solid var(--yellow-line); text-align: left; }
+.cl-ans > b { font-size: 12px; }
+.cl-ans button { appearance: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
+.cl-ans strong { font-family: var(--display); font-size: 18px; font-weight: 400; margin-right: 6px; }
+.cl-ans small { font-size: 12px; color: var(--ink2); }
+.mn-word { appearance: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; }
+.mn-word b { font-family: var(--display); font-size: 36px; font-weight: 400; line-height: 1.05; }
+.mn-word span { font-size: 15px; color: var(--ink2); }
+.mn-line { margin: 0; }
+.fo-opts .dr-opt { font-size: 18px; }
+.fo-mean { margin: -2px 0 0; }
+.fo-heard { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.fo-heard > div { display: grid; grid-template-columns: 74px 1fr; gap: 6px; align-items: center; }
+.fo-heard > div > span { font-size: 12px; font-weight: 700; color: var(--ink2); word-break: keep-all; }
+.fo-heard .dr-parts { justify-content: flex-start; }
+.fo-heard .dr-piece { padding: 2px 8px; min-width: 0; }
+.fo-heard .dr-piece b { font-size: 17px; }
+.fo-new .dr-piece { border-color: var(--mint); background: var(--mint-bg); box-shadow: 0 2px 0 var(--mint); }
+
 .ph-intro .in-parts { justify-content: flex-start; margin-top: 6px; }
 
 /* 복습 탭 연습장 (concept 11-101): 연습을 작은 브릭 타일로 */
