@@ -380,6 +380,8 @@ const SAME_WORD = [[/관광/g, '여행']];
 const normMean = memo((m) => SAME_WORD.reduce((t, [re, to]) => t.replace(re, to), String(m || '')));
 /** 첫 물음이 짧고 둘 다 "여행"을 묻으면 같은 말 ("여행 가세요?" = "관광이세요?" = "여행 중이세요?") */
 const SAME_TOPIC = ['여행'];
+/** 헤어질 때 하는 말은 모두 같은 뜻으로 봐요: "즐거운 여행 되세요!" 옆에 "오사카 즐겨! 또 와!"가 틀린 보기로 나오지 않게 */
+const BYE_MEAN = /(즐거운 (여행|시간)|좋은 (여행|하루)|즐겁게 (보내|다녀|타)|즐겨|즐기(세요|다 가)|조심히 (가|들어가|다녀)|또 (와|오세요|봐|들러|놀러)|안녕히 가|먼저 (갈게|실례))/;
 const firstAsk = memo((m) => { const q = normMean(m).split('?')[0]; return words(q).length <= 2 ? q : ''; });
 function similarMeans(am, bm) {
   if (am === bm) return true;
@@ -388,6 +390,7 @@ function similarMeans(am, bm) {
   if (a.mean === b.mean) return true;
   const qa = firstAsk(am), qb = firstAsk(bm);
   if (qa && qb && SAME_TOPIC.some((w) => qa.includes(w) && qb.includes(w))) return true;
+  if (BYE_MEAN.test(a.mean) && BYE_MEAN.test(b.mean)) return true;
   if (jac(heads(a.mean), heads(b.mean)) >= 0.6) return true;
   // 한쪽 뜻이 다른 쪽에 거의 다 들어 있으면("그럼 좋은 여행 하세요!" ⊂ "곧 나고야네. 그럼 좋은 여행 해요!") 같은 말
   const x = bigrams(a.mean), y = bigrams(b.mean);
@@ -398,6 +401,67 @@ function similarMeans(am, bm) {
   const hs = ha.size <= hb.size ? ha : hb, hl = hs === ha ? hb : ha;
   return hs.size >= 3 && inside(hs, hl) >= 0.75;
 }
+/**
+ * 장소 묶음 (concept 11-108, 사용자: "비행기 안이면 거기서 벌어질 수 있는 느낌의 말로")
+ * 틀린 보기는 같은 대화 → 같은 묶음 → 이웃 묶음 → 어디서나 하는 말 순서로 골라요.
+ * 엘리베이터에서 하는 "몇 층이세요?"가 비행기 대화에 나오지 않게
+ */
+const SCENES = {
+  ride: ['plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben'],
+  drink: ['izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu'],
+  eat: ['ramen', 'sushi', 'okonomiyaki', 'udon', 'gyouretsu', 'somen'],
+  cafe: ['cafe', 'kissa', 'catcafe', 'kakigori', 'tsukimi'],
+  market: ['asaichi', 'shinmai', 'kuri', 'yakiimo', 'matsutake', 'osaka', 'flea'],
+  shop: ['konbini', 'drugstore', 'omiyage', 'yukata', 'fukubukuro'],
+  stay: ['guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou'],
+  bath: ['onsen', 'onsen2', 'ashiyu', 'sauna'],
+  sights: ['photo', 'festival', 'baseball', 'arcade', 'aquarium', 'tenbo', 'hanabi', 'themepark', 'hatsumode', 'illumi', 'dashi', 'shichigosan', 'shrine', 'askphoto', 'sado', 'pottery', 'lost', 'nara', 'yozakura', 'rain'],
+  snow: ['skilift', 'skirental', 'yuki'],
+  nature: ['park', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'beach', 'nemophila', 'boat', 'koinobori', 'fuji', 'cosmos', 'himawari', 'hotaru', 'kodo', 'inu', 'ajisai', 'ropeway'],
+  farm: ['ichigo', 'budou', 'shincha', 'takenoko', 'taue', 'umeshu'],
+  // 미용실 · 코인 세탁소는 따로 (거기서 하는 말이 다른 곳에선 어색해요)
+};
+/** 이웃 묶음: 거기서도 들을 법한 말이 나오는 곳 */
+const NEAR_SCENE = { ride: [], drink: ['eat'], eat: ['drink', 'cafe'], cafe: ['eat'], market: ['shop', 'eat'], shop: ['market'], stay: ['bath'], bath: ['stay'], sights: ['nature'], nature: ['sights', 'farm'], farm: ['nature'], snow: [] };
+/** 대화마다 어울리는 달 (1~12). 여기 없는 대화는 계절과 상관없어요 */
+export const SEASON_TALKS = {
+  sakura: [3, 4], hanami: [3, 4], ichigo: [2, 3, 4, 5],
+  kakigori: [6, 7, 8, 9], yukata: [6, 7, 8], beach: [6, 7, 8, 9], festival: [7, 8], hanabi: [7, 8],
+  tsukimi: [9, 10], momiji: [10, 11], yakiimo: [10, 11, 12, 1, 2],
+  illumi: [11, 12], kotatsu: [12, 1, 2], skilift: [12, 1, 2, 3], yuki: [1, 2], hatsumode: [12, 1],
+  snowbus: [12, 1, 2], skirental: [12, 1, 2, 3], sansou: [7, 8, 9, 10],
+  nemophila: [4, 5], boat: [3, 4], koinobori: [4, 5], yozakura: [3, 4], fuji: [4, 5], shincha: [4, 5], takenoko: [4], taue: [5, 6],
+  kuri: [10, 11], cosmos: [9, 10], dashi: [10], budou: [9, 10], matsutake: [9, 10], himawari: [7, 8], somen: [7, 8], hotaru: [6],
+  shichigosan: [11], shinmai: [10, 11], ropeway: [10, 11], ajisai: [6], umeshu: [6], fukubukuro: [1],
+};
+/** 계절이 안 겹치는 두 대화 (스키장 대화에 "벚꽃 예쁘다"가 나오지 않게) */
+const seasonClash = (a, b) => {
+  const x = SEASON_TALKS[a], y = SEASON_TALKS[b];
+  return !!(x && y && !x.some((m) => y.includes(m)));
+};
+const SCENE_OF = {};
+for (const [k, ids] of Object.entries(SCENES)) for (const id of ids) SCENE_OF[id] = k;
+export const sceneOf = (talkId) => SCENE_OF[talkId] || null;
+/**
+ * 어디서나 하는 말: 핵심 단어가 모두 여행 스몰토크 단어인 말 (어디서 왔어요? · 일본 처음이에요? · 즐거운 여행 되세요)
+ * "뭘로 하시겠어요?"(주문)나 "사진 찍어 드릴까요?"는 장소가 따로 있어서 넣지 않아요
+ */
+const ANYWHERE_KEYS = new Set(['かんこく', 'はじめて', 'また', 'りょこう', 'どこ', 'たのしんで', 'きをつけて', 'どこから', 'どっから', 'どちらから', 'ひとり', 'ひとりたび', 'にほんご', 'じょうず', 'たび', 'かんこう', 'にほん', 'しごと', 'なんにち', 'いつまで', 'そろそろ', 'なんかいめ', 'かぞく', 'ともだち']);
+const keyKana = (k) => String(k?.key || k?.[0] || '').split('|')[0];
+const anywhereLine = (line) => !!line?.keys?.length && line.keys.every((k) => ANYWHERE_KEYS.has(keyKana(k)));
+/** 0 같은 대화 · 1 같은 묶음이나 어디서나 하는 말 · 2 이웃 묶음 · 3 다른 곳 */
+function sceneTier(talkId, fromTalk, anywhere) {
+  if (fromTalk === talkId) return 0;
+  const a = sceneOf(talkId), b = sceneOf(fromTalk);
+  if (anywhere) return 1;
+  if (seasonClash(talkId, fromTalk)) return 3;
+  if (a && a === b) return 1;
+  if (a && (NEAR_SCENE[a] || []).includes(b)) return 2;
+  return 3;
+}
+/** 고르는 순서: 장소가 모양보다 먼저 (장소 맞는 말을 모양 단계 2까지 다 본 뒤에야 다른 곳 말로) */
+const PICK_ORDER = [[1, 0], [1, 1], [1, 2], [1, 3], [2, 0], [2, 1], [2, 2], [2, 3], [1, 4], [2, 4], [3, 0], [3, 1], [3, 2], [3, 3], [3, 4]];
+
 /** 헷갈리는 정도 (높을수록 먼저 보기로): 같은 핵심 단어 > 같은 장면 > 뜻 글자 일부 겹침 */
 function confusable(line, x, sameTalk) {
   let n = 0;
@@ -440,7 +504,8 @@ function shapeGap(a, b) {
   const ratio = Math.max(x.len, y.len) / Math.max(1, Math.min(x.len, y.len));
   return { end: x.end !== y.end, marks: x.marks !== y.marks, n: x.n !== y.n, ratio, polite: x.polite !== y.polite || x.casual !== y.casual };
 }
-const fits = (g, level) =>
+// 단계 4: 다른 곳 말을 쓰느니 물음표·느낌표가 달라도 같은 곳 말을 써요 (concept 11-108)
+const fits = (g, level) => level >= 4 ? g.ratio <= 2.4 :
   !g.end && (level >= 3 || !g.polite) && (level >= 2 || (!g.n && !g.marks)) && g.ratio <= (level === 0 ? 1.5 : level === 1 ? 1.9 : 2.4);
 
 /** 상대 말 뜻 맞히기: 보기 5개 = 정답 1 + 모양이 같고 헷갈리는 말 4 (뜻이 같은 말은 빼고) */
@@ -450,14 +515,16 @@ function meaningSets(talk, idx, line, exclude = []) {
   const cands = ALL_THEM.filter((x) => x.line !== line && !similar(line, x.line) && !exclude.includes(x.line.mean) && !exclude.some((m) => similar({ mean: m }, x.line)))
     .map((x) => {
       const g = shapeGap(line.mean, x.line.mean);
-      return { line: x.line, g, score: confusable(line, x.line, x.talk === talk.id) - g.ratio + rnd() * 1.2 };
+      const tier = sceneTier(talk.id, x.talk, anywhereLine(x.line));
+      return { line: x.line, g, tier, score: confusable(line, x.line, x.talk === talk.id) - g.ratio + rnd() * 1.2 };
     })
-    .sort((p, q) => q.score - p.score);
+    .sort((p, q) => Math.min(p.tier, 1) - Math.min(q.tier, 1) || q.score - p.score);
   const pool = [];
-  for (let level = 0; level <= 3 && pool.length < 4; level++) {
+  for (const [cap, level] of PICK_ORDER) {
+    if (pool.length >= 4) break;
     for (const c of cands) {
       if (pool.length >= 4) break;
-      if (!fits(c.g, level) || pool.includes(c.line) || pool.some((p) => similar(p, c.line))) continue;
+      if (c.tier > cap || !fits(c.g, level) || pool.includes(c.line) || pool.some((p) => similar(p, c.line))) continue;
       pool.push(c.line);
     }
   }
@@ -465,7 +532,7 @@ function meaningSets(talk, idx, line, exclude = []) {
   const spareMeanings = [];
   for (const c of cands) {
     if (spareMeanings.length >= 8) break;
-    if (!fits(c.g, 1) || pool.includes(c.line) || !c.line.keys?.length) continue;
+    if (c.tier > 2 || !fits(c.g, 1) || pool.includes(c.line) || !c.line.keys?.length) continue;
     if ([...pool, ...spareMeanings.map((x) => x.line)].some((p) => similar(p, c.line))) continue;
     spareMeanings.push({ line: c.line, mean: c.line.mean, keys: c.line.keys.map((k) => k.key) });
   }
@@ -555,9 +622,10 @@ function chooseSets(talk, idx, options, near, q) {
   const cands = ALL_ME.filter((x) => x.talk !== talk.id && !similar(q, x.q) && !x.o.words.some((w) => okKana.has(w.key)))
     .map((x) => {
       const g = gapTo(x);
-      return { x, g, score: 3 * Math.max(...okGrams.map((gr) => jac(gr, bigrams(x.o.natural.ko)))) - g.ratio + rnd() * 0.6 };
+      const tier = sceneTier(talk.id, x.talk, anywhereLine(x.q));
+      return { x, g, tier, score: 3 * Math.max(...okGrams.map((gr) => jac(gr, bigrams(x.o.natural.ko)))) - g.ratio + rnd() * 0.6 };
     })
-    .sort((p, r) => r.score - p.score);
+    .sort((p, r) => Math.min(p.tier, 1) - Math.min(r.tier, 1) || r.score - p.score);
   const offs = [];
   // 틀린 보기가 정답(이나 다른 보기)과 거의 같은 말이면 안 돼요: "아리가또- 고자이마스" ↔ "다이죠-부데스, 아리가또- 고자이마스"
   const shown = [...ok, ...nearOpts].map((y) => y.ko);
@@ -567,19 +635,20 @@ function chooseSets(talk, idx, options, near, q) {
   const okStems = new Set(options.flatMap((o) => meanStems(o.natural.mean)));
   const banned = new Set(NOT_WRONG[talk.id + ':' + idx] || []);
   const meansRight = (mean) => banned.has(mean) || ANY_OK.has(mean) || meanStems(mean).some((w) => okStems.has(w));
-  for (let level = 0; level <= 3 && offs.length < 4; level++) {
-    for (const { x, g } of cands) {
+  for (const [cap, level] of PICK_ORDER) {
+    if (offs.length >= 4) break;
+    for (const { x, g, tier } of cands) {
       if (offs.length >= 4) break;
-      if (!fits(g, level) || used.has(x.o.natural.ko) || tooClose(x.o.natural.ko) || meansRight(x.o.natural.mean)) continue;
+      if (tier > cap || !fits(g, level) || used.has(x.o.natural.ko) || tooClose(x.o.natural.ko) || meansRight(x.o.natural.mean)) continue;
       shown.push(x.o.natural.ko);
       used.add(x.o.natural.ko);
       offs.push({ kind: 'off', ja: x.o.natural.ja, ko: x.o.natural.ko, mean: x.o.natural.mean });
     }
   }
   const spares = [];
-  for (const { x, g } of cands) {
+  for (const { x, g, tier } of cands) {
     if (spares.length >= 8) break;
-    if (!fits(g, 1) || used.has(x.o.natural.ko) || tooClose(x.o.natural.ko) || meansRight(x.o.natural.mean)) continue;
+    if (tier > 2 || !fits(g, 1) || used.has(x.o.natural.ko) || tooClose(x.o.natural.ko) || meansRight(x.o.natural.mean)) continue;
     used.add(x.o.natural.ko);
     shown.push(x.o.natural.ko);
     spares.push({ kind: 'off', ja: x.o.natural.ja, ko: x.o.natural.ko, mean: x.o.natural.mean, keys: x.o.words.map((w) => w.key) });
