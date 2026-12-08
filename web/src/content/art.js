@@ -33,6 +33,8 @@ const PLACE = {
   koinobori2: 'koi',
   shichigosan: 'candy', shinmai: 'onigiri', ropeway: 'gondola', ajisai: 'hydrangea', umeshu: 'jar', fukubukuro: 'luckybag',
   bento: 'bentobox', askphoto: 'camera', gyouretsu: 'noren', tonari: 'nabe', inu: 'shiba', kissa: 'creamsoda',
+  archaru1: 'house', archaru2: 'kitchen', archaru3: { d: 'house', swap: { c: 'g' } }, arckiyo1: 'ryokan', arckiyo2: { d: 'teabowl', swap: { m: 'g' } }, arckiyo3: { d: 'ryokan', swap: { n: 'd' } },
+  arcsato1: 'cup', arcsato2: { d: 'bowl', swap: { y: 'd' } }, arcsato3: { d: 'cup', swap: { c: 'n' } },
 };
 
 /** 대화 id → { key, swap }. izakaya2 같은 같은 장소 다른 대화는 앞 이름으로 */

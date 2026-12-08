@@ -179,6 +179,9 @@ jobs:
       - name: 외래어 귀 · 어디서 들었을까
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/drills6.mjs
+      - name: 사흘 동안 같은 사람
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/arcs.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log

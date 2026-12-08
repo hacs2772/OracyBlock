@@ -7,7 +7,7 @@ const lib = pw.default || pw;
 const ENGINE = process.env.BROWSER || 'chromium';
 const BASE = process.env.BASE || 'http://localhost:4173';
 // 대사·뜻 보기가 가장 긴 차례들 (대화 id, 차례 번호)
-const CASES = [['onsen2', 6], ['shrine', 2], ['bar2', 4], ['sado', 4], ['nomikai', 0], ['yatai', 2], ['sakagura', 0], ['nomikai', 2], ['sado', 6], ['hatsumode', 0], ['shukubo', 0], ['kodo', 2], ['yozakura', 0], ['shincha', 4], ['taue', 10], ['hotaru', 0], ['budou', 2], ['umeshu', 2], ['umeshu', 8], ['shichigosan', 2], ['kissa', 4], ['tonari', 8], ['bento', 4]]; // 상대 말 · 내 대답이 긴 차례 (새 대화를 넣으면 가장 긴 곳을 더해요)
+const CASES = [['onsen2', 6], ['shrine', 2], ['bar2', 4], ['sado', 4], ['nomikai', 0], ['yatai', 2], ['sakagura', 0], ['nomikai', 2], ['sado', 6], ['hatsumode', 0], ['shukubo', 0], ['kodo', 2], ['yozakura', 0], ['shincha', 4], ['taue', 10], ['hotaru', 0], ['budou', 2], ['umeshu', 2], ['umeshu', 8], ['shichigosan', 2], ['kissa', 4], ['tonari', 8], ['bento', 4], ['arckiyo2', 6], ['arcsato1', 6], ['arckiyo3', 4], ['arckiyo1', 4]]; // 상대 말 · 내 대답이 긴 차례 (새 대화를 넣으면 가장 긴 곳을 더해요)
 const SCREEN = ENGINE === 'webkit' ? { ...lib.devices['iPhone SE'] } : { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2 };
 const fail = [];
 let p;

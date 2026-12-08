@@ -1,5 +1,6 @@
 // 서버에서 받은 대화 기록으로 학습 화면·레벨 추천을 계산해요
 import { talkById, talksAtLevel } from '../content/build.js';
+import { arcBusyIds } from './arcs.js';
 import { localDay } from './day.js';
 
 export const parseBricks = (s) => {
@@ -49,7 +50,7 @@ export function freshFixes(groups) {
  * resumable: 이 기기에서 이어 할 수 있는 대화 id (웹은 lib/resume.js의 resumeIds())
  */
 export function nextTalk(level, plays, resumableIds = []) {
-  const talks = talksAtLevel(level);
+  const talks = talksAtLevel(level).filter((t) => !(t.day > 1)); // 사흘 이야기 둘째 · 셋째 날은 홈 "다시 만날 사람"에서 (concept 11-117)
   const latest = latestByTalk((plays || []).filter((p) => p.level === level));
   const resumable = new Set(resumableIds);
   return talks.find((t) => resumable.has(t.id)) || talks.find((t) => !latest.has(t.id)) || talks.find((t) => latest.get(t.id)?.crooked) || talks[0];
@@ -94,8 +95,9 @@ export function meetPlan(plays) {
 }
 /** 오늘 다시 만날 사람: 날짜가 된 대화, 오래 기다린 순서로 */
 export function dueMeets(plays, today = localDay(), skip = []) {
+  const busy = arcBusyIds(plays, today); // 사흘 이야기는 다 마친 뒤에 다시 만나요 (concept 11-117)
   return [...meetPlan(plays).entries()]
-    .filter(([id, m]) => !m.regular && m.due <= today && !skip.includes(id) && talkById(id))
+    .filter(([id, m]) => !m.regular && m.due <= today && !skip.includes(id) && !busy.includes(id) && talkById(id))
     .sort((a, b) => (a[1].due < b[1].due ? -1 : 1))
     .map(([id, m]) => ({ talk: talkById(id), ...m, ago: Math.round((new Date(today) - new Date(m.last)) / 864e5) }));
 }

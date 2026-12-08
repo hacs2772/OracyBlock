@@ -40,6 +40,7 @@ export const CORE = [
   'lib/story.js', // 이야기 귀
   'lib/loan.js', // 외래어 귀
   'lib/where.js', // 어디서 들었을까
+  'lib/arcs.js', // 사흘 동안 같은 사람
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -555,6 +556,54 @@ const { PLACE_BOARDS: WH_BOARDS, boardOf: whBoardOf } = await import('../src/lib
     const per = {};
     for (const q of qs) per[q.board] = (per[q.board] || 0) + 1;
     if (Object.values(per).some((c) => c > 2) || Object.keys(per).length !== WH_BOARDS.length) fail.push('어디서 들었을까: 판이 고르지 않아요');
+  }
+}
+
+// 사흘 동안 같은 사람 (concept 11-117)
+{
+  const { ARCS, arcState, arcRows, arcLocked, arcBusyIds } = await import('../src/lib/arcs.js');
+  const { nextTalk, dueMeets } = await import('../src/lib/progress.js');
+  const { placeRound } = await import('../src/lib/place.js');
+  const { talkById: tb } = await import('../src/content/build.js');
+  if (ARCS.size < 3) fail.push('사흘 이야기가 3개보다 적어요');
+  for (const [arc, talks] of ARCS) {
+    if (talks.length !== 3 || talks.some((t) => !t)) { fail.push(`사흘 이야기 ${arc}: 첫째 · 둘째 · 셋째 날이 다 있어야 해요`); continue; }
+    const lastCh = talks[0].partner.charCodeAt(talks[0].partner.length - 1) - 0xac00;
+    if (lastCh >= 0 && lastCh % 28) fail.push(`사흘 이야기 ${arc}: 끝 화면이 "${talks[0].partner}와"라서 받침 없는 이름이어야 해요`);
+    if (new Set(talks.map((t) => t.partner)).size !== 1) fail.push(`사흘 이야기 ${arc}: 상대 이름이 날마다 달라요`);
+    if (new Set(talks.map((t) => t.level)).size !== 1) fail.push(`사흘 이야기 ${arc}: 레벨이 날마다 달라요`);
+    for (const t of talks.slice(1)) {
+      if (!Array.isArray(t.recall) || t.recall.length !== 3) { fail.push(`사흘 이야기 ${t.id}: 어제 들은 말(recall)이 3개가 아니에요`); continue; }
+      const prev = talks[t.day - 2];
+      const prevKana = new Set(prev.steps.flatMap((s) => (s.type === 'them' ? [...s.keys, ...s.alts.flatMap((x) => x.keys)] : s.options.flatMap((o) => o.words))).map((w) => String(w.key).split('|')[0]));
+      for (const [k, ko, mean] of t.recall) {
+        if (!/^[ぁ-んァ-ヶー]{1,16}$/.test(k) || !ko || !mean) fail.push(`사흘 이야기 ${t.id}: recall ${k} 모양이 이상해요`);
+        if (!prevKana.has(k)) fail.push(`사흘 이야기 ${t.id}: recall ${k}가 어제 대화(${prev.id})에 없어요`);
+      }
+    }
+    const [d1, d2, d3] = talks;
+    const play = (id, day) => ({ talkId: id, day, level: d1.level, crooked: false });
+    // 아무것도 안 했으면 둘째 · 셋째 날은 잠겨 있어요
+    if (!arcLocked(d2.id, [], '2026-05-01') || !arcLocked(d3.id, [], '2026-05-01') || arcLocked(d1.id, [], '2026-05-01')) fail.push(`사흘 이야기 ${arc}: 처음 잠금이 이상해요`);
+    // 첫날을 오늘 끝내면 둘째 날은 내일
+    let st = arcState(arc, [play(d1.id, '2026-05-01')], '2026-05-01');
+    if (st.next || st.wait !== 2 || !arcLocked(d2.id, [play(d1.id, '2026-05-01')], '2026-05-01')) fail.push(`사흘 이야기 ${arc}: 첫날 끝낸 날 둘째 날이 열려 버려요`);
+    st = arcState(arc, [play(d1.id, '2026-05-01')], '2026-05-02');
+    if (st.next?.id !== d2.id || arcLocked(d2.id, [play(d1.id, '2026-05-01')], '2026-05-02')) fail.push(`사흘 이야기 ${arc}: 다음 날 둘째 날이 안 열려요`);
+    const two = [play(d2.id, '2026-05-02'), play(d1.id, '2026-05-01')];
+    if (arcState(arc, two, '2026-05-02').wait !== 3 || arcState(arc, two, '2026-05-03').next?.id !== d3.id) fail.push(`사흘 이야기 ${arc}: 셋째 날 열림이 이상해요`);
+    const all = [play(d3.id, '2026-05-03'), ...two];
+    if (!arcState(arc, all, '2026-05-03').finished || arcRows(all, '2026-05-03').some((r) => r.arc === arc)) fail.push(`사흘 이야기 ${arc}: 다 끝내도 홈에 남아요`);
+    if (arcBusyIds(all, '2026-05-10').includes(d1.id)) fail.push(`사흘 이야기 ${arc}: 다 끝냈는데 다시 만나기에서 빠져요`);
+    // 첫날 기록이 잘려도 둘째 날 기록이 있으면 끝낸 걸로
+    if (arcState(arc, [play(d2.id, '2026-05-02')], '2026-05-03').next?.id !== d3.id) fail.push(`사흘 이야기 ${arc}: 잘린 기록에서 이상해요`);
+    // 다시 만나기 1·3·7일이 다음 날 만남과 겹치지 않아요
+    if (dueMeets([play(d1.id, '2026-05-01')], '2026-05-02').some((m) => m.talk.id === d1.id)) fail.push(`사흘 이야기 ${arc}: 다음 날 다시 만나기에도 나와요`);
+    // 다음 대화 · 장소 한 판에 뒷날이 먼저 나오지 않아요
+    if (talks.slice(1).some((t) => nextTalk(d1.level, []).id === t.id)) fail.push(`사흘 이야기 ${arc}: 다음 대화로 뒷날이 나와요`);
+  }
+  for (const b of ['stay', 'food']) for (let n = 0; n < 4; n++) {
+    if (placeRound(b, '2026-05-01', n).some((q) => tb(q.talk)?.day > 1)) fail.push(`장소 한 판 ${b}: 안 끝낸 사흘 이야기 뒷날이 나와요`);
   }
 }
 

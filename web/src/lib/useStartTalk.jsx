@@ -4,7 +4,8 @@ import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { quiet } from './api.js';
 import { store, useStore } from './store.js';
-import { unlock } from './speech.js';
+import { unlock, speak } from './speech.js';
+import { DAY_NAME } from './arcs.js';
 import { speedOf } from './speed.js';
 import { loadResume } from './resume.js';
 import { markStep } from './steps.js';
@@ -82,8 +83,18 @@ export function useStartTalk(prog) {
           <div className="msk">
             <div className="msk-who">
               <Face kind={FACE_OF[askTalk.id]} size={34} />
-              <span className="small"><b>{askTalk.place}</b><br /><span className="muted">{againRef.current ? `${againRef.current + 1}번째 만남` : '처음 만나는 사람'}</span></span>
+              <span className="small"><b>{askTalk.place}</b><br /><span className="muted">{askTalk.day > 1 ? `어제 만난 ${askTalk.partner} · ${DAY_NAME[askTalk.day]}` : againRef.current ? `${againRef.current + 1}번째 만남` : '처음 만나는 사람'}</span></span>
             </div>
+            {askTalk.recall && (
+              <div className="ar-recall">
+                <span className="small muted">어제 들은 말</span>
+                <div className="ar-recall-w">
+                  {askTalk.recall.map(([k, ko, mean]) => (
+                    <button key={k} className="ar-rw" onClick={() => { unlock(); speak(k); }} aria-label={`${ko} 듣기 (${mean})`}><b>{ko}</b><span>{mean}</span></button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="msk-nz">
               <div className="msk-nz-top">
                 <b id="msk-nz-h">주변 소리</b>

@@ -21,6 +21,7 @@ import { startNoise, stopNoise } from '../lib/noiseAudio.js';
 import { kansaiOn } from '../content/kansai.js';
 import { tripState } from '../lib/trip.js';
 import { ChallengeSend, ChallengeVs } from '../components/Challenge.jsx';
+import ArcEnd from '../components/ArcEnd.jsx';
 
 /** 받침에 맞게 "은/는", "이에요/예요" 고르기 */
 export function josa(w, withB, withoutB) {
@@ -97,6 +98,7 @@ export default function Talk() {
   const later = (ms, fn) => timers.current.push(setTimeout(fn, ms));
   const [levelUp, setLevelUp] = useState(null);
   const [capNote, setCapNote] = useState(null);
+  const [arcPlays, setArcPlays] = useState(null); // 사흘 이야기 셋째 날 끝: 앞날 작품 (concept 11-117)
   const [askPush, setAskPush] = useState(() => shouldAskPush()); // 대화 끝 "알림 받기" (시안 B, concept 11-32)
   const [resumeAsk, setResumeAsk] = useState(() => loadResume(id)); // 중간에 나갔던 대화면 이어 할지 물어봐요
   // 대화 방식 (concept 11-72): hear 알아듣기 · reply 대답하기 · both 둘 다. 이어 하기는 하던 방식 그대로 (예전 기록은 둘 다)
@@ -546,6 +548,7 @@ export default function Talk() {
     // 인터넷이 끊겨 못 보냈으면 기기에 두었다가 다시 이어지면 보내요 (lib/outbox.js)
     if (await finishPlay({ playId: playId.current, talkId: talk.id, level, mode: s.mode, body })) {
       const prog = await quiet('/progress');
+      if (prog && talk.arc) setArcPlays(prog.plays);
       if (prog) {
         if (prog.finishedToday > prog.dayCap) setCapNote({ cap: prog.dayCap, fast: prog.speed === 'fast' });
         const lv = store.s.level;
@@ -749,6 +752,7 @@ export default function Talk() {
               </div>
             </div>
           )}
+          {talk.arc && <ArcEnd talk={talk} plays={arcPlays} cells={artNow.cells} />}
           {askPush && <PushAsk reply={talkModeFor(store.s.settings.talkMode, 1) === 'reply'} partner={partner} face={FACE_OF[talk.id]} gap={!correctNow ? 1 : meetN >= MEET_GAP.length ? 0 : meetN ? MEET_GAP[meetN] : MEET_GAP[0]} onClose={() => setAskPush(false)} />}
           {capNote && (
             <div className="note">

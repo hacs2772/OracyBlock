@@ -29,6 +29,8 @@ import { unlock } from '../lib/speech.js';
 import ArtPic, { artFor } from '../components/Art.jsx';
 import { artCells } from '../content/art.js';
 import { latestByTalk, parseBricks } from '../lib/progress.js';
+import { arcRows, DAY_NAME } from '../lib/arcs.js';
+import { ArcDays } from '../components/ArcEnd.jsx';
 
 const MINI = { studs: 4, pitch: 9, h: 11, depth: 6, studH: 3 };
 
@@ -86,11 +88,13 @@ export default function Home() {
   const mini = [...(t?.stack || []).slice(-7).map((b, i, arr) => ({ tone: dayTone(b.day), key: i, crack: i >= arr.length - (t?.cracks || 0) })), ...Array.from({ length: left }, (_, i) => ({ tone: 'coral', ghost: true, key: 'g' + i }))];
   const myRank = rank?.rows?.find((r) => r.me) || rank?.mine;
   const meets = prog ? dueMeets(prog.plays, undefined, next ? [next.id] : []).slice(0, 3) : [];
+  // 사흘 동안 같은 사람 (concept 11-117): 이어지는 이야기는 "다시 만날 사람" 맨 위에
+  const arcs = prog ? arcRows(prog.plays, localDay()) : [];
   const ready = (shop?.missions || []).filter((m) => !m.claimed && m.n >= m.target).length;
   // 지금 계절 대화 (concept 11-62): 다음 대화 · 다시 만날 사람과 겹치지 않게
   // 여행 전이면 여행 달의 계절 대화
   const tripMonth = trip && !trip.during && trip.date.slice(0, 7) !== localDay().slice(0, 7);
-  const season = prog ? seasonPick(level, prog.plays, tripMonth ? trip.date : undefined, [next?.id, ...meets.map((m) => m.talk.id), ...must.map((m) => m.talk.id)].filter(Boolean)) : null;
+  const season = prog ? seasonPick(level, prog.plays, tripMonth ? trip.date : undefined, [next?.id, ...meets.map((m) => m.talk.id), ...arcs.map((a) => a.talk.id), ...must.map((m) => m.talk.id)].filter(Boolean)) : null;
   const areaName = trip?.area ? AREA_NAME[trip.area] + ' ' : '';
 
   return (
@@ -175,9 +179,28 @@ export default function Home() {
         </div>
       )}
 
-      {meets.length > 0 && (
+      {(meets.length > 0 || arcs.length > 0) && (
         <div className="card mt-again">
-          <div className="mt-again-h"><h2>다시 만날 사람</h2><span className="small muted">오늘 {meets.length}명</span></div>
+          <div className="mt-again-h"><h2>다시 만날 사람</h2><span className="small muted">오늘 {meets.length + arcs.filter((a) => !a.wait).length}명</span></div>
+          {arcs.map((a) => (a.wait ? (
+            <div key={a.arc} className="mt-row ar-row ar-wait">
+              <Face kind={FACE_OF[a.talk.id]} size={36} />
+              <span className="mt-row-t">
+                <b>{a.talk.partner}</b>
+                <span className="small muted">{DAY_NAME[a.day]}은 내일 열려요</span>
+              </span>
+              <ArcDays n={a.day - 1} />
+            </div>
+          ) : (
+            <button key={a.arc} className="mt-row ar-row" onClick={() => start(a.talk.id, 0)}>
+              <Face kind={FACE_OF[a.talk.id]} size={36} />
+              <span className="mt-row-t">
+                <b>{a.talk.partner}</b><span className="sr-only">사흘 이야기</span>
+                <span className="small muted">{a.talk.partnerDesc} · {DAY_NAME[a.day]} 열렸어요</span>
+              </span>
+              <ArcDays n={a.day - 1} />
+            </button>
+          )))}
           {meets.map((m) => {
             const mw = missedWord(m.talk, words);
             return (
@@ -237,3 +260,4 @@ export default function Home() {
     </div>
   );
 }
+

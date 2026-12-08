@@ -66,7 +66,7 @@ export function placeRound(board, day, n = 0, { done = [], maxLevel = 5 } = {}) 
   const did = new Set(done);
   const m = month(day);
   const inSeason = (t) => !SEASON_TALKS[t.id] || SEASON_TALKS[t.id].includes(m);
-  const talks = boardTalks(b).filter((t) => t.steps.some(usable) && (did.has(t.id) || inSeason(t)));
+  const talks = boardTalks(b).filter((t) => t.steps.some(usable) && (did.has(t.id) || (inSeason(t) && !(t.day > 1)))); // 사흘 이야기 뒷날은 끝낸 것만
   const order = [
     ...shuffleR(talks.filter((t) => did.has(t.id)), r),
     ...shuffleR(talks.filter((t) => !did.has(t.id) && t.level <= maxLevel), r),

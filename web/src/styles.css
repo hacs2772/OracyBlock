@@ -1382,3 +1382,22 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .wh-head > span { display: flex; flex-direction: column; gap: 2px; }
 .wh-dim { opacity: 0.5; }
 .wh-place { font-size: 12px; font-weight: 700; color: var(--ink2); }
+
+/* 사흘 동안 같은 사람 (concept 11-117) */
+.ar-days { display: inline-flex; gap: 3px; flex: none; vertical-align: middle; }
+.ar-days i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--navy); background: var(--surface); }
+.ar-days i.on { background: var(--coral); }
+.ar-wait { cursor: default; opacity: .75; }
+.lr-arc { font-size: 11px; line-height: 1.2; padding: 0 6px; border: 1.5px solid var(--navy); border-radius: 999px; background: var(--surface); color: var(--text); }
+.ar-recall { display: flex; flex-direction: column; gap: 4px; }
+.ar-recall-w { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ar-rw { appearance: none; display: flex; flex-direction: column; align-items: center; gap: 0; min-height: 44px; padding: 4px 2px; border: 1.5px solid var(--navy); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.ar-rw b { font-family: var(--display); font-size: 15px; line-height: 1.2; word-break: keep-all; }
+.ar-rw span { font-size: 11px; color: var(--ink2); line-height: 1.2; }
+.ar-end { display: flex; gap: 12px; align-items: center; }
+.ar-end .ar-days { margin-left: 6px; }
+.ar-end3 { display: flex; flex-direction: column; gap: 6px; text-align: center; word-break: keep-all; }
+.ar-end3 > b { font-size: 18px; }
+.ar-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ar-trio-c { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.ar-trio-art { display: block; width: 100%; aspect-ratio: 4 / 3; }

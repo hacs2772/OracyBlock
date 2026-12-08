@@ -5,6 +5,8 @@ import { talksAtLevel, talkById, READY_LEVELS, ALL_LEVELS, LEVEL_DESC, LEVEL_SCA
 import { quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
 import { countCorrect, tooHard, latestByTalk, parseBricks, freshFixes, nextTalk } from '../lib/progress.js';
+import { arcLocked } from '../lib/arcs.js';
+import { localDay } from '../lib/day.js';
 import Brick from '../components/Brick.jsx';
 import { TopBar, Question, Sheet, Tabs } from '../components/ui.jsx';
 import ArtPic, { artFor } from '../components/Art.jsx';
@@ -36,7 +38,8 @@ export default function Learn() {
   }, [st.user?.id]);
 
   const plays = prog?.plays || [];
-  const talks = talksAtLevel(level);
+  const today = localDay();
+  const talks = talksAtLevel(level).filter((t) => !arcLocked(t.id, plays, today)); // 사흘 이야기 뒷날은 열린 다음에 (concept 11-117)
   const latest = latestByTalk(plays.filter((p) => p.level === level));
   const correct = countCorrect(plays, level);
   const hard = tooHard(plays, level);
@@ -143,6 +146,7 @@ export default function Learn() {
                 <span className="spot-art"><ArtPic art={artFor(t)} cells={ac.cells} next={now || saved ? ac.next : -1} height="100%" width="100%" label={`${t.place} 그림`} /></span>
                 <span className="spot-name">{t.place}</span>
                 <span className="spot-st" style={{ color, fontWeight: p || now ? 700 : 400 }}>{status}</span>
+                {t.day === 1 && <span className="lr-arc">사흘 이야기</span>}
                 {fixCount.get(t.id) > 0 && <span className="chip" style={{ fontSize: 11, padding: '0 6px', background: 'var(--pink-bg)', borderColor: 'var(--coral)' }}>고칠 곳 {fixCount.get(t.id)}</span>}
               </button>
             );

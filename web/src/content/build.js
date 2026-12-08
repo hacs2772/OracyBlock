@@ -32,6 +32,7 @@ const LEVEL_OF = {
   shinmai: 1, shichigosan: 2, ajisai: 2, ropeway: 3, fukubukuro: 3, umeshu: 4,
   // 내가 먼저 말 걸기 (concept 11-92)
   askphoto: 1, inu: 1, bento: 2, gyouretsu: 2, kissa: 2, tonari: 3,
+  archaru1: 1, archaru2: 1, archaru3: 1, arckiyo1: 2, arckiyo2: 2, arckiyo3: 2, arcsato1: 3, arcsato2: 3, arcsato3: 3, // 사흘 동안 같은 사람
 };
 export const READY_LEVELS = [1, 2, 3, 4, 5];
 export const ALL_LEVELS = [1, 2, 3, 4, 5];
@@ -359,6 +360,18 @@ const ALSO_SIMILAR = [
   ['그럼 천천히 즐기세요', '그럼 즐거운 시간 보내요', '부디 편히 쉬세요', '아, 다음이네요. 그럼 먼저 갈게요', '그럼 저희는 슬슬 갈게요. 좋은 여행 되세요', '조심히 가세요. 좋은 여행 되세요', '그럼 즐겁게 보내세요', '좋은 하루 보내세요'],
   ['관광이세요? 일본어 잘하시네요', '여행 오셨어요? 일본엔 수족관이 많죠', '여행 중이세요? 수족관 돌아보기도 재밌어요', '어디서 오셨어요?'],
   ['이야기할 수 있어서 좋았어. 너의 여행도 좋은 여행이 되기를', '이야기할 수 있어서 기뻤어. 조심해서 걸어', '얘기할 수 있어서 좋았어. 왠지 힘이 났어, 고마워', '좋은 여행 되길 바라. 조심히 가거라'],
+  // 사흘 동안 같은 사람 (concept 11-117)
+  ['아쉬워지네', '좀 아쉽다', '벌써 가? 섭섭하네'],
+  ['오늘 벌써 가?', '오늘이 마지막이야?', '벌써 가? 섭섭하네'],
+  ['그럼 푹 쉬세요', '그럼 편히 쉬세요', '부디 편히 쉬세요', '그럼 편히 지내세요', '푹 쉬어. 이불은 벌써 깔아 뒀어'],
+  ['자, 드세요. 뜨거우니 조심하세요', '자, 카레예요. 오래 기다리셨어요', '드세요. 뜨거우니 조심하세요'],
+  ['또 언제든지 오세요', '또 기다릴게요', '부디 좋은 여행 되세요. 또 언제든 오세요', '또 일본에 오면 들러 주세요', '또 오면 얼굴 보여 주세요'],
+  ['조심히 가!', '다음엔 한국에서 만나자! 조심해서 가!', '다음엔 한국에서 만나! 잘 지내!'],
+  ['그럼 내일 또 봐. 잘 자!', '내일 또 얘기하자! 잘 자!', '슬슬 소등이래. 잘 자, 내일 또 보자'],
+  ['그럼 다녀오세요. 내일 또 봬요', '다녀오세요. 조심하시고요', '그럼 다녀오세요', '좋은 하루 되세요. 또 오세요', '즐겁게 다녀와!', '그럼 여기서요. 좋은 하루 보내세요'],
+  ['좋은 아침! 잘 잤어?', '좋은 아침! 잠은 잘 잤어?', '좋은 아침이에요. 어젯밤엔 잘 주무셨어요?', '좋은 아침이에요. 푹 쉬셨어요?', '좋은 아침이에요. 아침 예불 일렀죠. 잘 주무셨어요?'],
+  ['저녁에 같이 밥 먹을래?', '저녁밥 같이 어때?', '아, 괜찮으면 같이 먹을래? 내 카레도 있고'],
+  ['어서 오세요. 먼 길 오시느라 수고하셨어요', '어서 오세요. 먼 데서 오셨네요', '먼 길 오셨네요. 어서 오세요'],
 ];
 /** 뜻이 사실상 같아서 틀린 보기로 쓰면 안 되는 말 */
 const GROUP_OF = new Map();
@@ -410,10 +423,10 @@ const SCENES = {
   ride: ['plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben'],
   drink: ['izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu'],
   eat: ['ramen', 'sushi', 'okonomiyaki', 'udon', 'gyouretsu', 'somen'],
-  cafe: ['cafe', 'kissa', 'catcafe', 'kakigori', 'tsukimi'],
+  cafe: ['cafe', 'kissa', 'catcafe', 'kakigori', 'tsukimi', 'arcsato1', 'arcsato2', 'arcsato3'],
   market: ['asaichi', 'shinmai', 'kuri', 'yakiimo', 'matsutake', 'osaka', 'flea'],
   shop: ['konbini', 'drugstore', 'omiyage', 'yukata', 'fukubukuro'],
-  stay: ['guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou'],
+  stay: ['guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3'],
   bath: ['onsen', 'onsen2', 'ashiyu', 'sauna'],
   sights: ['photo', 'festival', 'baseball', 'arcade', 'aquarium', 'tenbo', 'hanabi', 'themepark', 'hatsumode', 'illumi', 'dashi', 'shichigosan', 'shrine', 'askphoto', 'sado', 'pottery', 'lost', 'nara', 'yozakura', 'rain'],
   snow: ['skilift', 'skirental', 'yuki'],
@@ -509,8 +522,8 @@ const fits = (g, level) => level >= 4 ? g.ratio <= 2.4 :
   !g.end && (level >= 3 || !g.polite) && (level >= 2 || (!g.n && !g.marks)) && g.ratio <= (level === 0 ? 1.5 : level === 1 ? 1.9 : 2.4);
 
 /** 상대 말 뜻 맞히기: 보기 5개 = 정답 1 + 모양이 같고 헷갈리는 말 4 (뜻이 같은 말은 빼고) */
-function meaningSets(talk, idx, line, exclude = []) {
-  const rnd = seeded(talk.id + ':' + idx + (exclude.length ? ':' + line.mean : ''));
+function meaningSets(talk, idx, line, exclude = [], alt = exclude.length > 0) {
+  const rnd = seeded(talk.id + ':' + idx + (alt ? ':' + line.mean : ''));
   // exclude = 같은 차례의 원래 뜻·다른 말투 뜻 (사실상 같은 말이라 틀린 보기로 쓰면 안 돼요)
   const cands = ALL_THEM.filter((x) => x.line !== line && !similar(line, x.line) && !exclude.includes(x.line.mean) && !exclude.some((m) => similar({ mean: m }, x.line)))
     .map((x) => {
@@ -715,7 +728,8 @@ function buildTalk(t) {
         std: stdOf(t.id, idx, 0),
         kansai: KANSAI_LINES[t.id + ':' + idx] || null,
       });
-      lazy(steps[steps.length - 1], ['meanings', 'spareMeanings'], () => meaningSets(t, idx, line));
+      // 다른 말투의 뜻("자, 카레예요" ↔ "자, 드세요")도 원래 말의 틀린 보기로 쓰지 않아요
+      lazy(steps[steps.length - 1], ['meanings', 'spareMeanings'], () => meaningSets(t, idx, line, (line.alt || []).filter((a) => a.ownMean).map((a) => a.mean), false));
     } else if (turn.me) {
       const near = (NEAR[t.id + ':' + idx] || []).map((n) => ({ ...n, words: n.words.map(word), fix: n.fix.map(word) }));
       const yes = YES[t.id + ':' + idx];
