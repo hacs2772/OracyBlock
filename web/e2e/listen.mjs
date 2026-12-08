@@ -5,6 +5,7 @@
 //  - SE(320×568)에서 넘치지 않고 재생 버튼이 화면 안에
 // 목소리는 가짜로 바꿔서(0.2초 만에 끝) 무엇을 어떤 말로 읽었는지 적어요. 끝낸 대화는 /progress 응답을 바꿔서 넣어요
 // 로컬: BASE=http://localhost:8090 PW=/opt/node-tools/node_modules/playwright/index.js node e2e/listen.mjs
+import { rvTile } from './rv.mjs';
 const pw = await import(process.env.PW || 'playwright');
 const lib = pw.default || pw;
 const BASE = process.env.BASE || 'http://localhost:4173';
@@ -39,7 +40,7 @@ const over = async (where) => {
 };
 
 await p.goto(BASE + '/review'); await p.waitForTimeout(1500);
-const card = p.locator('.rv-tile', { hasText: '소리로 듣기' });
+const card = (await rvTile(p, '소리로 듣기'));
 ok(await card.count() === 1, '복습 탭에 소리로 듣기 타일이 없어요');
 ok((await card.innerText()).includes('끝낸 대화 2개'), '타일에 끝낸 대화 2개가 없어요');
 await over('복습 탭');

@@ -2,7 +2,8 @@
 // 끝낸 대화의 말이 먼저 나와요. 여행 날짜가 있으면 꼭 만날 곳이 든 판에 노란 표시
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { PLACE_BOARDS, PLACE_NAME, placeBoard, placeRound, placeWords, boardOf, boardTalks } from '../lib/place.js';
+import { PLACE_BOARDS, PLACE_NAME, placeBoard, placeRound, placeMissRound, placeWords, boardOf, boardTalks } from '../lib/place.js';
+import { boardMissed } from '../lib/ears.js';
 import { latestByTalk } from '../lib/progress.js';
 import { tripState, mustPlaces } from '../lib/trip.js';
 import { quiet } from '../lib/api.js';
@@ -40,7 +41,13 @@ export default function Place() {
   const done = useMemo(() => [...latestByTalk(prog?.plays).keys()], [prog]);
   // 한 판을 시작한 뒤에 기록이 와도 문제가 바뀌지 않게, 시작할 때의 끝낸 대화로 고정해요
   const [doneAt, setDoneAt] = useState(null);
-  const qs = useMemo(() => placeRound(board, today, round, { done: doneAt || done, maxLevel: st.level }), [board, today, round, doneAt, done, st.level]);
+  // 놓친 말만 한 판 (귀 지도에서, concept 11-113)
+  const miss = sp.has('miss');
+  const missList = useMemo(() => (miss && prog ? boardMissed(board, prog.plays) : []), [miss, prog, board]);
+  const qs = useMemo(() => {
+    const opts = { done: doneAt || done, maxLevel: st.level };
+    return miss ? placeMissRound(board, missList, today, round, opts) : placeRound(board, today, round, opts);
+  }, [miss, missList, board, today, round, doneAt, done, st.level]);
   const trip = tripState(st.trip);
   const mustBoards = useMemo(() => {
     const m = new Map();
@@ -58,9 +65,9 @@ export default function Place() {
   if (started && (prog || doneAt)) {
     return (
       <Drill
-        key={board + round}
+        key={board + round + (miss ? 'm' : '')}
         game="plc"
-        title={PLACE_NAME[board]}
+        title={miss ? `${PLACE_NAME[board]} · 놓친 말` : PLACE_NAME[board]}
         qs={qs}
         tag={(q) => q.place}
         stage={roomy}
@@ -70,7 +77,7 @@ export default function Place() {
         fold
         endNote="하나도 안 놓쳤어요. 그곳에 가도 귀가 열려 있어요."
         words={placeWords}
-        onBack={() => setSp({}, { replace: true })}
+        onBack={() => (miss ? nav('/ear?b=' + board) : setSp({}, { replace: true }))}
         onAgain={() => setRound((r) => r + 1)}
         again2={<button className="ob-btn sm" onClick={() => setSp({}, { replace: true })}><span className="t">장소 바꾸기</span></button>}
         result={(q) => <PlcResult q={q} />}

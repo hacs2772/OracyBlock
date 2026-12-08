@@ -86,6 +86,30 @@ export function placeRound(board, day, n = 0, { done = [], maxLevel = 5 } = {}) 
   return shuffleR(picks, r);
 }
 
+/**
+ * 놓친 말만 한 판 (concept 11-113): missed [{ talkId, idx }] 중 이 판의 말 먼저 (10개까지), 모자라면 보통 한 판으로 채워요
+ */
+export function placeMissRound(board, missed, day, n = 0, opts = {}) {
+  const b = placeBoard(board);
+  const r = rng(`plcm:${b}:${day}:${n}`);
+  const seen = new Set();
+  const qs = [];
+  for (const m of shuffleR(missed || [], r)) {
+    const t = GAME_TALKS.find((x) => x.id === m.talkId);
+    if (!t || boardOf(t.id) !== b || seen.has(m.talkId + ':' + m.idx)) continue;
+    const s = t.steps.find((x) => x.idx === m.idx);
+    if (!s || !usable(s)) continue;
+    seen.add(m.talkId + ':' + m.idx);
+    qs.push(placeQuestion(t, s));
+    if (qs.length >= PLACE_ROUND) break;
+  }
+  for (const q of placeRound(b, day, n, opts)) {
+    if (qs.length >= PLACE_ROUND) break;
+    if (!qs.some((x) => x.talk === q.talk && x.ja === q.ja)) qs.push(q);
+  }
+  return qs;
+}
+
 /** 놓친 말 → 복습 단어 (첫 핵심 단어) */
 export function placeWords(qs) {
   const map = new Map();

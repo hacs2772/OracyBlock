@@ -11,6 +11,8 @@ import { finishedTalks } from './Phrases.jsx';
 import { listenQueue, listenMinutes } from '../lib/listen.js';
 import { KANSAI_WORDS, kansaiOn } from '../content/kansai.js';
 import { tripState } from '../lib/trip.js';
+import { SHELVES, todayPick, shelfPeek } from '../lib/shelf.js';
+import { PLACE_NAME } from '../lib/place.js';
 import { speak, unlock, stopSpeaking } from '../lib/speech.js';
 import Brick, { brickBox } from '../components/Brick.jsx';
 import WordQuiz, { WORD_BRICK } from '../components/WordQuiz.jsx';
@@ -79,7 +81,37 @@ export default function Review() {
   const phraseTotal = doneTalks.reduce((n, t) => n + talkPhrases(t).length, 0);
   const starred = stars.keys.map(phraseByKey).filter(Boolean);
   const listenLines = listenQueue(doneTalks).length;
-  const kansai = kansaiOn(st.settings.kansai, tripState(st.trip)?.area);
+  const trip = tripState(st.trip);
+  const kansai = kansaiOn(st.settings.kansai, trip?.area);
+  // 연습장 타일: [이름, 아래 작은 글씨, 갈 곳] (갈 곳이 없으면 오사카 말 창)
+  const TILE = {
+    listen: ['소리로 듣기', listenLines > 0 ? `끝낸 대화 ${doneTalks.length}개 · 약 ${listenMinutes(listenLines)}분` : '대화를 끝내면 열려요', '/listen'],
+    plc: ['장소 한 판', lastOf('plc'), '/place'],
+    sty: ['이야기 귀', lastOf('sty'), '/story'],
+    numbers: ['숫자 귀', lastOf('numbers'), '/numbers'],
+    ann: ['안내 방송 귀', lastOf('ann'), '/announce'],
+    intro: ['내 소개', st.settings.intro || last.intro ? lastOf('intro') : '나를 골라 두기', '/intro'],
+    aiz: ['맞장구', lastOf('aiz'), '/aizuchi'],
+    road: ['길 귀', lastOf('road'), '/road'],
+    clk: ['점원 말 귀', lastOf('clk'), '/clerk'],
+    menu: ['메뉴 귀', lastOf('menu'), '/menu'],
+    cas: ['반말 귀', lastOf('cas'), '/casual'],
+    fol: ['이어 묻기', lastOf('fol'), '/follow'],
+    prs: ['받아넘기기', lastOf('prs'), '/praise'],
+    bye: ['헤어질 때', lastOf('bye'), '/bye'],
+    mix: ['섞어서', lastOf('mix'), '/mix'],
+    phrases: ['바로 쓰기', starred.length ? `남긴 문장 ${starred.length}개` : `내 문장 ${phraseTotal}개`, '/phrases'],
+    kansai: ['오사카 말', st.settings.kansai === 'on' ? '늘 켜 둠' : '여행지가 오사카라서', null],
+  };
+  const shelves = SHELVES.map(([k, name, keys]) => [k, name, k === 'style' && kansai ? [...keys, 'kansai'] : keys]);
+  const pick = todayPick(last, { today, trip, listenOpen: listenLines > 0 });
+  const go = (k) => { unlock(); if (TILE[k][2]) nav(TILE[k][2]); else setKsOpen(true); };
+  const tile = (k) => (
+    <button key={k} className={'rv-tile' + (k === 'kansai' ? ' ks' : '')} onClick={() => go(k)}>
+      <b>{TILE[k][0]}</b>
+      <small>{TILE[k][1]}</small>
+    </button>
+  );
 
   if (quiz) {
     return (
@@ -128,33 +160,36 @@ export default function Review() {
         )}
       </div>
 
-      {/* 연습장 (concept 11-101): 연습은 작은 브릭 타일로. 설명은 각 연습 첫 화면에 */}
+      {/* 연습장 (concept 11-101 · 11-112): 맨 위에 "오늘은 이거" 하나, 나머지는 선반 셋에 접어 둬요 */}
       <h2 className="rv-h">연습장</h2>
-      <div className="rv-tiles">
-        {[
-          ['listen', '소리로 듣기', listenLines > 0 ? `끝낸 대화 ${doneTalks.length}개 · 약 ${listenMinutes(listenLines)}분` : '대화를 끝내면 열려요', '/listen'],
-          ['plc', '장소 한 판', lastOf('plc'), '/place'],
-          ['numbers', '숫자 귀', lastOf('numbers'), '/numbers'],
-          ['ann', '안내 방송 귀', lastOf('ann'), '/announce'],
-          ['intro', '내 소개', st.settings.intro || last.intro ? lastOf('intro') : '나를 골라 두기', '/intro'],
-          ['aiz', '맞장구', lastOf('aiz'), '/aizuchi'],
-          ['road', '길 귀', lastOf('road'), '/road'],
-          ['clk', '점원 말 귀', lastOf('clk'), '/clerk'],
-          ['menu', '메뉴 귀', lastOf('menu'), '/menu'],
-          ['cas', '반말 귀', lastOf('cas'), '/casual'],
-          ['fol', '이어 묻기', lastOf('fol'), '/follow'],
-          ['prs', '받아넘기기', lastOf('prs'), '/praise'],
-          ['bye', '헤어질 때', lastOf('bye'), '/bye'],
-          ['mix', '섞어서', lastOf('mix'), '/mix'],
-          ['phrases', '바로 쓰기', starred.length ? `남긴 문장 ${starred.length}개` : `내 문장 ${phraseTotal}개`, '/phrases'],
-          kansai && ['kansai', '오사카 말', st.settings.kansai === 'on' ? '늘 켜 둠' : '여행지가 오사카라서', null],
-        ].filter(Boolean).map(([k, name, sub, to]) => (
-          <button key={k} className={'rv-tile' + (k === 'kansai' ? ' ks' : '')} onClick={() => { unlock(); if (to) nav(to); else setKsOpen(true); }}>
-            <b>{name}</b>
-            <small>{sub}</small>
-          </button>
-        ))}
-      </div>
+      {pick && TILE[pick.key] && (
+        <button className="rv-today" onClick={() => go(pick.key)}>
+          <small>오늘은 이거</small>
+          <b>{TILE[pick.key][0]}{pick.key === 'plc' && PLACE_NAME[st.settings.plcBoard] ? ` · ${PLACE_NAME[st.settings.plcBoard]}` : ''}</b>
+          <small>{pick.why}</small>
+        </button>
+      )}
+      {shelves.map(([sk, name, keys]) => {
+        const open = st.settings.rvShelf === sk;
+        const peek = shelfPeek(keys, pick?.key);
+        const more = keys.length - peek.length;
+        return (
+          <div key={sk} className="rv-shelf">
+            <button className="rv-shelf-h" onClick={() => store.setSettings({ rvShelf: open ? '' : sk })} aria-expanded={open}>
+              <b>{name}</b>
+              <small>{open ? '접기' : `${keys.length}개`}</small>
+            </button>
+            {open ? (
+              <div className="rv-tiles">{keys.map(tile)}</div>
+            ) : (
+              <div className="rv-peek">
+                {peek.map(tile)}
+                {more > 0 && <button className="rv-tile rv-more" onClick={() => store.setSettings({ rvShelf: sk })}>더 보기 {more}</button>}
+              </div>
+            )}
+          </div>
+        );
+      })}
 
       <h2 style={{ fontSize: 20, marginTop: 4 }}>복습 탑</h2>
       <WordTower bricks={tower.bricks} total={tower.total} />

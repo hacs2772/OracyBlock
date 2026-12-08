@@ -11,7 +11,7 @@ const DEFAULTS = {
   seenIntro: false, // 소개 페이지에서 "무료로 시작하기"를 눌렀는지
   seenTour: false, // 처음 온 사람 안내 6장을 봤는지
   introDay: '', // 소개 탭을 마지막으로 본 날 (그날 처음 들어오면 소개 탭부터)
-  lastDrill: {}, // 연습마다 지난번 결과 { numbers | intro | aiz | road: { ok, total } } (복습 탭 연습장, concept 11-101)
+  lastDrill: {}, // 연습마다 지난번 결과 { numbers | intro | aiz | road …: { ok, total, day } } (복습 탭 연습장, concept 11-101)
   seenGame: false,
   seenCheck: false, // 첫 대화 전 소리·마이크 확인을 했는지
   seenHelp: {}, // 탭에 처음 들어올 때 설명 팝업을 봤는지 { learn, review, tower } (concept 11-20)

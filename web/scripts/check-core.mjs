@@ -35,6 +35,9 @@ export const CORE = [
   'lib/announce.js', // 안내 방송 귀
   'lib/praise.js', // 받아넘기기
   'lib/place.js', // 장소 한 판
+  'lib/shelf.js', // 연습장 정리
+  'lib/ears.js', // 내 귀 지도
+  'lib/story.js', // 이야기 귀
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -167,7 +170,7 @@ if (KANSAI_WORDS.some((w) => !w.ko || !w.mean || !w.stdKo)) fail.push('오사카
 if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', 'osaka') || !kansaiOn('on', '')) fail.push('kansaiOn이 이상해요');
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc):[ぁ-んァ-ヶー]{1,16}$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty):[ぁ-んァ-ヶー]{1,16}$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -416,6 +419,76 @@ for (const [b] of PLACE_BOARDS) {
     if (qs.some((q) => !q.keys.length)) fail.push(`장소 한 판 ${b}: 복습 단어 없는 문제`);
     for (const id of done.slice(0, 10)) if (!qs.some((q) => q.talk === id) && qs.length) fail.push(`장소 한 판 ${b}: 끝낸 대화 ${id}가 안 나왔어요`);
     if (JSON.stringify(qs) !== JSON.stringify(placeRound(b, day, n, { done, maxLevel: n + 1 }))) fail.push(`장소 한 판 ${b}: 같은 날 같은 판인데 문제가 달라요`);
+  }
+}
+
+// 연습장 정리 (concept 11-112)
+const { SHELVES, todayPick, shelfPeek } = await import('../src/lib/shelf.js');
+const shelfKeys = SHELVES.flatMap(([, , ks]) => ks);
+if (new Set(shelfKeys).size !== shelfKeys.length) fail.push('연습장: 선반에 같은 연습이 두 번');
+const DAY = '2026-12-08';
+const tp = (last, o = {}) => todayPick(last, { today: DAY, ...o });
+if (tp({})?.key !== 'plc') fail.push('연습장: 처음이면 첫 연습(장소 한 판)을 권해야 해요');
+if (tp({ aiz: { ok: 4, total: 10, day: '2026-12-01' }, cas: { ok: 6, total: 10, day: '2026-12-07' } })?.key !== 'aiz') fail.push('연습장: 점수가 가장 낮은 연습을 권해야 해요');
+if (tp({ aiz: { ok: 4, total: 10, day: DAY } })?.key === 'aiz') fail.push('연습장: 오늘 한 연습을 또 권해요');
+if (tp({}, { trip: { days: 2, during: false } })?.key !== 'mix') fail.push('연습장: 출발 3일 전엔 섞어서를 권해야 해요');
+if (tp({}, { trip: { days: 10, during: false } })?.key !== 'plc') fail.push('연습장: 여행 2주 전엔 장소 한 판을 권해야 해요');
+const allDone = Object.fromEntries(shelfKeys.map((k) => [k, { ok: 10, total: 10, day: DAY }]));
+if (tp(allDone) !== null) fail.push('연습장: 오늘 다 했는데 또 권해요');
+const allOld = Object.fromEntries(shelfKeys.map((k) => [k, { ok: 9, total: 10, day: '2026-11-20' }]));
+if (!tp(allOld) || tp(allOld).key === 'listen' || tp(allOld).key === 'phrases') fail.push('연습장: 오래된 연습을 권하지 않아요');
+for (const [, , ks] of SHELVES) if (shelfPeek(ks, ks[0]).includes(ks[0])) fail.push('연습장: 접힌 선반에 오늘은 이거가 또 보여요');
+
+// 내 귀 지도 (concept 11-113)
+const { earMap, weakBoard, nextBoard, talkEar, boardMissed } = await import('../src/lib/ears.js');
+const { placeMissRound } = await import('../src/lib/place.js');
+{
+  const t = GT.find((x) => x.id === 'onsen');
+  const them = t.steps.filter((s) => s.type === 'them');
+  const bricks = t.steps.map((s) => (s.type === 'them' && (s.idx === them[0].idx || s.idx === them[1].idx) ? { t: 'mint', s: 0, k: 0, m: '', g: 1 } : { t: 'mint', s: 0, k: 0, m: '' }));
+  bricks.push({ t: 'cap', s: 0, k: 0, m: '' });
+  const plays = [{ talkId: 'onsen', day: '2026-12-01', crooked: true, bricks: JSON.stringify(bricks) }, { talkId: 'plane', day: '2026-12-05', crooked: false, bricks: '[]' }];
+  const e = talkEar(t, plays[0]);
+  if (e.missed.length !== 2 || e.missed[0] !== them[0].idx || e.heard !== them.length - 2) fail.push('귀 지도: 놓친 말을 잘못 세요');
+  const m = earMap(plays, DAY);
+  if (m.length !== 6 || m.some((x) => x.cells < 0 || x.cells > 10)) fail.push('귀 지도: 판이 여섯이 아니거나 칸 수가 이상해요');
+  if (weakBoard(m) !== 'stay') fail.push('귀 지도: 놓친 말이 있는 숙소 판이 약한 판이 아니에요');
+  if (nextBoard(earMap([], DAY)) !== 'ride') fail.push('귀 지도: 기록이 없을 때 다음 판이 첫 판이 아니에요');
+  if (earMap(plays, '2026-12-30').find((x) => x.board === 'stay').faded !== true) fail.push('귀 지도: 오래된 판이 흐려지지 않아요');
+  const miss = boardMissed('stay', plays);
+  const qs = placeMissRound('stay', miss, DAY, 0, {});
+  checkRound('놓친 말만 한 판', qs, placeWords, 10);
+  if (!qs.slice(0, 2).every((q) => q.talk === 'onsen') || !qs.slice(0, 2).some((q) => q.ja === them[0].line.ja)) fail.push('놓친 말만 한 판: 놓친 말이 맨 앞에 안 나와요');
+}
+
+// 이야기 귀 (concept 11-114)
+const { STORIES, STY_TOPICS, STY_REPLY, storyRound, storyWords } = await import('../src/lib/story.js');
+{
+  const kana = /^[ぁ-んァ-ヶー]+$/;
+  const byKey = new Map();
+  for (const s of STORIES) {
+    const [topic, ja, ko, mean, q1, q2, kws, reply] = s;
+    if (!STY_TOPICS.some((t) => t[0] === topic)) fail.push(`이야기 귀: 없는 갈래 ${topic}`);
+    if (!STY_REPLY[reply]) fail.push(`이야기 귀 "${mean}": 없는 받는 말 ${reply}`);
+    if (!/^[가-힣ー\-\s.,!?…·]+$/.test(ko.replace(/-/g, ''))) fail.push(`이야기 귀 "${ko}": 한글 발음에 다른 글자`);
+    if (kws.length !== 3) fail.push(`이야기 귀 "${mean}": 요점 단어가 셋이 아니에요`);
+    for (const [k, wk, wm] of kws) {
+      if (!kana.test(k)) fail.push(`이야기 귀: 요점 단어 ${k}가 가나가 아니에요`);
+      if (!khas(ko, wk)) fail.push(`이야기 귀: "${wk}"가 "${ko}" 안에 없어요`);
+      if (byKey.has(k) && byKey.get(k) !== wm) fail.push(`이야기 귀: ${k} 뜻이 둘 (${byKey.get(k)} · ${wm})`);
+      byKey.set(k, wm);
+    }
+    for (const [ask, ans, wrong] of [q1, q2]) {
+      if (wrong.length !== 4 || new Set([ans, ...wrong]).size !== 5) fail.push(`이야기 귀 "${ask}": 보기가 다섯이 아니거나 겹쳐요`);
+      if ([ans, ...wrong].some((o) => o.length > 18)) fail.push(`이야기 귀 "${ask}": 보기가 너무 길어요`);
+    }
+  }
+  for (const [t] of STY_TOPICS) if (STORIES.filter((s) => s[0] === t).length < 5) fail.push(`이야기 귀 ${t}: 이야기가 다섯보다 적어요`);
+  for (let n = 0; n < 6; n++) {
+    const qs = storyRound(DAY, n);
+    checkRound('이야기 귀', qs, storyWords, 10);
+    for (let i = 0; i < qs.length; i += 2) if (qs[i].ja !== qs[i + 1].ja || qs[i].qn !== 1 || qs[i + 1].qn !== 2) fail.push('이야기 귀: 물음 1 · 2가 짝으로 안 나와요');
+    if (new Set(qs.map((q) => q.topic)).size !== 5) fail.push('이야기 귀: 한 판에 같은 갈래가 두 번');
   }
 }
 

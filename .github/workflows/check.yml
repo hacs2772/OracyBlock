@@ -173,6 +173,9 @@ jobs:
       - name: 안내 방송 귀 · 받아넘기기 · 장소 한 판
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/drills4.mjs
+      - name: 연습장 정리 · 내 귀 지도 · 이야기 귀
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/drills5.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log

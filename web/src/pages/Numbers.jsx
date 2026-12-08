@@ -47,7 +47,7 @@ export default function Numbers() {
     const missed = qs.filter((_, k) => marks[k] === 'miss');
     const ok = marks.filter((m) => m === 'ok').length;
     quiet('/numbers', { method: 'POST', body: { kind, total: NUM_ROUND, ok, words: numWords(missed) } });
-    store.set({ lastDrill: { ...(store.s.lastDrill || {}), numbers: { ok, total: NUM_ROUND } } }); // 복습 탭 연습장 타일 (concept 11-101)
+    store.set({ lastDrill: { ...(store.s.lastDrill || {}), numbers: { ok, total: NUM_ROUND, day: new Date().toLocaleDateString('sv-SE') } } }); // 복습 탭 연습장 타일 (concept 11-101)
   }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const start = (k) => {

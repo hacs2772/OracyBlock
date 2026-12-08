@@ -1,0 +1,45 @@
+// 연습장 정리 (concept 11-112): 연습을 선반 셋에 나누고, 맨 위에 "오늘은 이거" 하나만 권해요
+// 웹·앱이 같이 쓰는 규칙 파일이라 브라우저 기능을 쓰지 않아요
+
+/** [선반 키, 이름, 연습들]. 연습 키는 lastDrill · /drill game 이름과 같아요 (listen · phrases는 점수 없는 연습) */
+export const SHELVES = [
+  ['ear', '귀 열기', ['plc', 'sty', 'listen', 'ann', 'numbers', 'menu', 'clk']],
+  ['reply', '대답하기', ['aiz', 'prs', 'fol', 'bye', 'intro']],
+  ['style', '말투 · 길', ['cas', 'road', 'mix', 'phrases']],
+];
+/** 선반에 접혀 있을 때 보이는 수 (나머지는 "더 보기") */
+export const SHELF_PEEK = 2;
+/** 점수가 이보다 낮으면 "많이 놓친 것"으로 권해요 */
+export const WEAK = 0.8;
+const NO_SCORE = new Set(['listen', 'phrases']);
+
+const dayNum = (d) => Math.round(new Date(d + 'T00:00:00Z').getTime() / 864e5);
+
+/**
+ * 오늘은 이거: { key, why } 또는 null (오늘 다 했으면)
+ * last: lastDrill { 키: { ok, total, day } }, today: 'YYYY-MM-DD'
+ * trip: tripState() 결과 또는 null, listenOpen: 소리로 듣기가 열렸는지 (끝낸 대화가 있는지)
+ * 순서: 출발 3일 전부터 섞어서 → 여행 14일 전부터 장소 한 판 → 지난번 점수가 가장 낮은 것 → 오래 안 한 것 → 아직 안 해 본 것
+ */
+export function todayPick(last, { today, trip = null, listenOpen = false } = {}) {
+  const L = last || {};
+  const doneToday = (k) => L[k]?.day === today;
+  if (trip && !trip.during && trip.days <= 3 && !doneToday('mix')) return { key: 'mix', why: trip.days > 0 ? `출발 ${trip.days}일 전, 섞어서 한 판` : '오늘 출발, 섞어서 한 판' };
+  if (trip && !trip.during && trip.days <= 14 && !doneToday('plc')) return { key: 'plc', why: `여행까지 ${trip.days}일, 그곳 말 미리 듣기` };
+  const order = SHELVES.flatMap(([, , ks]) => ks).filter((k) => !NO_SCORE.has(k));
+  const played = order.filter((k) => L[k] && L[k].total > 0 && !doneToday(k));
+  const ratio = (k) => L[k].ok / L[k].total;
+  const weak = played.filter((k) => ratio(k) < WEAK).sort((a, b) => ratio(a) - ratio(b) || order.indexOf(a) - order.indexOf(b))[0];
+  if (weak) return { key: weak, why: `지난번 ${L[weak].ok}/${L[weak].total}, 가장 많이 놓쳤어요` };
+  const fresh = order.find((k) => !L[k]);
+  const old = played.filter((k) => !L[k].day || dayNum(today) - dayNum(L[k].day) >= 3).sort((a, b) => (L[a].day || '') < (L[b].day || '') ? -1 : 1)[0];
+  if (old) return { key: old, why: L[old].day ? `안 한 지 ${dayNum(today) - dayNum(L[old].day)}일 됐어요` : '한동안 안 했어요' };
+  if (fresh) return { key: fresh, why: '아직 안 해 봤어요' };
+  if (listenOpen && !doneToday('listen')) return { key: 'listen', why: '끝낸 대화를 소리로 다시' };
+  return null;
+}
+
+/** 선반에 접혀 있을 때 보일 연습: 오늘은 이거는 빼고 앞에서부터 */
+export function shelfPeek(keys, pick) {
+  return keys.filter((k) => k !== pick).slice(0, SHELF_PEEK);
+}

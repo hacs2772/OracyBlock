@@ -21,6 +21,7 @@ import ShareSheet from '../components/ShareCard.jsx';
 import { nameFont } from '../lib/font.js';
 import ArtShelf, { artWorks } from '../components/ArtShelf.jsx';
 import { TripBoard } from '../components/TripMemo.jsx';
+import EarMap from '../components/EarMap.jsx';
 
 // 배경 꾸미기 위 높이 표시 글자색 (밤은 밝게, 노을·꽃잎은 어두운 화면에서도 진하게)
 const BG_INK = { night: 'var(--star)', sunset: 'var(--on-bright)', petals: 'var(--on-bright)' };
@@ -101,6 +102,7 @@ export default function TowerPage() {
         ))}
       </div>
 
+      {prog && <EarMap plays={prog.plays} />}
       {prog && <TripBoard plays={prog.plays} />}
       {prog && <ArtShelf plays={prog.plays} />}
 

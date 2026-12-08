@@ -14,7 +14,7 @@ import { Back, Play, Ja } from './ui.jsx';
 const fresh = { wrong: 0, shake: -1, n: 0, fb: '', solved: false, skipped: false };
 
 /**
- * game: 'intro' | 'aiz' | 'road' | 'cas' | 'bye' | 'mix', qs: 문제들 { ja, ko, say, talk, options, answer, after: 맞힌 뒤 들려줄 말, rate · afterRate: 빠르기, casual: 반말 표시 }
+ * game: 'intro' | 'aiz' | 'road' | 'cas' | 'bye' | 'mix', qs: 문제들 { ja, ko, say, talk, options, answer, after: 맞힌 뒤 들려줄 말, rate · afterRate: 빠르기, casual: 반말 표시, quiet: 저절로 읽지 않음 }
  * ask: 문제 위 큰 글씨, stage: 장소 그림을 보일지, optsClass · renderOpt: 보기 모양 (ask · stage · optsClass · nextLabel은 문제마다 다르게 함수로 줘도 돼요)
  * result(q, ph): 맞힌 다음 카드 안쪽, words(missedQs): 복습에 넣을 단어
  * tag(q): 문제 위 작은 꼬리표, fold: 맞힌 뒤 그림을 접어요 (결과 카드가 길 때), endExtra(marks): 끝 화면 점 아래
@@ -35,7 +35,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
   const sayRate = (r) => r || rate; // 되묻기 문제는 일부러 빠르게 · 느리게
 
   useEffect(() => {
-    if (done || !q) return undefined;
+    if (done || !q || q.quiet) return undefined;
     const t = setTimeout(() => speak(q.say, sayRate(q.rate)), 350);
     return () => clearTimeout(t);
   }, [done, q]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -47,7 +47,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
     const missed = qs.filter((_, k) => marks[k] === 'miss');
     const ok = marks.filter((m) => m === 'ok').length;
     quiet('/drill', { method: 'POST', body: { game, total, ok, words: words(missed) } });
-    store.set({ lastDrill: { ...(store.s.lastDrill || {}), [game]: { ok, total } } }); // 복습 탭 연습장 타일의 "지난번" (concept 11-101)
+    store.set({ lastDrill: { ...(store.s.lastDrill || {}), [game]: { ok, total, day: new Date().toLocaleDateString('sv-SE') } } }); // 복습 탭 연습장 타일의 "지난번" (concept 11-101)
   }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (opt, idx) => {

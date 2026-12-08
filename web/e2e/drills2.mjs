@@ -5,6 +5,7 @@
 //  - 출발 전 한 판: 여행 2일 전이면 홈에 카드 → 꼬리표가 붙은 섞인 10문제 → 끝 화면에 연습마다 맞힌 수 · 약한 연습 가기
 //  - 놓친 단어가 오늘 복습에 (서버 /words: cas: · bye: · 섞어서는 원래 연습 키)
 // 로컬: BASE=http://localhost:8090 PW=/opt/node-tools/node_modules/playwright/index.js node e2e/drills2.mjs
+import { rvTile } from './rv.mjs';
 import { casRound } from '../src/lib/casual.js';
 import { byeRound } from '../src/lib/bye.js';
 import { mixRound, MIX_KINDS } from '../src/lib/mix.js';
@@ -62,7 +63,7 @@ async function play(name, qs, each) {
 
 // 반말 귀
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-await p.locator('.rv-tile', { hasText: '반말 귀' }).click(); await p.waitForTimeout(600);
+await (await rvTile(p, '반말 귀')).click(); await p.waitForTimeout(600);
 ok(await p.getByRole('heading', { name: '줄여서 빨리 말해요' }).count(), '반말 귀 첫 화면이 없어요');
 ok((await p.locator('.cs-item').count()) === 12, '반말 귀: 줄인 말 열두 가지가 안 보여요');
 ok(!(await wide()), '반말 귀 첫 화면이 320 폭을 넘쳐요');
@@ -76,10 +77,10 @@ await play('반말 귀', casRound(today, 0), async (q, i, at) => {
   }
 });
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-ok(await p.locator('.rv-tile', { hasText: '반말 귀' }).getByText('지난번 9/10').count(), '연습장 타일에 반말 귀 지난번 결과가 없어요');
+ok(await (await rvTile(p, '반말 귀')).getByText('지난번 9/10').count(), '연습장 타일에 반말 귀 지난번 결과가 없어요');
 
 // 헤어질 때
-await p.locator('.rv-tile', { hasText: '헤어질 때' }).click(); await p.waitForTimeout(600);
+await (await rvTile(p, '헤어질 때')).click(); await p.waitForTimeout(600);
 ok(await p.getByRole('heading', { name: '웃으며 한마디' }).count(), '헤어질 때 첫 화면이 없어요');
 ok(!(await wide()), '헤어질 때 첫 화면이 320 폭을 넘쳐요');
 await p.getByRole('button', { name: '한 판 시작' }).click(); await p.waitForTimeout(700);
@@ -90,7 +91,7 @@ await play('헤어질 때', byeRound(today, 0), async (q, i, at) => {
   }
 });
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-ok(await p.locator('.rv-tile', { hasText: '헤어질 때' }).getByText('지난번 9/10').count(), '연습장 타일에 헤어질 때 지난번 결과가 없어요');
+ok(await (await rvTile(p, '헤어질 때')).getByText('지난번 9/10').count(), '연습장 타일에 헤어질 때 지난번 결과가 없어요');
 
 // 출발 전 한 판: 홈 카드
 await p.goto(BASE + '/'); await p.waitForTimeout(1500);

@@ -4,6 +4,7 @@
 //  - 안내 방송: 얼굴 대신 스피커, 맞힌 뒤 "그럼 이렇게 해요". 받아넘기기: 상대 단어 · 내 한마디 짝. 장소 한 판: 꼬리표 = 장소
 //  - 놓친 단어가 오늘 복습에 (서버 /words: ann: · prs: · plc:)
 // 로컬: BASE=http://localhost:8090 PW=/opt/node-tools/node_modules/playwright/index.js node e2e/drills4.mjs
+import { rvTile } from './rv.mjs';
 import { annRound, ANN_PLACE_NAME } from '../src/lib/announce.js';
 import { prsRound, PRS_REPLY } from '../src/lib/praise.js';
 import { placeRound, boardTalks } from '../src/lib/place.js';
@@ -60,7 +61,7 @@ async function play(name, qs, each) {
 
 // 안내 방송 귀: 섞어서 10문제
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-await p.locator('.rv-tile', { hasText: '안내 방송 귀' }).click(); await p.waitForTimeout(600);
+await (await rvTile(p, '안내 방송 귀')).click(); await p.waitForTimeout(600);
 ok(await p.getByRole('heading', { name: '어디 방송을 들어 볼까요?' }).count(), '안내 방송 귀 첫 화면이 없어요');
 ok((await p.locator('.cl-places .ob-btn').count()) === 6, '안내 방송 귀: 버튼이 여섯 개가 아니에요');
 ok(!(await wide()), '안내 방송 귀 첫 화면이 320 폭을 넘쳐요');
@@ -81,10 +82,10 @@ await p.locator('.cl-places .ob-btn', { hasText: '비행기' }).click(); await p
 const plane = annRound('plane', today, 0);
 await play('안내 방송 비행기', plane);
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-ok(await p.locator('.rv-tile', { hasText: '안내 방송 귀' }).getByText(`지난번 ${plane.length - 1}/${plane.length}`).count(), '연습장 타일에 안내 방송 귀 지난번 결과가 없어요');
+ok(await (await rvTile(p, '안내 방송 귀')).getByText(`지난번 ${plane.length - 1}/${plane.length}`).count(), '연습장 타일에 안내 방송 귀 지난번 결과가 없어요');
 
 // 받아넘기기
-await p.locator('.rv-tile', { hasText: '받아넘기기' }).click(); await p.waitForTimeout(600);
+await (await rvTile(p, '받아넘기기')).click(); await p.waitForTimeout(600);
 ok(await p.getByRole('heading', { name: '정해진 한마디로 받아요' }).count(), '받아넘기기 첫 화면이 없어요');
 ok(!(await wide()), '받아넘기기 첫 화면이 320 폭을 넘쳐요');
 ok((await bottom('.ob-btn.coral')) <= 568, '받아넘기기: 시작 버튼이 SE 화면 밖');
@@ -98,7 +99,7 @@ await play('받아넘기기', prsRound(today, 0), async (q, i, at) => {
 
 // 장소 한 판: 숙소 · 온천 (말이 길어요)
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-await p.locator('.rv-tile', { hasText: '장소 한 판' }).click(); await p.waitForTimeout(1000);
+await (await rvTile(p, '장소 한 판')).click(); await p.waitForTimeout(1000);
 ok(await p.getByRole('heading', { name: '어디서 들어 볼까요?' }).count(), '장소 한 판 첫 화면이 없어요');
 ok((await p.locator('.pl-board').count()) === 6, '장소 한 판: 판이 여섯 개가 아니에요');
 ok(!(await wide()), '장소 한 판 첫 화면이 320 폭을 넘쳐요');

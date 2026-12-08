@@ -4,6 +4,7 @@
 //  - 문제 화면: 말풍선 + 보기 5개가 아이폰 SE(320×568) 안에, 가로로 넘치지 않음. 맞힌 뒤 "다음" 버튼도 화면 안에
 //  - 두 번 튕기면 답을 보여 주고 놓친 것으로. 끝: "10개 중 n개", 놓친 단어가 오늘 복습에 (서버 /words, intro: · aiz: · road: 키)
 // 로컬: BASE=http://localhost:8090 PW=/opt/node-tools/node_modules/playwright/index.js node e2e/drills.mjs
+import { rvTile } from './rv.mjs';
 import { introRound } from '../src/lib/intro.js';
 import { aizRound } from '../src/lib/aizuchi.js';
 import { roadRound } from '../src/lib/road.js';
@@ -65,7 +66,7 @@ async function play(name, qs, nextLabel) {
 // 내 소개
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
 ok(await p.getByRole('heading', { name: '연습장' }).count(), '복습 탭에 연습장이 없어요');
-await p.locator('.rv-tile', { hasText: '내 소개' }).click(); await p.waitForTimeout(600);
+await (await rvTile(p, '내 소개')).click(); await p.waitForTimeout(600);
 ok(await p.getByRole('heading', { name: '나를 골라요' }).count(), '내 소개 고르기 화면이 없어요');
 ok(!(await wide()), '내 소개 고르기가 320 폭을 넘쳐요');
 for (const [g, v] of [['어디서', '부산'], ['일본은', '두 번째'], ['하는 일', '학생'], ['누구랑', '친구']]) {
@@ -104,7 +105,7 @@ for (const [g, list] of Object.entries(got)) ok(list.length >= 1 && list.every((
 
 // 복습 탭 타일에 지난번 결과
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-for (const name of ['내 소개', '맞장구', '길 귀']) ok((await p.locator('.rv-tile', { hasText: name }).innerText()).includes('지난번 9/10'), `${name} 타일에 지난번 9/10이 없어요`);
+for (const name of ['내 소개', '맞장구', '길 귀']) ok((await (await rvTile(p, name)).innerText()).includes('지난번 9/10'), `${name} 타일에 지난번 9/10이 없어요`);
 ok(!(await wide()), '복습 탭이 320 폭을 넘쳐요');
 
 // 바로 쓰기에 내 소개

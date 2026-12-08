@@ -4,6 +4,7 @@
 //  - 점원 말: 꼬리표 = 장소, 맞힌 뒤 "이렇게 대답해요". 메뉴: 메뉴 이름 크게. 이어 묻기: 이미 들었어요 / 아직 몰라요
 //  - 놓친 단어가 오늘 복습에 (서버 /words: clk: · menu: · fol:)
 // 로컬: BASE=http://localhost:8090 PW=/opt/node-tools/node_modules/playwright/index.js node e2e/drills3.mjs
+import { rvTile } from './rv.mjs';
 import { clerkRound, CLERK_PLACE_NAME } from '../src/lib/clerk.js';
 import { menuRound } from '../src/lib/menu.js';
 import { followRound } from '../src/lib/follow.js';
@@ -60,7 +61,7 @@ async function play(name, qs, each) {
 
 // 점원 말 귀: 섞어서 10문제
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-await p.locator('.rv-tile', { hasText: '점원 말 귀' }).click(); await p.waitForTimeout(600);
+await (await rvTile(p, '점원 말 귀')).click(); await p.waitForTimeout(600);
 ok(await p.getByRole('heading', { name: '어디서 들어 볼까요?' }).count(), '점원 말 귀 첫 화면이 없어요');
 ok((await p.locator('.cl-places .ob-btn').count()) === 7, '점원 말 귀: 장소 버튼이 일곱 개가 아니에요');
 ok(!(await wide()), '점원 말 귀 첫 화면이 320 폭을 넘쳐요');
@@ -77,10 +78,10 @@ await p.getByRole('button', { name: '장소 바꾸기' }).click(); await p.waitF
 await p.locator('.cl-places .ob-btn', { hasText: '호텔' }).click(); await p.waitForTimeout(700);
 await play('점원 말 호텔', clerkRound('hotel', today, 0));
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-ok(await p.locator('.rv-tile', { hasText: '점원 말 귀' }).getByText('지난번 5/6').count(), '연습장 타일에 점원 말 귀 지난번 결과가 없어요');
+ok(await (await rvTile(p, '점원 말 귀')).getByText('지난번 5/6').count(), '연습장 타일에 점원 말 귀 지난번 결과가 없어요');
 
 // 메뉴 귀: 섞어서
-await p.locator('.rv-tile', { hasText: '메뉴 귀' }).click(); await p.waitForTimeout(600);
+await (await rvTile(p, '메뉴 귀')).click(); await p.waitForTimeout(600);
 ok(await p.getByRole('heading', { name: '메뉴 이름만 잘 들어요' }).count(), '메뉴 귀 첫 화면이 없어요');
 await p.locator('.cl-places .ob-btn', { hasText: '섞어서' }).click(); await p.waitForTimeout(700);
 await play('메뉴 귀', menuRound('mix', today, 0), async (q, i, at) => {
@@ -89,7 +90,7 @@ await play('메뉴 귀', menuRound('mix', today, 0), async (q, i, at) => {
 
 // 이어 묻기
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-await p.locator('.rv-tile', { hasText: '이어 묻기' }).click(); await p.waitForTimeout(600);
+await (await rvTile(p, '이어 묻기')).click(); await p.waitForTimeout(600);
 ok(await p.getByRole('heading', { name: '짧게 물어서 길게' }).count(), '이어 묻기 첫 화면이 없어요');
 ok((await p.locator('.az-item').count()) === 8, '이어 묻기: 질문 여덟 가지가 안 보여요');
 await p.getByRole('button', { name: '한 판 시작' }).click(); await p.waitForTimeout(700);
