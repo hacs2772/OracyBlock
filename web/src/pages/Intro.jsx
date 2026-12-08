@@ -20,7 +20,7 @@ export default function Intro() {
   const saved = st.settings.intro;
   const facts = introFacts(saved);
   const lines = introLines(saved);
-  const today = new Date().toLocaleDateString('sv-SE');
+  const [today] = useState(() => new Date().toLocaleDateString('sv-SE')); // 한 판 도중 자정이 지나도 문제가 바뀌지 않게
   const qs = useMemo(() => introRound(saved, today, round), [JSON.stringify(facts), today, round]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (k, v) => store.setSettings({ intro: { ...facts, [k]: v } });

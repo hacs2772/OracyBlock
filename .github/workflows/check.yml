@@ -170,6 +170,9 @@ jobs:
       - name: 점원 말 귀 · 메뉴 귀 · 이어 묻기
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/drills3.mjs
+      - name: 안내 방송 귀 · 받아넘기기 · 장소 한 판
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/drills4.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log

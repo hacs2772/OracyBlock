@@ -32,6 +32,9 @@ export const CORE = [
   'lib/clerk.js', // 점원 말 귀
   'lib/menu.js', // 메뉴 귀
   'lib/follow.js', // 이어 묻기
+  'lib/announce.js', // 안내 방송 귀
+  'lib/praise.js', // 받아넘기기
+  'lib/place.js', // 장소 한 판
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -164,7 +167,7 @@ if (KANSAI_WORDS.some((w) => !w.ko || !w.mean || !w.stdKo)) fail.push('오사카
 if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', 'osaka') || !kansaiOn('on', '')) fail.push('kansaiOn이 이상해요');
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol):[ぁ-んァ-ヶー]{1,16}$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc):[ぁ-んァ-ヶー]{1,16}$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -340,6 +343,81 @@ for (let n = 0; n < 6; n++) {
   });
 }
 if (fqKo.length !== new Set(fqKo).size) fail.push('이어 묻기: 질문이 겹쳐요');
+
+// 안내 방송 귀 (concept 11-109)
+const { ANN_PLACES, ANN_LINES, annRound, annWords } = await import('../src/lib/announce.js');
+for (const l of ANN_LINES) {
+  if (!ANN_PLACES.some((p) => p[0] === l[3])) fail.push(`방송 "${l[1]}": 없는 탈 것 ${l[3]}`);
+  if (!l[5].length) fail.push(`방송 "${l[1]}": 핵심 단어가 없어요`);
+  for (const w of l[5]) if (!khasN(l[1], w[1])) fail.push(`방송: "${w[1]}"가 "${l[1]}" 안에 없어요`);
+  if (/[a-zA-Z\u3040-\u30ff]/.test(l[1])) fail.push(`방송 "${l[1]}": 한글 발음에 다른 글자`);
+  if (!l[6]) fail.push(`방송 "${l[1]}": 할 일이 없어요`);
+  if (l[2].length > 17) fail.push(`방송 "${l[2]}": 뜻 보기가 길어요 (SE 한 줄)`);
+}
+for (const [k] of ANN_PLACES) {
+  const mine = ANN_LINES.filter((l) => l[3] === k);
+  if (mine.length < 6) fail.push(`방송 ${k}: 여섯 개보다 적어요`);
+  if (new Set(mine.map((l) => l[4])).size !== mine.length) fail.push(`방송 ${k}: 이야기 거리가 겹쳐요`);
+}
+if (new Set(ANN_LINES.map((l) => l[2])).size !== ANN_LINES.length) fail.push('방송: 뜻이 겹쳐요');
+for (const kind of ['mix', ...ANN_PLACES.map((p) => p[0])]) {
+  for (let n = 0; n < 3; n++) {
+    const qs = annRound(kind, '2026-12-08', n);
+    checkRound('방송 ' + kind, qs, annWords, kind === 'mix' ? 10 : ANN_LINES.filter((l) => l[3] === kind).length);
+    if (new Set(qs.map((q) => q.ja)).size !== qs.length) fail.push(`방송 ${kind}: 한 판에 같은 방송이 두 번`);
+    qs.forEach((q) => {
+      const line = ANN_LINES.find((l) => l[2] === q.answer);
+      for (const o of q.options) {
+        const l = ANN_LINES.find((x) => x[2] === o);
+        if (o !== q.answer && l[4] === line[4] && l[3] === line[3]) fail.push(`방송 "${q.ko}": 같은 이야기 거리 보기 "${o}"`);
+        if (o !== q.answer && l[3] !== line[3] && !ANN_LINES.filter((x) => x[3] === line[3]).every((x) => q.options.includes(x[2]) || x[4] === line[4])) fail.push(`방송 "${q.ko}": 같은 탈 것 방송이 남았는데 다른 곳 보기 "${o}"`);
+      }
+    });
+  }
+}
+
+// 받아넘기기 (concept 11-110)
+const { PRS_REPLY, PRS_ORDER, PRS_OFF, PRS_LINES, prsRound, prsWords } = await import('../src/lib/praise.js');
+for (const l of PRS_LINES) {
+  if (!PRS_REPLY[l[3]]) fail.push(`받아넘기기 "${l[1]}": 없는 한마디 ${l[3]}`);
+  if (!khasN(l[1], l[4][1])) fail.push(`받아넘기기: "${l[4][1]}"가 "${l[1]}" 안에 없어요`);
+  if (/[a-zA-Z\u3040-\u30ff]/.test(l[1])) fail.push(`받아넘기기 "${l[1]}": 한글 발음에 다른 글자`);
+  if (!GT.find((t) => t.id === l[5])) fail.push(`받아넘기기 "${l[1]}": 없는 대화 ${l[5]}`);
+}
+for (const k of PRS_ORDER) {
+  if (PRS_LINES.filter((l) => l[3] === k).length < 4) fail.push(`받아넘기기 ${k}: 상대 말이 넷보다 적어요`);
+  for (const w of PRS_REPLY[k].wrong) if (!PRS_REPLY[w] || w === k) fail.push(`받아넘기기 ${k}: 틀린 보기 한마디 ${w}가 이상해요`);
+}
+if (new Set(PRS_LINES.map((l) => l[2])).size !== PRS_LINES.length) fail.push('받아넘기기: 뜻이 겹쳐요');
+const prsAll = [...PRS_ORDER.map((k) => PRS_REPLY[k].ko), ...PRS_OFF.map((o) => o.ko)];
+if (new Set(prsAll).size !== prsAll.length) fail.push('받아넘기기: 한마디와 안 맞는 인사가 겹쳐요');
+for (let n = 0; n < 5; n++) {
+  const qs = prsRound('2026-12-08', n);
+  checkRound('받아넘기기', qs, prsWords, 10);
+  if (new Set(qs.map((q) => q.ja)).size !== qs.length) fail.push('받아넘기기: 한 판에 같은 말이 두 번');
+  for (const k of PRS_ORDER) if (qs.filter((q) => q.reply === k).length !== 2) fail.push(`받아넘기기: 한 판에 ${k}가 두 번이 아니에요`);
+  qs.forEach((q) => {
+    const others = q.options.filter((o) => o !== q.answer && !PRS_OFF.some((x) => x.ko === o));
+    if (others.length !== 1) fail.push(`받아넘기기 "${q.ko}": 다른 한마디 보기가 ${others.length}개`);
+    for (const o of others) { const k = PRS_ORDER.find((x) => PRS_REPLY[x].ko === o); if (!PRS_REPLY[q.reply].wrong.includes(k)) fail.push(`받아넘기기 "${q.ko}": 맞을 수도 있는 한마디 "${o}"`); }
+  });
+}
+
+const { PLACE_BOARDS, boardOf, boardTalks, placeRound, placeWords } = await import('../src/lib/place.js');
+for (const t of GT) if (!boardOf(t.id)) fail.push(`장소 한 판: ${t.id}가 어느 판에도 없어요`);
+for (const [b] of PLACE_BOARDS) {
+  if (boardTalks(b).length < 10) fail.push(`장소 한 판 ${b}: 대화가 10개보다 적어요`);
+  for (const day of ['2026-01-15', '2026-04-15', '2026-08-15', '2026-12-08']) for (let n = 0; n < 3; n++) {
+    const done = n ? boardTalks(b).slice(0, n * 3).map((t) => t.id) : [];
+    const qs = placeRound(b, day, n, { done, maxLevel: n + 1 });
+    checkRound(`장소 한 판 ${b}`, qs, placeWords, 10);
+    if (new Set(qs.map((q) => q.talk + q.ja)).size !== qs.length) fail.push(`장소 한 판 ${b}: 한 판에 같은 말이 두 번`);
+    if (qs.some((q) => boardOf(q.talk) !== b)) fail.push(`장소 한 판 ${b}: 다른 판 대화가 섞였어요`);
+    if (qs.some((q) => !q.keys.length)) fail.push(`장소 한 판 ${b}: 복습 단어 없는 문제`);
+    for (const id of done.slice(0, 10)) if (!qs.some((q) => q.talk === id) && qs.length) fail.push(`장소 한 판 ${b}: 끝낸 대화 ${id}가 안 나왔어요`);
+    if (JSON.stringify(qs) !== JSON.stringify(placeRound(b, day, n, { done, maxLevel: n + 1 }))) fail.push(`장소 한 판 ${b}: 같은 날 같은 판인데 문제가 달라요`);
+  }
+}
 
 const { placeNames } = await import('./gen-places.mjs');
 const { readFileSync: rf } = await import('node:fs');

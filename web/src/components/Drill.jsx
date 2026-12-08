@@ -18,8 +18,9 @@ const fresh = { wrong: 0, shake: -1, n: 0, fb: '', solved: false, skipped: false
  * ask: 문제 위 큰 글씨, stage: 장소 그림을 보일지, optsClass · renderOpt: 보기 모양 (ask · stage · optsClass · nextLabel은 문제마다 다르게 함수로 줘도 돼요)
  * result(q, ph): 맞힌 다음 카드 안쪽, words(missedQs): 복습에 넣을 단어
  * tag(q): 문제 위 작은 꼬리표, fold: 맞힌 뒤 그림을 접어요 (결과 카드가 길 때), endExtra(marks): 끝 화면 점 아래
+ * speaker: 사람 얼굴 대신 스피커 (안내 방송 귀)
  */
-export default function Drill({ game, title, qs, ask, stage = true, optsClass = 'dr-opts', renderOpt, optLabel, result, words, nextLabel, endNote, onBack, onAgain, again2, tag, fold, endExtra }) {
+export default function Drill({ game, title, qs, ask, stage = true, optsClass = 'dr-opts', renderOpt, optLabel, result, words, nextLabel, endNote, onBack, onAgain, again2, tag, fold, endExtra, speaker }) {
   const st = useStore();
   const [i, setI] = useState(0);
   const [ph, setPh] = useState(fresh);
@@ -122,11 +123,11 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
         </div>
       )}
       <div className="tk-row them">
-        <Face kind={FACE_OF[talk.id]} />
-        <div className={'tk-b them' + (ph.solved ? '' : ' guess')}>
+        {speaker ? <SpeakerIcon /> : <Face kind={FACE_OF[talk.id]} />}
+        <div className={'tk-b them' + (speaker ? ' dr-ann' : '') + (ph.solved ? '' : ' guess')}>
           {st.settings.kana && <div className="tk-main">{q.ko}{q.casual && <span className="tag-casual">반말</span>}</div>}
           <Ja>{q.ja}</Ja>
-          <button className="icon-btn tk-play" onClick={() => { unlock(); speak(q.say, sayRate(q.rate)); }} aria-label={`${talk.partner} 말 다시 듣기`}>
+          <button className="icon-btn tk-play" onClick={() => { unlock(); speak(q.say, sayRate(q.rate)); }} aria-label={speaker ? '방송 다시 듣기' : `${talk.partner} 말 다시 듣기`}>
             <span className="play-dot sm"><Play size={10} /></span>
           </button>
         </div>
@@ -151,6 +152,17 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
         </div>
       )}
     </div>
+  );
+}
+
+/** 안내 방송: 얼굴 자리에 스피커 */
+function SpeakerIcon() {
+  return (
+    <svg className="dr-spk" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="18.5" />
+      <path className="b" d="M11 16h5l7-6v20l-7-6h-5z" />
+      <path className="w" d="M27 15q3 5 0 10M30 12q5 8 0 16" />
+    </svg>
   );
 }
 

@@ -17,6 +17,9 @@ const Casual = lazy(() => import('./pages/Casual.jsx'));
 const Bye = lazy(() => import('./pages/Bye.jsx'));
 const Mix = lazy(() => import('./pages/Mix.jsx'));
 const Clerk = lazy(() => import('./pages/Clerk.jsx'));
+const Announce = lazy(() => import('./pages/Announce.jsx'));
+const Praise = lazy(() => import('./pages/Praise.jsx'));
+const Place = lazy(() => import('./pages/Place.jsx'));
 const Menu = lazy(() => import('./pages/Menu.jsx'));
 const Follow = lazy(() => import('./pages/Follow.jsx'));
 const ChallengeIn = lazy(() => import('./pages/ChallengeIn.jsx'));
@@ -42,7 +45,7 @@ import { PC_PAGES } from './lib/pc.js';
 
 const BASE_TITLE = 'OracyBlock · 일본 여행 스몰토크, 듣고 말하며 브릭 쌓기';
 let tokenFresh = false;
-const TITLES = [['/learn', '학습'], ['/review', '복습'], ['/phrases', '바로 쓰기'], ['/listen', '소리로 듣기'], ['/numbers', '숫자 귀'], ['/intro', '내 소개'], ['/aizuchi', '맞장구'], ['/road', '길 귀'], ['/casual', '반말 귀'], ['/bye', '헤어질 때'], ['/mix', '섞어서 한 판'], ['/clerk', '점원 말 귀'], ['/menu', '메뉴 귀'], ['/follow', '이어 묻기'], ['/tower', '내 탑'], ['/shop', '상점·미션'], ['/me', '내 정보'], ['/fix', '고치기'], ['/login', '로그인'], ['/reset', '비밀번호 다시 정하기'], ['/terms', '이용약관'], ['/privacy', '개인정보 처리방침'], ['/admin', '관리자']];
+const TITLES = [['/learn', '학습'], ['/review', '복습'], ['/phrases', '바로 쓰기'], ['/listen', '소리로 듣기'], ['/numbers', '숫자 귀'], ['/intro', '내 소개'], ['/aizuchi', '맞장구'], ['/road', '길 귀'], ['/casual', '반말 귀'], ['/bye', '헤어질 때'], ['/mix', '섞어서 한 판'], ['/clerk', '점원 말 귀'], ['/announce', '안내 방송 귀'], ['/praise', '받아넘기기'], ['/place', '장소 한 판'], ['/menu', '메뉴 귀'], ['/follow', '이어 묻기'], ['/tower', '내 탑'], ['/shop', '상점·미션'], ['/me', '내 정보'], ['/fix', '고치기'], ['/login', '로그인'], ['/reset', '비밀번호 다시 정하기'], ['/terms', '이용약관'], ['/privacy', '개인정보 처리방침'], ['/admin', '관리자']];
 
 export default function App() {
   const st = useStore();
@@ -112,6 +115,9 @@ export default function App() {
         <Route path="/bye" element={<Bye />} />
         <Route path="/mix" element={<Mix />} />
         <Route path="/clerk" element={<Clerk />} />
+        <Route path="/announce" element={<Announce />} />
+        <Route path="/praise" element={<Praise />} />
+        <Route path="/place" element={<Place />} />
         <Route path="/menu" element={<Menu />} />
         <Route path="/follow" element={<Follow />} />
         <Route path="/c/:code" element={<ChallengeIn />} />

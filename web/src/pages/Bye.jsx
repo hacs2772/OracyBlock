@@ -27,7 +27,7 @@ export default function Bye() {
   const [sp, setSp] = useSearchParams();
   const started = sp.has('go');
   const [round, setRound] = useState(0);
-  const today = new Date().toLocaleDateString('sv-SE');
+  const [today] = useState(() => new Date().toLocaleDateString('sv-SE')); // 한 판 도중 자정이 지나도 문제가 바뀌지 않게
   const qs = useMemo(() => byeRound(today, round).map((q) => ({ ...q, after: BYE_REPLY[q.reply].ja })), [today, round]);
 
   if (started) {

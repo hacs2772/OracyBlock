@@ -51,7 +51,7 @@ export default function Mix() {
   const started = sp.has('go');
   const [round, setRound] = useState(0);
   const saved = st.settings.intro || null;
-  const today = new Date().toLocaleDateString('sv-SE');
+  const [today] = useState(() => new Date().toLocaleDateString('sv-SE')); // 한 판 도중 자정이 지나도 문제가 바뀌지 않게
   const qs = useMemo(() => mixRound(saved, today, round).map((q) => (q.kind === 'cas' ? { ...q, casual: true } : q)), [JSON.stringify(saved), today, round]); // eslint-disable-line react-hooks/exhaustive-deps
   const back = () => (sp.get('go') === 'home' ? nav('/') : setSp({}, { replace: true }));
 

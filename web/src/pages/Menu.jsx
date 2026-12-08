@@ -14,7 +14,7 @@ export default function Menu() {
   const started = sp.has('go');
   const kind = menuKind(sp.get('k') || st.settings.menuKind);
   const [round, setRound] = useState(0);
-  const today = new Date().toLocaleDateString('sv-SE');
+  const [today] = useState(() => new Date().toLocaleDateString('sv-SE')); // 한 판 도중 자정이 지나도 문제가 바뀌지 않게
   const qs = useMemo(() => menuRound(kind, today, round).map((q) => ({ ...q, after: q.word.say })), [kind, today, round]);
   const start = (k) => {
     unlock();

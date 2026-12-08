@@ -133,7 +133,9 @@ export default function Review() {
       <div className="rv-tiles">
         {[
           ['listen', '소리로 듣기', listenLines > 0 ? `끝낸 대화 ${doneTalks.length}개 · 약 ${listenMinutes(listenLines)}분` : '대화를 끝내면 열려요', '/listen'],
+          ['plc', '장소 한 판', lastOf('plc'), '/place'],
           ['numbers', '숫자 귀', lastOf('numbers'), '/numbers'],
+          ['ann', '안내 방송 귀', lastOf('ann'), '/announce'],
           ['intro', '내 소개', st.settings.intro || last.intro ? lastOf('intro') : '나를 골라 두기', '/intro'],
           ['aiz', '맞장구', lastOf('aiz'), '/aizuchi'],
           ['road', '길 귀', lastOf('road'), '/road'],
@@ -141,6 +143,7 @@ export default function Review() {
           ['menu', '메뉴 귀', lastOf('menu'), '/menu'],
           ['cas', '반말 귀', lastOf('cas'), '/casual'],
           ['fol', '이어 묻기', lastOf('fol'), '/follow'],
+          ['prs', '받아넘기기', lastOf('prs'), '/praise'],
           ['bye', '헤어질 때', lastOf('bye'), '/bye'],
           ['mix', '섞어서', lastOf('mix'), '/mix'],
           ['phrases', '바로 쓰기', starred.length ? `남긴 문장 ${starred.length}개` : `내 문장 ${phraseTotal}개`, '/phrases'],
