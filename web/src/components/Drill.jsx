@@ -18,6 +18,7 @@ const fresh = { wrong: 0, shake: -1, n: 0, fb: '', solved: false, skipped: false
  * ask: 문제 위 큰 글씨, stage: 장소 그림을 보일지, optsClass · renderOpt: 보기 모양 (ask · stage · optsClass · nextLabel은 문제마다 다르게 함수로 줘도 돼요)
  * result(q, ph): 맞힌 다음 카드 안쪽, words(missedQs): 복습에 넣을 단어
  * tag(q): 문제 위 작은 꼬리표, fold: 맞힌 뒤 그림을 접어요 (결과 카드가 길 때), endExtra(marks): 끝 화면 점 아래
+ * q.scene · q.place · q.me {ko, ja}: 상대 말 위에 장면 상자와 내 말풍선 (단어 하나로 다시)
  * speaker: 사람 얼굴 대신 스피커 (안내 방송 귀), q.face: 대화와 다른 얼굴 (어디서 들었을까: 얼굴로 장소가 드러나지 않게)
  */
 export default function Drill({ game, title, qs, ask, stage = true, optsClass = 'dr-opts', renderOpt, optLabel, result, words, nextLabel, endNote, onBack, onAgain, again2, tag, fold, endExtra, speaker }) {
@@ -120,6 +121,16 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
       {per(stage) && !(fold && ph.solved) && (
         <div className="dr-stage">
           <ArtPic art={art} cells={art.pieces.map(() => 'ok')} height="100%" width="100%" label={`${talk.place} 그림`} />
+        </div>
+      )}
+      {q.scene && !(fold && ph.solved) && <div className="ow-scene"><b>{q.place}</b><span>{q.scene}</span></div>}
+      {q.me && !(fold && ph.solved) && (
+        <div className="tk-row me">
+          <div className="tk-b me">
+            {st.settings.kana && <div className="tk-main">{q.me.ko}</div>}
+            <Ja>{q.me.ja}</Ja>
+          </div>
+          <Face kind="me" />
         </div>
       )}
       <div className="tk-row them">

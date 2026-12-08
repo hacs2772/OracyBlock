@@ -39,6 +39,7 @@ export const CORE = [
   'lib/ears.js', // 내 귀 지도
   'lib/story.js', // 이야기 귀
   'lib/loan.js', // 외래어 귀
+  'lib/oneword.js', // 단어 하나로 다시
   'lib/where.js', // 어디서 들었을까
   'lib/arcs.js', // 사흘 동안 같은 사람
 ];
@@ -173,7 +174,7 @@ if (KANSAI_WORDS.some((w) => !w.ko || !w.mean || !w.stdKo)) fail.push('오사카
 if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', 'osaka') || !kansaiOn('on', '')) fail.push('kansaiOn이 이상해요');
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where):[ぁ-んァ-ヶー]{1,16}$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one):[ぁ-んァ-ヶー]{1,16}$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -525,6 +526,38 @@ const { LOAN_KINDS, LOAN_LINES, LOAN_RULES, loanRound, loanWords } = await impor
     checkRound(`외래어 귀 ${k}`, qs, loanWords, 10);
     if (new Set(qs.map((q) => q.ja)).size !== qs.length) fail.push(`외래어 귀 ${k}: 한 판에 같은 문장이 두 번`);
     if (k === 'mix' && new Set(qs.map((q) => q.kind)).size !== LOAN_KINDS.length) fail.push('외래어 귀: 섞어서에 빠진 묶음이 있어요');
+  }
+}
+
+// 단어 하나로 다시 (concept 11-118)
+const { ONE_PLACES, ONE_SCENES, ONE_HUH, onewordRound, onewordWords } = await import('../src/lib/oneword.js');
+{
+  const kana = /^[ぁ-んァ-ヶー]{1,16}$/;
+  const keys = new Set();
+  for (const [place, want, me, key, fillers, back, short] of ONE_SCENES) {
+    const pk = ONE_PLACES.find((p) => p[0] === place);
+    if (!pk) fail.push(`단어 하나로 다시 "${want}": 없는 장소 ${place}`);
+    if (!kana.test(key[0])) fail.push(`단어 하나로 다시: ${key[0]}가 가나가 아니에요`);
+    if (keys.has(key[0])) fail.push(`단어 하나로 다시: ${key[0]} 장면이 둘`);
+    keys.add(key[0]);
+    for (const ko of [me[1], back[1], short[1], key[1], ...fillers]) if (/[a-zA-Z\u3040-\u30ff]/.test(ko)) fail.push(`단어 하나로 다시 "${ko}": 한글 발음에 다른 글자`);
+    if (!khasN(me[1], key[1])) fail.push(`단어 하나로 다시: "${key[1]}"가 내 말 "${me[1]}" 안에 없어요`);
+    if (!khasN(back[1], key[1])) fail.push(`단어 하나로 다시: 상대가 "${key[1]}"를 되짚지 않아요`);
+    if (!khasN(short[1], key[1])) fail.push(`단어 하나로 다시: 짧은 말 "${short[1]}"에 단어가 없어요`);
+    if (fillers.length !== 2 || fillers.some((f) => !khasN(me[1], f) || f === key[1])) fail.push(`단어 하나로 다시 "${want}": 덜 중요한 말 둘이 내 말 안에 없어요`);
+    for (const o of ONE_SCENES.filter((x) => x[0] === place && x !== ONE_SCENES.find((y) => y[3] === key))) {
+      if (khasN(me[1], o[3][1])) fail.push(`단어 하나로 다시 "${want}": 다른 장면 단어 "${o[3][1]}"도 내 말에 들어 있어요`);
+    }
+    if (!want || !back[2] || !key[2] || !pk?.[2] || !GT.find((t) => t.id === pk[2])) fail.push(`단어 하나로 다시 "${want}": 빈 칸`);
+  }
+  for (const [p] of ONE_PLACES) if (ONE_SCENES.filter((s) => s[0] === p).length < 5) fail.push(`단어 하나로 다시 ${p}: 장면이 5개보다 적어요`);
+  if (ONE_HUH.some((h) => !h[0] || !h[1])) fail.push('단어 하나로 다시: "에?" 말에 빈 칸');
+  for (let n = 0; n < 6; n++) {
+    const qs = onewordRound(DAY, n);
+    checkRound('단어 하나로 다시', qs, onewordWords, 10);
+    if (new Set(qs.map((q) => q.key.key)).size !== qs.length) fail.push('단어 하나로 다시: 한 판에 같은 장면이 두 번');
+    for (const p of ONE_PLACES) if (qs.filter((q) => q.place === p[1]).length !== 2) fail.push(`단어 하나로 다시: 한 판에 ${p[1]}가 둘이 아니에요`);
+    if (JSON.stringify(qs) !== JSON.stringify(onewordRound(DAY, n))) fail.push('단어 하나로 다시: 같은 날 같은 판인데 문제가 달라요');
   }
 }
 

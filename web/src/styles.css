@@ -1401,3 +1401,17 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .ar-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .ar-trio-c { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
 .ar-trio-art { display: block; width: 100%; aspect-ratio: 4 / 3; }
+
+/* 단어 하나로 다시 (concept 11-118) */
+.ow-scene { display: flex; gap: 8px; align-items: baseline; padding: 5px 10px; border-radius: 10px; border: 2px dashed var(--divider); font-size: 13px; color: var(--ink2); word-break: keep-all; }
+.ow-scene b { flex: none; font-size: 13px; color: var(--text); }
+.ow-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.ow-opts .dr-opt { padding: 4px 6px; min-height: 44px; font-size: 18px; }
+.ow-opts .dr-opt:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.ow-short { appearance: none; display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 12px; border: 2px solid var(--mint); background: var(--mint-bg); color: var(--text); text-align: left; cursor: pointer; word-break: keep-all; }
+.ow-short small { display: block; font-size: 12px; color: var(--ink2); }
+.ow-short b { display: block; font-family: var(--display); font-size: 19px; font-weight: 400; line-height: 1.2; }
+.ow-ex { display: flex; flex-direction: column; gap: 6px; }
+.ow-ex-long { align-self: flex-end; max-width: 86%; padding: 6px 11px; border-radius: 14px 4px 14px 14px; background: var(--pink-bg); font-size: 14px; color: var(--ink2); text-decoration: line-through; text-decoration-color: var(--coral); word-break: keep-all; }
+.ow-ex-short { align-self: flex-end; padding: 6px 12px; border-radius: 14px 4px 14px 14px; border: 2px solid var(--mint); background: var(--mint-bg); font-size: 16px; word-break: keep-all; }
+.ow-ex-short b { font-family: var(--display); font-weight: 400; font-size: 20px; }

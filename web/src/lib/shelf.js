@@ -4,7 +4,7 @@
 /** [선반 키, 이름, 연습들]. 연습 키는 lastDrill · /drill game 이름과 같아요 (listen · phrases는 점수 없는 연습) */
 export const SHELVES = [
   ['ear', '귀 열기', ['plc', 'where', 'sty', 'loan', 'listen', 'ann', 'numbers', 'menu', 'clk']],
-  ['reply', '대답하기', ['aiz', 'prs', 'fol', 'bye', 'intro']],
+  ['reply', '대답하기', ['aiz', 'prs', 'fol', 'one', 'bye', 'intro']],
   ['style', '말투 · 길', ['cas', 'road', 'mix', 'phrases']],
 ];
 /** 선반에 접혀 있을 때 보이는 수 (나머지는 "더 보기") */
