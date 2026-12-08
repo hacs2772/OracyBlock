@@ -38,6 +38,8 @@ export const CORE = [
   'lib/shelf.js', // 연습장 정리
   'lib/ears.js', // 내 귀 지도
   'lib/story.js', // 이야기 귀
+  'lib/loan.js', // 외래어 귀
+  'lib/where.js', // 어디서 들었을까
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -170,7 +172,7 @@ if (KANSAI_WORDS.some((w) => !w.ko || !w.mean || !w.stdKo)) fail.push('오사카
 if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', 'osaka') || !kansaiOn('on', '')) fail.push('kansaiOn이 이상해요');
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty):[ぁ-んァ-ヶー]{1,16}$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where):[ぁ-んァ-ヶー]{1,16}$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -489,6 +491,70 @@ const { STORIES, STY_TOPICS, STY_REPLY, storyRound, storyWords } = await import(
     checkRound('이야기 귀', qs, storyWords, 10);
     for (let i = 0; i < qs.length; i += 2) if (qs[i].ja !== qs[i + 1].ja || qs[i].qn !== 1 || qs[i + 1].qn !== 2) fail.push('이야기 귀: 물음 1 · 2가 짝으로 안 나와요');
     if (new Set(qs.map((q) => q.topic)).size !== 5) fail.push('이야기 귀: 한 판에 같은 갈래가 두 번');
+  }
+}
+
+// 외래어 귀 (concept 11-115)
+const { LOAN_KINDS, LOAN_LINES, LOAN_RULES, loanRound, loanWords } = await import('../src/lib/loan.js');
+{
+  const kana = /^[ぁ-んァ-ヶー]+$/;
+  const byKey = new Map();
+  for (const l of LOAN_LINES) {
+    const [, ko, mean, kind, , kws, short, rule] = l;
+    if (!LOAN_KINDS.some((k) => k[0] === kind)) fail.push(`외래어 귀 "${ko}": 없는 묶음 ${kind}`);
+    if (!LOAN_RULES[rule]) fail.push(`외래어 귀 "${ko}": 없는 소리 규칙 ${rule}`);
+    if (/[a-zA-Z\u3040-\u30ff]/.test(ko)) fail.push(`외래어 귀 "${ko}": 한글 발음에 다른 글자`);
+    if (!kws.length) fail.push(`외래어 귀 "${ko}": 외래어가 없어요`);
+    for (const [k, wk, wm] of kws) {
+      if (!kana.test(k)) fail.push(`외래어 귀: ${k}가 가나가 아니에요`);
+      if (!khasN(ko, wk)) fail.push(`외래어 귀: "${wk}"가 "${ko}" 안에 없어요`);
+      if (byKey.has(k) && byKey.get(k) !== wm) fail.push(`외래어 귀: ${k} 뜻이 둘`);
+      byKey.set(k, wm);
+    }
+    if (!short || short.length > 12) fail.push(`외래어 귀 "${short}": 보기가 비었거나 길어요`);
+    if (!mean) fail.push(`외래어 귀 "${ko}": 뜻이 없어요`);
+  }
+  for (const [k] of LOAN_KINDS) {
+    const ls = LOAN_LINES.filter((l) => l[3] === k);
+    if (ls.length < 10) fail.push(`외래어 귀 ${k}: 문장이 10개보다 적어요`);
+    if (new Set(ls.map((l) => l[6])).size !== ls.length) fail.push(`외래어 귀 ${k}: 보기 말이 겹쳐요`);
+  }
+  for (const k of ['mix', ...LOAN_KINDS.map((x) => x[0])]) for (let n = 0; n < 4; n++) {
+    const qs = loanRound(k, DAY, n);
+    checkRound(`외래어 귀 ${k}`, qs, loanWords, 10);
+    if (new Set(qs.map((q) => q.ja)).size !== qs.length) fail.push(`외래어 귀 ${k}: 한 판에 같은 문장이 두 번`);
+    if (k === 'mix' && new Set(qs.map((q) => q.kind)).size !== LOAN_KINDS.length) fail.push('외래어 귀: 섞어서에 빠진 묶음이 있어요');
+  }
+}
+
+// 어디서 들었을까 (concept 11-116)
+const { WH_LINES, WH_FACES, whereRound, whereWords } = await import('../src/lib/where.js');
+const { PLACE_BOARDS: WH_BOARDS, boardOf: whBoardOf } = await import('../src/lib/place.js');
+{
+  const kana = /^[ぁ-んァ-ヶー]+$/;
+  for (const l of WH_LINES) {
+    const [board, talk, ja, ko, mean, kws, more] = l;
+    if (!GT.find((t) => t.id === talk)) fail.push(`어디서 들었을까: 없는 대화 ${talk}`);
+    else if (whBoardOf(talk) !== board) fail.push(`어디서 들었을까 "${ko}": ${talk}는 ${board} 판이 아니에요`);
+    if (/[a-zA-Z\u3040-\u30ff]/.test(ko) || /[a-zA-Z\u3040-\u30ff]/.test(more[1])) fail.push(`어디서 들었을까 "${ko}": 한글 발음에 다른 글자`);
+    if (!ja || !mean || more.length !== 3 || more.some((x) => !x)) fail.push(`어디서 들었을까 "${ko}": 빈 칸`);
+    for (const [k, wk] of kws) {
+      if (!kana.test(k)) fail.push(`어디서 들었을까: ${k}가 가나가 아니에요`);
+      if (!khasN(ko, wk)) fail.push(`어디서 들었을까: "${wk}"가 "${ko}" 안에 없어요`);
+    }
+  }
+  for (const [b] of WH_BOARDS) if (WH_LINES.filter((l) => l[0] === b).length < 8) fail.push(`어디서 들었을까 ${b}: 말이 8개보다 적어요`);
+  for (let n = 0; n < 6; n++) {
+    const qs = whereRound(DAY, n, n % 2 ? ['izakaya', 'taxi', 'onsen'] : []);
+    checkRound('어디서 들었을까', qs, whereWords, 10);
+    for (const q of qs) {
+      const boards = q.options.map((id) => whBoardOf(id));
+      if (new Set(boards).size !== 5) fail.push(`어디서 들었을까 "${q.ko}": 같은 판 그림이 둘`);
+      if (!WH_FACES.includes(q.face)) fail.push('어디서 들었을까: 얼굴이 이상해요');
+    }
+    const per = {};
+    for (const q of qs) per[q.board] = (per[q.board] || 0) + 1;
+    if (Object.values(per).some((c) => c > 2) || Object.keys(per).length !== WH_BOARDS.length) fail.push('어디서 들었을까: 판이 고르지 않아요');
   }
 }
 

@@ -18,7 +18,7 @@ const fresh = { wrong: 0, shake: -1, n: 0, fb: '', solved: false, skipped: false
  * ask: 문제 위 큰 글씨, stage: 장소 그림을 보일지, optsClass · renderOpt: 보기 모양 (ask · stage · optsClass · nextLabel은 문제마다 다르게 함수로 줘도 돼요)
  * result(q, ph): 맞힌 다음 카드 안쪽, words(missedQs): 복습에 넣을 단어
  * tag(q): 문제 위 작은 꼬리표, fold: 맞힌 뒤 그림을 접어요 (결과 카드가 길 때), endExtra(marks): 끝 화면 점 아래
- * speaker: 사람 얼굴 대신 스피커 (안내 방송 귀)
+ * speaker: 사람 얼굴 대신 스피커 (안내 방송 귀), q.face: 대화와 다른 얼굴 (어디서 들었을까: 얼굴로 장소가 드러나지 않게)
  */
 export default function Drill({ game, title, qs, ask, stage = true, optsClass = 'dr-opts', renderOpt, optLabel, result, words, nextLabel, endNote, onBack, onAgain, again2, tag, fold, endExtra, speaker }) {
   const st = useStore();
@@ -123,7 +123,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
         </div>
       )}
       <div className="tk-row them">
-        {speaker ? <SpeakerIcon /> : <Face kind={FACE_OF[talk.id]} />}
+        {speaker ? <SpeakerIcon /> : <Face kind={q.face || FACE_OF[talk.id]} />}
         <div className={'tk-b them' + (speaker ? ' dr-ann' : '') + (ph.solved ? '' : ' guess')}>
           {st.settings.kana && <div className="tk-main">{q.ko}{q.casual && <span className="tag-casual">반말</span>}</div>}
           <Ja>{q.ja}</Ja>
