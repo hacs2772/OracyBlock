@@ -570,6 +570,8 @@ const { PLACE_BOARDS: WH_BOARDS, boardOf: whBoardOf } = await import('../src/lib
     if (talks.length !== 3 || talks.some((t) => !t)) { fail.push(`사흘 이야기 ${arc}: 첫째 · 둘째 · 셋째 날이 다 있어야 해요`); continue; }
     const lastCh = talks[0].partner.charCodeAt(talks[0].partner.length - 1) - 0xac00;
     if (lastCh >= 0 && lastCh % 28) fail.push(`사흘 이야기 ${arc}: 끝 화면이 "${talks[0].partner}와"라서 받침 없는 이름이어야 해요`);
+    const same = GT.filter((t) => t.partner === talks[0].partner && t.arc !== arc).map((t) => t.id);
+    if (same.length) fail.push(`사흘 이야기 ${arc}: "${talks[0].partner}"는 다른 대화(${same.join(', ')})에도 나오는 이름이에요`);
     if (new Set(talks.map((t) => t.partner)).size !== 1) fail.push(`사흘 이야기 ${arc}: 상대 이름이 날마다 달라요`);
     if (new Set(talks.map((t) => t.level)).size !== 1) fail.push(`사흘 이야기 ${arc}: 레벨이 날마다 달라요`);
     for (const t of talks.slice(1)) {

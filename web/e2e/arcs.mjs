@@ -95,7 +95,7 @@ await p.screenshot({ path: (process.env.SHOT || '.') + '/arc-end1.png' }).catch(
 await p.goto(BASE + '/');
 await p.waitForTimeout(1500);
 const wait = p.locator('.ar-wait');
-ok(await wait.count() === 1 && /하루카/.test(await wait.innerText()) && /둘째 날은 내일 열려요/.test(await wait.innerText()), '홈에 "둘째 날은 내일 열려요"가 없어요');
+ok(await wait.count() === 1 && /치히로/.test(await wait.innerText()) && /둘째 날은 내일 열려요/.test(await wait.innerText()), '홈에 "둘째 날은 내일 열려요"가 없어요');
 ok(await p.locator('.mt-row:not(.ar-row)', { hasText: '게스트하우스 첫날' }).count() === 0, '첫날이 다시 만나기 줄에도 나와요');
 
 // 4. 다음 날: 둘째 날이 열려요 (기록 날짜를 하루 앞으로)
@@ -111,7 +111,7 @@ if (await row2.count()) {
   await row2.click();
   await p.waitForTimeout(700);
   const sheet = p.locator('.msk');
-  ok(/어제 만난 하루카 · 둘째 날/.test(await sheet.innerText()), '시작 창에 "어제 만난 하루카 · 둘째 날"이 없어요');
+  ok(/어제 만난 치히로 · 둘째 날/.test(await sheet.innerText()), '시작 창에 "어제 만난 치히로 · 둘째 날"이 없어요');
   ok(await p.locator('.ar-rw').count() === 3, '시작 창에 어제 들은 말이 3개가 아니에요');
   ok(!(await wide()), '시작 창이 320 폭을 넘쳐요');
   await p.screenshot({ path: (process.env.SHOT || '.') + '/arc-sheet.png' }).catch(() => {});
@@ -133,7 +133,7 @@ ok(/셋째 날 열렸어요/.test(await p.locator('button.ar-row').innerText().c
 ok(await playTalk('archaru3'), '셋째 날 대화를 못 끝냈어요');
 await p.waitForTimeout(1500);
 const end3 = p.locator('.ar-end3');
-ok(await end3.count() === 1 && /하루카와 보낸 사흘/.test(await end3.innerText()), '셋째 날 끝 화면 카드가 없어요');
+ok(await end3.count() === 1 && /치히로와 보낸 사흘/.test(await end3.innerText()), '셋째 날 끝 화면 카드가 없어요');
 ok(await p.locator('.ar-trio-c').count() === 3, '사흘 작품이 3개가 아니에요');
 ok(await p.locator('.ar-trio-c').first().locator('.art-p').count() > 0, '첫날 작품이 비어 있어요');
 ok(!(await wide()), '셋째 날 끝 화면이 320 폭을 넘쳐요');
@@ -144,7 +144,7 @@ await p.screenshot({ path: (process.env.SHOT || '.') + '/arc-end3.png' }).catch(
 extra = [['archaru2', 1], ['archaru3', 0]];
 await p.goto(BASE + '/');
 await p.waitForTimeout(1200);
-ok(await p.locator('.ar-row', { hasText: '하루카' }).count() === 0, '사흘을 다 끝냈는데 홈에 남아요');
+ok(await p.locator('.ar-row', { hasText: '치히로' }).count() === 0, '사흘을 다 끝냈는데 홈에 남아요');
 
 await b.close();
 if (errs.length) fail.push('화면 오류: ' + errs.join(' | '));
