@@ -91,6 +91,7 @@ export default function Review() {
     loan: ['외래어 귀', lastOf('loan'), '/loan'],
     one: ['단어 하나로 다시', lastOf('one'), '/oneword'],
     fast: ['빠른 말 귀', lastOf('fast'), '/fast'],
+    gap: ['빈칸 귀', lastOf('gap'), '/gap'],
     where: ['어디서 들었을까', lastOf('where'), '/where'],
     numbers: ['숫자 귀', lastOf('numbers'), '/numbers'],
     ann: ['안내 방송 귀', lastOf('ann'), '/announce'],

@@ -19,9 +19,10 @@ const fresh = { wrong: 0, shake: -1, n: 0, fb: '', solved: false, skipped: false
  * result(q, ph): 맞힌 다음 카드 안쪽, words(missedQs): 복습에 넣을 단어
  * tag(q): 문제 위 작은 꼬리표, fold: 맞힌 뒤 그림을 접어요 (결과 카드가 길 때), endExtra(marks): 끝 화면 점 아래
  * q.scene · q.place · q.me {ko, ja}: 상대 말 위에 장면 상자와 내 말풍선 (단어 하나로 다시)
+ * play(q, rate, solved): 상대 말을 들려주는 방법을 바꿔요 (빈칸 귀의 삐-), line(q, solved): 말풍선 글자를 바꿔요 { ko, ja }
  * speaker: 사람 얼굴 대신 스피커 (안내 방송 귀), q.face: 대화와 다른 얼굴 (어디서 들었을까: 얼굴로 장소가 드러나지 않게)
  */
-export default function Drill({ game, title, qs, ask, stage = true, optsClass = 'dr-opts', renderOpt, optLabel, result, words, nextLabel, endNote, onBack, onAgain, again2, tag, fold, endExtra, speaker }) {
+export default function Drill({ game, title, qs, ask, stage = true, optsClass = 'dr-opts', renderOpt, optLabel, result, words, nextLabel, endNote, onBack, onAgain, again2, tag, fold, endExtra, speaker, play, line }) {
   const st = useStore();
   const [i, setI] = useState(0);
   const [ph, setPh] = useState(fresh);
@@ -34,10 +35,11 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
   const rate = st.settings.listenSlow ? 0.75 : 0.9;
   const per = (v) => (typeof v === 'function' ? v(q) : v);
   const sayRate = (r) => r || rate; // 되묻기 문제는 일부러 빠르게 · 느리게
+  const say = (r, solved = false) => (play ? play(q, r, solved) : speak(q.say, r));
 
   useEffect(() => {
     if (done || !q || q.quiet) return undefined;
-    const t = setTimeout(() => speak(q.say, sayRate(q.rate)), 350);
+    const t = setTimeout(() => say(sayRate(q.rate)), 350);
     return () => clearTimeout(t);
   }, [done, q]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => stopSpeaking(), []);
@@ -70,7 +72,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
       return;
     }
     setPh({ ...ph, wrong, shake: idx, n: ph.n + 1, fb: '퉁! 한 번 더 들어 보세요.' });
-    setTimeout(() => speak(q.say, 0.75), 450);
+    setTimeout(() => say(0.75), 450);
   };
   const next = () => {
     if (Date.now() - resultAt.current < 400) return;
@@ -136,9 +138,9 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
       <div className="tk-row them">
         {speaker ? <SpeakerIcon /> : <Face kind={q.face || FACE_OF[talk.id]} />}
         <div className={'tk-b them' + (speaker ? ' dr-ann' : '') + (ph.solved ? '' : ' guess')}>
-          {st.settings.kana && <div className="tk-main">{q.ko}{q.casual && <span className="tag-casual">반말</span>}</div>}
-          <Ja>{q.ja}</Ja>
-          <button className="icon-btn tk-play" onClick={() => { unlock(); speak(q.say, sayRate(q.rate)); }} aria-label={speaker ? '방송 다시 듣기' : `${talk.partner} 말 다시 듣기`}>
+          {st.settings.kana && <div className="tk-main">{line ? line(q, ph.solved).ko : q.ko}{q.casual && <span className="tag-casual">반말</span>}</div>}
+          <Ja>{line ? line(q, ph.solved).ja : q.ja}</Ja>
+          <button className="icon-btn tk-play" onClick={() => { unlock(); say(sayRate(q.rate), ph.solved); }} aria-label={speaker ? '방송 다시 듣기' : `${talk.partner} 말 다시 듣기`}>
             <span className="play-dot sm"><Play size={10} /></span>
           </button>
         </div>

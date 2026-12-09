@@ -1449,3 +1449,13 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .sc-week .wk-stats b { font-size: 20px; }
 .sc-week-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
 .sc-week-words span { padding: 2px 8px; border: 2px solid var(--mint); border-radius: 6px; background: var(--mint-bg); font-family: var(--display); font-size: 15px; }
+
+/* 빈칸 귀 (concept 11-121) */
+.gp-beep { display: inline-block; margin: 0 2px; padding: 0 7px; border-radius: 7px; background: var(--text); color: var(--surface); font-size: 0.82em; line-height: 1.35; letter-spacing: 1px; vertical-align: 1px; }
+.gp-word { font-weight: 400; padding: 0 2px; border-radius: 5px; background: var(--mint-bg); box-shadow: inset 0 -2px 0 var(--mint); }
+.gp-hole { display: inline-block; width: 1.9em; height: 0.95em; margin: 0 3px; border-radius: 5px; background: var(--divider); vertical-align: -1px; }
+.gp-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; text-align: left; }
+.gp-row .dr-parts { justify-content: flex-start; }
+.gp-ex { appearance: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; border-radius: 14px 14px 14px 4px; border: 2px solid var(--card-line); background: var(--surface); color: var(--text); font-size: 17px; text-align: left; cursor: pointer; }
+.gp-ex-t { margin: 6px 0 0; word-break: keep-all; }
+.gp-ex-t b { color: var(--text); }

@@ -42,6 +42,7 @@ export const CORE = [
   'lib/oneword.js', // 단어 하나로 다시
   'lib/fast.js', // 빠른 말 귀
   'lib/week.js', // 이번 주 내 귀
+  'lib/gap.js', // 빈칸 귀
   'lib/where.js', // 어디서 들었을까
   'lib/arcs.js', // 사흘 동안 같은 사람
 ];
@@ -176,7 +177,7 @@ if (KANSAI_WORDS.some((w) => !w.ko || !w.mean || !w.stdKo)) fail.push('오사카
 if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', 'osaka') || !kansaiOn('on', '')) fail.push('kansaiOn이 이상해요');
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast):[ぁ-んァ-ヶー]{1,16}$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap):[ぁ-んァ-ヶー]{1,16}$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -621,6 +622,32 @@ const { lastWeek, weekLabel, weekSummary, WEEK_NEW, WEEK_MISS } = await import('
   const newKeys = new Set([ta, tb].flatMap((t) => t.steps.flatMap((s) => (s.type === 'them' ? s.keys.map((k) => k.key) : []))));
   if (w && w.fresh.length && !newKeys.has(w.fresh[0].key)) fail.push('이번 주 내 귀: 전에 만난 사람 단어가 새 단어 앞에 와요');
   if (w && w.works.length !== 3) fail.push('이번 주 내 귀: 작품이 3개가 아니에요');
+}
+
+// 빈칸 귀 (concept 11-121): 가린 단어가 문장 안에 · 보기에 가린 자리 하나 · 비슷한 뜻 보기 없음
+const { gapLines, gapRound, gapWords, GAP_MARK } = await import('../src/lib/gap.js');
+const { similar: gapSimilar } = await import('../src/content/build.js');
+{
+  const L = gapLines();
+  if (L.length < 300) fail.push(`빈칸 귀: 쓸 수 있는 말이 ${L.length}개뿐이에요`);
+  for (const x of L) {
+    const g = x.gap;
+    if (!x.line.ja.startsWith(g.ja[0]) || !x.line.ja.endsWith(g.ja[1]) || g.ja[0].length + g.ja[1].length >= x.line.ja.length) fail.push(`빈칸 귀 ${x.talk.id}: 일본어를 나눈 게 이상해요`);
+    if (g.ko.join(g.word.ko) !== x.line.ko) fail.push(`빈칸 귀 ${x.talk.id}: "${x.line.ko}" 발음을 나눈 게 이상해요`);
+    if (g.mean.split(GAP_MARK).length !== 2) fail.push(`빈칸 귀 ${x.talk.id}: 뜻에 가린 자리가 하나가 아니에요 "${g.mean}"`);
+  }
+  const done = GT.slice(0, 12).map((t) => t.id);
+  for (const n of [0, 1, 2, 3]) {
+    const qs = gapRound(n % 2 ? [] : done, 1 + n, DAY, n);
+    checkRound('빈칸 귀', qs, gapWords, 10);
+    if (JSON.stringify(qs) !== JSON.stringify(gapRound(n % 2 ? [] : done, 1 + n, DAY, n))) fail.push('빈칸 귀: 같은 날 같은 문제가 아니에요');
+    for (const q of qs) {
+      if (q.options.some((o) => o.split(GAP_MARK).length !== 2)) fail.push(`빈칸 귀 "${q.ko}": 보기에 가린 자리가 없어요`);
+      for (const o of q.options) if (o !== q.answer && gapSimilar({ mean: o.replace(GAP_MARK, '') }, { mean: q.answer.replace(GAP_MARK, '') })) fail.push(`빈칸 귀 "${q.ko}": 비슷한 보기 "${o}"`);
+    }
+  }
+  const mine = gapRound(done, 1, DAY, 0);
+  if (mine.filter((q) => done.includes(q.talk)).length < 8) fail.push('빈칸 귀: 끝낸 대화의 말이 먼저 나오지 않아요');
 }
 
 // 어디서 들었을까 (concept 11-116)

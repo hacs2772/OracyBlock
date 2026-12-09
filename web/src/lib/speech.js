@@ -312,6 +312,30 @@ function buzz(pattern, delay = 0) {
     }
   }, delay * 1000);
 }
+/** 빈칸 귀의 "삐-" (효과음 끄기와 상관없이 울려요: 문제의 한 부분이라서) */
+export function bleep(dur = 0.42) {
+  try {
+    beep(1000, 1000, dur, 'sine', 0.16);
+  } catch {
+    /* 무시 */
+  }
+}
+const HAS_SOUND = /[ぁ-んァ-ヶー一-龯々a-zA-Z0-9０-９]/;
+/** 앞 말 → 삐- → 뒷말 (빈칸 귀, concept 11-121). 중간에 다른 소리가 시작되면 멈춰요 */
+export async function speakGap(before, after, rate = 1) {
+  if (HAS_SOUND.test(before)) {
+    const p = speak(before, rate);
+    const mine = seq;
+    await p;
+    if (mine !== seq) return false; // 다른 소리가 끼어들었으면 멈춰요 (목소리가 없어 실패한 건 그대로 삐-)
+  }
+  const mine = ++seq;
+  if (canSpeak) synth.cancel();
+  bleep();
+  await new Promise((r) => setTimeout(r, 560));
+  if (mine !== seq) return false;
+  return HAS_SOUND.test(after) ? speak(after, rate) : true;
+}
 /** kind: snap(딸깍) · tilt(툭) · bounce(퉁+휘익) · thud(흔들림) */
 export function sfx(kind, delay = 0) {
   if (store.s.settings.sfx) {
