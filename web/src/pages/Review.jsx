@@ -92,6 +92,7 @@ export default function Review() {
     one: ['단어 하나로 다시', lastOf('one'), '/oneword'],
     fast: ['빠른 말 귀', lastOf('fast'), '/fast'],
     gap: ['빈칸 귀', lastOf('gap'), '/gap'],
+    name: ['이름 귀', lastOf('name'), '/names'],
     where: ['어디서 들었을까', lastOf('where'), '/where'],
     numbers: ['숫자 귀', lastOf('numbers'), '/numbers'],
     ann: ['안내 방송 귀', lastOf('ann'), '/announce'],

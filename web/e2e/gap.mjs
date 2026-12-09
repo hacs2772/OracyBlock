@@ -1,4 +1,6 @@
-// 빈칸 귀 (11-121) 해 보기
+// 빈칸 귀 (11-121) · 이름 귀 (11-122) 해 보기
+//  - 이름 귀: 첫 화면 힌트 말 표 → 한 판 10문제. 보기는 늘 같은 다섯 (동네 · 사람 · 가게 · 음식 · 역)
+//  - 맞히면 뜻 + 힌트 말 (+ 동네면 일본 지도 점). 놓친 힌트 말이 복습에 (name:)
 //  - 복습 탭 "귀 열기" 선반 → 첫 화면 (예시 듣기) → 한 판 10문제
 //  - 문제: 말풍선에 "삐-" 칸, 보기 5개마다 가린 자리, 소리는 앞 말 → 삐- → 뒷말. SE 화면 안
 //  - 맞히면 말풍선에 가린 단어가 드러나고, 뜻 + 가린 말 + 잡은 말
@@ -6,6 +8,7 @@
 // 로컬: BASE=http://localhost:8090 PW=/opt/node-tools/node_modules/playwright/index.js node e2e/gap.mjs
 import { rvTile } from './rv.mjs';
 import { gapRound } from '../src/lib/gap.js';
+import { nameRound, NAME_KINDS } from '../src/lib/names.js';
 
 const pw = await import(process.env.PW || 'playwright');
 const lib = pw.default || pw;
@@ -94,10 +97,32 @@ await play('빈칸 귀', gapRound([], 1, today, 0), async (q, i, at) => {
   }
 });
 
+// 이름 귀
+await p.goto(BASE + '/review'); await p.waitForTimeout(1500);
+await (await rvTile(p, '이름 귀')).click(); await p.waitForTimeout(800);
+ok(await p.getByRole('heading', { name: '처음 듣는 이름이 나와도' }).count(), '이름 귀 첫 화면이 없어요');
+ok((await p.locator('.nm-kinds > div').count()) === 5, '이름 귀: 힌트 말 표가 다섯 줄이 아니에요');
+ok(!(await wide()), '이름 귀 첫 화면이 320 폭을 넘쳐요');
+ok((await bottom('.ob-btn.coral')) <= 568, `이름 귀: 시작 버튼이 SE 화면 밖 (${await bottom('.ob-btn.coral')})`);
+await p.getByRole('button', { name: '한 판 시작' }).click(); await p.waitForTimeout(800);
+await play('이름 귀', nameRound(today, 0), async (q, i, at) => {
+  if (at === 'q') {
+    const order = await p.locator('.dr-opt').evaluateAll((els) => els.map((e) => e.dataset.k));
+    ok(order.join() === NAME_KINDS.map(([, l]) => l).join(), `이름 귀 ${i + 1}번: 보기 순서가 바뀌었어요`);
+    ok((await p.locator('.tk-b.them .nm-name').innerText()) === q.name.ko, `이름 귀 ${i + 1}번: 말풍선에 이름 표시가 없어요`);
+    ok((await p.locator('.tk-qh').innerText()).includes(q.name.ko), `이름 귀 ${i + 1}번: 물음에 이름이 없어요`);
+  }
+  if (at === 'ok') {
+    ok((await p.locator('.an-mean').innerText()) === q.mean, `이름 귀 ${i + 1}번: 뜻이 없어요`);
+    ok((await p.locator('.nm-why').innerText()).includes(q.answer), `이름 귀 ${i + 1}번: 힌트 한 줄이 없어요`);
+    ok((await p.locator('.nm-map').count()) === (q.kind === 'town' ? 1 : 0), `이름 귀 ${i + 1}번: 지도가 ${q.kind === 'town' ? '없어요' : '나와요'}`);
+  }
+});
+
 const words = await p.evaluate(async (v) => (await fetch('/api/v1/words', { headers: { 'X-Visitor-Id': v } })).json(), VIS);
-ok(words.some((w) => w.key.startsWith('gap:')), 'gap: 놓친 단어가 복습에 없어요');
+for (const pre of ['gap:', 'name:']) ok(words.some((w) => w.key.startsWith(pre)), `${pre} 놓친 단어가 복습에 없어요`);
 
 ok(!errs.length, '페이지 오류: ' + errs.join(' | '));
 await b.close();
 if (fail.length) { console.log('✗ ' + fail.length + '\n' + fail.map((x) => '  ' + x).join('\n')); process.exit(1); }
-console.log('빈칸 귀: 문제 없음');
+console.log('빈칸 귀 · 이름 귀: 문제 없음');

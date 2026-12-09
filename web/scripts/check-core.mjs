@@ -43,6 +43,7 @@ export const CORE = [
   'lib/fast.js', // 빠른 말 귀
   'lib/week.js', // 이번 주 내 귀
   'lib/gap.js', // 빈칸 귀
+  'lib/names.js', // 이름 귀
   'lib/where.js', // 어디서 들었을까
   'lib/arcs.js', // 사흘 동안 같은 사람
 ];
@@ -177,7 +178,7 @@ if (KANSAI_WORDS.some((w) => !w.ko || !w.mean || !w.stdKo)) fail.push('오사카
 if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', 'osaka') || !kansaiOn('on', '')) fail.push('kansaiOn이 이상해요');
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap):[ぁ-んァ-ヶー]{1,16}$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name):[ぁ-んァ-ヶー]{1,16}$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -648,6 +649,38 @@ const { similar: gapSimilar } = await import('../src/content/build.js');
   }
   const mine = gapRound(done, 1, DAY, 0);
   if (mine.filter((q) => done.includes(q.talk)).length < 8) fail.push('빈칸 귀: 끝낸 대화의 말이 먼저 나오지 않아요');
+}
+
+// 이름 귀 (concept 11-122): 이름 · 힌트 말이 문장 안에 · 힌트 말은 한 종류 것만 · 한 판에 다섯 종류 두 번씩
+const { NAME_KINDS, NAME_CLUES, NAME_LINES, nameRound, nameWords, mapXY } = await import('../src/lib/names.js');
+{
+  const kana = /^[ぁ-んァ-ヶー]+$/;
+  const kinds = new Set(NAME_KINDS.map(([k]) => k));
+  for (const [k, [kind, ja, kn, ko, mean]] of Object.entries(NAME_CLUES)) {
+    if (!kinds.has(kind) || !ja || !ko || !mean || !kana.test(kn)) fail.push(`이름 귀 힌트 ${k}: 빈 칸이거나 이상해요`);
+  }
+  const perKind = {};
+  for (const l of NAME_LINES) {
+    const [talk, [nj, nk, nko], ja, ko, mean, clue, dot] = l;
+    const c = NAME_CLUES[clue];
+    if (!GT.find((t) => t.id === talk)) fail.push(`이름 귀 "${ko}": 없는 대화 ${talk}`);
+    if (!c) { fail.push(`이름 귀 "${ko}": 없는 힌트 ${clue}`); continue; }
+    perKind[c[0]] = (perKind[c[0]] || 0) + 1;
+    if (!ja.includes(nj) || !kana.test(nk) || !khasN(ko, nko)) fail.push(`이름 귀 "${ko}": 이름 "${nko}"이 문장 안에 없어요`);
+    if (!ja.includes(c[1]) || !khasN(ko, c[3])) fail.push(`이름 귀 "${ko}": 힌트 말 "${c[3]}"이 문장 안에 없어요`);
+    if (/[a-zA-Z\u3040-\u30ff]/.test(ko) || !mean) fail.push(`이름 귀 "${ko}": 한글 발음에 다른 글자 · 빈 뜻`);
+    // 다른 종류의 힌트 말이 같이 있으면 헷갈려요 ("○○역에서 왔어요")
+    for (const [k2, c2] of Object.entries(NAME_CLUES)) if (c2[0] !== c[0] && c2[1].length > 1 && ja.split(nj).join('').includes(c2[1])) fail.push(`이름 귀 "${ko}": 다른 종류의 힌트 ${k2}도 들어 있어요`);
+    if ((c[0] === 'town') !== !!dot) fail.push(`이름 귀 "${ko}": 동네 이름에만 지도 점이 있어야 해요`);
+    if (dot) { const [x, y] = mapXY(dot); if (x < 0 || x > 92 || y < 0 || y > 108) fail.push(`이름 귀 "${ko}": 지도 점이 밖이에요`); }
+  }
+  for (const [k] of NAME_KINDS) if ((perKind[k] || 0) < 8) fail.push(`이름 귀: ${k} 문장이 ${perKind[k] || 0}개뿐이에요`);
+  for (const n of [0, 1, 2, 3, 4]) {
+    const qs = nameRound(DAY, n);
+    checkRound('이름 귀', qs, nameWords, 10);
+    for (const [k] of NAME_KINDS) if (qs.filter((q) => q.kind === k).length !== 2) fail.push(`이름 귀: 한 판에 ${k}가 두 번이 아니에요`);
+    if (JSON.stringify(qs) !== JSON.stringify(nameRound(DAY, n))) fail.push('이름 귀: 같은 날 같은 문제가 아니에요');
+  }
 }
 
 // 어디서 들었을까 (concept 11-116)
