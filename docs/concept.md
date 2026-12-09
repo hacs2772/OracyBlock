@@ -1404,3 +1404,4 @@
 
 - 브릭 모양·동작, 앱 화면, 웹 화면 시안: https://claude.ai/artifact/THGtU5cnuJgLRbmbrZVVNe
 - 다음 시안 11 (빠른 말 귀 · 단어 하나로 다시 · 이번 주 내 귀): https://claude.ai/artifact/9caHcicA22yiheiJmfi99v
+- 다음 시안 12 (이름 귀 · 빈칸 귀 · 얼굴마다 목소리): https://claude.ai/artifact/Np3j5QGe1PBcvC747CTgbD
