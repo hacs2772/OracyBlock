@@ -26,6 +26,7 @@ export function weekLabel({ from, to }) {
   return fm === tm ? `${fm}월 ${fd}일 ~ ${td}일` : `${fm}월 ${fd}일 ~ ${tm}월 ${td}일`;
 }
 
+const short = (w) => (w.ko.replace(/[-\s]/g, '').length < 2 ? 1 : 0);
 const wordOf = (k) => ({ key: k.key, ko: k.ko, mean: k.mean, say: k.say });
 
 /**
@@ -58,7 +59,9 @@ export function weekSummary(plays, today) {
     });
   }
   for (const k of missed.keys()) { fresh.delete(k); more.delete(k); }
-  const freshList = [...fresh.values(), ...[...more.values()].filter((w) => !fresh.has(w.key))].slice(0, WEEK_NEW);
+  // 한 글자짜리("이-" 좋다)보다 두 글자 넘는 단어를 먼저 (같은 묶음 안에서만, 처음 만난 사람 말이 먼저인 건 그대로)
+  const full = (list) => [...list].sort((a, b) => short(a) - short(b));
+  const freshList = [...full(fresh.values()), ...full([...more.values()].filter((w) => !fresh.has(w.key)))].slice(0, WEEK_NEW);
   return {
     ...range,
     label: weekLabel(range),
@@ -66,7 +69,7 @@ export function weekSummary(plays, today) {
     lines, heard,
     acc: lines ? Math.round((100 * heard) / lines) : null,
     fresh: freshList,
-    missed: [...missed.values()].slice(0, WEEK_MISS),
+    missed: full(missed.values()).slice(0, WEEK_MISS),
     works: [...latest].reverse().map(([id, play]) => ({ talk: talkById(id), play })),
   };
 }
