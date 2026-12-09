@@ -77,7 +77,7 @@ await play('반말 귀', casRound(today, 0), async (q, i, at) => {
   }
 });
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-ok(await (await rvTile(p, '반말 귀')).getByText('지난번 9/10').count(), '연습장 타일에 반말 귀 지난번 결과가 없어요');
+ok(await (await rvTile(p, '반말 귀')).getByText('9/10').count(), '연습장 타일에 반말 귀 지난번 결과가 없어요');
 
 // 헤어질 때
 await (await rvTile(p, '헤어질 때')).click(); await p.waitForTimeout(600);
@@ -91,15 +91,14 @@ await play('헤어질 때', byeRound(today, 0), async (q, i, at) => {
   }
 });
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-ok(await (await rvTile(p, '헤어질 때')).getByText('지난번 9/10').count(), '연습장 타일에 헤어질 때 지난번 결과가 없어요');
+ok(await (await rvTile(p, '헤어질 때')).getByText('9/10').count(), '연습장 목록에 헤어질 때 지난번 결과가 없어요');
 
 // 출발 전 한 판: 홈 카드
 await p.goto(BASE + '/'); await p.waitForTimeout(1500);
-ok(await p.locator('.mx-card').getByRole('heading', { name: '출발 전 한 판' }).count(), '여행 2일 전인데 홈에 출발 전 한 판이 없어요');
-const chips = (await p.locator('.mx-chips span').allInnerTexts()).map((t) => t.trim());
-ok(chips.join('/') === '숫자 귀 2/길 귀 2/반말 귀 2/맞장구 2/되묻기 2', `출발 전 한 판 꼬리표가 이상해요: ${chips.join('/')}`);
+ok(/출발 전 한 판/.test(await p.locator('.hm-more .hm-mix').innerText().catch(() => '')), '여행 2일 전인데 홈 오늘 더에 출발 전 한 판이 없어요');
+ok((await p.locator('.hm-mix').innerText()).includes('숫자 귀 · 길 귀 · 반말 귀 섞어서 10문제'), '출발 전 한 판 줄 설명이 이상해요: ' + (await p.locator('.hm-mix').innerText()));
 ok(!(await wide()), '홈이 320 폭을 넘쳐요');
-await p.locator('.mx-card').getByRole('button', { name: '섞어서 시작' }).click(); await p.waitForTimeout(800);
+await p.locator('.hm-mix').click(); await p.waitForTimeout(800);
 const mq = mixRound(null, today, 0);
 await play('섞어서', mq, async (q, i, at) => {
   if (at === 'q') ok((await p.locator('.dr-tag').innerText()).trim() === MIX_KINDS[q.kind].name, `섞어서 ${i + 1}번: 꼬리표가 ${MIX_KINDS[q.kind].name}가 아니에요`);
@@ -111,7 +110,7 @@ const weak = MIX_KINDS[mq[2].kind];
 if (weak.to) ok(await p.locator('.mx-row.weak a').count(), '섞어서 끝: 약한 연습으로 가는 길이 없어요');
 ok(!(await wide()), '섞어서 끝 화면이 320 폭을 넘쳐요');
 await p.goto(BASE + '/'); await p.waitForTimeout(1200);
-ok(await p.locator('.mx-card').getByText('지난번 9/10').count(), '홈 카드에 지난번 결과가 없어요');
+ok((await p.locator('.hm-mix').innerText()).includes('지난번 9/10'), '홈 줄에 지난번 결과가 없어요');
 
 // 놓친 단어가 오늘 복습에
 const words = await p.evaluate(async (v) => (await fetch('/api/v1/words', { headers: { 'X-Visitor-Id': v } })).json(), VIS);
@@ -125,7 +124,7 @@ ok(words.every((w) => w.dueDay <= today), '놓친 단어가 오늘 복습이 아
 // 출발 4일 전에는 홈 카드가 없어요
 await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('oracy.v1')); s.trip.date = new Date(Date.now() + 4 * 86400000).toLocaleDateString('sv-SE'); localStorage.setItem('oracy.v1', JSON.stringify(s)); });
 await p.goto(BASE + '/'); await p.waitForTimeout(1200);
-ok(!(await p.locator('.mx-card').count()), '출발 4일 전인데 홈에 출발 전 한 판이 있어요');
+ok(!(await p.locator('.hm-mix').count()), '출발 4일 전인데 홈에 출발 전 한 판이 있어요');
 
 ok(!errs.length, '페이지 오류: ' + errs.join(' | '));
 await b.close();

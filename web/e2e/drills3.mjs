@@ -78,7 +78,7 @@ await p.getByRole('button', { name: '장소 바꾸기' }).click(); await p.waitF
 await p.locator('.cl-places .ob-btn', { hasText: '호텔' }).click(); await p.waitForTimeout(700);
 await play('점원 말 호텔', clerkRound('hotel', today, 0));
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-ok(await (await rvTile(p, '점원 말 귀')).getByText('지난번 5/6').count(), '연습장 타일에 점원 말 귀 지난번 결과가 없어요');
+ok(await (await rvTile(p, '점원 말 귀')).getByText('5/6').count(), '연습장 타일에 점원 말 귀 지난번 결과가 없어요');
 
 // 메뉴 귀: 섞어서
 await (await rvTile(p, '메뉴 귀')).click(); await p.waitForTimeout(600);

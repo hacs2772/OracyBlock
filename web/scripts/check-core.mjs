@@ -432,7 +432,7 @@ for (const [b] of PLACE_BOARDS) {
 }
 
 // 연습장 정리 (concept 11-112)
-const { SHELVES, todayPick, shelfPeek } = await import('../src/lib/shelf.js');
+const { SHELVES, todayPick } = await import('../src/lib/shelf.js');
 const shelfKeys = SHELVES.flatMap(([, , ks]) => ks);
 if (new Set(shelfKeys).size !== shelfKeys.length) fail.push('연습장: 선반에 같은 연습이 두 번');
 const DAY = '2026-12-08';
@@ -446,7 +446,6 @@ const allDone = Object.fromEntries(shelfKeys.map((k) => [k, { ok: 10, total: 10,
 if (tp(allDone) !== null) fail.push('연습장: 오늘 다 했는데 또 권해요');
 const allOld = Object.fromEntries(shelfKeys.map((k) => [k, { ok: 9, total: 10, day: '2026-11-20' }]));
 if (!tp(allOld) || tp(allOld).key === 'listen' || tp(allOld).key === 'phrases') fail.push('연습장: 오래된 연습을 권하지 않아요');
-for (const [, , ks] of SHELVES) if (shelfPeek(ks, ks[0]).includes(ks[0])) fail.push('연습장: 접힌 선반에 오늘은 이거가 또 보여요');
 
 // 내 귀 지도 (concept 11-113)
 const { earMap, weakBoard, nextBoard, talkEar, boardMissed } = await import('../src/lib/ears.js');

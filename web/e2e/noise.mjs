@@ -96,7 +96,7 @@ const prog = await (await fetch(BASE + '/api/v1/progress', { headers: { 'X-Visit
 ok(prog.plays?.[0]?.noise === 1, '서버 기록에 주변 소리(1)가 없어요: ' + prog.plays?.[0]?.noise);
 
 // 3) 내 탑 작품 표시
-await p.goto(BASE + '/tower'); await p.waitForTimeout(1500);
+await p.goto(BASE + '/tower?tab=art'); await p.waitForTimeout(1500);
 ok(await p.locator('.ash-cell .ash-nz').count() === 1, '내 탑 작품에 시끄러운 곳 표시가 없어요');
 ok(!(await wide()), '내 탑이 320 폭을 넘쳐요');
 

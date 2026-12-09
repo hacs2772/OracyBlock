@@ -1,10 +1,12 @@
-// 복습 탭 연습장 타일 찾기 (concept 11-112): 선반이 접혀 있으면 하나씩 펼쳐 봐요
+// 복습 탭 연습장 찾기 (concept 11-112 · 11-124): 오늘은 이거에 있으면 그걸, 아니면 선반 문을 하나씩 열어 한 줄 목록에서 찾아요
 export async function rvTile(p, name) {
-  const t = () => p.locator('.rv-tile:not(.rv-more)', { hasText: name });
-  if (await t().count()) return t().first();
-  for (const h of await p.locator('.rv-shelf-h').all()) {
-    if ((await h.getAttribute('aria-expanded')) !== 'true') { await h.click(); await p.waitForTimeout(200); }
-    if (await t().count()) return t().first();
+  const exact = new RegExp('^' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$');
+  const li = () => p.locator('.rv-li').filter({ has: p.locator('.rv-li-t b', { hasText: exact }) });
+  if (await li().count()) return li().first();
+  for (const k of ['ear', 'reply', 'style']) {
+    if (await p.locator('.rv-back').count()) { await p.locator('.rv-back').click(); await p.waitForTimeout(200); }
+    await p.locator(`.rv-door[data-k="${k}"]`).click(); await p.waitForTimeout(250);
+    if (await li().count()) return li().first();
   }
-  return t().first();
+  return li().first();
 }

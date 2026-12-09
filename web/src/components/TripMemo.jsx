@@ -137,5 +137,5 @@ export function TripMemoDone() {
   const st = useStore();
   const m = (st.tripMemos || [])[0];
   if (!m || m.skip || !st.trip || st.trip.date !== m.date || Date.now() - m.at > 14 * 86400000) return null;
-  return <Link className="tmm-done" to="/tower#trip-board">여행 기념판을 만들었어요<b>보러 가기</b></Link>;
+  return <Link className="tmm-done" to="/tower?tab=art#trip-board">여행 기념판을 만들었어요<b>보러 가기</b></Link>;
 }

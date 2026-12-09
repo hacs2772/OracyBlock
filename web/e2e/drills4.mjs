@@ -82,7 +82,7 @@ await p.locator('.cl-places .ob-btn', { hasText: '비행기' }).click(); await p
 const plane = annRound('plane', today, 0);
 await play('안내 방송 비행기', plane);
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-ok(await (await rvTile(p, '안내 방송 귀')).getByText(`지난번 ${plane.length - 1}/${plane.length}`).count(), '연습장 타일에 안내 방송 귀 지난번 결과가 없어요');
+ok(await (await rvTile(p, '안내 방송 귀')).getByText(`${plane.length - 1}/${plane.length}`).count(), '연습장 타일에 안내 방송 귀 지난번 결과가 없어요');
 
 // 받아넘기기
 await (await rvTile(p, '받아넘기기')).click(); await p.waitForTimeout(600);

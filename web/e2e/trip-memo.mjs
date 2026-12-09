@@ -83,7 +83,7 @@ const VIS = 'memo-b-' + Date.now();
   await card(p).getByRole('button', { name: '이번엔 넘어가기' }).click(); await p.waitForTimeout(500);
   ok(!(await card(p).count()), '넘어갔는데 카드가 남아 있어요');
   ok(!(await p.getByRole('link', { name: /여행 기념판을 만들었어요/ }).count()), '넘어갔는데 기념판 줄이 떠요');
-  await p.goto(BASE + '/tower'); await p.waitForTimeout(1200);
+  await p.goto(BASE + '/tower?tab=art'); await p.waitForTimeout(1200);
   ok(!(await p.locator('#trip-board').count()), '넘어갔는데 기념판이 생겼어요');
   await ctx.close();
 }

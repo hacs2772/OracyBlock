@@ -45,12 +45,12 @@ await p.route('**/api/v1/progress', async (route) => {
 const wide = () => p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
 
 // 기록 없음 → 카드 없음
-await p.goto(BASE + '/tower'); await p.waitForTimeout(1500);
+await p.goto(BASE + '/tower?tab=rec'); await p.waitForTimeout(1500);
 ok(!(await p.locator('.wk-card').count()), '지난주 기록이 없는데 카드가 나와요');
 
 // 지난주 기록 → 카드
 fake = true;
-await p.goto(BASE + '/tower'); await p.waitForTimeout(1800);
+await p.goto(BASE + '/tower?tab=rec'); await p.waitForTimeout(1800);
 const card = p.locator('.wk-card');
 ok(await card.count(), '지난주 기록이 있는데 카드가 없어요');
 if (await card.count()) {

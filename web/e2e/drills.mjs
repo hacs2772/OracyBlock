@@ -105,7 +105,7 @@ for (const [g, list] of Object.entries(got)) ok(list.length >= 1 && list.every((
 
 // 복습 탭 타일에 지난번 결과
 await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-for (const name of ['내 소개', '맞장구', '길 귀']) ok((await (await rvTile(p, name)).innerText()).includes('지난번 9/10'), `${name} 타일에 지난번 9/10이 없어요`);
+for (const name of ['내 소개', '맞장구', '길 귀']) ok((await (await rvTile(p, name)).innerText()).includes('9/10'), `${name} 타일에 지난번 9/10이 없어요`);
 ok(!(await wide()), '복습 탭이 320 폭을 넘쳐요');
 
 // 바로 쓰기에 내 소개

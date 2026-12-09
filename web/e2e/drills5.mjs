@@ -64,14 +64,17 @@ async function play(name, qs, each) {
 // 복습 탭: 오늘은 이거 + 선반
 await p.goto(BASE + '/review'); await p.waitForTimeout(1500);
 ok((await p.locator('.rv-today').innerText()).includes('장소 한 판'), '처음 온 사람에게 오늘은 이거가 장소 한 판이 아니에요');
-ok((await p.locator('.rv-shelf').count()) === 3, '연습장 선반이 셋이 아니에요');
-ok((await p.locator('.rv-peek').count()) === 3, '처음엔 선반이 모두 접혀 있어야 해요');
-ok(!(await p.locator('.rv-peek .rv-tile:not(.rv-more)', { hasText: '장소 한 판' }).count()), '접힌 선반에 오늘은 이거가 또 보여요');
+ok((await p.locator('.rv-door').count()) === 3, '연습장 선반 문이 셋이 아니에요');
 ok(!(await wide()), '복습 탭이 320 폭을 넘쳐요');
-await p.locator('.rv-shelf', { hasText: '귀 열기' }).locator('.rv-more').click(); await p.waitForTimeout(300);
-ok((await p.locator('.rv-shelf', { hasText: '귀 열기' }).locator('.rv-tiles .rv-tile').count()) === SHELVES[0][2].length, `귀 열기 선반을 펼쳤는데 연습이 ${SHELVES[0][2].length}개가 아니에요`);
+await p.locator('.rv-door[data-k="ear"]').click(); await p.waitForTimeout(300);
+ok((await p.locator('.rv-li').count()) === SHELVES[0][2].length, `귀 열기 선반을 열었는데 연습이 ${SHELVES[0][2].length}개가 아니에요`);
+ok(!(await wide()), '선반 목록이 320 폭을 넘쳐요');
+const wrapped = await p.$$eval('.rv-li-t b', (els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
+ok(!wrapped.length, '선반 목록에서 이름이 잘려요: ' + wrapped.join(', '));
 await p.reload(); await p.waitForTimeout(1500);
-ok((await p.locator('.rv-shelf', { hasText: '귀 열기' }).locator('.rv-tiles').count()) === 1, '펼친 선반을 기억하지 못해요');
+ok((await p.locator('.rv-li').count()) === SHELVES[0][2].length, '새로 고치면 열린 선반이 닫혀요');
+await p.locator('.rv-back').click(); await p.waitForTimeout(300);
+ok((await p.locator('.rv-door').count()) === 3, '뒤로 가기로 연습장에 안 돌아와요');
 
 // 이야기 귀
 await (await rvTile(p, '이야기 귀')).click(); await p.waitForTimeout(600);
@@ -93,7 +96,7 @@ await play('이야기 귀', sqs, async (q, i, at) => {
   if (at === 'ok' && q.qn === 1) ok((await p.locator('.result .ob-btn.coral').innerText()).includes('물음 2'), `이야기 ${i + 1}번: 다음 버튼이 물음 2가 아니에요`);
 });
 await p.goto(BASE + '/review'); await p.waitForTimeout(1500);
-ok(await (await rvTile(p, '이야기 귀')).getByText('지난번 9/10').count(), '연습장 타일에 이야기 귀 지난번 결과가 없어요');
+ok(await (await rvTile(p, '이야기 귀')).getByText('9/10').count(), '연습장 타일에 이야기 귀 지난번 결과가 없어요');
 
 // 내 귀 지도: 온천에서 상대 말 둘을 놓친 기록을 만들어요
 const onsen = talkById('onsen');
@@ -107,7 +110,7 @@ const made = await p.evaluate(async ([v, b]) => {
   return f.status;
 }, [VIS, bricks]);
 ok(made === 200, '대화 기록을 만들지 못했어요 ' + made);
-await p.goto(BASE + '/tower'); await p.waitForTimeout(1800);
+await p.goto(BASE + '/tower?tab=rec'); await p.waitForTimeout(1800);
 const card = p.locator('.em-card');
 ok(await card.count(), '내 탑 탭에 귀 지도가 없어요');
 ok(await card.locator('.em-row', { hasText: '숙소 · 온천' }).locator('small.weak').count(), '귀 지도: 숙소 · 온천이 약해요로 안 나와요');
