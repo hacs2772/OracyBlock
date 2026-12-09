@@ -85,7 +85,7 @@ export function gapQuestion(item, seed) {
     word: gap.word, caught: gap.caught,
     options: shuffleR([gap.mean, ...wrong.map((w) => w.gap.mean)], r),
     answer: gap.mean,
-    after: line.ja,
+    after: line.ja, afterThem: true,
   };
 }
 

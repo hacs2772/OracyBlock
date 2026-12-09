@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { talkById, mixMissed, talkWords, isReviewWord, isCasual, LEVEL_RATE, RESCUE_LINES, ASK_AGAIN, READY_LEVELS, REPAIR } from '../content/build.js';
-import { speak, stopSpeaking, stopListening, sfx, unlock } from '../lib/speech.js';
+import { speak, speakAs, stopSpeaking, stopListening, sfx, unlock } from '../lib/speech.js';
 import { api, quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
 import ArtPic, { artFor } from '../components/Art.jsx';
@@ -127,11 +127,12 @@ export default function Talk() {
     lastWrong.current = { k, t: now };
     return dup;
   };
-  const say = (text, r) => {
+  /** 상대 말은 얼굴마다 목소리로 (concept 11-123), 내 말(me)은 보통 목소리 */
+  const say = (text, r, me = false) => {
     const n = ++sayN.current;
     setTalking(true);
     // 앞 말이 끊기고 새 말이 시작됐으면, 끊긴 말이 끝났다고 입을 멈추지 않아요
-    return speak(text, r).then((ok) => { if (n === sayN.current) setTalking(false); return ok; });
+    return (me ? speak(text, r) : speakAs(text, r, talk.face || FACE_OF[talk.id])).then((ok) => { if (n === sayN.current) setTalking(false); return ok; });
   };
   // 되묻기 (concept 11-99): "모- 이찌도" · "육꾸리"를 누르면 내가 되묻고, 상대가 (천천히) 다시 말해요. 튕김으로 세지 않아요
   const [rep, setRep] = useState(null); // { kind, who: 'me' | 'them' }
@@ -147,7 +148,7 @@ export default function Talk() {
     const atLeast = (pr, ms) => Promise.all([pr, new Promise((r) => { later(ms, r); })]);
     const run = ++repRun.current;
     setRep({ kind, who: 'me' });
-    const p = say(R.ja, 1);
+    const p = say(R.ja, 1, true);
     const n0 = sayN.current;
     atLeast(p, 1400).then(() => {
       if (run !== repRun.current) return null;

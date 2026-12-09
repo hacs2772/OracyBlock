@@ -1,5 +1,6 @@
 // 소리: 브라우저에 들어 있는 음성 합성(듣기)·음성 인식(말하기)·효과음. 모두 무료예요.
 import { store } from './store.js';
+import { faceVoice, voiceSex } from './voices.js';
 
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
 export const canSpeak = !!synth && typeof window.SpeechSynthesisUtterance === 'function';
@@ -123,8 +124,8 @@ const READ_KEYS = Object.keys(READ_AS).sort((a, b) => b.length - a.length);
 export const toReading = (text) => READ_KEYS.reduce((t, k) => (t.includes(k) ? t.split(k).join(READ_AS[k]) : t), String(text || ''));
 
 let seq = 0;
-/** 일본어를 읽어요. rate는 1이 보통 (설정의 빠르기를 곱해요) */
-export function speak(text, rate = 1, voice = null, retried = false) {
+/** 일본어를 읽어요. rate는 1이 보통 (설정의 빠르기를 곱해요). pitch는 목소리 높이 (얼굴마다 목소리) */
+export function speak(text, rate = 1, voice = null, retried = false, pitch = 1) {
   if (!canSpeak || !text) return Promise.resolve(false);
   const my = ++seq;
   synth.cancel();
@@ -134,6 +135,7 @@ export function speak(text, rate = 1, voice = null, retried = false) {
     const v = voice || pickVoice();
     if (v) u.voice = v;
     u.rate = Math.max(0.5, Math.min(1.6, rate * (SPEED[store.s.settings.speed] || 1)));
+    if (pitch !== 1) u.pitch = Math.max(0.5, Math.min(1.5, pitch));
     let done = false;
     const fin = (ok) => {
       if (done) return;
@@ -149,7 +151,7 @@ export function speak(text, rate = 1, voice = null, retried = false) {
         done = true;
         onlineBad = true;
         clearTimeout(guard);
-        speak(text, rate, local, true).then(resolve);
+        speak(text, rate, local, true, pitch).then(resolve);
         return;
       }
       fin(false);
@@ -158,6 +160,22 @@ export function speak(text, rate = 1, voice = null, retried = false) {
     synth.speak(u);
     if (synth.paused) synth.resume();
   });
+}
+/**
+ * 얼굴마다 목소리 (concept 11-123): 상대 말은 그 얼굴의 높이 · 빠르기로. 일본어 목소리가 남녀 둘 다 있으면 나눠요
+ * 설정이 "한 목소리"면 보통 speak와 같아요
+ */
+export function voiceFor(sex) {
+  const base = pickVoice();
+  const sexOf = (v) => voiceSex(`${v.name} ${v.voiceURI}`);
+  // 지금 목소리의 남녀를 모르면 그대로 (고른 목소리를 함부로 바꾸지 않게)
+  if (!sex || !base || sexOf(base) === sex || sexOf(base) === '') return base;
+  const other = jaVoices().filter((v) => (!onlineBad || v.localService) && sexOf(v) === sex);
+  return other.find((v) => v.localService) || other[0] || base;
+}
+export function speakAs(text, rate = 1, face = null) {
+  const fv = faceVoice(face, store.s.settings.faceVoice);
+  return speak(text, rate * fv.rate, fv.sex ? voiceFor(fv.sex) : null, false, fv.pitch);
 }
 /** 한국어 목소리 (소리로 듣기의 뜻, concept 11-89). 기기 안 목소리를 먼저 */
 function koVoice() {
@@ -322,9 +340,9 @@ export function bleep(dur = 0.42) {
 }
 const HAS_SOUND = /[ぁ-んァ-ヶー一-龯々a-zA-Z0-9０-９]/;
 /** 앞 말 → 삐- → 뒷말 (빈칸 귀, concept 11-121). 중간에 다른 소리가 시작되면 멈춰요 */
-export async function speakGap(before, after, rate = 1) {
+export async function speakGap(before, after, rate = 1, face = null) {
   if (HAS_SOUND.test(before)) {
-    const p = speak(before, rate);
+    const p = speakAs(before, rate, face);
     const mine = seq;
     await p;
     if (mine !== seq) return false; // 다른 소리가 끼어들었으면 멈춰요 (목소리가 없어 실패한 건 그대로 삐-)
@@ -334,7 +352,7 @@ export async function speakGap(before, after, rate = 1) {
   bleep();
   await new Promise((r) => setTimeout(r, 560));
   if (mine !== seq) return false;
-  return HAS_SOUND.test(after) ? speak(after, rate) : true;
+  return HAS_SOUND.test(after) ? speakAs(after, rate, face) : true;
 }
 /** kind: snap(딸깍) · tilt(툭) · bounce(퉁+휘익) · thud(흔들림) */
 export function sfx(kind, delay = 0) {

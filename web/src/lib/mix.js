@@ -45,7 +45,7 @@ export function repQuestion(rep, seed, talk, skip = []) {
     ja, ko, mean, say: ja, talk, rep,
     rate: rep === 'slow' ? 1.25 : undefined,
     ask: REP_ASK[rep],
-    after: R.ack.ja + ja, afterRate: rep === 'slow' ? 0.65 : undefined,
+    after: R.ack.ja + ja, afterRate: rep === 'slow' ? 0.65 : undefined, afterThem: true,
     options: shuffleR([R.ko, ...shuffleR(BYE_OFF, r).slice(0, 4).map((o) => o.ko)], r),
     answer: R.ko,
   };

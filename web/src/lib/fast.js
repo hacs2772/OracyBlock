@@ -97,7 +97,7 @@ export function fastQuestion(line, seed) {
     options: shuffleR([mean, ...wrong], r),
     answer: mean,
     rate: FAST_RATE,
-    after: slow[0], afterRate: SLOW_RATE,
+    after: slow[0], afterRate: SLOW_RATE, afterThem: true,
   };
 }
 

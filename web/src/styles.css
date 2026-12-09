@@ -1478,3 +1478,8 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .nm-map .land { fill: var(--divider); stroke: var(--card-line); stroke-width: 1; stroke-linejoin: round; }
 .nm-map .ring { fill: none; stroke: var(--coral); stroke-width: 1.6; opacity: 0.55; }
 .nm-map .dot { fill: var(--coral); }
+
+/* 얼굴마다 목소리 (concept 11-123) */
+.me-fv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.me-fv button { appearance: none; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; border-radius: 12px; border: 2px solid var(--card-line); background: var(--surface); color: var(--text); font-size: 13px; cursor: pointer; }
+.msk-fv-try { display: inline-flex; align-items: center; gap: 6px; padding: 0; min-height: 0; text-decoration: none; }

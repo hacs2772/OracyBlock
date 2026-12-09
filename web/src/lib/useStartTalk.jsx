@@ -4,12 +4,13 @@ import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { quiet } from './api.js';
 import { store, useStore } from './store.js';
-import { unlock, speak } from './speech.js';
+import { unlock, speak, speakAs } from './speech.js';
+import { voiceDesc } from './voices.js';
 import { DAY_NAME } from './arcs.js';
 import { speedOf } from './speed.js';
 import { loadResume } from './resume.js';
 import { markStep } from './steps.js';
-import { Sheet } from '../components/ui.jsx';
+import { Sheet, Play } from '../components/ui.jsx';
 import Face, { FACE_OF } from '../components/Face.jsx';
 import { talkById } from '../content/build.js';
 import { talkModeFor, MODE_NAME } from './progress.js';
@@ -17,6 +18,9 @@ import WordQuiz, { BigWordRow } from '../components/WordQuiz.jsx';
 import SoundCheck from '../components/SoundCheck.jsx';
 import { Guide, GAME } from '../components/Guides.jsx';
 import { NOISE_KIND, NOISE_LEVELS, noiseKind, noiseLevel, noiseRec } from './noise.js';
+
+/** 이 대화 상대의 첫 말 (시작 창에서 목소리 들어 보기) */
+const firstThem = (talk) => talk.steps.find((x) => x.type === 'them')?.line.ja || 'こんにちは';
 
 export function useStartTalk(prog) {
   const st = useStore();
@@ -104,6 +108,21 @@ export function useStartTalk(prog) {
                 {NOISE_LEVELS.map(([v, l]) => {
                   const on = noiseLevel(st.settings.noise) === v;
                   return <button key={v} className={'seg' + (on ? ' on' : '') + (noiseRec(againRef.current) === v && v ? ' msk-nz-rec' : '')} aria-pressed={on} onClick={() => store.setSettings({ noise: v })}>{l}</button>;
+                })}
+              </div>
+            </div>
+            <div className="msk-nz msk-fv">
+              <div className="msk-nz-top">
+                <b id="msk-fv-h">목소리</b>
+                <button className="link-btn msk-fv-try" onClick={() => { unlock(); speakAs(firstThem(askTalk), 0.95, FACE_OF[askTalk.id]); }} aria-label={`${askTalk.partner} 목소리 들어 보기`}>
+                  <span className="play-dot sm"><Play size={10} /></span>
+                  <span className="small muted">{(st.settings.faceVoice || 'face') === 'face' ? voiceDesc(FACE_OF[askTalk.id]) : '한 목소리'}</span>
+                </button>
+              </div>
+              <div className="segs" role="group" aria-labelledby="msk-fv-h">
+                {[['face', '얼굴마다'], ['one', '한 목소리']].map(([v, l]) => {
+                  const on = (st.settings.faceVoice || 'face') === v;
+                  return <button key={v} className={'seg' + (on ? ' on' : '')} aria-pressed={on} onClick={() => store.setSettings({ faceVoice: v })}>{l}</button>;
                 })}
               </div>
             </div>

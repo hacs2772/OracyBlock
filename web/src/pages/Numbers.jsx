@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { NUM_KINDS, NUM_ROUND, numKind, numRound, numWords } from '../lib/numbers.js';
 import { talkById } from '../content/build.js';
-import { speak, unlock, stopSpeaking, sfx } from '../lib/speech.js';
+import { speak, speakAs, unlock, stopSpeaking, sfx } from '../lib/speech.js';
 import { quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
 import Face, { FACE_OF } from '../components/Face.jsx';
@@ -35,7 +35,7 @@ export default function Numbers() {
   // 새 문제가 나오면 상대 말을 들려줘요
   useEffect(() => {
     if (!started || done || !q) return undefined;
-    const t = setTimeout(() => speak(q.say, rate), 350);
+    const t = setTimeout(() => speakAs(q.say, rate, FACE_OF[q.talk]), 350);
     return () => clearTimeout(t);
   }, [started, done, q]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => stopSpeaking(), []);
@@ -65,7 +65,7 @@ export default function Numbers() {
       resultAt.current = Date.now();
       setPh({ ...ph, solved: true, fb: '' });
       setMarks((m) => [...m, ph.wrong ? 'miss' : 'ok']);
-      setTimeout(() => speak(q.say, rate), 300);
+      setTimeout(() => speakAs(q.say, rate, FACE_OF[q.talk]), 300);
       return;
     }
     sfx('bounce');
@@ -77,7 +77,7 @@ export default function Numbers() {
       return;
     }
     setPh({ ...ph, wrong, shake: idx, n: ph.n + 1, fb: '퉁! 한 번 더 들어 보세요.' });
-    setTimeout(() => speak(q.say, 0.75), 450);
+    setTimeout(() => speakAs(q.say, 0.75, FACE_OF[q.talk]), 450);
   };
   const next = () => {
     if (Date.now() - resultAt.current < 400) return;
@@ -156,7 +156,7 @@ export default function Numbers() {
         <div className={'tk-b them' + (ph.solved ? '' : ' guess')}>
           {st.settings.kana && <div className="tk-main">{q.ko}</div>}
           <Ja>{q.ja}</Ja>
-          <button className="icon-btn tk-play" onClick={() => { unlock(); speak(q.say, rate); }} aria-label={`${talk.partner} 말 다시 듣기`}>
+          <button className="icon-btn tk-play" onClick={() => { unlock(); speakAs(q.say, rate, FACE_OF[q.talk]); }} aria-label={`${talk.partner} 말 다시 듣기`}>
             <span className="play-dot sm"><Play size={10} /></span>
           </button>
         </div>

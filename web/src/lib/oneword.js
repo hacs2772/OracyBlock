@@ -83,7 +83,7 @@ export function onewordQuestion(s, seed) {
     short: { ja: short[0], ko: short[1] },
     options: shuffleR([key[1], ...fillers, ...others], r),
     answer: key[1],
-    after: back[0],
+    after: back[0], afterThem: true,
   };
 }
 

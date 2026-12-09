@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { gapRound, gapWords, GAP_MARK } from '../lib/gap.js';
-import { speak, speakGap, unlock } from '../lib/speech.js';
+import { speakAs, speakGap, unlock } from '../lib/speech.js';
 import { useStore } from '../lib/store.js';
 import { latestByTalk } from '../lib/progress.js';
 import { quiet } from '../lib/api.js';
@@ -72,7 +72,7 @@ export default function Gap() {
         optLabel={(m) => m.replace(GAP_MARK, '모르는 말')}
         renderOpt={(m) => masked(m)}
         words={gapWords}
-        play={(q, rate, solved) => (solved ? speak(q.say, rate) : speakGap(q.gap.ja[0], q.gap.ja[1], rate))}
+        play={(q, rate, solved, face) => (solved ? speakAs(q.say, rate, face) : speakGap(q.gap.ja[0], q.gap.ja[1], rate, face))}
         line={(q, solved) => (solved
           ? { ko: <>{q.gap.ko[0]}<b className="gp-word">{q.word.ko}</b>{q.gap.ko[1]}</>, ja: q.say }
           : { ko: <>{q.gap.ko[0]}<Beep />{q.gap.ko[1]}</>, ja: q.ja })}

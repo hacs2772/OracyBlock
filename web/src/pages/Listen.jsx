@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
-import { speak, speakKo, unlock, stopSpeaking, canSpeak } from '../lib/speech.js';
+import { speak, speakAs, speakKo, unlock, stopSpeaking, canSpeak } from '../lib/speech.js';
 import { listenQueue, LISTEN_PAUSE } from '../lib/listen.js';
 import { finishedTalks } from './Phrases.jsx';
 import ArtPic, { artFor } from '../components/Art.jsx';
@@ -45,6 +45,7 @@ export default function Listen() {
   useEffect(() => { quiet('/progress').then((p) => setProg(p || { plays: [] })); }, [st.user?.id]);
 
   const talks = finishedTalks(prog?.plays);
+  const faceOf = (n) => (talks[n] ? talks[n].face || FACE_OF[talks[n].id] : null);
   const lines = listenQueue(talks);
   const line = lines[at];
   const talk = line ? talks[line.talkNo] : null;
@@ -91,7 +92,7 @@ export default function Listen() {
         if (!alive()) return;
       }
       setPhase('them');
-      await speak(l.them.ja, rate);
+      await speakAs(l.them.ja, rate, faceOf(l.talkNo)); // 상대는 얼굴마다 목소리 (concept 11-123)
       if (!alive()) return;
       setPhase('pause');
       await wait(LISTEN_PAUSE, alive);

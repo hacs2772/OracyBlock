@@ -44,6 +44,7 @@ export const CORE = [
   'lib/week.js', // 이번 주 내 귀
   'lib/gap.js', // 빈칸 귀
   'lib/names.js', // 이름 귀
+  'lib/voices.js', // 얼굴마다 목소리
   'lib/where.js', // 어디서 들었을까
   'lib/arcs.js', // 사흘 동안 같은 사람
 ];
@@ -681,6 +682,22 @@ const { NAME_KINDS, NAME_CLUES, NAME_LINES, nameRound, nameWords, mapXY } = awai
     for (const [k] of NAME_KINDS) if (qs.filter((q) => q.kind === k).length !== 2) fail.push(`이름 귀: 한 판에 ${k}가 두 번이 아니에요`);
     if (JSON.stringify(qs) !== JSON.stringify(nameRound(DAY, n))) fail.push('이름 귀: 같은 날 같은 문제가 아니에요');
   }
+}
+
+// 얼굴마다 목소리 (concept 11-123): 얼굴마다 목소리가 있고 · 높이 · 빠르기가 휴대폰이 받는 범위 안
+const { FACE_VOICE, VOICE_SAMPLES, faceVoice, voiceSex, voiceDesc } = await import('../src/lib/voices.js');
+{
+  const faceSrc = readFileSync(new URL('../src/components/Face.jsx', import.meta.url), 'utf8');
+  const faces = [...faceSrc.slice(faceSrc.indexOf('const FACES'), faceSrc.indexOf('export const FACE_OF')).matchAll(/^\s+(\w+): \{ hair/gm)].map((m) => m[1]).filter((f) => f !== 'me');
+  for (const f of faces) if (!FACE_VOICE[f]) fail.push(`얼굴마다 목소리: ${f} 얼굴의 목소리가 없어요`);
+  for (const [f, v] of Object.entries(FACE_VOICE)) {
+    if (!faces.includes(f)) fail.push(`얼굴마다 목소리: 없는 얼굴 ${f}`);
+    if (v.pitch < 0.7 || v.pitch > 1.3 || v.rate < 0.8 || v.rate > 1.15 || !['f', 'm'].includes(v.sex)) fail.push(`얼굴마다 목소리: ${f}의 높이 · 빠르기가 너무 커요`);
+  }
+  if (faceVoice('grandma', 'one').pitch !== 1 || faceVoice('nobody').rate !== 1 || faceVoice('grandma').rate >= 1) fail.push('얼굴마다 목소리: faceVoice가 이상해요');
+  if (voiceSex('Microsoft Ichiro') !== 'm' || voiceSex('Kyoko') !== 'f' || voiceSex('日本語 日本') !== '') fail.push('얼굴마다 목소리: 남녀 짐작이 이상해요');
+  if (voiceDesc('grandma') !== '높고 느린 목소리' || voiceDesc('driver') !== '낮고 빠른 목소리' || voiceDesc('youngW') !== '보통 목소리') fail.push(`얼굴마다 목소리: 한 줄 설명이 이상해요 (${voiceDesc('grandma')} · ${voiceDesc('driver')} · ${voiceDesc('youngW')})`);
+  for (const [f, name, ja] of VOICE_SAMPLES) if (!FACE_VOICE[f] || !name || !ja) fail.push(`얼굴마다 목소리: 미리 듣기 ${f}가 이상해요`);
 }
 
 // 어디서 들었을까 (concept 11-116)

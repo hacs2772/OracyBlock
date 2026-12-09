@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { talkById } from '../content/build.js';
-import { speak, unlock, stopSpeaking, sfx } from '../lib/speech.js';
+import { speak, speakAs, unlock, stopSpeaking, sfx } from '../lib/speech.js';
 import { quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
 import Face, { FACE_OF } from './Face.jsx';
@@ -14,7 +14,7 @@ import { Back, Play, Ja } from './ui.jsx';
 const fresh = { wrong: 0, shake: -1, n: 0, fb: '', solved: false, skipped: false };
 
 /**
- * game: 'intro' | 'aiz' | 'road' | 'cas' | 'bye' | 'mix', qs: 문제들 { ja, ko, say, talk, options, answer, after: 맞힌 뒤 들려줄 말, rate · afterRate: 빠르기, casual: 반말 표시, quiet: 저절로 읽지 않음 }
+ * game: 'intro' | 'aiz' | 'road' | 'cas' | 'bye' | 'mix', qs: 문제들 { ja, ko, say, talk, options, answer, after: 맞힌 뒤 들려줄 말(afterThem: 상대가 하는 말), rate · afterRate: 빠르기, casual: 반말 표시, quiet: 저절로 읽지 않음 }
  * ask: 문제 위 큰 글씨, stage: 장소 그림을 보일지, optsClass · renderOpt: 보기 모양 (ask · stage · optsClass · nextLabel은 문제마다 다르게 함수로 줘도 돼요)
  * result(q, ph): 맞힌 다음 카드 안쪽, words(missedQs): 복습에 넣을 단어
  * tag(q): 문제 위 작은 꼬리표, fold: 맞힌 뒤 그림을 접어요 (결과 카드가 길 때), endExtra(marks): 끝 화면 점 아래
@@ -35,7 +35,9 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
   const rate = st.settings.listenSlow ? 0.75 : 0.9;
   const per = (v) => (typeof v === 'function' ? v(q) : v);
   const sayRate = (r) => r || rate; // 되묻기 문제는 일부러 빠르게 · 느리게
-  const say = (r, solved = false) => (play ? play(q, r, solved) : speak(q.say, r));
+  // 상대 말은 그 얼굴의 목소리로 (concept 11-123). 안내 방송은 보통 목소리
+  const voiceOf = () => (speaker || !q ? null : q.face || FACE_OF[q.talk]);
+  const say = (r, solved = false) => (play ? play(q, r, solved, voiceOf()) : speakAs(q.say, r, voiceOf()));
 
   useEffect(() => {
     if (done || !q || q.quiet) return undefined;
@@ -60,7 +62,8 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
       resultAt.current = Date.now();
       setPh({ ...ph, solved: true, fb: '' });
       setMarks((m) => [...m, ph.wrong ? 'miss' : 'ok']);
-      setTimeout(() => speak(q.after || q.say, q.after ? sayRate(q.afterRate) : sayRate(q.rate)), 300);
+      // 맞힌 뒤 말: 상대가 하는 말(afterThem)이면 그 얼굴 목소리, 내 대답이면 보통 목소리
+      setTimeout(() => (q.after ? (q.afterThem ? speakAs(q.after, sayRate(q.afterRate), voiceOf()) : speak(q.after, sayRate(q.afterRate))) : say(sayRate(q.rate))), 300);
       return;
     }
     sfx('bounce');

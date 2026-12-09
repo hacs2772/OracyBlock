@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
-import { speak, unlock, canSpeak, hasJaVoice } from '../lib/speech.js';
+import { speak, speakAs, unlock, canSpeak, hasJaVoice } from '../lib/speech.js';
 import Brick from '../components/Brick.jsx';
 import { TopBar, Chevron, Sheet, toast, Tabs } from '../components/ui.jsx';
 import { SPEEDS, SPEED_KEYS, crackRule } from '../lib/speed.js';
@@ -11,6 +11,8 @@ import { Guide, INTRO, GAME } from '../components/Guides.jsx';
 import { openContact } from '../components/Contact.jsx';
 import SoundCheck from '../components/SoundCheck.jsx';
 import VoicePick from '../components/VoicePick.jsx';
+import Face from '../components/Face.jsx';
+import { VOICE_SAMPLES } from '../lib/voices.js';
 import PushSettings from '../components/PushSettings.jsx';
 import { nameFont } from '../lib/font.js';
 import TripSheet from '../components/TripSheet.jsx';
@@ -212,6 +214,18 @@ export default function Me() {
           <Segs labelId="set-speed" value={s.speed} options={[['slow', '느리게'], ['normal', '보통'], ['fast', '빠르게']]} onPick={(v) => { store.setSettings({ speed: v }); unlock(); speak('こんにちは'); }} />
         </div>
         <VoicePick />
+        <div className="set-col">
+          <span className="set-name" id="set-fv">상대 목소리<small>{(s.faceVoice || 'face') === 'face' ? '할머니는 느리고 높게, 기사님은 낮고 빠르게. 여러 목소리에 귀를 익혀요' : '모든 사람이 같은 목소리로 말해요'}</small></span>
+          <Segs labelId="set-fv" value={s.faceVoice || 'face'} options={[['face', '얼굴마다'], ['one', '한 목소리']]} onPick={(v) => store.setSettings({ faceVoice: v })} />
+          <div className="me-fv">
+            {VOICE_SAMPLES.map(([face, name, ja]) => (
+              <button key={face} onClick={() => { unlock(); speakAs(ja, 1, face); }} aria-label={`${name} 목소리 들어 보기`}>
+                <Face kind={face} size={30} />
+                <span>{name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="set-row">
           <span className="set-name">한글 발음 보기<small>상대 말에 한글로 소리를 적어 줘요</small></span>
           <Switch on={s.kana} label="한글 발음 보기" onClick={() => store.setSettings({ kana: !s.kana })} />

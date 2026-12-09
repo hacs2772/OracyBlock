@@ -4,11 +4,12 @@ import { Link } from 'react-router-dom';
 import { talkById } from '../content/build.js';
 import { api, quiet } from '../lib/api.js';
 import { parseBricks, freshFixes } from '../lib/progress.js';
-import { speak, unlock, sfx, stopListening, stopSpeaking } from '../lib/speech.js';
+import { speak, speakAs, unlock, sfx, stopListening, stopSpeaking } from '../lib/speech.js';
 import { Play, Back, Ja, toast } from '../components/ui.jsx';
 import ArtPic, { artFor } from '../components/Art.jsx';
 import { artCells } from '../content/art.js';
 import { BigWord } from './Talk.jsx';
+import { FACE_OF } from '../components/Face.jsx';
 
 
 export default function Fix() {
@@ -86,7 +87,7 @@ function Remake({ group, onExit }) {
   const them = step?.type === 'them' ? step : talk.steps[(item?.turnIdx || 1) - 1];
 
   useEffect(() => {
-    const t = them ? setTimeout(() => speak(them.line.ja, 0.9), 300) : null;
+    const t = them ? setTimeout(() => speakAs(them.line.ja, 0.9, talk.face || FACE_OF[talk.id]), 300) : null;
     return () => { clearTimeout(t); stopListening(); };
   }, [k]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => stopSpeaking(), []); // 고치기에서 나가면 읽던 소리를 멈춰요
@@ -193,7 +194,7 @@ function Remake({ group, onExit }) {
           <Ja>{them.line.ja}</Ja>
           {(!asMean || ph.solved) && <div className="mean">{them.line.mean}</div>}
         </div>
-        <button className="icon-btn" onClick={() => speak(them.line.ja, 0.9)} aria-label="다시 듣기"><span className="play-dot"><Play /></span></button>
+        <button className="icon-btn" onClick={() => speakAs(them.line.ja, 0.9, talk.face || FACE_OF[talk.id])} aria-label="다시 듣기"><span className="play-dot"><Play /></span></button>
       </div>
       {!asMean && item.prev && <p className="small muted">{item.kind === 'skip' ? '지난번에 튕긴 대답' : '지난번 내 대답'}: <b style={{ color: 'var(--navy)' }}>{item.prev}</b></p>}
 
