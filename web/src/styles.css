@@ -1415,3 +1415,15 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .ow-ex-long { align-self: flex-end; max-width: 86%; padding: 6px 11px; border-radius: 14px 4px 14px 14px; background: var(--pink-bg); font-size: 14px; color: var(--ink2); text-decoration: line-through; text-decoration-color: var(--coral); word-break: keep-all; }
 .ow-ex-short { align-self: flex-end; padding: 6px 12px; border-radius: 14px 4px 14px 14px; border: 2px solid var(--mint); background: var(--mint-bg); font-size: 16px; word-break: keep-all; }
 .ow-ex-short b { font-family: var(--display); font-weight: 400; font-size: 20px; }
+
+/* 빠른 말 귀 (concept 11-119) */
+.fs-cmp { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; align-items: baseline; padding: 6px 12px; border-radius: 12px; background: var(--surface); border: 2px solid var(--card-line); text-align: left; }
+.fs-cmp span { font-size: 12px; color: var(--ink2); }
+.fs-cmp b { font-family: var(--display); font-weight: 400; font-size: 19px; line-height: 1.25; word-break: keep-all; }
+.fs-cmp b.f { color: var(--coral-ink); }
+.fs-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fs-rules { display: flex; flex-direction: column; }
+.fs-rules > div { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 4px 0; border-top: 1.5px solid var(--divider); font-size: 13px; color: var(--ink2); word-break: keep-all; }
+.fs-rules > div:first-child { border-top: 0; }
+.fs-rules b { font-family: var(--display); font-weight: 400; font-size: 17px; color: var(--text); }
+.fs-rules small { display: block; font-size: 12px; line-height: 1.3; }

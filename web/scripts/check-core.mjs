@@ -40,6 +40,7 @@ export const CORE = [
   'lib/story.js', // 이야기 귀
   'lib/loan.js', // 외래어 귀
   'lib/oneword.js', // 단어 하나로 다시
+  'lib/fast.js', // 빠른 말 귀
   'lib/where.js', // 어디서 들었을까
   'lib/arcs.js', // 사흘 동안 같은 사람
 ];
@@ -174,7 +175,7 @@ if (KANSAI_WORDS.some((w) => !w.ko || !w.mean || !w.stdKo)) fail.push('오사카
 if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', 'osaka') || !kansaiOn('on', '')) fail.push('kansaiOn이 이상해요');
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one):[ぁ-んァ-ヶー]{1,16}$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast):[ぁ-んァ-ヶー]{1,16}$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -558,6 +559,39 @@ const { ONE_PLACES, ONE_SCENES, ONE_HUH, onewordRound, onewordWords } = await im
     if (new Set(qs.map((q) => q.key.key)).size !== qs.length) fail.push('단어 하나로 다시: 한 판에 같은 장면이 두 번');
     for (const p of ONE_PLACES) if (qs.filter((q) => q.place === p[1]).length !== 2) fail.push(`단어 하나로 다시: 한 판에 ${p[1]}가 둘이 아니에요`);
     if (JSON.stringify(qs) !== JSON.stringify(onewordRound(DAY, n))) fail.push('단어 하나로 다시: 같은 날 같은 판인데 문제가 달라요');
+  }
+}
+
+// 빠른 말 귀 (concept 11-119)
+const { FAST_RULES, FAST_RULE, FAST_LINES, fastRound, fastWords } = await import('../src/lib/fast.js');
+{
+  const kana = /^[ぁ-んァ-ヶー]{1,16}$/;
+  const byKey = new Map();
+  const means = new Set();
+  for (const [rule, talk, topic, fast, slow, mean, piece] of FAST_LINES) {
+    if (!FAST_RULE[rule]) fail.push(`빠른 말 귀 "${fast[1]}": 없는 소리 ${rule}`);
+    if (!GT.find((t) => t.id === talk)) fail.push(`빠른 말 귀 "${fast[1]}": 없는 대화 ${talk}`);
+    if (!topic || !mean) fail.push(`빠른 말 귀 "${fast[1]}": 빈 칸`);
+    if (means.has(mean)) fail.push(`빠른 말 귀: 뜻 "${mean}"이 둘`);
+    means.add(mean);
+    for (const ko of [fast[1], slow[1], piece[1], piece[2]]) if (/[a-zA-Z\u3040-\u30ff]/.test(ko)) fail.push(`빠른 말 귀 "${ko}": 한글 발음에 다른 글자`);
+    if (!kana.test(piece[0])) fail.push(`빠른 말 귀: ${piece[0]}가 가나가 아니에요`);
+    if (!khasN(fast[1], piece[1])) fail.push(`빠른 말 귀: 빠른 말 "${piece[1]}"이 "${fast[1]}" 안에 없어요`);
+    if (!khasN(slow[1], piece[2])) fail.push(`빠른 말 귀: 천천히 "${piece[2]}"가 "${slow[1]}" 안에 없어요`);
+    if (fast[0] === slow[0] || slow[1].length <= fast[1].length) fail.push(`빠른 말 귀 "${fast[1]}": 천천히 한 말이 더 길지 않아요`);
+    if (byKey.has(piece[0]) && byKey.get(piece[0]) !== piece[3]) fail.push(`빠른 말 귀: ${piece[0]} 뜻이 둘`);
+    byKey.set(piece[0], piece[3]);
+  }
+  for (const [k] of FAST_RULES) if (FAST_LINES.filter((l) => l[0] === k).length < 6) fail.push(`빠른 말 귀 ${k}: 문장이 6개보다 적어요`);
+  for (let n = 0; n < 8; n++) {
+    const qs = fastRound(DAY, n);
+    checkRound('빠른 말 귀', qs, fastWords, 10);
+    if (new Set(qs.map((q) => q.ja)).size !== qs.length) fail.push('빠른 말 귀: 한 판에 같은 문장이 두 번');
+    if (new Set(qs.map((q) => q.rule)).size !== FAST_RULES.length) fail.push('빠른 말 귀: 한 판에 빠진 소리가 있어요');
+    for (const q of qs) {
+      const topic = FAST_LINES.find((l) => l[5] === q.mean)[2];
+      for (const o of q.options) if (o !== q.answer && FAST_LINES.find((l) => l[5] === o)[2] === topic) fail.push(`빠른 말 귀 "${q.mean}": 같은 거리 보기 "${o}"`);
+    }
   }
 }
 

@@ -1,10 +1,12 @@
-// 단어 하나로 다시 (11-118) 해 보기
+// 단어 하나로 다시 (11-118) · 빠른 말 귀 (11-119) 해 보기
+//  - 빠른 말 귀: 첫 화면 소리 여섯 가지 → 한 판 10문제. 맞힌 뒤 빠르게 · 천천히 나란히 + 들어 보기 둘 + 소리 한 줄
 //  - 복습 탭 "대답하기" 선반 → 첫 화면 → 한 판 10문제. 장면 상자 + 내 긴 말 + 상대 "에?" + 보기 5개가 SE 화면 안
 //  - 맞히면 상대가 단어를 되짚고, "짧게 말하면" 한 줄
-//  - 놓친 단어가 오늘 복습에 (서버 /words: one:)
+//  - 놓친 단어가 오늘 복습에 (서버 /words: one: · fast:)
 // 로컬: BASE=http://localhost:8090 PW=/opt/node-tools/node_modules/playwright/index.js node e2e/drills7.mjs
 import { rvTile } from './rv.mjs';
 import { onewordRound } from '../src/lib/oneword.js';
+import { fastRound, FAST_RULE } from '../src/lib/fast.js';
 
 const pw = await import(process.env.PW || 'playwright');
 const lib = pw.default || pw;
@@ -73,10 +75,27 @@ await play('단어 하나로 다시', onewordRound(today, 0), async (q, i, at) =
   }
 });
 
+// 빠른 말 귀
+await p.goto(BASE + '/review'); await p.waitForTimeout(1500);
+await (await rvTile(p, '빠른 말 귀')).click(); await p.waitForTimeout(600);
+ok(await p.getByRole('heading', { name: '친구끼리 하는 빠른 말' }).count(), '빠른 말 귀 첫 화면이 없어요');
+ok((await p.locator('.fs-rules > div').count()) === 6, '빠른 말 귀: 소리 여섯 가지가 안 보여요');
+ok(!(await wide()), '빠른 말 귀 첫 화면이 320 폭을 넘쳐요');
+ok((await bottom('.ob-btn.coral')) <= 568, `빠른 말 귀: 시작 버튼이 SE 화면 밖 (${await bottom('.ob-btn.coral')})`);
+await p.getByRole('button', { name: '한 판 시작' }).click(); await p.waitForTimeout(800);
+await play('빠른 말 귀', fastRound(today, 0), async (q, i, at) => {
+  if (at === 'ok') {
+    const cmp = await p.locator('.fs-cmp').innerText();
+    ok(cmp.includes(q.piece.ko) && cmp.includes(q.piece.slowKo), `빠른 말 귀 ${i + 1}번: 빠르게 · 천천히가 없어요`);
+    ok((await p.locator('.ln-rule').innerText()).includes(FAST_RULE[q.rule].name), `빠른 말 귀 ${i + 1}번: 소리 한 줄이 없어요`);
+    ok((await p.locator('.fs-btns button').count()) === 2, `빠른 말 귀 ${i + 1}번: 들어 보기 버튼이 둘이 아니에요`);
+  }
+});
+
 const words = await p.evaluate(async (v) => (await fetch('/api/v1/words', { headers: { 'X-Visitor-Id': v } })).json(), VIS);
-ok(words.some((w) => w.key.startsWith('one:')), 'one: 놓친 단어가 복습에 없어요');
+for (const pre of ['one:', 'fast:']) ok(words.some((w) => w.key.startsWith(pre)), `${pre} 놓친 단어가 복습에 없어요`);
 
 ok(!errs.length, '페이지 오류: ' + errs.join(' | '));
 await b.close();
 if (fail.length) { console.log('✗ ' + fail.length + '\n' + fail.map((x) => '  ' + x).join('\n')); process.exit(1); }
-console.log('단어 하나로 다시: 문제 없음');
+console.log('단어 하나로 다시 · 빠른 말 귀: 문제 없음');

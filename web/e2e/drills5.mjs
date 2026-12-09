@@ -9,6 +9,7 @@ import { storyRound } from '../src/lib/story.js';
 import { placeMissRound } from '../src/lib/place.js';
 import { boardMissed } from '../src/lib/ears.js';
 import { talkById } from '../src/content/build.js';
+import { SHELVES } from '../src/lib/shelf.js';
 
 const pw = await import(process.env.PW || 'playwright');
 const lib = pw.default || pw;
@@ -68,7 +69,7 @@ ok((await p.locator('.rv-peek').count()) === 3, '처음엔 선반이 모두 접�
 ok(!(await p.locator('.rv-peek .rv-tile:not(.rv-more)', { hasText: '장소 한 판' }).count()), '접힌 선반에 오늘은 이거가 또 보여요');
 ok(!(await wide()), '복습 탭이 320 폭을 넘쳐요');
 await p.locator('.rv-shelf', { hasText: '귀 열기' }).locator('.rv-more').click(); await p.waitForTimeout(300);
-ok((await p.locator('.rv-shelf', { hasText: '귀 열기' }).locator('.rv-tiles .rv-tile').count()) === 9, '귀 열기 선반을 펼쳤는데 연습이 아홉 개가 아니에요');
+ok((await p.locator('.rv-shelf', { hasText: '귀 열기' }).locator('.rv-tiles .rv-tile').count()) === SHELVES[0][2].length, `귀 열기 선반을 펼쳤는데 연습이 ${SHELVES[0][2].length}개가 아니에요`);
 await p.reload(); await p.waitForTimeout(1500);
 ok((await p.locator('.rv-shelf', { hasText: '귀 열기' }).locator('.rv-tiles').count()) === 1, '펼친 선반을 기억하지 못해요');
 
