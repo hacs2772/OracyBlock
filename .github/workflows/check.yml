@@ -185,6 +185,9 @@ jobs:
       - name: 단어 하나로 다시 · 빠른 말 귀
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/drills7.mjs
+      - name: 이번 주 내 귀
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/week.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log

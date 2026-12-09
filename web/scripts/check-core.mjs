@@ -41,6 +41,7 @@ export const CORE = [
   'lib/loan.js', // 외래어 귀
   'lib/oneword.js', // 단어 하나로 다시
   'lib/fast.js', // 빠른 말 귀
+  'lib/week.js', // 이번 주 내 귀
   'lib/where.js', // 어디서 들었을까
   'lib/arcs.js', // 사흘 동안 같은 사람
 ];
@@ -593,6 +594,33 @@ const { FAST_RULES, FAST_RULE, FAST_LINES, fastRound, fastWords } = await import
       for (const o of q.options) if (o !== q.answer && FAST_LINES.find((l) => l[5] === o)[2] === topic) fail.push(`빠른 말 귀 "${q.mean}": 같은 거리 보기 "${o}"`);
     }
   }
+}
+
+// 이번 주 내 귀 (concept 11-120)
+const { lastWeek, weekLabel, weekSummary, WEEK_NEW, WEEK_MISS } = await import('../src/lib/week.js');
+{
+  const lw = lastWeek('2026-12-09'); // 수요일 → 11월 30일(월) ~ 12월 6일(일)
+  if (lw.from !== '2026-11-30' || lw.to !== '2026-12-06') fail.push(`이번 주 내 귀: 지난주가 이상해요 ${lw.from}~${lw.to}`);
+  const lm = lastWeek('2026-12-07'); // 월요일 → 바로 전 주
+  if (lm.from !== '2026-11-30' || lm.to !== '2026-12-06') fail.push(`이번 주 내 귀: 월요일의 지난주가 이상해요 ${lm.from}~${lm.to}`);
+  const ls = lastWeek('2026-12-13'); // 일요일도 같은 주
+  if (ls.from !== '2026-11-30') fail.push('이번 주 내 귀: 일요일의 지난주가 이상해요');
+  if (weekLabel(lw) !== '11월 30일 ~ 12월 6일' || weekLabel(lastWeek('2026-12-16')) !== '12월 7일 ~ 13일') fail.push('이번 주 내 귀: 날짜 글자가 이상해요');
+  // 기록 만들기: 상대 차례는 들음(t) · 놓침(m), 내 차례는 그냥, 꼭대기 하나
+  const mk = (talk, day, missIdx = []) => ({ talkId: talk.id, day, crooked: false, bricks: JSON.stringify([...talk.steps.map((s) => (s.type === 'them' && missIdx.includes(s.idx) ? { t: 'coral', m: 'x' } : { t: 'mint' })), { t: 'gold' }]) });
+  const [ta, tb, tc] = [GT[0], GT[1], GT[2]];
+  const themA = ta.steps.filter((s) => s.type === 'them');
+  if (weekSummary([], '2026-12-09') !== null || weekSummary([mk(ta, '2026-12-08')], '2026-12-09') !== null) fail.push('이번 주 내 귀: 지난주 기록이 없는데 카드가 나와요');
+  const plays = [mk(ta, '2026-12-08'), mk(ta, '2026-12-05', [themA[0].idx]), mk(ta, '2026-12-01'), mk(tb, '2026-12-02'), mk(tc, '2026-11-20'), mk(tc, '2026-12-03')];
+  const w = weekSummary(plays, '2026-12-09');
+  if (!w || w.people !== 3) fail.push(`이번 주 내 귀: 만난 사람이 3명이 아니에요 (${w?.people})`);
+  const themN = [ta, tb, tc].reduce((n, t) => n + t.steps.filter((s) => s.type === 'them').length, 0);
+  if (w && (w.lines !== themN || w.heard !== themN - 1)) fail.push(`이번 주 내 귀: 들은 말 ${w?.lines}/${themN}, 알아들은 말 ${w?.heard}`);
+  if (w && (w.fresh.length > WEEK_NEW || w.missed.length > WEEK_MISS || !w.missed.length)) fail.push('이번 주 내 귀: 단어 수가 이상해요');
+  if (w && w.fresh.some((f) => w.missed.some((m) => m.key === f.key))) fail.push('이번 주 내 귀: 놓친 단어가 새로 알아들은 단어에도 있어요');
+  const newKeys = new Set([ta, tb].flatMap((t) => t.steps.flatMap((s) => (s.type === 'them' ? s.keys.map((k) => k.key) : []))));
+  if (w && w.fresh.length && !newKeys.has(w.fresh[0].key)) fail.push('이번 주 내 귀: 전에 만난 사람 단어가 새 단어 앞에 와요');
+  if (w && w.works.length !== 3) fail.push('이번 주 내 귀: 작품이 3개가 아니에요');
 }
 
 // 어디서 들었을까 (concept 11-116)

@@ -6,6 +6,7 @@ import { LogoMark, Sheet, toast } from './ui.jsx';
 import { pickLooks, Backdrop } from './Looks.jsx';
 import IsoTower from './IsoTower.jsx';
 import ArtPic from './Art.jsx';
+import { WeekStats, weekArts } from './WeekEar.jsx';
 
 /** 카드 안의 탑: 칸에 맞게 줄여요 (층이 아주 많아도 한 칸 안에). 좁은 칸이라 높이 표시는 빼요 */
 function CardTower({ stack, looks = [] }) {
@@ -72,6 +73,30 @@ export function ShareCardArt({ works, days, talks }) {
   );
 }
 
+/** 지난주 내 귀 카드 (360×360, concept 11-120) */
+export function ShareCardWeek({ week }) {
+  const arts = weekArts(week).slice(0, 8);
+  const h = arts.length <= 3 ? 70 : arts.length <= 4 ? 60 : 44;
+  return (
+    <div className="sc-card sc-art sc-week">
+      <div className="sc-art-head">
+        <span className="sc-big" style={{ fontSize: 28 }}>지난주 내 귀</span>
+        <span className="sc-sub" style={{ marginTop: 0 }}>{week.label}</span>
+      </div>
+      <div className="sc-art-plate">
+        {arts.map((a) => <ArtPic key={a.talk.id} art={a.art} cells={a.cells} height={h} label={a.art.name} />)}
+      </div>
+      <WeekStats week={week} />
+      {week.fresh.length > 0 && <div className="sc-week-words">{week.fresh.map((w) => <span key={w.key}>{w.ko}</span>)}</div>}
+      <div className="sc-brand">
+        <LogoMark size={22} />
+        <span className="sc-brand-t">Oracy<b>Block</b></span>
+        <span className="sc-url">oracyblock.com</span>
+      </div>
+    </div>
+  );
+}
+
 async function toPng(node, name) {
   const { toBlob } = await import('html-to-image');
   if (document.fonts?.ready) await document.fonts.ready;
@@ -91,17 +116,19 @@ function save(file) {
 }
 
 /** 내 탑 화면의 "내 탑 자랑하기" 시트 */
-export default function ShareSheet({ onClose, works = [], ...card }) {
+export default function ShareSheet({ onClose, works = [], week = null, start = 'tower', ...card }) {
   const ref = useRef(null);
   const [busy, setBusy] = useState(false);
-  const [kind, setKind] = useState('tower'); // tower 내 탑 · art 여행 판
-  const isArt = kind === 'art' && works.length > 0;
+  const kinds = [['tower', '내 탑'], ...(works.length ? [['art', '여행 판']] : []), ...(week ? [['week', '지난주']] : [])];
+  const [kind, setKind] = useState(kinds.some((k) => k[0] === start) ? start : 'tower'); // tower 내 탑 · art 여행 판 · week 지난주 내 귀
+  const isArt = kind === 'art';
+  const isWeek = kind === 'week';
   const run = async (how) => {
     setBusy(true);
     try {
-      const file = await toPng(ref.current.firstChild, isArt ? 'oracyblock-trip.png' : 'oracyblock-tower.png'); // 줄여 보인 미리보기가 아니라 카드 그대로 (1080×1080)
+      const file = await toPng(ref.current.firstChild, isWeek ? 'oracyblock-week.png' : isArt ? 'oracyblock-trip.png' : 'oracyblock-tower.png'); // 줄여 보인 미리보기가 아니라 카드 그대로 (1080×1080)
       if (how === 'share' && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], text: isArt ? `일본어로 말 걸어 오면 알아듣는 연습, 브릭 작품 ${works.length}개!` : `일본어로 말 걸어 오면 알아듣는 연습, 내 탑 ${card.stack.length}층!`, url: 'https://oracyblock.com' }).catch((e) => {
+        await navigator.share({ files: [file], text: isWeek ? `지난주 일본어로 ${week.people}명을 만났어요${week.acc != null ? `, ${week.acc}% 알아들었어요` : ''}!` : isArt ? `일본어로 말 걸어 오면 알아듣는 연습, 브릭 작품 ${works.length}개!` : `일본어로 말 걸어 오면 알아듣는 연습, 내 탑 ${card.stack.length}층!`, url: 'https://oracyblock.com' }).catch((e) => {
           if (e?.name !== 'AbortError') throw e;
         });
       } else {
@@ -115,16 +142,15 @@ export default function ShareSheet({ onClose, works = [], ...card }) {
     }
   };
   return (
-    <Sheet title="내 탑 자랑하기" onClose={onClose} labelId="share-title">
+    <Sheet title={start === 'week' ? '지난주 내 귀 보내기' : '내 탑 자랑하기'} onClose={onClose} labelId="share-title">
       <p className="small muted" style={{ marginTop: 2 }}>사진으로 만들어 친구에게 보내거나 올릴 수 있어요.</p>
-      {works.length > 0 && (
+      {kinds.length > 1 && (
         <div className="segs" role="group" aria-label="카드 고르기" style={{ marginTop: 8 }}>
-          <button className={'seg' + (!isArt ? ' on' : '')} aria-pressed={!isArt} disabled={busy} onClick={() => setKind('tower')}>내 탑</button>
-          <button className={'seg' + (isArt ? ' on' : '')} aria-pressed={isArt} disabled={busy} onClick={() => setKind('art')}>여행 판</button>
+          {kinds.map(([k, name]) => <button key={k} className={'seg' + (kind === k ? ' on' : '')} aria-pressed={kind === k} disabled={busy} onClick={() => setKind(k)}>{name}</button>)}
         </div>
       )}
       <div className="sc-preview">
-        <div className="sc-scale"><div ref={ref}>{isArt ? <ShareCardArt works={works} days={card.days} talks={card.talks} /> : <ShareCardB {...card} />}</div></div>
+        <div className="sc-scale"><div ref={ref}>{isWeek ? <ShareCardWeek week={week} /> : isArt ? <ShareCardArt works={works} days={card.days} talks={card.talks} /> : <ShareCardB {...card} />}</div></div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
         <button className="ob-btn" disabled={busy} onClick={() => run('save')}><span className="t">사진 저장</span></button>

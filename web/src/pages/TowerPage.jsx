@@ -1,7 +1,7 @@
 // 내 탑: 대화 하나 = 브릭 1개 (하루 최대는 쌓는 속도만큼). 순위는 공부한 날 수
 // 쉬는 날이 이어지면 꼭대기 브릭에 금이 가고, 오래 쉬면 떨어져요. 빨리 쌓을수록 빨리 흔들려요 (lib/speed.js)
 // 대화나 복습을 하나만 해도 금은 모두 사라져요
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
@@ -22,6 +22,9 @@ import { nameFont } from '../lib/font.js';
 import ArtShelf, { artWorks } from '../components/ArtShelf.jsx';
 import { TripBoard } from '../components/TripMemo.jsx';
 import EarMap from '../components/EarMap.jsx';
+import WeekEar from '../components/WeekEar.jsx';
+import { weekSummary } from '../lib/week.js';
+import { localDay } from '../lib/day.js';
 
 // 배경 꾸미기 위 높이 표시 글자색 (밤은 밝게, 노을·꽃잎은 어두운 화면에서도 진하게)
 const BG_INK = { night: 'var(--star)', sunset: 'var(--on-bright)', petals: 'var(--on-bright)' };
@@ -39,7 +42,7 @@ export default function TowerPage() {
   const [scope, setScope] = useState('week');
   const [rank, setRank] = useState(null);
   const [info, setInfo] = useState(false);
-  const [sharing, setSharing] = useState(false);
+  const [sharing, setSharing] = useState(false); // false · 'tower' · 'week'
   useEffect(() => {
     quiet('/tower').then(setTower);
     quiet('/progress').then(setProg);
@@ -57,6 +60,7 @@ export default function TowerPage() {
   const sp = speedOf(prog?.speed);
   const t = tower ? buildTower(tower.bricks, tower.activeDays, tower.todayDate, prog?.speed, tower.guardDays) : { stack: [], fallen: 0, rest: 0, cracks: 0, fallIn: null };
   const days = tower?.activeDays?.length ?? 0;
+  const week = useMemo(() => (prog ? weekSummary(prog.plays, localDay()) : null), [prog]);
 
   return (
     <div className="page has-tabs">
@@ -76,6 +80,8 @@ export default function TowerPage() {
         </div>
       </div>
 
+      <WeekEar week={week} onShare={() => setSharing('week')} />
+
       <div className="title-row" style={{ marginTop: 4 }}>
         <h1>내 탑 {t.stack.length}층</h1>
         <button className="link-btn" onClick={() => setInfo(true)}>? 쌓이는 방법</button>
@@ -90,7 +96,7 @@ export default function TowerPage() {
         {t.stack.length ? <IsoTower stack={t.stack} cracks={t.cracks} looks={tower?.looks || []} className="tw-iso" style={{ color: BG_INK[pickLooks(tower?.looks || []).bg] }} /> : <p className="small" style={{ padding: '30px 0', textAlign: 'center' }}>대화를 하나 끝내면 첫 브릭이 쌓여요.</p>}
       </div>
       {t.stack.length > 0 && (
-        <button className="ob-btn wide" onClick={() => setSharing(true)}><span className="t">내 탑 자랑하기</span></button>
+        <button className="ob-btn wide" onClick={() => setSharing('tower')}><span className="t">내 탑 자랑하기</span></button>
       )}
       {t.fallen > 0 && <p className="small muted">쉬는 동안 브릭 {t.fallen}개가 떨어졌어요. 한 번 쉴 때 떨어지는 건 최대 {MAX_FALL}개까지예요.</p>}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px' }} className="small muted" aria-label="요일마다 브릭 색">
@@ -143,6 +149,8 @@ export default function TowerPage() {
           days={days}
           talks={prog?.finishedTotal ?? (prog?.plays || []).length}
           works={artWorks(prog?.plays)}
+          week={week}
+          start={sharing}
           third={rank?.mine || rank?.rows?.find((r) => r.me) ? `${scope === 'week' ? '이번 주' : '전체'} ${(rank.rows.find((r) => r.me) || rank.mine).rank}등` : `Lv${st.level}`}
         />
       )}
