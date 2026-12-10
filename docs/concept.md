@@ -1484,3 +1484,4 @@
 - 다음 시안 14 (화면 정리 2: 학습 여섯 묶음 · 미션은 받을 것만 · 내 정보 목록 한 장): https://claude.ai/artifact/QC6RhAEf9EZ3RD4ZHD3V3v
 - 다음 시안 15 (화면 정리 3: 대화 끝 한 화면 · 맞힌 뒤 칸은 단어만 · 시작 창은 고르기 먼저): https://claude.ai/artifact/NNN9FGtq1jVwDZoJmKdybT
 - 다음 시안 16 (화면 정리 4: 소개 페이지 짧게 · 단어 복습 맞힌 뒤 한 화면 · 두 번 튕긴 뒤 답 하나): https://claude.ai/artifact/XvK7uxW7SBJHVjaVnaABu7
+- 다음 시안 17 (화면 정리 5: 가입은 한 화면 · 목록에는 해 본 것만 · 문의 버튼은 위 머리줄로): https://claude.ai/artifact/XYybi6X8TfCvTkJJJubpmS
