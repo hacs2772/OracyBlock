@@ -1485,3 +1485,4 @@
 - 다음 시안 15 (화면 정리 3: 대화 끝 한 화면 · 맞힌 뒤 칸은 단어만 · 시작 창은 고르기 먼저): https://claude.ai/artifact/NNN9FGtq1jVwDZoJmKdybT
 - 다음 시안 16 (화면 정리 4: 소개 페이지 짧게 · 단어 복습 맞힌 뒤 한 화면 · 두 번 튕긴 뒤 답 하나): https://claude.ai/artifact/XvK7uxW7SBJHVjaVnaABu7
 - 다음 시안 17 (화면 정리 5: 가입은 한 화면 · 목록에는 해 본 것만 · 문의 버튼은 위 머리줄로): https://claude.ai/artifact/XYybi6X8TfCvTkJJJubpmS
+- 다음 시안 18 (맞히면 저절로 다음 · 찍기 어려운 보기와 애매한 대답 · 상점·미션 더하기, 사용자 "버튼 많이 누르지 않게 … 정답이거나 애매한 대답인데 틀렸다고 하면 쫌 그렇지"): https://claude.ai/artifact/3Ud1CmiNnL9nfBRMZAD1au
