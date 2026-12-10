@@ -9,7 +9,7 @@ import { quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
 import Face, { FACE_OF } from './Face.jsx';
 import ArtPic, { artFor } from './Art.jsx';
-import { Back, Play, Ja } from './ui.jsx';
+import { Back, Play, Ja, AskBtn } from './ui.jsx';
 
 const fresh = { wrong: 0, shake: -1, n: 0, fb: '', solved: false, skipped: false };
 
@@ -87,7 +87,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
     <div className="talk-top">
       <button className="icon-btn" onClick={onBack} aria-label="뒤로"><Back /></button>
       <div className="ttl">{title}{!done ? <span className="small muted dr-sub">{i + 1}/{total}{tag && q ? <span className="dr-tag">{tag(q)}</span> : null}</span> : null}</div>
-      <span style={{ width: 44 }} />
+      <AskBtn />
     </div>
   );
 

@@ -5,7 +5,7 @@ import { CLERK_PLACES, CLERK_PLACE_NAME, clerkKind, clerkRound, clerkWords } fro
 import { speak, unlock } from '../lib/speech.js';
 import { store, useStore } from '../lib/store.js';
 import Drill, { DrillPiece } from '../components/Drill.jsx';
-import { Back, Play } from '../components/ui.jsx';
+import { Back, Play, AskBtn } from '../components/ui.jsx';
 
 /** 맞힌 뒤: 뜻 크게 + 핵심 단어 + 이렇게 대답해요 */
 export function ClerkResult({ q }) {
@@ -69,7 +69,7 @@ export default function Clerk() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => nav('/review')} aria-label="복습으로"><Back /></button>
         <div className="ttl">점원 말 귀</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>어디서 들어 볼까요?</h2>

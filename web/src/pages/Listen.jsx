@@ -10,7 +10,7 @@ import { listenQueue, LISTEN_PAUSE } from '../lib/listen.js';
 import { finishedTalks } from './Phrases.jsx';
 import ArtPic, { artFor } from '../components/Art.jsx';
 import Face, { FACE_OF } from '../components/Face.jsx';
-import { Back, Ja } from '../components/ui.jsx';
+import { Back, Ja, AskBtn } from '../components/ui.jsx';
 
 const wait = (ms, alive) => new Promise((r) => {
   const t0 = Date.now();
@@ -145,7 +145,7 @@ export default function Listen() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => { stop(); nav('/review'); }} aria-label="소리로 듣기 그만하기"><Back /></button>
         <div className="ttl">소리로 듣기</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
 
       {!prog ? (

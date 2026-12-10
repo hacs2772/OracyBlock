@@ -283,7 +283,7 @@ const ALL_THEM = TALKS.flatMap((t) => t.turns.filter((x) => x.them).map((x) => (
 const ALL_ME = TALKS.flatMap((t) => t.turns.flatMap((x, j) => {
   if (!x.me) return [];
   const q = [...t.turns.slice(0, j)].reverse().find((y) => y.them)?.them;
-  return x.me.map((o) => ({ talk: t.id, o, q }));
+  return x.me.map((o) => ({ talk: t.id, j, o, q }));
 }));
 
 /**
@@ -571,7 +571,7 @@ const NOT_WRONG = {
   'aquarium:3': ['대단하네요!', '최고예요!'], 'aquarium:7': ['네, 혼자예요', '네, 부모님이랑요'], 'aquarium:9': ['건강하세요!', '신세 많이 졌어요!', '좋네요!'],
   'sauna:3': ['알겠어요'], 'sauna:5': ['네, 부모님이랑요'], 'sauna:7': ['좋네요!', '하이볼이에요'], 'sauna:9': ['또 올게요!'],
   'ferry:1': ['네, 여행이에요'], 'rain:5': ['네, 여행이에요', '여행이에요', '반대쪽에서요'], 'elevator:3': ['네, 관광이에요', '네, 부모님이랑요'], 'elevator:5': ['정말이네요'], 'train:1': ['힘드시겠네요'], 'train:7': ['네, 즐거운 시간 보내세요!'], 'kitchen:3': ['괜찮아요'], 'kitchen:9': ['네, 기분 좋았어요', '밥이 맛있었어요'], 'tenbo:1': ['정말 그래요'], 'tenbo:3': ['바다가 예쁘네요', '그래요?', '대단하네요!', '멋지네요!'], 'tenbo:5': ['네, 관광이에요', '네, 부모님이랑요'], 'tenbo:9': ['신세 많이 졌어요!', '좋네요!'], 'hanabi:5': ['저야말로 감사했어요', '불러 줘서 감사해요', '여러모로 감사했어요'], 'hanabi:7': ['분위기 좋네요', '정말 기분 좋네요'], 'hanabi:9': ['최고였어요!', '신세 많이 졌어요!'], 'sado:5': ['정말이네요'], 'sado:9': ['괜찮아요, 고마워요'], 'sakagura:9': ['최고였어요!', '신세 많이 졌어요!'], 'catcafe:5': ['정말이네요'], 'ekiben:3': ['맡길게요'], 'ekiben:9': ['네, 즐거운 시간 보내세요!', '신세 많이 졌어요!', '건강하세요!'], 'ferry:3': ['좋으셨겠어요'], 'ferry:7': ['네, 서울에서 왔어요'], 'ferry:9': ['신세 많이 졌어요!', '꼭 또 올게요!'],
-  'plane:5': ['별로 안 봐요'], 'guesthouse:9': ['응, 꼭!'], 'izakaya:1': ['네, 부모님이랑요'],
+  'plane:5': ['별로 안 봐요'], 'lost:1': ['이 가게요', '길은 헤매지만 재밌어'], 'guesthouse:9': ['응, 꼭!'], 'izakaya:1': ['네, 부모님이랑요'],
   'onsen:1': ['즐거웠어요'], 'shinkansen:1': ['그래도 돼? 부탁해!'], 'shinkansen:3': ['출장이에요', '둘 다예요'],
   'park:1': ['조금 뜨거워요'], 'bar:9': ['최고였어요!'], 'farewell:5': ['감사합니다'],
   'onsen2:1': ['네, 여행이에요'], 'onsen2:3': ['힘드시겠네요'], 'photo:9': ['정말 덥네요'],
@@ -601,8 +601,27 @@ const NOT_WRONG = {
   'snowbus:1': ['예쁘네요'], 'skirental:3': ['여러 번 왔어요'], 'sansou:3': ['딱 좋아요!'], 'sansou:5': ['6시가 좋아요'], 'flea:7': ['좋아요, 마셔요!'],
 };
 /** 어디에 써도 대개 통하는 맞장구·인사: 틀린 보기로 쓰면 맞는 말을 틀렸다고 하게 돼요 */
+/**
+ * 틀린 보기로 나왔지만 사실 통하는 말 (시안 18 B, concept 11-129): 고르면 튕기지 않고 "이것도 통해요".
+ * 브릭은 바로 서고, 더 자연스러운 대답을 한 줄 보여 줘요. 2026-12 틀린 보기 632곳을 사람이 다시 읽고 고름
+ */
+const ALSO_OK = {
+  'plane:1': ['네, 관광이에요'], 'plane:7': ['네, 관광이에요'], 'onsen:9': ['감사해요. 따뜻해요!'], 'bar:9': ['수고 많으세요'], 'farewell:3': ['네, 기분 좋았어요'],
+  'farewell:5': ['고맙습니다'], 'farewell:7': ['꼭 또 올게요!', '즐거웠어요!', '최고였어요!'], 'izakaya2:1': ['아뇨, 출장이에요'], 'onsen2:1': ['네, 여행 중이에요'],
+  'bar2:7': ['즐거웠어요!'], 'shinkansen2:3': ['네, 관광이에요'], 'park2:9': ['이야기해서 즐거웠어요'], 'konbini:7': ['얼마예요?'], 'konbini:9': ['고맙습니다'],
+  'photo:9': ['다행이네요'], 'cafe:9': ['안녕!'], 'platform:5': ['아뇨, 아직 멀었어요'], 'osaka:9': ['감사해요!'],
+  'nomikai:9': ['신세 많이 졌어요!'], 'highway:5': ['맛있어 보이네요'], 'aquarium:1': ['귀엽네요!'], 'aquarium:3': ['귀엽네요!'], 'catcafe:5': ['예쁘네요'],
+  'catcafe:9': ['조심히 가요!', '건강하세요!'], 'tenbo:3': ['아뇨, 몰라요', '정말 예쁘네요'], 'nara:3': ['그러네요!'], 'themepark:1': ['아뇨, 몰라요'], 'hatsumode:9': ['고맙습니다!'],
+  'yakiimo:1': ['맛있어요?'], 'yakiimo:9': ['내년에 또 올게요!'], 'kushikatsu:9': ['신세 많이 졌어요!'], 'snowbus:3': ['어, 진짜요?'], 'snowbus:7': ['신세 많이 졌어요!'],
+  'snowbus:9': ['신세 많이 졌어요!', '건강하세요!'], 'skirental:9': ['가 볼게요!'], 'flea:3': ['네, 감사해요'], 'pottery:9': ['다행이네요'], 'nemophila:3': ['귀엽네요'],
+  'koinobori:3': ['예쁘네요'], 'fuji:1': ['정말 예쁘네요'], 'fuji:5': ['다행이에요'], 'dashi:3': ['고맙습니다!'], 'budou:5': ['감사해요!'],
+  'budou:11': ['네, 다녀올게요!', '신세 많이 졌어요!'], 'matsutake:11': ['알겠어요!', '잘 먹겠습니다!'], 'somen:1': ['알겠어요!'], 'ropeway:1': ['정말 예쁘네요'],
+  'ropeway:3': ['좋은 거 알았어요'], 'bento:4': ['먹어 볼게요!'], 'tonari:10': ['네, 부탁해요!', '잘 먹겠습니다!'], 'inu:2': ['귀엽네요'], 'archaru2:7': ['응, 기다릴게!'],
+  'archaru2:9': ['응, 기다릴게!', '물론이죠!'], 'archaru3:7': ['알겠어!'], 'archaru3:9': ['건강하세요!'], 'arckiyo3:5': ['신세 많이 졌어요!'],
+};
+
 const ANY_OK = new Set([
-  '네, 맞아요', '맞아요', '그러네요', '감사합니다', '감사합니다!', '감사해요', '고마워요', '고마워요!', '고마워!', '꼭이요!', '응, 꼭!',
+  '네, 맞아요', '맞아요', '그러네요', '감사합니다', '감사합니다!', '고맙습니다', '고맙습니다!', '감사해요', '고마워요', '고마워요!', '고마워!', '꼭이요!', '응, 꼭!',
   '아주 좋아요!', '좋아요!', '네, 좋아요', '또 만나요!', '또 봐요!', '안녕히 가세요!', '안녕히 주무세요', '좋아요, 건배!', '건배!', '건배해요!',
   // 어떤 말에나 붙일 수 있는 맞장구 (틀린 보기로 쓰면 "사실 맞는 대답"이 돼요)
   '대단하네요!', '대단하네요', '대단하세요!', '대단하세요', '멋지네요!', '멋지네요', '좋네요!', '좋네요', '정말이네요', '그래요?', '정말 그래요', '그렇군요', '그렇구나!',
@@ -616,6 +635,15 @@ function nearSame(a, b) {
   if (x.includes(y) || y.includes(x)) return true;
   return jac(bigrams(x), bigrams(y)) >= 0.45;
 }
+
+/** 정보를 묻는 질문 (어디 · 뭐 · 며칠 …) */
+const WH_ASK = /어디|뭐|뭘|며칠|몇|누구|누가|언제|무슨|어느|어떻게|어땠|어때|왜|얼마/;
+/** 고르는 질문 (뭘로 · 어느 쪽 · 어때): 같은 대화 안에서는 대답을 서로 바꿔 써도 맞아요 ("뭘로 하시겠어요?" ↔ "센 게 좋아요") */
+const PREF_ASK = /어느|뭘로|뭐로|뭐부터|어떻게 할|어떻게 해|어때|어떤 거|어떤 걸/;
+/** 어디에나 하는 대답 (맡길게요 · 모르겠어요 · 아직 …) */
+const SOFT_MEAN = /맡길|모르|몰라|추천|아직|글쎄|괜찮/;
+/** 어디에나 맞을 수 있는 대답 머리 ("네, …" · "아니요, …" · "아, …"): 같은 대화의 다른 대답을 틀린 보기로 쓸 때 빼요 */
+const SOFT_START = /^(하이|핫|이-에|이이에|이에|에-|에\?|응|웅|우웅|소-|소데스|아,|아-|아\.|오-|혼또|다이죠-부|이이데스)/;
 
 function chooseSets(talk, idx, options, near, q) {
   const rnd = seeded('me:' + talk.id + ':' + idx);
@@ -648,6 +676,20 @@ function chooseSets(talk, idx, options, near, q) {
   const okStems = new Set(options.flatMap((o) => meanStems(o.natural.mean)));
   const banned = new Set(NOT_WRONG[talk.id + ':' + idx] || []);
   const meansRight = (mean) => banned.has(mean) || ANY_OK.has(mean) || meanStems(mean).some((w) => okStems.has(w));
+  const alsoOk = new Set(ALSO_OK[talk.id + ':' + idx] || []);
+  const offKind = (mean) => (alsoOk.has(mean) ? 'also' : 'off');
+  // 같은 대화의 다른 질문에 하는 대답을 먼저 둘까지 (시안 18 B, concept 11-129): "며칠 있어요?"에 "오사카예요 · 처음이에요".
+  // 문맥은 맞아서 찍기 어렵고, 질문을 알아들으면 바로 보여요. "네 · 아니요"로 시작하는 말은 어디에나 맞을 수 있어서 빼요
+  // 무엇 · 어디 · 며칠처럼 정보를 묻는 질문끼리만 (인사 · 맞장구 · 헤어질 때 대답은 서로 바꿔 써도 맞아서 안 써요)
+  const own = !WH_ASK.test(q?.mean || '') ? [] : shuffle(ALL_ME.filter((x) => x.talk === talk.id && x.j !== idx && x.q && WH_ASK.test(x.q.mean || '') && !(PREF_ASK.test(q.mean) && PREF_ASK.test(x.q.mean)) && !similar(q, x.q) && !SOFT_START.test(x.o.natural.ko) && !SOFT_MEAN.test(x.o.natural.mean)
+    && !x.o.words.some((w) => okKana.has(w.key))), rnd);
+  for (const x of own) {
+    if (offs.length >= 2) break;
+    if (used.has(x.o.natural.ko) || tooClose(x.o.natural.ko) || meansRight(x.o.natural.mean)) continue;
+    shown.push(x.o.natural.ko);
+    used.add(x.o.natural.ko);
+    offs.push({ kind: offKind(x.o.natural.mean), ja: x.o.natural.ja, ko: x.o.natural.ko, mean: x.o.natural.mean, own: true });
+  }
   for (const [cap, level] of PICK_ORDER) {
     if (offs.length >= 4) break;
     for (const { x, g, tier } of cands) {
@@ -655,7 +697,7 @@ function chooseSets(talk, idx, options, near, q) {
       if (tier > cap || !fits(g, level) || used.has(x.o.natural.ko) || tooClose(x.o.natural.ko) || meansRight(x.o.natural.mean)) continue;
       shown.push(x.o.natural.ko);
       used.add(x.o.natural.ko);
-      offs.push({ kind: 'off', ja: x.o.natural.ja, ko: x.o.natural.ko, mean: x.o.natural.mean });
+      offs.push({ kind: offKind(x.o.natural.mean), ja: x.o.natural.ja, ko: x.o.natural.ko, mean: x.o.natural.mean });
     }
   }
   const spares = [];
@@ -664,7 +706,7 @@ function chooseSets(talk, idx, options, near, q) {
     if (tier > 2 || !fits(g, 1) || used.has(x.o.natural.ko) || tooClose(x.o.natural.ko) || meansRight(x.o.natural.mean)) continue;
     used.add(x.o.natural.ko);
     shown.push(x.o.natural.ko);
-    spares.push({ kind: 'off', ja: x.o.natural.ja, ko: x.o.natural.ko, mean: x.o.natural.mean, keys: x.o.words.map((w) => w.key) });
+    spares.push({ kind: offKind(x.o.natural.mean), ja: x.o.natural.ja, ko: x.o.natural.ko, mean: x.o.natural.mean, keys: x.o.words.map((w) => w.key) });
   }
   const picked = [...ok, ...nearOpts.slice(0, Math.max(0, 4 - ok.length))];
   return { choose: shuffle([...picked, ...offs].slice(0, Math.max(5, picked.length + 1)), rnd), spares };
@@ -831,6 +873,23 @@ export function wordChoices(w, salt = '') {
 export function dailyCognate(d = new Date()) {
   const day = Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 864e5);
   return COGNATES[day % COGNATES.length];
+}
+
+/**
+ * 맞는 대답은 Lv1~2 둘, Lv3부터 하나만 보기에 (시안 18 B, concept 11-129). 판마다 다른 걸로 돌아가요.
+ * 빠진 자리는 틀린 보기 예비(spares)로 채워서 늘 다섯 개. 예비가 없으면 그대로 둬요
+ */
+export function trimOk(step, level, rnd = Math.random) {
+  if (!step || step.type !== 'me' || step.opener) return step;
+  const keep = level >= 3 ? 1 : 2;
+  const oks = step.choose.filter((c) => c.kind === 'ok');
+  if (oks.length <= keep) return step;
+  const spares = (step.spares || []).filter((x) => !step.choose.some((c) => c.ko === x.ko));
+  const drop = shuffle(oks, rnd).slice(keep).slice(0, spares.length);
+  if (!drop.length) return step;
+  let k = 0;
+  const out = step.choose.map((c) => (drop.includes(c) ? spares[k++] : c));
+  return { ...step, choose: out, spares: spares.slice(k) };
 }
 
 /**

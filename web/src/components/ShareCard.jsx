@@ -6,6 +6,7 @@ import { LogoMark, Sheet, toast } from './ui.jsx';
 import { pickLooks, Backdrop } from './Looks.jsx';
 import IsoTower from './IsoTower.jsx';
 import ArtPic from './Art.jsx';
+import { useStore } from '../lib/store.js';
 import { WeekStats, weekArts } from './WeekEar.jsx';
 
 /** 카드 안의 탑: 칸에 맞게 줄여요 (층이 아주 많아도 한 칸 안에). 좁은 칸이라 높이 표시는 빼요 */
@@ -49,6 +50,7 @@ const artH = (n) => (n <= 2 ? 96 : n <= 4 ? 78 : n <= 9 ? 50 : n <= 16 ? 36 : 24
 /** 여행 판 카드 (360×360) */
 export function ShareCardArt({ works, days, talks }) {
   const list = works.slice(0, ART_MAX);
+  const frame = pickLooks(useStore().looks).frame; // 상점 작품 액자 (concept 11-129)
   const whole = works.filter((w) => w.whole).length;
   const h = artH(list.length);
   return (
@@ -58,7 +60,7 @@ export function ShareCardArt({ works, days, talks }) {
         <span className="sc-sub" style={{ marginTop: 0 }}>작품 {works.length}개 · 완성 {whole}개</span>
       </div>
       <div className="sc-art-plate">
-        {list.map((w) => <ArtPic key={w.talk.id} art={w.art} cells={w.cells} height={h} label={w.art.name} />)}
+        {list.map((w) => <ArtPic key={w.talk.id} className={frame ? 'art-fr fr-' + frame : ''} art={w.art} cells={w.cells} height={h} label={w.art.name} />)}
       </div>
       <div className="sc-art-chips">
         <span className="sc-chip mint">{days}일 공부</span>

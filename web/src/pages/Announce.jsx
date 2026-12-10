@@ -6,7 +6,7 @@ import { ANN_PLACES, ANN_PLACE_NAME, annKind, annRound, annWords } from '../lib/
 import { unlock } from '../lib/speech.js';
 import { store, useStore } from '../lib/store.js';
 import Drill, { DrillPiece } from '../components/Drill.jsx';
-import { Back } from '../components/ui.jsx';
+import { Back, AskBtn } from '../components/ui.jsx';
 
 /** 맞힌 뒤: 뜻 + 핵심 단어 + 할 일 */
 export function AnnResult({ q }) {
@@ -63,7 +63,7 @@ export default function Announce() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => nav('/review')} aria-label="복습으로"><Back /></button>
         <div className="ttl">안내 방송 귀</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>어디 방송을 들어 볼까요?</h2>

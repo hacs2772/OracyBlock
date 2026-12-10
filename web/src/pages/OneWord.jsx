@@ -5,7 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { onewordRound, onewordWords } from '../lib/oneword.js';
 import { speak, unlock } from '../lib/speech.js';
 import Drill, { DrillPiece } from '../components/Drill.jsx';
-import { Back, Play } from '../components/ui.jsx';
+import { Back, Play, AskBtn } from '../components/ui.jsx';
 
 function OneResult({ q }) {
   return (
@@ -56,7 +56,7 @@ export default function OneWord() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => nav('/review')} aria-label="복습으로"><Back /></button>
         <div className="ttl">단어 하나로 다시</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>길게 말했는데 "에?" 하면</h2>

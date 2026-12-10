@@ -39,7 +39,7 @@ export default function EarMap({ plays }) {
           <button key={m.board} className="em-row" onClick={() => { unlock(); nav('/ear?b=' + m.board); }} aria-label={`${m.name}, 자세히 보기`}>
             <b>{m.name}{mustB.has(m.board) && <span className="em-must">꼭</span>}</b>
             <EarBar cells={m.cells} weak={m.board === weak} faded={m.faded} />
-            <small className={m.board === weak ? 'weak' : ''}>{m.board === weak ? '약해요' : !m.played ? '아직' : m.faded ? '오래됐어요' : m.cells >= 8 ? '좋아요' : ''}</small>
+            <small className={m.board === weak ? 'weak' : ''}>{m.board === weak ? '약해요' : !m.played ? '' : m.faded ? '오래됐어요' : m.cells >= 8 ? '좋아요' : ''}</small>
           </button>
         ))}
       </div>

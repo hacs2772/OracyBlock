@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BYE_REPLY, BYE_ORDER, byeRound, byeWords } from '../lib/bye.js';
 import { speak, unlock } from '../lib/speech.js';
 import Drill from '../components/Drill.jsx';
-import { Back, Play } from '../components/ui.jsx';
+import { Back, Play, AskBtn } from '../components/ui.jsx';
 
 const plain = (s) => s.replace(/!$/, '');
 
@@ -63,7 +63,7 @@ export default function Bye() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => nav('/review')} aria-label="복습으로"><Back /></button>
         <div className="ttl">헤어질 때</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>웃으며 한마디</h2>

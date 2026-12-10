@@ -17,9 +17,9 @@ import { localDay } from '../lib/day.js';
 import { resumeIds } from '../lib/resume.js';
 
 const N = '#24324A';
-const TONE = { talk: '#FF7967', review: '#FFC857', straight: '#29B6A5', newplace: '#A792E0', fix: '#F49AC1', meet: '#7FC46A', week5: '#6BB8E8', reply: 'var(--sky)', hear: 'var(--mint)', review10: 'var(--yellow)', weektalk: 'var(--coral)', weekplace: 'var(--art-violet)', 'c-talk': 'var(--coral)', 'c-place': 'var(--art-violet)', 'c-day': 'var(--sky)', 'c-meet': 'var(--art-leaf)', 'c-fix': 'var(--sakura)', 'c-word': 'var(--yellow)' };
+const TONE = { talk: '#FF7967', review: '#FFC857', straight: '#29B6A5', newplace: '#A792E0', fix: '#F49AC1', meet: '#7FC46A', week5: '#6BB8E8', reply: 'var(--sky)', hear: 'var(--mint)', review10: 'var(--yellow)', weektalk: 'var(--coral)', weekplace: 'var(--art-violet)', 'c-talk': 'var(--coral)', 'c-place': 'var(--art-violet)', 'c-day': 'var(--sky)', 'c-meet': 'var(--art-leaf)', 'c-fix': 'var(--sakura)', 'c-word': 'var(--yellow)', drill: 'var(--sky)', numbers: 'var(--yellow)', nobounce: 'var(--mint)', weekdrill: 'var(--sky)', 'c-drill': 'var(--sky)', 'c-art': 'var(--art-violet)' };
 // 미션을 누르면 바로 그 일을 하러 가요 (concept 11-84)
-const GO = { talk: 'talk', hear: 'hear', straight: 'talk', week5: 'talk', weektalk: 'talk', 'c-talk': 'talk', 'c-day': 'talk', reply: 'reply', review: 'review', review10: 'review', 'c-word': 'review', newplace: 'place', weekplace: 'place', 'c-place': 'place', fix: 'fix', 'c-fix': 'fix', meet: 'meet', 'c-meet': 'meet' };
+const GO = { talk: 'talk', hear: 'hear', straight: 'talk', week5: 'talk', weektalk: 'talk', 'c-talk': 'talk', 'c-day': 'talk', reply: 'reply', review: 'review', review10: 'review', 'c-word': 'review', newplace: 'place', weekplace: 'place', 'c-place': 'place', fix: 'fix', 'c-fix': 'fix', meet: 'meet', 'c-meet': 'meet', drill: 'drill', weekdrill: 'drill', 'c-drill': 'drill', numbers: 'numbers', nobounce: 'talk', 'c-art': 'talk' };
 const GO_LABEL = { talk: '대화하러 가기', hear: '알아듣기로 대화하기', reply: '대답하기로 대화하기', review: '복습하러 가기', place: '장소 고르러 가기', fix: '고치러 가기', meet: '만나러 가기' };
 const WEEK_NAME = ['일', '월', '화', '수', '목', '금', '토'];
 /** 도전 미션은 처음에 이만큼만 보여요 */
@@ -36,13 +36,17 @@ function Fill({ n, of, tone }) {
   );
 }
 
-/** 상점 칸: 쓰는 물건 · 꼭대기 · 받침판 · 배경 (꾸미기는 자리마다 하나만, concept 11-38) */
+/** 상점 칸: 쓰는 물건 · 꼭대기 · 받침판 · 배경 · 내 얼굴 · 작품 액자 (꾸미기는 자리마다 하나만, concept 11-38 · 11-129) */
 const SECTIONS = [
   [null, '쓰는 물건', '탑을 지켜 줘요'],
   ['top', '꼭대기 장식', '하나만 달 수 있어요'],
   ['base', '받침판', '하나만 깔 수 있어요'],
   ['bg', '배경', '하나만 깔 수 있어요'],
+  ['face', '내 얼굴 꾸미기', '대화할 때 내 얼굴에 하나만'],
+  ['frame', '작품 액자', '작품 모음 · 자랑하기 그림 테두리'],
 ];
+/** 꾸미기 자리마다 버튼 말 · 알림 말 */
+const PUT = { top: ['달기', '내 탑에 달았어요'], base: ['깔기', '내 탑에 깔았어요'], bg: ['깔기', '내 탑에 깔았어요'], face: ['쓰기', '대화할 때 내 얼굴에 써요'], frame: ['끼우기', '작품에 액자를 끼웠어요'] };
 
 function MissionRow({ m, onClaim, busy, onGo }) {
   const done = m.n >= m.target;
@@ -106,7 +110,11 @@ export default function Shop() {
   };
 
   const [prog, setProg] = useState(null);
-  const load = () => quiet('/shop').then((x) => x && setD(x));
+  const load = () => quiet('/shop').then((x) => {
+    if (!x) return;
+    setD(x);
+    store.set({ looks: (x.items || []).filter((it) => it.look && it.equipped).map((it) => it.id) }); // 대화 화면 내 얼굴 · 작품 액자에 써요
+  });
   useEffect(() => {
     load();
     quiet('/progress').then((p) => p && setProg(p));
@@ -118,6 +126,8 @@ export default function Shop() {
     if (kind === 'review') return nav('/review');
     if (kind === 'place') return nav('/learn');
     if (kind === 'fix') return nav('/fix');
+    if (kind === 'drill') return nav('/review'); // 복습 탭 맨 위 "오늘은 이거"
+    if (kind === 'numbers') return nav('/numbers');
     if (!prog) return toast('잠깐만요, 기록을 불러오고 있어요');
     if (kind === 'meet') {
       const due = dueMeets(prog.plays);
@@ -226,8 +236,8 @@ export default function Shop() {
                       {it.id === 'rest' && restDays.length > 0 && <span className="small">쉬는 날: {restDays.map((g) => g.day.slice(5).replace('-', '/')).join(', ')}</span>}
                       {it.id === 'shield' && shieldDays.length > 0 && <span className="small">지켜 준 날 {shieldDays.length}일</span>}
                       {it.look && it.qty > 0 ? (
-                        <button className={'ob-btn sm sp-buy' + (it.equipped ? ' on' : '')} disabled={busy} onClick={() => run('equip', { id: it.id, on: !it.equipped }, it.equipped ? '내 탑에서 뺐어요' : it.slot === 'top' ? '내 탑에 달았어요' : '내 탑에 깔았어요')}>
-                          <span className="t">{it.equipped ? '쓰는 중' : it.slot === 'top' ? '달기' : '깔기'}</span>
+                        <button className={'ob-btn sm sp-buy' + (it.equipped ? ' on' : '')} disabled={busy} onClick={() => run('equip', { id: it.id, on: !it.equipped }, it.equipped ? '뺐어요' : (PUT[it.slot] || PUT.base)[1])}>
+                          <span className="t">{it.equipped ? '쓰는 중' : (PUT[it.slot] || PUT.base)[0]}</span>
                         </button>
                       ) : (
                         <button className="ob-btn sm sp-buy" disabled={busy || (d && d.bricks < it.price)} onClick={() => setBuying(it)} aria-label={`${it.name}, 브릭 ${it.price}개로 사기`}>

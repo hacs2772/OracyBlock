@@ -14,7 +14,7 @@ const errs = [];
 const b = await lib[ENGINE].launch();
 const ctx = await b.newContext(SCREEN);
 await ctx.addInitScript(() => {
-  if (!localStorage.getItem('oracy.v1')) localStorage.setItem('oracy.v1', JSON.stringify({ visitorId: 'e2e-' + Date.now(), seenTour: true, seenGame: true, seenCheck: true, seenIntro: true, introDay: new Date().toLocaleDateString('sv-SE'), seenHelp: { learn: true, review: true, tower: true, shop: true }, settings: { preWords: 0, talkMode: 'both' } }));
+  if (!localStorage.getItem('oracy.v1')) localStorage.setItem('oracy.v1', JSON.stringify({ visitorId: 'e2e-' + Date.now(), seenTour: true, seenGame: true, seenCheck: true, seenIntro: true, introDay: new Date().toLocaleDateString('sv-SE'), seenHelp: { learn: true, review: true, tower: true, shop: true }, settings: { autoNext: false, preWords: 0, talkMode: 'both' } }));
 });
 const p = await ctx.newPage();
 // WebKit은 화면을 옮길 때 끊긴 서버 요청을 "access control checks"로 알려요 (앱은 이미 잡아서 넘겨요). 이것만 빼고 모아요

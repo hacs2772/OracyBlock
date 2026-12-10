@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import { talkById, GAME_TALKS } from '../content/build.js';
 import { latestByTalk, parseBricks } from '../lib/progress.js';
 import { artCells, artCount } from '../content/art.js';
+import { useStore } from '../lib/store.js';
+import { pickLooks } from '../lib/looks.js';
 import ArtPic, { artFor } from './Art.jsx';
 import { noisyDone } from '../lib/noise.js';
 
@@ -26,6 +28,8 @@ export function artWorks(plays) {
 
 export default function ArtShelf({ plays }) {
   const works = useMemo(() => artWorks(plays), [plays]);
+  const frame = pickLooks(useStore().looks).frame; // 상점 작품 액자 (concept 11-129)
+  const fr = frame ? 'art-fr fr-' + frame : '';
   const noisy = useMemo(() => noisyDone(plays), [plays]); // 시끄러운 곳에서 해낸 장소 (concept 11-90)
   const nz = (id) => noisy.has(id) && <span className="ash-nz" title="시끄러운 곳에서 해냈어요"><i /><i /><i /></span>;
   const [view, setView] = useState('one');
@@ -53,7 +57,7 @@ export default function ArtShelf({ plays }) {
                   const body = (
                     <>
                       {nz(w.talk.id)}
-                      <ArtPic art={w.art} cells={w.cells} height={58} width="100%" label={`${w.talk.place} ${w.art.name}${noisy.has(w.talk.id) ? ', 시끄러운 곳에서 해냈어요' : ''}`} />
+                      <ArtPic className={fr} art={w.art} cells={w.cells} height={58} width="100%" label={`${w.talk.place} ${w.art.name}${noisy.has(w.talk.id) ? ', 시끄러운 곳에서 해냈어요' : ''}`} />
                       <span className="ash-name">{w.talk.place}</span>
                       <span className={'ash-st' + (w.whole ? '' : ' fix')}>{w.whole ? '완성' : w.gaps ? `빈 칸 ${w.gaps}` : w.bent ? `비뚤 ${w.bent}` : `구멍 ${w.holes}`}</span>
                     </>
@@ -76,7 +80,7 @@ export default function ArtShelf({ plays }) {
                 {works.map((w) => (
                   <div key={w.talk.id} role="listitem" className="ash-piece">
                     {nz(w.talk.id)}
-                    <ArtPic art={w.art} cells={w.cells} height={46} label={`${w.talk.place} ${w.art.name}`} />
+                    <ArtPic className={fr} art={w.art} cells={w.cells} height={46} label={`${w.talk.place} ${w.art.name}`} />
                   </div>
                 ))}
               </div>

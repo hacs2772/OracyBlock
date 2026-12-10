@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FOLLOW_Q, followRound, followWords } from '../lib/follow.js';
 import { speak, unlock } from '../lib/speech.js';
 import Drill, { DrillPiece } from '../components/Drill.jsx';
-import { Back, Play } from '../components/ui.jsx';
+import { Back, Play, AskBtn } from '../components/ui.jsx';
 
 const ASK_KEYS = Object.keys(FOLLOW_Q);
 const ansOf = (q) => FOLLOW_Q[q.ask];
@@ -54,7 +54,7 @@ export default function Follow() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => nav('/review')} aria-label="복습으로"><Back /></button>
         <div className="ttl">이어 묻기</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>짧게 물어서 길게</h2>

@@ -96,7 +96,24 @@ function hairFront(f) {
 }
 
 /** 동그란 얼굴. talking = 입을 벌리고 있어요 */
-export default function Face({ kind = 'auntie', size = 40, talking = false }) {
+/** 상점 "내 얼굴 꾸미기" (concept 11-129): 내 얼굴(me)에만 씌워요 */
+function Wear({ id }) {
+  if (id === 'hat') return <path d="M8 16.5h28M11 16.5c0-6 4.5-10 11-10s11 4 11 10z" fill="#FF7967" stroke={N} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />;
+  if (id === 'band') return <path d="M10.5 18.5c2-5.5 6.5-8 11.5-8s9.5 2.5 11.5 8" fill="none" stroke="#FFC857" strokeWidth="3.4" strokeLinecap="round" />;
+  if (id === 'roundglass') {
+    return (
+      <g fill="none" stroke={N} strokeWidth="1.6">
+        <circle cx="17.5" cy="23" r="4" fill="#E4EEF8" fillOpacity="0.5" />
+        <circle cx="26.5" cy="23" r="4" fill="#E4EEF8" fillOpacity="0.5" />
+        <path d="M21.5 23h1" />
+      </g>
+    );
+  }
+  if (id === 'scarf') return <path d="M12 33.5c6 3 14 3 20 0l1 4c-7 3-15 3-22 0zM27 36l2 6h-4z" fill="#29B6A5" stroke={N} strokeWidth="1.6" strokeLinejoin="round" />;
+  return null;
+}
+
+export default function Face({ kind = 'auntie', size = 40, talking = false, wear = null }) {
   const f = FACES[kind] || FACES.auntie;
   return (
     <svg width={size} height={size} viewBox="0 0 44 44" aria-hidden="true" className="face" style={{ flexShrink: 0 }}>
@@ -120,6 +137,7 @@ export default function Face({ kind = 'auntie', size = 40, talking = false }) {
       ) : (
         <path d="M19.5 30.5q2.5 1.8 5 0" fill="none" stroke={N} strokeWidth="1.5" strokeLinecap="round" />
       )}
+      {kind === 'me' && wear && <Wear id={wear} />}
     </svg>
   );
 }

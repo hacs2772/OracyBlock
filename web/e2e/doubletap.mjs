@@ -10,7 +10,7 @@ const b = await lib.chromium.launch(); const fail = [];
 for (const [id, mode] of (process.env.CASES ? JSON.parse(process.env.CASES) : [['busstop', 'both'], ['plane', 'both'], ['cafe', 'hear'], ['rain', 'reply']])) {
   const t = talkById(id); const vis = 'dbl-' + id + '-' + Date.now();
   const ctx = await b.newContext({ viewport: { width: 375, height: 760 } });
-  await ctx.addInitScript(([v, m]) => localStorage.getItem('oracy.v1') || localStorage.setItem('oracy.v1', JSON.stringify({ visitorId: v, seenTour: true, seenGame: true, seenCheck: true, seenIntro: true, introDay: new Date().toLocaleDateString('sv-SE'), seenHelp: {}, settings: { preWords: 0, talkMode: m } })), [vis, mode]);
+  await ctx.addInitScript(([v, m]) => localStorage.getItem('oracy.v1') || localStorage.setItem('oracy.v1', JSON.stringify({ visitorId: v, seenTour: true, seenGame: true, seenCheck: true, seenIntro: true, introDay: new Date().toLocaleDateString('sv-SE'), seenHelp: {}, settings: { autoNext: false, preWords: 0, talkMode: m } })), [vis, mode]);
   const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(`${B}/talk/${id}`); await p.waitForTimeout(1000);
   let wrongDbl = false;

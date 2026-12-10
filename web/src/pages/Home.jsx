@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { quiet } from '../lib/api.js';
-import { useStore } from '../lib/store.js';
+import { store, useStore } from '../lib/store.js';
 import { freshFixes, nextTalk, dueMeets, talkModeFor, MODE_NAME, latestByTalk, parseBricks } from '../lib/progress.js';
 import { talkWords } from '../content/build.js';
 import { speedOf } from '../lib/speed.js';
@@ -72,7 +72,7 @@ export default function Home() {
   useEffect(() => {
     quiet('/progress').then((p) => p && setProg(p));
     quiet('/fixes').then((f) => f && setFixes(freshFixes(f)));
-    quiet('/tower').then(setTower);
+    quiet('/tower').then((x) => { setTower(x); if (x?.looks) store.set({ looks: x.looks }); });
     quiet('/shop').then(setShop);
     quiet('/words').then((w) => setWords(w || []));
   }, [st.user?.id]);

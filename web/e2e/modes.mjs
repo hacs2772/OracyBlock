@@ -13,7 +13,7 @@ const errs = [];
 const b = await lib.chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 320, height: 568 } });
 await ctx.addInitScript(() => {
-  if (!localStorage.getItem('oracy.v1')) localStorage.setItem('oracy.v1', JSON.stringify({ visitorId: 'modes-' + Date.now(), seenTour: true, seenGame: true, seenCheck: true, seenIntro: true, introDay: new Date().toLocaleDateString('sv-SE'), seenHelp: { learn: true, review: true, tower: true, shop: true }, settings: { preWords: 0 } }));
+  if (!localStorage.getItem('oracy.v1')) localStorage.setItem('oracy.v1', JSON.stringify({ visitorId: 'modes-' + Date.now(), seenTour: true, seenGame: true, seenCheck: true, seenIntro: true, introDay: new Date().toLocaleDateString('sv-SE'), seenHelp: { learn: true, review: true, tower: true, shop: true }, settings: { autoNext: false, preWords: 0 } }));
 });
 const p = await ctx.newPage();
 p.on('pageerror', (e) => errs.push(e.message));

@@ -32,7 +32,7 @@ export function todayPick(last, { today, trip = null, listenOpen = false } = {})
   const fresh = order.find((k) => !L[k]);
   const old = played.filter((k) => !L[k].day || dayNum(today) - dayNum(L[k].day) >= 3).sort((a, b) => (L[a].day || '') < (L[b].day || '') ? -1 : 1)[0];
   if (old) return { key: old, why: L[old].day ? `안 한 지 ${dayNum(today) - dayNum(L[old].day)}일 됐어요` : '한동안 안 했어요' };
-  if (fresh) return { key: fresh, why: '아직 안 해 봤어요' };
+  if (fresh) return { key: fresh, why: '처음 해 봐요' };
   if (listenOpen && !doneToday('listen')) return { key: 'listen', why: '끝낸 대화를 소리로 다시' };
   return null;
 }

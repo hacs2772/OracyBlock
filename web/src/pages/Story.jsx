@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { STY_TOPIC_NAME, storyRound, storyWords } from '../lib/story.js';
 import { speak, unlock } from '../lib/speech.js';
 import Drill, { DrillPiece } from '../components/Drill.jsx';
-import { Back, Play } from '../components/ui.jsx';
+import { Back, Play, AskBtn } from '../components/ui.jsx';
 
 function StyResult({ q }) {
   if (q.qn === 1) {
@@ -62,7 +62,7 @@ export default function Story() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => nav('/review')} aria-label="복습으로"><Back /></button>
         <div className="ttl">이야기 귀</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>다 못 알아들어도 괜찮아요</h2>

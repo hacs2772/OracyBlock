@@ -10,7 +10,7 @@ import { quiet } from '../lib/api.js';
 import { unlock } from '../lib/speech.js';
 import { store, useStore } from '../lib/store.js';
 import Drill, { DrillPiece } from '../components/Drill.jsx';
-import { Back } from '../components/ui.jsx';
+import { Back, AskBtn } from '../components/ui.jsx';
 
 /** 장소 그림을 보여도 SE 화면에 다 들어오는지: 말풍선 줄 + 보기 줄이 7줄까지 */
 const rows = (s, w) => Math.ceil(s.length / w);
@@ -91,7 +91,7 @@ export default function Place() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => nav('/review')} aria-label="복습으로"><Back /></button>
         <div className="ttl">장소 한 판</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>어디서 들어 볼까요?</h2>

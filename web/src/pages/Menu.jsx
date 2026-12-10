@@ -5,7 +5,7 @@ import { MENU_GROUPS, MENU_GROUP_NAME, menuKind, menuRound, menuWords } from '..
 import { speak, unlock } from '../lib/speech.js';
 import { store, useStore } from '../lib/store.js';
 import Drill from '../components/Drill.jsx';
-import { Back } from '../components/ui.jsx';
+import { Back, AskBtn } from '../components/ui.jsx';
 
 export default function Menu() {
   const st = useStore();
@@ -59,7 +59,7 @@ export default function Menu() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => nav('/review')} aria-label="복습으로"><Back /></button>
         <div className="ttl">메뉴 귀</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>메뉴 이름만 잘 들어요</h2>

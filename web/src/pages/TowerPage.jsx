@@ -51,7 +51,7 @@ export default function TowerPage() {
   const tab = TABS.some(([k]) => k === params.get('tab')) ? params.get('tab') : 'tower';
   const pickTab = (k) => { setParams(k === 'tower' ? {} : { tab: k }, { replace: true }); window.scrollTo(0, 0); };
   useEffect(() => {
-    quiet('/tower').then(setTower);
+    quiet('/tower').then((x) => { setTower(x); if (x?.looks) store.set({ looks: x.looks }); });
     quiet('/progress').then(setProg);
   }, [st.user?.id]);
   // 홈 "여행 기념판 보러 가기"로 오면 기념판까지 내려가요

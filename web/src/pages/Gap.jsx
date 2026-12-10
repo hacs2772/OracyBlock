@@ -8,7 +8,7 @@ import { useStore } from '../lib/store.js';
 import { latestByTalk } from '../lib/progress.js';
 import { quiet } from '../lib/api.js';
 import Drill, { DrillPiece } from '../components/Drill.jsx';
-import { Back, Play } from '../components/ui.jsx';
+import { Back, Play, AskBtn } from '../components/ui.jsx';
 
 const Beep = () => <span className="gp-beep">삐-</span>;
 /** 보기: 가린 자리를 작은 회색 칸으로 */
@@ -88,7 +88,7 @@ export default function Gap() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => nav('/review')} aria-label="복습으로"><Back /></button>
         <div className="ttl">빈칸 귀</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>모르는 말이 하나 섞여도</h2>

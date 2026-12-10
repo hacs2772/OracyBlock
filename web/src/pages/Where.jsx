@@ -9,7 +9,7 @@ import { quiet } from '../lib/api.js';
 import { speak, unlock } from '../lib/speech.js';
 import Drill, { DrillPiece } from '../components/Drill.jsx';
 import ArtPic, { artFor } from '../components/Art.jsx';
-import { Back, Play } from '../components/ui.jsx';
+import { Back, Play, AskBtn } from '../components/ui.jsx';
 
 function Pic({ id, dim, big }) {
   const art = artFor(talkById(id));
@@ -81,7 +81,7 @@ export default function Where() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => nav('/review')} aria-label="복습으로"><Back /></button>
         <div className="ttl">어디서 들었을까</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>한마디로 어딘지 맞혀요</h2>

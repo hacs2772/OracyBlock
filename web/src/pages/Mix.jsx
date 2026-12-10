@@ -11,7 +11,7 @@ import Drill, { DrillPiece } from '../components/Drill.jsx';
 import { RoadMap, ROUTE_NAME } from './Road.jsx';
 import { CasResult } from './Casual.jsx';
 import MixCard from '../components/MixCard.jsx';
-import { Back } from '../components/ui.jsx';
+import { Back, AskBtn } from '../components/ui.jsx';
 
 const OPTS = { num: 'nm-opts', road: 'rd-opts', intro: 'dr-opts in-opts', cas: 'dr-opts cs-opts', aiz: 'dr-opts az-opts', rep: 'dr-opts mx-rep' };
 const ASK = { road: '어떻게 가라고 했을까요?', intro: '내 대답을 골라요', cas: '무슨 뜻일까요?', aiz: '뭐라고 맞장구칠까요?' };
@@ -95,7 +95,7 @@ export default function Mix() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => nav('/review')} aria-label="복습으로"><Back /></button>
         <div className="ttl">섞어서 한 판</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <MixCard saved={saved} last={st.lastDrill?.mix} onStart={() => { unlock(); setSp({ go: '1' }, { replace: true }); }} />
     </div>

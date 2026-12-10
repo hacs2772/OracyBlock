@@ -22,7 +22,7 @@ const inTwo = new Date(Date.now() + 2 * 86400000).toLocaleDateString('sv-SE');
 const b = await lib.chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 320, height: 568 } });
 await ctx.addInitScript(([v, trip]) => {
-  if (!localStorage.getItem('oracy.v1')) localStorage.setItem('oracy.v1', JSON.stringify({ visitorId: v, seenTour: true, seenGame: true, seenCheck: true, seenIntro: true, introDay: new Date().toLocaleDateString('sv-SE'), seenHelp: { learn: true, review: true, tower: true, shop: true }, settings: { preWords: 0 }, trip: { date: trip, area: 'osaka' } }));
+  if (!localStorage.getItem('oracy.v1')) localStorage.setItem('oracy.v1', JSON.stringify({ visitorId: v, seenTour: true, seenGame: true, seenCheck: true, seenIntro: true, introDay: new Date().toLocaleDateString('sv-SE'), seenHelp: { learn: true, review: true, tower: true, shop: true }, settings: { autoNext: false, preWords: 0 }, trip: { date: trip, area: 'osaka' } }));
 }, [VIS, inTwo]);
 const p = await ctx.newPage();
 p.on('pageerror', (e) => errs.push(e.message));

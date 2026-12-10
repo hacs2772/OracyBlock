@@ -5,7 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FAST_RULES, FAST_RULE, FAST_RATE, SLOW_RATE, fastRound, fastWords } from '../lib/fast.js';
 import { speak, unlock } from '../lib/speech.js';
 import Drill from '../components/Drill.jsx';
-import { Back } from '../components/ui.jsx';
+import { Back, AskBtn } from '../components/ui.jsx';
 
 function FastResult({ q }) {
   return (
@@ -58,7 +58,7 @@ export default function Fast() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => nav('/review')} aria-label="복습으로"><Back /></button>
         <div className="ttl">빠른 말 귀</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>친구끼리 하는 빠른 말</h2>

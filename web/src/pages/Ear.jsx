@@ -6,7 +6,7 @@ import { placeBoard } from '../lib/place.js';
 import { quiet } from '../lib/api.js';
 import { unlock } from '../lib/speech.js';
 import { EarBar } from '../components/EarMap.jsx';
-import { Back } from '../components/ui.jsx';
+import { Back, AskBtn } from '../components/ui.jsx';
 
 export default function Ear() {
   const nav = useNavigate();
@@ -25,7 +25,7 @@ export default function Ear() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => nav('/tower')} aria-label="내 탑으로"><Back /></button>
         <div className="ttl">{row?.name || ''}{row && <span className="small muted dr-sub">대화 {row.total}개 · 들어 본 것 {row.played}</span>}</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       {row && (
         <>
@@ -37,7 +37,7 @@ export default function Ear() {
                   <b>{r.talk.place}<span className="ea-who"> · {r.talk.partner}</span></b>
                   {r.line && <small>"{r.line.ko}"</small>}
                 </span>
-                <span className={'ea-st ' + r.state}>{r.state === 'miss' ? `놓친 말 ${r.missed.length}` : r.state === 'ok' ? '알아들음' : '안 해 봄'}</span>
+                {r.state !== 'no' && <span className={'ea-st ' + r.state}>{r.state === 'miss' ? `놓친 말 ${r.missed.length}` : '알아들음'}</span>}
               </button>
             ))}
           </div>

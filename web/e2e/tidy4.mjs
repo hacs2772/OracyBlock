@@ -10,7 +10,7 @@ const lib = pw.default || pw;
 const BASE = process.env.BASE || 'http://localhost:4173';
 const fail = [];
 const b = await lib.chromium.launch();
-const seed = (extra) => ({ visitorId: 'tidy4-' + Date.now() + Math.random().toString(36).slice(2, 6), seenTour: true, seenGame: true, seenCheck: true, seenIntro: true, introDay: new Date().toLocaleDateString('sv-SE'), seenHelp: { learn: true, review: true, tower: true, shop: true }, settings: { preWords: 0, talkMode: 'both', askMode: false }, ...extra });
+const seed = (extra) => ({ visitorId: 'tidy4-' + Date.now() + Math.random().toString(36).slice(2, 6), seenTour: true, seenGame: true, seenCheck: true, seenIntro: true, introDay: new Date().toLocaleDateString('sv-SE'), seenHelp: { learn: true, review: true, tower: true, shop: true }, settings: { autoNext: false, preWords: 0, talkMode: 'both', askMode: false }, ...extra });
 const mk = async (vp, st) => {
   const ctx = await b.newContext({ viewport: vp });
   if (st) await ctx.addInitScript((s) => localStorage.getItem('oracy.v1') || localStorage.setItem('oracy.v1', JSON.stringify(s)), st);

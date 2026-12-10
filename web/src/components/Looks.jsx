@@ -1,5 +1,6 @@
 // 상점 물건 그림과 내 탑 꾸미기 (concept 11-21)
 import Brick from './Brick.jsx';
+import Face from './Face.jsx';
 
 const N = '#24324A';
 
@@ -148,6 +149,14 @@ export function ItemArt({ id }) {
   if (SLOT_OF[id] === 'top') {
     const tt = TOPS[id];
     return <div className="it-art">{base(id === 'flag' ? 'yellow' : id === 'umbrella' ? 'sky' : 'mint')}<div style={{ position: 'absolute', left: 40 + tt.dx, top: 24 - tt.h + 4 }}><tt.Art size={tt.size * 0.8} /></div></div>;
+  }
+  if (SLOT_OF[id] === 'face') return <div className="it-art it-art-face"><Face kind="me" size={56} wear={id} /></div>;
+  if (SLOT_OF[id] === 'frame') {
+    return (
+      <div className={'it-art it-art-frame art-fr fr-' + id}>
+        <div style={{ position: 'absolute', left: 9, top: 18 }}><Brick tone="coral" studs={3} pitch={12} h={13} depth={5} studH={4} /></div>
+      </div>
+    );
   }
   if (SLOT_OF[id] === 'bg') {
     return <div className="it-art it-art-bg"><Backdrop id={id} /><div style={{ position: 'absolute', left: 16, top: 22 }}><Brick tone="coral" {...B} /></div></div>;

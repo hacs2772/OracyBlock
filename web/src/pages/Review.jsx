@@ -17,7 +17,7 @@ import { PLACE_NAME } from '../lib/place.js';
 import { speak, unlock, stopSpeaking } from '../lib/speech.js';
 import Brick, { brickBox } from '../components/Brick.jsx';
 import WordQuiz, { WORD_BRICK } from '../components/WordQuiz.jsx';
-import { TopBar, Tabs, Play, Back, Sheet, Question } from '../components/ui.jsx';
+import { TopBar, Tabs, Play, Back, Sheet, Question, AskBtn } from '../components/ui.jsx';
 import { Guide } from '../components/Guides.jsx';
 import { REVIEW_SLIDES } from '../components/LandingSlides.jsx';
 
@@ -129,7 +129,7 @@ export default function Review() {
   const score = (k) => {
     if (TILE[k][3] != null) return [TILE[k][3], ''];
     const l = last[k];
-    if (!l || !l.total) return ['아직', 'no'];
+    if (!l || !l.total) return ['', 'no']; // 안 해 본 건 비워 둬요 (해 본 것만 점수, concept 11-128)
     return [`${l.ok}/${l.total}`, l.ok / l.total >= 0.8 ? 'ok' : 'lo'];
   };
   const shelves = SHELVES.map(([k, name, keys]) => [k, name, k === 'style' && kansai ? [...keys, 'kansai'] : keys]);
@@ -145,7 +145,7 @@ export default function Review() {
         <div className="talk-top">
           <button className="icon-btn" onClick={() => { setQuiz(null); load(); }} aria-label="복습 그만하기"><Back /></button>
           <div className="ttl">단어 복습</div>
-          <span style={{ width: 44 }} />
+          <AskBtn />
         </div>
         {done ? (
           <div className="result" style={{ marginTop: 20 }}>
@@ -167,7 +167,7 @@ export default function Review() {
         <div className="talk-top">
           <button className="icon-btn rv-back" onClick={() => setParams({}, { replace: true })} aria-label="연습장으로 돌아가기"><Back /></button>
           <div className="ttl">{name}<small className="rv-ttl-s">연습 {keys.length}개</small></div>
-          <span style={{ width: 44 }} />
+          <AskBtn />
         </div>
         <div className="card rv-list">
           {keys.map((k) => {

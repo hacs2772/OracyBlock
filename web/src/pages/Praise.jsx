@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PRS_REPLY, PRS_ORDER, prsRound, prsWords } from '../lib/praise.js';
 import { speak, unlock } from '../lib/speech.js';
 import Drill from '../components/Drill.jsx';
-import { Back, Play } from '../components/ui.jsx';
+import { Back, Play, AskBtn } from '../components/ui.jsx';
 
 /** 다섯 한마디 (누르면 들려줘요). on = 이번 문제 한마디 */
 function PrsRules({ on }) {
@@ -60,7 +60,7 @@ export default function Praise() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => nav('/review')} aria-label="복습으로"><Back /></button>
         <div className="ttl">받아넘기기</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>정해진 한마디로 받아요</h2>

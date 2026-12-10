@@ -9,7 +9,7 @@ import Drill, { DrillPiece } from '../components/Drill.jsx';
 
 /** 고를 것 없이 늘 들어가는 칸 → 이름 (칭찬 받으면) */
 const ONE = Object.fromEntries(INTRO_FACTS.filter(([, , list]) => list.length === 1).map(([k, name]) => [k, name]));
-import { Back, Play } from '../components/ui.jsx';
+import { Back, Play, AskBtn } from '../components/ui.jsx';
 
 export default function Intro() {
   const st = useStore();
@@ -55,7 +55,7 @@ export default function Intro() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => nav('/review')} aria-label="복습으로"><Back /></button>
         <div className="ttl">내 소개</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <div className="card in-set">
         <h2 style={{ fontSize: 21 }}>나를 골라요</h2>

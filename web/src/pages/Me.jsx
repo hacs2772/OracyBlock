@@ -158,7 +158,7 @@ export default function Me() {
       <div className="set-card me-list">
         <MeRow name="레벨" value={`Lv${st.level}`} onClick={() => nav('/learn')} />
         <MeRow name="여행 날짜" value={trip ? `${dayLabel(trip.date)} 출발${trip.area ? ' · ' + AREA_NAME[trip.area] : ''}` : '넣기'} onClick={() => setTripOpen(true)} />
-        <MeRow name="대화 방식" value={{ auto: '자동', hear: '듣기만', reply: '대답만', both: '둘 다' }[s.talkMode || 'auto'] + (s.askMode !== false ? ' · 시작할 때 묻기' : '')} onClick={() => setOpen('mode')} />
+        <MeRow name="대화 방식" value={{ auto: '자동', hear: '듣기만', reply: '대답만', both: '둘 다' }[s.talkMode || 'auto'] + (s.askMode !== false ? ' · 시작할 때 묻기' : '') + (s.autoNext === false ? ' · 버튼으로 넘기기' : '')} onClick={() => setOpen('mode')} />
         <MeRow name="쌓는 속도" value={SPEEDS[pref?.speed || 'normal'].label} onClick={() => setOpen('speed')} />
         <MeRow name="듣기" value={{ slow: '느리게', normal: '보통', fast: '빠르게' }[s.speed] + ((s.faceVoice || 'face') === 'face' ? ' · 얼굴마다 목소리' : ' · 한 목소리')} onClick={() => setOpen('listen')} />
         <MeRow name="알림" value={s.push?.on ? `켬 · ${(s.push.hour || 21) - 12}시` : '끔'} onClick={() => setOpen('push')} />
@@ -192,6 +192,10 @@ export default function Me() {
             <div className="set-row">
               <span className="set-name">대화 시작할 때 묻기<small>{s.askMode !== false ? '시작할 때마다 고르고, 위 설정은 추천으로 보여 줘요' : '묻지 않고 위 설정대로 바로 시작해요'}</small></span>
               <Switch on={s.askMode !== false} label="대화 시작할 때 묻기" onClick={() => store.setSettings({ askMode: s.askMode === false })} />
+            </div>
+            <div className="set-row">
+              <span className="set-name">맞히면 저절로 넘기기<small>{s.autoNext !== false ? '맞히면 단어를 들려주고 다음 차례로 넘어가요' : '맞힌 뒤 버튼을 눌러 넘어가요 (천천히 읽고 싶을 때)'}</small></span>
+              <Switch on={s.autoNext !== false} label="맞히면 저절로 넘기기" onClick={() => store.setSettings({ autoNext: s.autoNext === false })} />
             </div>
             <div className="set-col">
               <span className="set-name" id="set-noise">주변 소리<small>{noiseLevel(s.noise) ? '대화하는 동안 그 장소 소리(가게 웅성거림, 역 소리)를 깔아 줘요' : '조용한 곳에서 대화해요. 다시 만난 사람부터 켜 보면 좋아요'}</small></span>

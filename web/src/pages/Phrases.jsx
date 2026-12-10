@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { quiet } from '../lib/api.js';
 import { useStore } from '../lib/store.js';
 import { talkById, talkPhrases, phraseByKey } from '../content/build.js';
-import { Back } from '../components/ui.jsx';
+import { Back, AskBtn } from '../components/ui.jsx';
 import { IntroLines } from './Intro.jsx';
 import { PhraseRow, PhraseBig, usePhraseStars, readPhraseCache, savePhraseCache } from '../components/Phrases.jsx';
 
@@ -43,7 +43,7 @@ export default function Phrases() {
       <div className="talk-top">
         <Link className="icon-btn" to="/review" aria-label="복습으로"><Back /></Link>
         <div className="ttl">바로 쓰기</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <p className="small muted">누르면 들려주고, "크게"로 상대에게 보여 줘요</p>
       <div className="segs ph-segs" role="group" aria-label="보기">

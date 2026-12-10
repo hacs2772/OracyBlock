@@ -27,7 +27,7 @@ const meanOf = (ko) => {
 async function person(vis, seed) {
   const ctx = await b.newContext({ viewport: { width: 320, height: 568 } });
   await ctx.addInitScript(([v, sd]) => {
-    if (sd && !localStorage.getItem('oracy.v1')) localStorage.setItem('oracy.v1', JSON.stringify({ visitorId: v, seenTour: true, seenGame: true, seenCheck: true, introDay: new Date().toLocaleDateString('sv-SE'), seenHelp: { learn: true, review: true, tower: true, shop: true }, settings: { preWords: 0, askMode: false }, ...sd }));
+    if (sd && !localStorage.getItem('oracy.v1')) localStorage.setItem('oracy.v1', JSON.stringify({ visitorId: v, seenTour: true, seenGame: true, seenCheck: true, introDay: new Date().toLocaleDateString('sv-SE'), seenHelp: { learn: true, review: true, tower: true, shop: true }, settings: { autoNext: false, preWords: 0, askMode: false }, ...sd }));
     window.__shared = null;
     Object.defineProperty(navigator, 'share', { configurable: true, value: async (d) => { window.__shared = d; } });
   }, [vis, seed]);

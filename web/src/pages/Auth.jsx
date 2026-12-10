@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, quiet, setLogin } from '../lib/api.js';
-import { SPEEDS, SPEED_KEYS, crackRule } from '../lib/speed.js';
 import Brick from '../components/Brick.jsx';
 import { Close, toast } from '../components/ui.jsx';
 import { openContact } from '../components/Contact.jsx';
@@ -16,7 +15,7 @@ export default function Auth() {
   useEffect(() => {
     quiet('/auth/reset').then((r) => setMailOn(!!r?.mail));
   }, []);
-  const [f, setF] = useState({ nick: '', mail: '', pw: '', agree: false, speed: 'normal' });
+  const [f, setF] = useState({ nick: '', mail: '', pw: '', agree: false });
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -40,7 +39,6 @@ export default function Auth() {
         body: join ? { nickname: f.nick.trim(), email: f.mail.trim(), password: f.pw } : { email: f.mail.trim(), password: f.pw },
       });
       setLogin(res);
-      if (join) await quiet('/pref', { method: 'PUT', body: { speed: f.speed } });
       toast(join ? `${res.user.nickname} 님, 환영해요!` : '로그인했어요.');
       nav('/');
     } catch (e2) {
@@ -81,7 +79,7 @@ export default function Auth() {
         </div>
         <div>
           <h1 style={{ fontSize: 27, lineHeight: 1.15 }}>{join ? '가입하고 내 탑을 쌓아요' : '다시 만나서 반가워요'}</h1>
-          <p className="small muted" style={{ marginTop: 3, fontSize: 13 }}>대화 기록과 내 탑, 순위가 저장돼요.</p>
+          <p className="small muted" style={{ marginTop: 3, fontSize: 13 }}>대화 기록과 내 탑, 순위가 저장돼요</p>
         </div>
       </div>
       <div className="seg2" role="tablist" aria-label="로그인 또는 회원가입" style={{ marginTop: 10 }}>
@@ -93,7 +91,7 @@ export default function Auth() {
           <div className="field">
             <label htmlFor="au-nick">닉네임</label>
             <input id="au-nick" className={'input' + (bad.nick ? ' bad' : '')} value={f.nick} onChange={set('nick')} maxLength={12} autoComplete="nickname" placeholder="예: 오사카가자" />
-            <p className={bad.nick ? 'err' : 'help'}>{bad.nick ? '두 글자 이상 적어 주세요.' : '순위에 보이는 이름이에요. 나중에 바꿀 수 있어요.'}</p>
+            <p className={bad.nick ? 'err' : 'help'}>{bad.nick ? '두 글자 이상 적어 주세요.' : '순위에 보이는 이름'}</p>
           </div>
         )}
         <div className="field">
@@ -107,22 +105,8 @@ export default function Auth() {
           {join ? <p className={bad.pw ? 'err' : 'help'}>{bad.pw ? '8자 이상으로 적어 주세요.' : '8자 이상'}</p> : bad.pw && <p className="err">비밀번호를 적어 주세요.</p>}
         </div>
         {join && (
-          <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-            <legend style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>하루에 얼마나 쌓을까요?</legend>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {SPEED_KEYS.map((k) => (
-                <button type="button" key={k} className={'speed-opt' + (f.speed === k ? ' on' : '')} aria-pressed={f.speed === k} onClick={() => setF({ ...f, speed: k })}>
-                  <span className="speed-name">{SPEEDS[k].label}</span>
-                  <span className="small speed-desc">하루 브릭 {SPEEDS[k].bricks}개 · 복습 {SPEEDS[k].review}개<br /><span className="muted">{crackRule(SPEEDS[k])}</span></span>
-                </button>
-              ))}
-            </div>
-            <p className="help">빨리 쌓을수록 쉬는 날에 빨리 흔들려요. 대화나 복습 하나면 금은 사라져요. 나중에 내 정보에서 바꿀 수 있어요 (3일에 한 번).</p>
-          </fieldset>
-        )}
-        {join && (
           <>
-            <label className="check"><input type="checkbox" checked={f.agree} onChange={set('agree')} /><span><Link to="/terms">이용약관</Link>과 <Link to="/privacy">개인정보 처리방침</Link>에 동의해요 (필수)</span></label>
+            <label className="check"><input type="checkbox" checked={f.agree} onChange={set('agree')} /><span><Link to="/terms">이용약관</Link>과 <Link to="/privacy">개인정보 처리방침</Link>에 동의 (필수)</span></label>
             {bad.agree && <p className="err" style={{ marginTop: -6 }}>동의해야 가입할 수 있어요.</p>}
           </>
         )}
@@ -147,7 +131,7 @@ export default function Auth() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }} className="small muted" aria-hidden="true">
           <span style={{ flex: 1, height: 2, background: 'var(--line)' }} />또는<span style={{ flex: 1, height: 2, background: 'var(--line)' }} />
         </div>
-        <Link className="ob-btn wide" to="/" style={{ marginTop: 16 }}><span className="t">가입 없이 둘러보기</span><span className="s">대화는 해 볼 수 있어요. 탑과 순위는 남지 않아요.</span></Link>
+        <Link className="ob-btn wide" to="/" style={{ marginTop: 16 }}><span className="t">가입 없이 둘러보기</span><span className="s">기록은 이 기기에 남아요. 가입하면 그대로 옮겨요</span></Link>
       </div>
     </div>
   );

@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { roadParse, roadRound, roadWords } from '../lib/road.js';
 import { unlock } from '../lib/speech.js';
 import Drill, { DrillPiece } from '../components/Drill.jsx';
-import { Back } from '../components/ui.jsx';
+import { Back, AskBtn } from '../components/ui.jsx';
 
 const YS = [48, 32, 17];
 
@@ -84,7 +84,7 @@ export default function Road() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => nav('/review')} aria-label="복습으로"><Back /></button>
         <div className="ttl">길 귀</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <div className="card rd-intro">
         <h2 style={{ fontSize: 21 }}>길을 물었더니</h2>

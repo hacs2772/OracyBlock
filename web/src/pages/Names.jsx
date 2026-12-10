@@ -5,7 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { nameRound, nameWords, NAME_KINDS, NAME_CLUES, JAPAN_ISLANDS, mapXY } from '../lib/names.js';
 import { speak, unlock } from '../lib/speech.js';
 import Drill, { DrillPiece } from '../components/Drill.jsx';
-import { Back } from '../components/ui.jsx';
+import { Back, AskBtn } from '../components/ui.jsx';
 
 const ISLAND_PATHS = JAPAN_ISLANDS.map((pts) => 'M' + pts.map((p) => mapXY(p).join(' ')).join('L') + 'Z');
 /** 작은 일본 지도 + 점 하나 */
@@ -86,7 +86,7 @@ export default function Names() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => nav('/review')} aria-label="복습으로"><Back /></button>
         <div className="ttl">이름 귀</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>처음 듣는 이름이 나와도</h2>

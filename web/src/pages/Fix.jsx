@@ -5,7 +5,7 @@ import { talkById } from '../content/build.js';
 import { api, quiet } from '../lib/api.js';
 import { parseBricks, freshFixes } from '../lib/progress.js';
 import { speak, speakAs, unlock, sfx, stopListening, stopSpeaking } from '../lib/speech.js';
-import { Play, Back, Ja, toast } from '../components/ui.jsx';
+import { Play, Back, Ja, toast, AskBtn } from '../components/ui.jsx';
 import ArtPic, { artFor } from '../components/Art.jsx';
 import { artCells } from '../content/art.js';
 import { BigWord } from './Talk.jsx';
@@ -37,7 +37,7 @@ export default function Fix() {
       <div className="talk-top">
         <Link className="icon-btn" to="/learn" aria-label="학습으로"><Back /></Link>
         <div className="ttl">고치기</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <p className="small muted">고칠 곳 {openCount}개 · 하나씩 다시 들으면 탑이 단단해져요</p>
       {groups && list.length === 0 && <p className="card small">고칠 곳이 없어요. 탑이 단단해요!</p>}
@@ -213,7 +213,7 @@ function Remake({ group, onExit }) {
                     onClick={() => {
                       if (Date.now() - shownAt.current < 400) return;
                       if (asMean) return o === them.line.mean ? solve('hear') : miss(i, '아쉬워요. 한 번 더 들어 보고 골라 보세요.');
-                      if (o.kind === 'ok') return solve('choose');
+                      if (o.kind === 'ok' || o.kind === 'also') return solve('choose'); // 이것도 통하는 말 (concept 11-129)
                       return miss(i, o.kind === 'near' ? '이것도 비뚤게 얹혀요. 다른 걸 골라 보세요.' : '이 대답은 튕겨 나가요. 다시 골라 보세요.');
                     }}
                   >

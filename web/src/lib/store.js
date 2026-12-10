@@ -16,6 +16,7 @@ const DEFAULTS = {
   seenCheck: false, // 첫 대화 전 소리·마이크 확인을 했는지
   seenHelp: {}, // 탭에 처음 들어올 때 설명 팝업을 봤는지 { learn, review, tower } (concept 11-20)
   trip: null, // 여행 날짜 { date: 'YYYY-MM-DD', area } (concept 11-87, lib/trip.js)
+  looks: [], // 쓰는 꾸미기 (서버 /tower · /shop에서 받아 둬요. 대화 화면 내 얼굴 · 작품 액자, concept 11-129)
   tripMemos: [], // 여행 다녀와서 고른 말 = 기념판 [{ date, area, used, missed, places, skip, at }] (concept 11-91)
   settings: {
     speed: 'normal', // slow | normal | fast
@@ -32,6 +33,7 @@ const DEFAULTS = {
     listenSlow: false, // 소리로 듣기: 천천히
     noise: 0, // 대화 중 주변 소리 0 끄기 | 1 조금 | 2 많이 (concept 11-90)
     faceVoice: 'face', // 상대 목소리 face(얼굴마다) | one(한 목소리) (concept 11-123)
+    autoNext: true, // 맞히면 저절로 다음 차례로 (concept 11-129)
   },
 };
 

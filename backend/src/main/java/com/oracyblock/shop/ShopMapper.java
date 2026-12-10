@@ -68,6 +68,26 @@ public interface ShopMapper {
     @Select("SELECT COUNT(*) FROM word_answer WHERE owner = #{owner} AND day = #{day}")
     int answered(@Param("owner") String owner, @Param("day") LocalDate day);
 
+    // 연습장 · 숫자 귀 (시안 18 C, concept 11-129): 숫자 귀는 따로 적어 두는 표(num_round)라 함께 세요
+    @Select("SELECT (SELECT COUNT(*) FROM drill_round WHERE owner = #{owner} AND day = #{day}) + (SELECT COUNT(*) FROM num_round WHERE owner = #{owner} AND day = #{day})")
+    int drillRounds(@Param("owner") String owner, @Param("day") LocalDate day);
+
+    @Select("SELECT COUNT(*) FROM num_round WHERE owner = #{owner} AND day = #{day}")
+    int numRounds(@Param("owner") String owner, @Param("day") LocalDate day);
+
+    @Select("SELECT COUNT(*) FROM play WHERE owner = #{owner} AND finished_at IS NOT NULL AND day = #{day} AND bounces = 0")
+    int finishedNoBounce(@Param("owner") String owner, @Param("day") LocalDate day);
+
+    @Select("SELECT COUNT(*) FROM (SELECT game FROM drill_round WHERE owner = #{owner} AND day >= #{from} UNION SELECT 'num' FROM num_round WHERE owner = #{owner} AND day >= #{from}) x")
+    int drillKindsSince(@Param("owner") String owner, @Param("from") LocalDate from);
+
+    @Select("SELECT (SELECT COUNT(*) FROM drill_round WHERE owner = #{owner}) + (SELECT COUNT(*) FROM num_round WHERE owner = #{owner})")
+    int totalDrills(@Param("owner") String owner);
+
+    /** 작품 = 끝낸 대화 하나 (내 탑 작품 칸과 같아요) */
+    @Select("SELECT COUNT(DISTINCT talk_id) FROM play WHERE owner = #{owner} AND finished_at IS NOT NULL")
+    int totalArts(@Param("owner") String owner);
+
     @Select("""
         SELECT COUNT(*) FROM play p WHERE p.owner = #{owner} AND p.finished_at IS NOT NULL AND p.day = #{day}
           AND NOT EXISTS (SELECT 1 FROM play q WHERE q.owner = p.owner AND q.talk_id = p.talk_id AND q.finished_at IS NOT NULL AND q.day < #{day})

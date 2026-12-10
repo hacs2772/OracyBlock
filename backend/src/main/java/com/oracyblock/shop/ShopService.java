@@ -24,7 +24,7 @@ public class ShopService {
     public record Mission(String id, String title, int target, int reward) {
     }
 
-    /** slot: 꾸미기가 끼워지는 자리 (top 꼭대기 · base 받침판 · bg 배경). 자리마다 하나만 쓸 수 있어요. 쓰는 물건(방어권 등)은 null */
+    /** slot: 꾸미기가 끼워지는 자리 (top 꼭대기 · base 받침판 · bg 배경 · face 내 얼굴 · frame 작품 액자). 자리마다 하나만 쓸 수 있어요. 쓰는 물건(방어권 등)은 null */
     public record Item(String id, String name, String desc, int price, String slot) {
         public boolean look() {
             return slot != null;
@@ -41,12 +41,17 @@ public class ShopService {
             new Mission("meet", "다시 만날 사람 1명 만나기", 1, 15),
             new Mission("reply", "대답하기로 대화 1개 끝내기", 1, 15),
             new Mission("hear", "알아듣기로 대화 1개 끝내기", 1, 10),
-            new Mission("review10", "단어 10개 복습하기", 10, 15));
+            new Mission("review10", "단어 10개 복습하기", 10, 15),
+            // 연습장도 미션에 (시안 18 C, concept 11-129)
+            new Mission("drill", "연습장에서 한 판 하기", 1, 10),
+            new Mission("numbers", "숫자 귀 한 판 하기", 1, 10),
+            new Mission("nobounce", "한 번도 안 튕기고 대화 1개 끝내기", 1, 20));
     static final Mission WEEK = new Mission("week5", "공부한 날 5일 채우기", 5, 50);
     /** 이번 주 미션 두 번째: 주마다 번갈아 */
     static final List<Mission> WEEK_ROTATE = List.of(
             new Mission("weektalk", "대화 7개 끝내기", 7, 40),
-            new Mission("weekplace", "새 장소 3곳 가 보기", 3, 40));
+            new Mission("weekplace", "새 장소 3곳 가 보기", 3, 40),
+            new Mission("weekdrill", "연습 3가지 해 보기", 3, 40));
 
     /** 도전: 한 번씩. 다 하면 다음 단계 (concept 11-84) */
     public record Challenge(String id, String unit, String title, int[] targets, int[] rewards) {
@@ -61,7 +66,9 @@ public class ShopService {
             new Challenge("c-day", "일", "공부한 날 {n}일 채우기", new int[]{7, 30, 100}, new int[]{30, 60, 150}),
             new Challenge("c-meet", "명", "다시 만난 사람 {n}명", new int[]{5, 20, 50}, new int[]{30, 60, 120}),
             new Challenge("c-fix", "곳", "고칠 곳 {n}곳 고치기", new int[]{5, 20, 50}, new int[]{30, 50, 100}),
-            new Challenge("c-word", "번", "단어 {n}번 복습하기", new int[]{50, 200, 1000}, new int[]{30, 60, 150}));
+            new Challenge("c-word", "번", "단어 {n}번 복습하기", new int[]{50, 200, 1000}, new int[]{30, 60, 150}),
+            new Challenge("c-drill", "판", "연습장 {n}판 하기", new int[]{10, 30, 100}, new int[]{30, 60, 120}),
+            new Challenge("c-art", "개", "작품 {n}개 완성하기", new int[]{10, 30, 60}, new int[]{40, 80, 150}));
 
     /** 모든 미션 (관리자 통계용). 도전은 첫 단계 이름으로 */
     public static final List<Mission> ALL_MISSIONS = java.util.stream.Stream.of(
@@ -84,7 +91,16 @@ public class ShopService {
             // 배경
             new Item("petals", "꽃잎 배경", "내 탑 뒤로 벚꽃잎이 날려요", 150, "bg"),
             new Item("sunset", "노을 배경", "내 탑 뒤로 노을이 져요", 200, "bg"),
-            new Item("night", "밤하늘 배경", "내 탑 뒤로 달과 별이 떠요", 250, "bg"));
+            new Item("night", "밤하늘 배경", "내 탑 뒤로 달과 별이 떠요", 250, "bg"),
+            // 내 얼굴 꾸미기: 대화 화면의 내 얼굴 (시안 18 C, concept 11-129)
+            new Item("hat", "여행 모자", "대화할 때 내 얼굴에 모자를 씌워요", 60, "face"),
+            new Item("band", "머리띠", "대화할 때 내 얼굴에 머리띠를 해요", 50, "face"),
+            new Item("roundglass", "둥근 안경", "대화할 때 내 얼굴에 둥근 안경을 씌워요", 70, "face"),
+            new Item("scarf", "목도리", "대화할 때 내 얼굴에 목도리를 둘러요", 80, "face"),
+            // 작품 액자: 작품 모음 · 자랑하기 그림 테두리
+            new Item("woodframe", "나무 액자", "작품 모음과 자랑하기 그림에 나무 테두리를 둘러요", 80, "frame"),
+            new Item("sakuraframe", "벚꽃 액자", "작품 모음과 자랑하기 그림에 벚꽃색 테두리를 둘러요", 120, "frame"),
+            new Item("goldframe", "금 액자", "작품 모음과 자랑하기 그림에 금빛 테두리를 둘러요", 150, "frame"));
     static final Map<String, Integer> CRACK_AFTER = Map.of("slow", 3, "normal", 2, "fast", 1);
 
     private final ShopMapper shop;
@@ -127,6 +143,10 @@ public class ShopService {
             case "reply" -> shop.finishedMode(owner, day, "reply");
             case "hear" -> shop.finishedMode(owner, day, "hear");
             case "review10" -> shop.answered(owner, day);
+            case "drill" -> shop.drillRounds(owner, day);
+            case "numbers" -> shop.numRounds(owner, day);
+            case "nobounce" -> shop.finishedNoBounce(owner, day);
+            case "weekdrill" -> shop.drillKindsSince(owner, monday(day));
             case "week5" -> shop.daysSince(owner, monday(day));
             case "weektalk" -> shop.finishedSince(owner, monday(day));
             case "weekplace" -> shop.newPlacesSince(owner, monday(day));
@@ -142,6 +162,8 @@ public class ShopService {
             case "c-meet" -> shop.totalMet(owner);
             case "c-fix" -> shop.totalFixed(owner);
             case "c-word" -> shop.totalAnswered(owner);
+            case "c-drill" -> shop.totalDrills(owner);
+            case "c-art" -> shop.totalArts(owner);
             default -> 0;
         };
     }

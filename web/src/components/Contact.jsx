@@ -1,5 +1,5 @@
 // 문의하기 (asmrBlock처럼): 어디서든 여는 문의 창. 위쪽 머리줄(TopBar)의 말풍선 아이콘으로 열고,
-// 머리줄이 없는 화면(소개 웹·고치기 등)에만 오른쪽 아래 작은 버튼이 떠요 (아래 탭 화면에서 글자를 가리지 않게)
+// 머리줄이 없는 글 화면(소개 웹 · 약관 등)에만 오른쪽 아래 작은 버튼이 떠요
 // 열기: openContact() / 관리자 화면 맨 아래 "문의"에서 보고 처리 완료 표시
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -33,10 +33,9 @@ export default function Contact() {
     if (open && st.user?.email && !contact) setContact(st.user.email);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 대화하는 중·관리자 화면에서는 버튼을 숨겨요 (대화에 집중)
-  // 머리줄이 있는 화면(홈·학습·복습·내 탑·상점·내 정보)은 머리줄의 말풍선 아이콘으로 열어요
-  const topBar = ['/', '/learn', '/review', '/tower', '/shop', '/me'].includes(pathname);
-  const hideFab = topBar || pathname.startsWith('/talk') || pathname.startsWith('/fix') || pathname.startsWith('/phrases') || pathname.startsWith('/listen') || pathname.startsWith('/admin') || pathname.startsWith('/login');
+  // 떠 있는 버튼은 머리줄이 없는 글 화면에만 (소개 · 약관 · 비밀번호 다시 정하기 · 친구 도전장). 탭 화면은 머리줄 말풍선,
+  // 연습 · 고치기 · 내 귀 지도처럼 탭 없는 화면은 머리줄 오른쪽 말풍선(AskBtn)으로 열어요 (concept 11-128)
+  const hideFab = !(['/about', '/terms', '/privacy', '/reset'].includes(pathname) || pathname.startsWith('/c/'));
   const withTabs = ['/', '/learn', '/about', '/review', '/tower', '/shop', '/me'].includes(pathname);
 
   const send = async () => {

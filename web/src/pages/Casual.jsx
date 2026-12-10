@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CAS_CUTS, CAS_ORDER, casRound, casWords } from '../lib/casual.js';
 import { speak, unlock } from '../lib/speech.js';
 import Drill from '../components/Drill.jsx';
-import { Back } from '../components/ui.jsx';
+import { Back, AskBtn } from '../components/ui.jsx';
 
 /** 맞힌 뒤: 뜻 크게 + 줄인 말 = 원래 말 + 같은 줄인 말 다른 예 */
 export function CasResult({ q }) {
@@ -54,7 +54,7 @@ export default function Casual() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => nav('/review')} aria-label="복습으로"><Back /></button>
         <div className="ttl">반말 귀</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>줄여서 빨리 말해요</h2>

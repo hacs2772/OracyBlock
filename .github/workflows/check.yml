@@ -125,6 +125,9 @@ jobs:
       - name: 대화 방식 두 갈래 (알아듣기 · 대답하기)
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/modes.mjs
+      - name: 맞히면 저절로 다음으로 (고르는 것만 누르기)
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/auto.mjs
       - name: 빠르게 두 번 누르기 (브릭이 차례마다 하나)
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/doubletap.mjs

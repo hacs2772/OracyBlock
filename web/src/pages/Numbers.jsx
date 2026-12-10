@@ -9,7 +9,7 @@ import { quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
 import Face, { FACE_OF } from '../components/Face.jsx';
 import ArtPic, { artFor } from '../components/Art.jsx';
-import { Back, Play, Ja } from '../components/ui.jsx';
+import { Back, Play, Ja, AskBtn } from '../components/ui.jsx';
 
 const KIND_NAME = Object.fromEntries(NUM_KINDS);
 const fresh = { wrong: 0, shake: -1, n: 0, fb: '', solved: false, skipped: false };
@@ -89,7 +89,7 @@ export default function Numbers() {
     <div className="talk-top">
       <button className="icon-btn" onClick={() => (started && !done ? setSp({}, { replace: true }) : nav('/review'))} aria-label={started && !done ? '종류 다시 고르기' : '복습으로'}><Back /></button>
       <div className="ttl">숫자 귀{started && !done ? <span className="small muted nm-sub">{KIND_NAME[q.kind]} · {i + 1}/{NUM_ROUND}</span> : null}</div>
-      <span style={{ width: 44 }} />
+      <AskBtn />
     </div>
   );
 

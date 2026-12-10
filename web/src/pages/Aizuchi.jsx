@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AIZ, AIZ_ORDER, aizRound, aizWords } from '../lib/aizuchi.js';
 import { speak, unlock } from '../lib/speech.js';
 import Drill from '../components/Drill.jsx';
-import { Back, Play } from '../components/ui.jsx';
+import { Back, Play, AskBtn } from '../components/ui.jsx';
 
 /** 맞장구 7개 목록: 누르면 들려줘요 */
 export function AizList() {
@@ -61,7 +61,7 @@ export default function Aizuchi() {
       <div className="talk-top">
         <button className="icon-btn" onClick={() => nav('/review')} aria-label="복습으로"><Back /></button>
         <div className="ttl">맞장구</div>
-        <span style={{ width: 44 }} />
+        <AskBtn />
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>이야기에 한마디 얹기</h2>
