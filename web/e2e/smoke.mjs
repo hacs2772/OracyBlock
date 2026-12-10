@@ -84,7 +84,7 @@ if (!(await shows('내 탑 1층'))) fail.push('대화를 끝냈는데 내 탑이
 
 // 3. 미션 보상: 받을 수 있는 걸 다 받고, 모은 브릭이 그 합과 같은지
 await p.goto(BASE + '/shop');
-await shows('오늘의 미션');
+await shows('이번 주');
 // 제목은 먼저 뜨고 미션 줄(받기 버튼)은 서버 답을 받은 뒤에 떠요
 await p.locator('button.sp-get').first().waitFor({ timeout: 10000 }).catch(() => {});
 let got = 0;
@@ -113,7 +113,7 @@ await p.waitForTimeout(2000);
 await p.goto(BASE + '/tower');
 if (!(await shows('내 탑 1층'))) fail.push('가입했더니 탑이 1층이 아님 (기록이 계정으로 안 옮겨짐)');
 await p.goto(BASE + '/shop');
-await shows('오늘의 미션');
+await shows('이번 주');
 // 모은 브릭 수는 서버 답이 온 뒤에 바뀌어요 (처음엔 0). 10초까지 기다려요
 const settled = await p.waitForFunction((n) => Number(document.querySelector('.sp-num')?.innerText.trim()) === n, got, { timeout: 10000 }).then(() => true, () => false);
 if (!settled) fail.push(`가입했더니 브릭이 ${await bricks()}개 (원래 ${got}개)`);

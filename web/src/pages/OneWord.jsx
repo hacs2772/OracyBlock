@@ -60,7 +60,7 @@ export default function OneWord() {
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>길게 말했는데 "에?" 하면</h2>
-        <p className="small muted" style={{ margin: '2px 0 8px' }}>문장을 다시 말하지 말고 꼭 필요한 단어 하나만. 편의점 · 호텔 · 식당 · 역 · 택시에서 한 판 10문제.</p>
+        <p className="small muted" style={{ margin: '2px 0 8px' }}>꼭 필요한 단어 하나만 말해요</p>
         <div className="ow-ex">
           <div className="ow-ex-long">스미마셍, 코레, 후꾸로니 이레떼 모라에마스까?</div>
           <div className="ow-ex-short"><b>후꾸로</b>, 오네가이시마스.</div>

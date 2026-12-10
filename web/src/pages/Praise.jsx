@@ -64,7 +64,7 @@ export default function Praise() {
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>정해진 한마디로 받아요</h2>
-        <p className="small muted" style={{ margin: '2px 0 6px' }}>"일본어 잘하네요!"는 꼭 들어요. 칭찬 · 고마움 · 사과에는 이 다섯 마디. 눌러서 들어 보세요.</p>
+        <p className="small muted" style={{ margin: '2px 0 6px' }}>칭찬 · 고마움 · 사과에 이 다섯 마디</p>
         <div className="pr-list">
           {PRS_ORDER.map((k) => (
             <button key={k} className="pr-item" onClick={() => { unlock(); speak(PRS_REPLY[k].ja, 0.85); }} aria-label={`${PRS_REPLY[k].ko}, ${PRS_REPLY[k].mean}, 들어 보기`}>

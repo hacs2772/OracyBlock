@@ -66,7 +66,7 @@ export default function Story() {
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>다 못 알아들어도 괜찮아요</h2>
-        <p className="small muted" style={{ margin: '2px 0 8px' }}>옆자리 사람은 두세 문장을 이어 말해요. 이야기 다섯 개, 물음 둘씩. 단어 몇 개로 요점을 잡아요.</p>
+        <p className="small muted" style={{ margin: '2px 0 8px' }}>단어 몇 개로 요점을 잡아요</p>
         <button className="sy-sample" onClick={() => { unlock(); speak('昨日、嵐山に行ったんですけど、すごい人で…。', 0.85); }} aria-label="예시 들어 보기">
           <span className="play-dot sm"><Play size={10} /></span>
           <span><b>키노-, 아라시야마니 잇딴데스께도, 스고이 히또데….</b><small>어제 · 아라시야마 · 사람이 엄청: 이 셋만 들리면 돼요</small></span>

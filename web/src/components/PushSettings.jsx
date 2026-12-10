@@ -12,7 +12,7 @@ const KINDS = [
   ['meet', '다시 만날 사람이 있을 때'],
 ];
 
-export default function PushSettings() {
+export default function PushSettings({ bare = false }) {
   const st = useStore();
   const pref = { ...DEFAULT_PUSH, ...(st.settings.push || {}) };
   const [on, setOn] = useState(!!pref.on);
@@ -49,7 +49,7 @@ export default function PushSettings() {
 
   return (
     <>
-      <h2 className="set-h2">알림</h2>
+      {!bare && <h2 className="set-h2">알림</h2>}
       <div className="set-card">
         <div className="set-row">
           <span className="set-name">휴대폰 알림<small>하루 한 번까지만, 그날 공부했으면 안 보내요</small></span>

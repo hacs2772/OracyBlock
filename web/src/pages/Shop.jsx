@@ -1,5 +1,6 @@
 // 상점·미션 (시안 B, concept 11-21): 위에 모은 브릭, [미션] [상점] 바꿔 보기
 // 미션을 다 하면 [받기] → 브릭. 브릭으로 방어권 · 쉬어가기권 · 꾸미기를 사요
+// 시안 14 B (concept 11-125): 줄을 누르면 하러 가요(빨간 "하러 가기" 글씨 없음) · 받을 것만 노란 줄 · 도전은 가까운 둘만
 import { josa } from './Talk.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { quiet, api } from '../lib/api.js';
@@ -21,6 +22,8 @@ const TONE = { talk: '#FF7967', review: '#FFC857', straight: '#29B6A5', newplace
 const GO = { talk: 'talk', hear: 'hear', straight: 'talk', week5: 'talk', weektalk: 'talk', 'c-talk': 'talk', 'c-day': 'talk', reply: 'reply', review: 'review', review10: 'review', 'c-word': 'review', newplace: 'place', weekplace: 'place', 'c-place': 'place', fix: 'fix', 'c-fix': 'fix', meet: 'meet', 'c-meet': 'meet' };
 const GO_LABEL = { talk: '대화하러 가기', hear: '알아듣기로 대화하기', reply: '대답하기로 대화하기', review: '복습하러 가기', place: '장소 고르러 가기', fix: '고치러 가기', meet: '만나러 가기' };
 const WEEK_NAME = ['일', '월', '화', '수', '목', '금', '토'];
+/** 도전 미션은 처음에 이만큼만 보여요 */
+const CH_PEEK = 2;
 
 /** 진행 표시: 막대 대신 작은 브릭이 채워져요 (5칸이 넘으면 5칸에 나눠서) */
 function Fill({ n, of, tone }) {
@@ -60,14 +63,13 @@ function MissionRow({ m, onClaim, busy, onGo }) {
         <span className="small sp-meta">
           <span><Fill n={m.n} of={m.target} tone={tone} /> {m.n}/{m.target}{unit}</span>
           {m.steps > 1 && <span className="muted">{m.step}/{m.steps}단계</span>}
-          {go && <span className="sp-go-t">{GO_LABEL[go]}</span>}
         </span>
       </span>
     </>
   );
   if (go) {
     return (
-      <button className="sp-row sp-go" onClick={() => onGo(go)}>
+      <button className="sp-row sp-go" onClick={() => onGo(go)} aria-label={`${m.title}, ${m.n}/${m.target}${unit}, 보상 브릭 ${m.reward}개, ${GO_LABEL[go]}`}>
         {body}
         <span className="sp-reward" aria-label={`보상 브릭 ${m.reward}개`}><BrickCoin size={14} /> +{m.reward}</span>
         <span className="sp-chev" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg></span>
@@ -75,7 +77,7 @@ function MissionRow({ m, onClaim, busy, onGo }) {
     );
   }
   return (
-    <div className="sp-row">
+    <div className={'sp-row' + (done && !m.claimed ? ' ready' : '')}>
       {body}
       {m.claimed ? (
         <span className="small muted sp-got">{m.kind === 'challenge' ? '다 했어요' : '받았어요'}</span>
@@ -92,6 +94,7 @@ export default function Shop() {
   const st = useStore();
   const [d, setD] = useState(null);
   const [seg, setSeg] = useState('mission');
+  const [chAll, setChAll] = useState(false);
   const [busy, setBusy] = useState(false);
   const [buying, setBuying] = useState(null); // 살 물건 확인
   const [resting, setResting] = useState(false); // 쉬어가기권 날짜 고르기
@@ -155,6 +158,10 @@ export default function Shop() {
   const challenges = missions.filter((m) => m.kind === 'challenge');
   const items = d?.items || [];
   const readyN = missions.filter((m) => !m.claimed && m.n >= m.target).length;
+  // 도전: 받을 것 → 다 가까운 것 순서로 둘만, 나머지는 모두 보기 (다 끝낸 도전은 맨 뒤)
+  const near = (m) => (m.claimed ? -1 : m.n >= m.target ? 2 : m.n / m.target);
+  const chSorted = [...challenges].sort((a, b) => near(b) - near(a));
+  const chShown = chAll ? chSorted : chSorted.slice(0, CH_PEEK);
   const restDays = (d?.guardDays || []).filter((g) => g.kind === 'rest' && g.day >= (d?.today || ''));
   const shieldDays = (d?.guardDays || []).filter((g) => g.kind === 'shield');
   const nextDays = Array.from({ length: 8 }, (_, i) => {
@@ -171,12 +178,9 @@ export default function Shop() {
       <h1 className="learn-h1">상점·미션</h1>
 
       <div className="card strong sp-wallet">
-        <BrickCoin size={34} />
-        <div style={{ minWidth: 0 }}>
-          <div className="small muted">모은 브릭</div>
-          <div className="sp-num">{d ? d.bricks : '-'}</div>
-        </div>
-        <span className="small" style={{ marginLeft: 'auto', textAlign: 'right', lineHeight: 1.4 }}>미션을 끝내면<br />브릭을 받아요</span>
+        <BrickCoin size={28} />
+        <span className="sp-wl">모은 브릭</span>
+        <b className="sp-num">{d ? d.bricks : '-'}</b>
       </div>
 
       <div className="segs" role="group" aria-label="보기">
@@ -188,14 +192,16 @@ export default function Shop() {
 
       {seg === 'mission' ? (
         <>
-          <div className="sp-h"><h2>오늘의 미션</h2><span className="small muted">자정에 바뀌어요</span></div>
+          <div className="sp-h"><h2>오늘</h2><span className="small muted">자정에 바뀌어요</span></div>
           <div className="card sp-list">{daily.map((m) => <MissionRow key={m.id} m={m} busy={busy} onGo={goDo} onClaim={(x) => run('claim', { id: x.id }, `브릭 ${x.reward}개를 받았어요`)} />)}</div>
-          <div className="sp-h"><h2>이번 주 미션</h2><span className="small muted">월요일마다 새로</span></div>
+          <div className="sp-h"><h2>이번 주</h2><span className="small muted">월요일마다 새로</span></div>
           <div className="card sp-list">{weekly.map((m) => <MissionRow key={m.id} m={m} busy={busy} onGo={goDo} onClaim={(x) => run('claim', { id: x.id }, `브릭 ${x.reward}개를 받았어요`)} />)}</div>
           {challenges.length > 0 && (
             <>
-              <div className="sp-h"><h2>도전</h2><span className="small muted">다 하면 다음 단계</span></div>
-              <div className="card sp-list">{challenges.map((m) => <MissionRow key={m.id} m={m} busy={busy} onGo={goDo} onClaim={(x) => run('claim', { id: x.id }, `브릭 ${x.reward}개를 받았어요`)} />)}</div>
+              <div className="sp-h"><h2>도전 {challenges.length}개</h2><span className="small muted">다 하면 다음 단계</span></div>
+              <div className="card sp-list">{chShown.map((m) => <MissionRow key={m.id} m={m} busy={busy} onGo={goDo} onClaim={(x) => run('claim', { id: x.id }, `브릭 ${x.reward}개를 받았어요`)} />)}
+                {challenges.length > CH_PEEK && <button className="sp-more" onClick={() => setChAll(!chAll)} aria-expanded={chAll}>{chAll ? '접기' : `도전 ${challenges.length - CH_PEEK}개 더 보기`}</button>}
+              </div>
             </>
           )}
           {!st.user && <p className="small muted">가입하지 않아도 모을 수 있어요. 가입하면 모은 브릭과 물건이 계정으로 옮겨져요.</p>}

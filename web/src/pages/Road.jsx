@@ -88,7 +88,7 @@ export default function Road() {
       </div>
       <div className="card rd-intro">
         <h2 style={{ fontSize: 21 }}>길을 물었더니</h2>
-        <p className="small muted" style={{ margin: '2px 0 6px' }}>상대가 알려 준 길을 듣고 작은 지도 중에서 골라요. 한 판 10문제.</p>
+        <p className="small muted" style={{ margin: '2px 0 6px' }}>길을 듣고 작은 지도에서 골라요</p>
         <div className="rd-legend">
           <RoadMap r="2r" mark="signal" big />
           <ul className="small">

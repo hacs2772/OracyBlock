@@ -65,7 +65,7 @@ export default function Aizuchi() {
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>이야기에 한마디 얹기</h2>
-        <p className="small muted" style={{ margin: '2px 0 6px' }}>옆자리 사람이 자기 이야기를 하면 이 일곱 마디로 이어 가요. 눌러서 들어 보세요.</p>
+        <p className="small muted" style={{ margin: '2px 0 6px' }}>이 일곱 마디로 이야기를 이어 가요</p>
         <AizList />
       </div>
       <button className="ob-btn coral" onClick={() => { unlock(); setSp({ go: '1' }, { replace: true }); }}><span className="t">한 판 시작</span></button>

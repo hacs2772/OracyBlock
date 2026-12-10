@@ -52,16 +52,21 @@ ok(/\/talk\//.test(p.url()) && !(await p.getByRole('dialog', { name: '어떻게 
 // 미션
 await p.goto(BASE + '/shop'); await p.waitForTimeout(1500);
 const heads = await p.locator('.sp-h h2').allInnerTexts();
-ok(heads.includes('도전'), '도전 칸 없음 ' + heads.join(','));
+ok(heads.some((h) => h.startsWith('도전')), '도전 칸 없음 ' + heads.join(','));
 const lists = await p.locator('.sp-list').evaluateAll((ls) => ls.map((l) => l.querySelectorAll('.sp-row').length));
-ok(lists[0] === 4 && lists[1] === 2 && lists[2] >= 5, '미션 수 ' + lists.join(','));
+ok(lists[0] === 4 && lists[1] === 2 && lists[2] === 2, '미션 수 (도전은 처음 둘만) ' + lists.join(','));
+// 줄 안에 빨간 "하러 가기" 글씨는 없어요 (시안 14 B). 받을 것만 노란 줄
+ok(!(await p.locator('.sp-go-t').count()), '"하러 가기" 글씨가 남아 있어요');
+ok((await p.locator('.sp-row.ready').count()) === (await p.locator('button.sp-get').count()), '받을 줄과 노란 줄 수가 달라요');
+await p.locator('.sp-more').click(); await p.waitForTimeout(200);
+ok((await p.locator('.sp-list').nth(2).locator('.sp-row').count()) >= 5, '도전 더 보기를 눌러도 다 안 나와요');
 ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '320에서 가로로 넘쳐요');
-const rev = p.locator('button.sp-go', { hasText: '복습하러 가기' }).first();
+const rev = p.getByRole('button', { name: /복습하러 가기/ }).first();
 if (await rev.count()) {
   await rev.click(); await p.waitForTimeout(800);
   ok(/\/review/.test(p.url()), '복습 미션을 눌렀는데 복습으로 안 감 ' + p.url());
 } else {
-  await p.locator('button.sp-go', { hasText: '대화하러 가기' }).first().click(); await p.waitForTimeout(900);
+  await p.getByRole('button', { name: /대화하러 가기/ }).first().click(); await p.waitForTimeout(900);
   ok(/\/talk\//.test(p.url()), '대화 미션을 눌렀는데 대화로 안 감 ' + p.url());
 }
 await b.close();

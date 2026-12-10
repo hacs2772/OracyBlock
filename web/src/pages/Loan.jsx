@@ -65,7 +65,7 @@ export default function Loan() {
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>어떤 말을 들어 볼까요?</h2>
-        <p className="small muted" style={{ margin: '2px 0 8px' }}>아는 말인데 일본식 소리로 바뀌면 귀가 놓쳐요. 한 판 10문제.</p>
+        <p className="small muted" style={{ margin: '2px 0 8px' }}>일본식 소리로 바뀐 아는 말을 들어요</p>
         <div className="cl-places">
           {[['mix', '섞어서'], ...LOAN_KINDS].map(([k, name]) => (
             <button key={k} className={'ob-btn sm' + (k === kind ? ' coral' : '')} onClick={() => start(k)}><span className="t">{name}</span></button>

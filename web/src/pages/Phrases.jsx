@@ -45,7 +45,7 @@ export default function Phrases() {
         <div className="ttl">바로 쓰기</div>
         <span style={{ width: 44 }} />
       </div>
-      <p className="small muted">끝낸 대화에서 내가 한 대답이 모여요. 누르면 들려주고, "크게"를 누르면 일본어를 크게 띄워 상대에게 보여 줄 수 있어요.</p>
+      <p className="small muted">누르면 들려주고, "크게"로 상대에게 보여 줘요</p>
       <div className="segs ph-segs" role="group" aria-label="보기">
         <button className={'seg' + (view === 'star' ? ' on' : '')} aria-pressed={view === 'star'} onClick={() => setView('star')}>남긴 문장 {starred.length}</button>
         <button className={'seg' + (view === 'place' ? ' on' : '')} aria-pressed={view === 'place'} onClick={() => setView('place')}>장소별 {talks.length}곳</button>

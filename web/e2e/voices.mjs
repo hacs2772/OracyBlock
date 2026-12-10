@@ -89,6 +89,7 @@ await p.getByRole('button', { name: '한 판 시작' }).click(); await p.waitFor
 
 // 3) 내 정보
 await p.goto(BASE + '/me'); await p.waitForTimeout(1200);
+await p.locator('.me-li', { hasText: '듣기' }).click(); await p.waitForTimeout(300);
 ok(await p.getByRole('group', { name: /상대 목소리/ }).count(), '내 정보에 "상대 목소리"가 없어요');
 ok((await p.locator('.me-fv button').count()) === VOICE_SAMPLES.length, '내 정보 미리 듣기가 넷이 아니에요');
 for (const [face, name] of VOICE_SAMPLES) {

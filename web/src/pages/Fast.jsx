@@ -62,7 +62,7 @@ export default function Fast() {
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>친구끼리 하는 빠른 말</h2>
-        <p className="small muted" style={{ margin: '2px 0 8px' }}>천천히 들으면 아는 말인데, 빠르면 소리가 줄어서 놓쳐요. 한 판 10문제.</p>
+        <p className="small muted" style={{ margin: '2px 0 8px' }}>빨라서 놓치는 말을 다시 들어요</p>
         <div className="fs-rules">
           {FAST_RULES.map(([k, name, from, gloss]) => <div key={k}><b>{name}</b><span>← {from}<small>{gloss}</small></span></div>)}
         </div>

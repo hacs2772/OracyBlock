@@ -39,7 +39,7 @@ export default function Fix() {
         <div className="ttl">고치기</div>
         <span style={{ width: 44 }} />
       </div>
-      <p className="small muted">고칠 곳 {openCount}개 · 구멍 난 돌기 = 놓친 단어, 비뚤어진 브릭 = 어긋난 대답, 빠진 대답 = 두 번 튕긴 차례. 고쳐도 레벨 추천에 쓰는 올바른 탑으로는 세지 않아요.</p>
+      <p className="small muted">고칠 곳 {openCount}개 · 하나씩 다시 들으면 탑이 단단해져요</p>
       {groups && list.length === 0 && <p className="card small">고칠 곳이 없어요. 탑이 단단해요!</p>}
       {list.map((g) => {
         const t = talkById(g.talkId);

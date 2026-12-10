@@ -67,7 +67,7 @@ export default function Announce() {
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>어디 방송을 들어 볼까요?</h2>
-        <p className="small muted" style={{ margin: '2px 0 8px' }}>길어도 알아야 할 건 단어 몇 개예요. 탈 것을 고르면 그곳 방송 모두, 섞어서는 10문제.</p>
+        <p className="small muted" style={{ margin: '2px 0 8px' }}>알아야 할 건 단어 몇 개예요</p>
         <div className="cl-places">
           {[['mix', '섞어서'], ...ANN_PLACES].map(([k, name]) => (
             <button key={k} className={'ob-btn sm' + (k === kind ? ' coral' : '')} onClick={() => start(k)}><span className="t">{name}</span></button>

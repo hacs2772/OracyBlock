@@ -89,7 +89,26 @@ if (await peek.count()) {
   ok(await p.locator('.wk-card').count() === 1, '지난주 한 줄을 눌렀는데 기록 칸 카드가 없어요');
 }
 
+// 5) 시안 14: 학습 여섯 묶음 · 내 정보 한 장 목록
+await p.goto(BASE + '/learn'); await p.waitForTimeout(1500);
+const all = await p.locator('.spot').count();
+ok(!(await p.locator('.spot', { hasText: '아직' }).count()), '학습 장소에 "아직" 글씨가 남아 있어요');
+const chips = await p.locator('.lr-chip').allInnerTexts();
+ok(chips[0].startsWith('전체') && chips.length >= 4, '학습 묶음 칩이 없어요: ' + chips.join(','));
+const sum = chips.slice(1).reduce((a, c) => a + Number(c.match(/\d+$/)?.[0] || 0), 0);
+ok(sum === all, `묶음 칩 수 합(${sum})이 전체(${all})와 달라요`);
+await p.locator('.lr-chip').nth(1).click(); await p.waitForTimeout(300);
+ok((await p.locator('.spot').count()) === Number(chips[1].match(/\d+$/)[0]), '묶음을 골라도 장소가 걸러지지 않아요');
+ok(!(await wide()), '학습 묶음이 320 폭을 넘쳐요');
+await p.locator('.lr-chip').first().click();
+await p.goto(BASE + '/me'); await p.waitForTimeout(1200);
+ok((await p.locator('.me-li').count()) === 9, '내 정보 목록이 아홉 줄이 아니에요');
+ok(!(await p.locator('.set-h2').count()), '내 정보에 묶음 제목이 남아 있어요 (창으로 옮김)');
+await p.locator('.me-li', { hasText: '화면' }).click(); await p.waitForTimeout(300);
+ok(await p.getByRole('dialog', { name: '화면' }).getByRole('group', { name: /화면 밝기/ }).count() === 1, '화면 창에 밝기 고르기가 없어요');
+await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+
 ok(!errs.length, '페이지 오류: ' + errs.join(' | '));
 await b.close();
 if (fail.length) { console.log('문제:\n- ' + fail.join('\n- ')); process.exit(1); }
-console.log('화면 정리 문제 없음 (홈 한 화면 · 복습 선반 문 · 내 탑 칸 셋 · 월요일 지난주 한 줄)');
+console.log('화면 정리 문제 없음 (홈 한 화면 · 복습 선반 문 · 내 탑 칸 셋 · 월요일 지난주 한 줄 · 학습 묶음 · 내 정보 목록)');

@@ -58,7 +58,7 @@ export default function Casual() {
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>줄여서 빨리 말해요</h2>
-        <p className="small muted" style={{ margin: '2px 0 6px' }}>술집 옆자리 사람은 교과서 말투로 말하지 않아요. 반말 한 줄을 듣고 뜻을 골라요. 한 판 10문제.</p>
+        <p className="small muted" style={{ margin: '2px 0 6px' }}>반말 한 줄을 듣고 뜻을 골라요</p>
         <div className="cs-list">
           {CAS_ORDER.map((k) => (
             <div key={k} className="cs-item"><b>{CAS_CUTS[k].cut}</b><small>{CAS_CUTS[k].mean}</small></div>

@@ -90,7 +90,7 @@ export default function Names() {
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>처음 듣는 이름이 나와도</h2>
-        <p className="small muted" style={{ margin: '2px 0 8px' }}>이름은 몰라도 괜찮아요. 뒤에 붙는 말로 동네인지 사람인지 알아요. 한 판 10문제.</p>
+        <p className="small muted" style={{ margin: '2px 0 8px' }}>뒤에 붙는 말로 무엇인지 알아요</p>
         <div className="nm-kinds">
           {NAME_KINDS.map(([k, label]) => (
             <div key={k}>

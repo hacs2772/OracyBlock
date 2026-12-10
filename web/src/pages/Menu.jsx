@@ -63,7 +63,7 @@ export default function Menu() {
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>메뉴 이름만 잘 들어요</h2>
-        <p className="small muted" style={{ margin: '2px 0 8px' }}>"○○가 오스스메데스"에서 ○○를 알아들으면 주문이 돼요. 한 판 10문제.</p>
+        <p className="small muted" style={{ margin: '2px 0 8px' }}>○○만 알아들으면 주문이 돼요</p>
         <div className="cl-places">
           {[['mix', '섞어서'], ...MENU_GROUPS].map(([k, name]) => (
             <button key={k} className={'ob-btn sm' + (k === kind ? ' coral' : '')} onClick={() => start(k)}><span className="t">{name}</span></button>

@@ -30,7 +30,7 @@ await p.goto(BASE + '/'); await p.waitForTimeout(1500);
 ok(/^오늘 탑/.test(await statB()), '날짜가 없는데 상태 줄이 오늘 탑이 아니에요');
 ok(await p.locator('.hm-trip-add').count() === 0, '홈에 여행 날짜 넣기 줄이 남아 있어요 (내 정보로 옮김)');
 await p.goto(BASE + '/me'); await p.waitForTimeout(1000);
-await p.locator('.set-row', { hasText: '여행 날짜' }).getByRole('button', { name: '넣기' }).click(); await p.waitForTimeout(300);
+await p.locator('.me-li', { hasText: '여행 날짜' }).filter({ hasText: '넣기' }).click(); await p.waitForTimeout(300);
 const sheet = p.getByRole('dialog', { name: '여행 날짜' });
 ok(await sheet.count() === 1, '여행 날짜 창이 안 떠요');
 await over('여행 날짜 창');
@@ -67,7 +67,7 @@ ok(await p.getByRole('dialog').locator('a[href="/phrases"]').count() === 1, '출
 
 // 내 정보에서 지우기
 await p.goto(BASE + '/me'); await p.waitForTimeout(1000);
-await p.locator('.set-row', { hasText: '여행 날짜' }).getByRole('button', { name: '바꾸기' }).click(); await p.waitForTimeout(300);
+await p.locator('.me-li', { hasText: '여행 날짜' }).filter({ hasText: '출발' }).click(); await p.waitForTimeout(300);
 await p.getByRole('button', { name: '여행 날짜 지우기' }).click(); await p.waitForTimeout(300);
 await p.goto(BASE + '/'); await p.waitForTimeout(1200);
 ok(/^오늘 탑/.test(await statB()), '지웠는데 상태 줄에 여행이 남아 있어요');

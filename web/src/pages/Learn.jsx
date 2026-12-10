@@ -1,4 +1,5 @@
 // 학습: 대화 고르기(레벨 + 장소 판). 오늘 할 일은 홈으로 옮겼어요 (concept 11-16)
+// 시안 14 A (concept 11-125): 레벨 한 줄 · 판 위에 묶음 칩 여섯(내 귀 지도와 같은 판) · 칸 아래 글씨는 뜻이 있을 때만
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { talksAtLevel, talkById, READY_LEVELS, ALL_LEVELS, LEVEL_DESC, LEVEL_SCALE } from '../content/build.js';
@@ -18,6 +19,7 @@ import { TALK_SLIDES } from '../components/LandingSlides.jsx';
 import { markStep } from '../lib/steps.js';
 import { usePC } from '../lib/pc.js';
 import { SpotBoard } from '../components/PcBoard.jsx';
+import { PLACE_BOARDS, boardOf } from '../lib/place.js';
 
 const LV_TONE = ['#29B6A5', '#FF7967', '#FFC857', '#6BB8E8', '#A792E0'];
 
@@ -40,6 +42,10 @@ export default function Learn() {
   const plays = prog?.plays || [];
   const today = localDay();
   const talks = talksAtLevel(level).filter((t) => !arcLocked(t.id, plays, today)); // 사흘 이야기 뒷날은 열린 다음에 (concept 11-117)
+  // 묶음 칩: 이 레벨에 있는 판만, 고른 판은 기기에 기억해요 (없어진 판이면 전체)
+  const boards = PLACE_BOARDS.map(([k, name]) => [k, name, talks.filter((t) => boardOf(t.id) === k).length]).filter((b) => b[2] > 0);
+  const board = boards.some((b) => b[0] === st.settings.learnBoard) ? st.settings.learnBoard : 'all';
+  const shownTalks = board === 'all' ? talks : talks.filter((t) => boardOf(t.id) === board);
   const latest = latestByTalk(plays.filter((p) => p.level === level));
   const correct = countCorrect(plays, level);
   const hard = tooHard(plays, level);
@@ -59,9 +65,7 @@ export default function Learn() {
   const doneCount = talks.filter((t) => latest.has(t.id)).length;
   const rec = hard && level > 1 ? level - 1 : correct >= 3 && level < maxReady ? level + 1 : null;
 
-  const progressText = correct >= 3
-    ? (level < maxReady ? `올바른 탑 3개 완성 · 다음은 Lv${level + 1} 추천` : '올바른 탑 3개 완성 · 다음 레벨은 준비 중이에요')
-    : level < maxReady ? `올바른 탑 ${correct}/3 · ${3 - correct}개 더 쌓으면 Lv${level + 1} 추천` : `올바른 탑 ${correct}/3`;
+  const progressText = `올바른 탑 ${Math.min(correct, 3)}/3`;
 
   const start = (id) => {
     setSpotSheet(null);
@@ -78,7 +82,8 @@ export default function Learn() {
     const saved = resumable.has(t.id) ? loadResume(t.id) : null;
     const ac = artCells(t, saved ? saved.bricks : p ? parseBricks(p.bricks) : [], saved?.stats?.tags || null);
     const now = !!(next && t.id === next.id && (!p || resumable.has(t.id)));
-    const status = resumable.has(t.id) ? '대화 중' : p ? (p.crooked ? '완성' : '완성 · 올바른 탑') : now ? '다음 차례' : '아직';
+    // "아직"은 쓰지 않아요: 안 한 곳은 흐린 그림만 (시안 14 A)
+    const status = resumable.has(t.id) ? '하던 대화' : p ? (p.crooked ? '완성' : '올바른 탑') : now ? '다음 차례' : '';
     const color = saved ? 'var(--coral-ink)' : p ? (p.crooked ? 'var(--amber-ink)' : 'var(--mint-ink)') : now ? 'var(--coral-ink)' : 'var(--ink2)';
     return { p, saved, ac, now, status, color };
   };
@@ -101,33 +106,13 @@ export default function Learn() {
       <div className="pc-main">
       <div className="title-row">
         <h1 className="learn-h1">학습</h1>
-        <span className="small muted">완성 {doneCount}곳 · 남은 곳 {talks.length - doneCount}곳</span>
+        <span className="small muted">완성 {doneCount}/{talks.length}곳</span>
       </div>
 
       <div className="card strong lv-card">
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 52 }}>
-          <span className="small muted" style={{ fontSize: 11 }}>지금 레벨</span>
-          <span style={{ fontFamily: 'var(--display)', fontSize: 28, lineHeight: 1 }}>Lv{level}</span>
-        </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', gap: 5 }} aria-label={`올바르게 쌓은 탑 ${Math.min(correct, 3)}개 중 3개`} role="img">
-            {[0, 1, 2].map((i) => {
-              const on = i < correct;
-              const sw = { strokeWidth: 1.6, strokeDasharray: on ? undefined : '3 2' };
-              const s = on ? '#24324A' : '#9AA3B2';
-              return (
-                <svg key={i} width="24" height="26" viewBox="0 0 24 26" aria-hidden="true">
-                  <rect x="5" y="2" width="5" height="4" rx="1" fill={on ? '#FF7967' : 'none'} stroke={s} style={sw} />
-                  <rect x="14" y="2" width="5" height="4" rx="1" fill={on ? '#FF7967' : 'none'} stroke={s} style={sw} />
-                  <rect x="2" y="6" width="20" height="9" rx="2" fill={on ? '#FF7967' : 'none'} stroke={s} style={sw} />
-                  <rect x="2" y="15" width="20" height="9" rx="2" fill={on ? '#29B6A5' : 'none'} stroke={s} style={sw} />
-                </svg>
-              );
-            })}
-          </div>
-          <div style={{ fontSize: 12, lineHeight: 1.35, marginTop: 2 }}>{progressText}</div>
-        </div>
-        <button className="ob-btn sm" onClick={() => setLvOpen(true)}><span style={{ fontSize: 13, fontWeight: 700 }}>Lv 변경</span></button>
+        <b className="lv-now">Lv{level}</b>
+        <span className="lv-prog small">{progressText}</span>
+        <button className="ob-btn sm lv-btn" onClick={() => setLvOpen(true)}><span style={{ fontSize: 13, fontWeight: 700 }}>Lv 변경</span></button>
       </div>
       {rec && (
         <button className="note" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => setLvOpen(true)}>
@@ -135,17 +120,21 @@ export default function Learn() {
         </button>
       )}
 
-      <p className="small muted">대화할 곳을 골라요.{next && (!latest.has(next.id) || resumable.has(next.id)) ? ' 처음이면 점선 칸부터 해 보세요.' : ''}</p>
+      <div className="lr-chips" role="group" aria-label="장소 묶음">
+        {[['all', '전체', talks.length], ...boards].map(([k, name, n]) => (
+          <button key={k} className={'lr-chip' + (board === k ? ' on' : '')} aria-pressed={board === k} onClick={() => store.setSettings({ learnBoard: k })}>{name} {n}</button>
+        ))}
+      </div>
       <div className="plate">
         <div className="spots">
-          {talks.map((t) => {
+          {shownTalks.map((t) => {
             const { p, saved, ac, now, status, color } = spotInfo(t);
             const picked = shown && t.id === shown.id;
             return (
-              <button key={t.id} className={'spot' + (now ? ' now' : '') + (picked ? ' picked' : '')} onClick={() => tapSpot(t.id)} aria-pressed={pc ? picked : undefined}>
+              <button key={t.id} className={'spot' + (now ? ' now' : '') + (picked ? ' picked' : '') + (!p && !saved && !now ? ' fresh' : '')} onClick={() => tapSpot(t.id)} aria-pressed={pc ? picked : undefined}>
                 <span className="spot-art"><ArtPic art={artFor(t)} cells={ac.cells} next={now || saved ? ac.next : -1} height="100%" width="100%" label={`${t.place} 그림`} /></span>
                 <span className="spot-name">{t.place}</span>
-                <span className="spot-st" style={{ color, fontWeight: p || now ? 700 : 400 }}>{status}</span>
+                {status && <span className="spot-st" style={{ color, fontWeight: 700 }}>{status}</span>}
                 {t.day === 1 && <span className="lr-arc">사흘 이야기</span>}
                 {fixCount.get(t.id) > 0 && <span className="chip" style={{ fontSize: 11, padding: '0 6px', background: 'var(--pink-bg)', borderColor: 'var(--coral)' }}>고칠 곳 {fixCount.get(t.id)}</span>}
               </button>

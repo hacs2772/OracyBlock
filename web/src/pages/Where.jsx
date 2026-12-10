@@ -85,7 +85,7 @@ export default function Where() {
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>한마디로 어딘지 맞혀요</h2>
-        <p className="small muted" style={{ margin: '2px 0 8px' }}>말을 듣고 그림 다섯 개 중에서 골라요. 장소를 알려 주는 단어 하나만 들리면 돼요. 한 판 10문제.</p>
+        <p className="small muted" style={{ margin: '2px 0 8px' }}>장소 단어 하나만 들리면 돼요</p>
         <button className="sy-sample" onClick={() => { unlock(); speak('お湯、ちょっと熱いですね。', 0.85); }} aria-label="예시 들어 보기">
           <span className="play-dot sm"><Play size={10} /></span>
           <span><b>오유, 춋또 아쯔이데스네.</b><small>오유 (뜨거운 물): 이 단어가 들리면 온천이에요</small></span>

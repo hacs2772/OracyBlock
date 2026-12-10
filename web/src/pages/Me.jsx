@@ -1,4 +1,5 @@
 // 내 정보: 계정 · 설정 · 도움말 · 의견 보내기
+// 시안 14 C (concept 11-125): 한 화면 목록(이름 + 지금 값 + ›), 누르면 그 묶음 창이 떠요
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, quiet } from '../lib/api.js';
@@ -26,6 +27,16 @@ function Switch({ on, label, onClick }) {
     </button>
   );
 }
+/** 내 정보 목록 한 줄: 이름 · 지금 값 · › */
+function MeRow({ name, value, onClick }) {
+  return (
+    <button className="me-li" onClick={onClick}>
+      <span className="me-li-n">{name}</span>
+      {value && <span className="me-li-v">{value}</span>}
+      <Chevron />
+    </button>
+  );
+}
 function Segs({ value, options, onPick, labelId }) {
   return (
     <div className="segs" role="group" aria-labelledby={labelId}>
@@ -45,6 +56,8 @@ export default function Me() {
   const [draft, setDraft] = useState('');
   const [guide, setGuide] = useState(null);
   const [tripOpen, setTripOpen] = useState(false);
+  const [open, setOpen] = useState(null); // 열린 묶음 창
+  const close = () => setOpen(null);
   const [leave, setLeave] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
   const [pw, setPw] = useState({ current: '', next: '', busy: false, err: '' });
@@ -142,132 +155,16 @@ export default function Me() {
         <Link to="/admin" className="ob-btn yellow wide"><span className="t">관리자 화면</span><span className="s">몇 명이 들어왔는지, 얼마나 했는지</span></Link>
       )}
 
-      <h2 className="set-h2">레벨</h2>
-      <div className="set-card">
-        <div className="set-row">
-          <span className="set-name">지금 레벨 Lv{st.level}<small>학습 화면의 레벨 카드에서 바꿔요</small></span>
-          <Link className="ob-btn sm" to="/learn"><span style={{ fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}>Lv 변경</span></Link>
-        </div>
-      </div>
-
-      <h2 className="set-h2">여행</h2>
-      <div className="set-card">
-        <div className="set-row">
-          <span className="set-name">여행 날짜<small>{trip ? `${dayLabel(trip.date)} 출발${trip.area ? ' · ' + AREA_NAME[trip.area] : ''}` : '넣으면 홈에서 여행에 맞춰 골라 드려요'}</small></span>
-          <button className="ob-btn sm" onClick={() => setTripOpen(true)}><span style={{ fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap' }}>{trip ? '바꾸기' : '넣기'}</span></button>
-        </div>
-      </div>
-
-      <h2 className="set-h2">대화 방식</h2>
-      <div className="set-card">
-        <div className="set-col">
-          <span className="set-name" id="set-mode">{s.askMode !== false ? '추천 방식' : '한 판에 할 일'}<small>{{
-            auto: '처음 만나면 알아듣기(뜻 맞히기), 다시 만나면 대답하기(대답 고르기)',
-            hear: '상대 말 뜻만 맞혀요. 내 대답은 저절로 들려줘요',
-            reply: '상대 말 뜻은 보여 주고, 내 대답만 골라요',
-            both: '상대 말 뜻을 맞히고 대답도 골라요 (한 판이 길어요)',
-          }[s.talkMode || 'auto']}</small></span>
-          <Segs labelId="set-mode" value={s.talkMode || 'auto'} options={[['auto', '자동'], ['hear', '듣기만'], ['reply', '대답만'], ['both', '둘 다']]} onPick={(v) => store.setSettings({ talkMode: v })} />
-        </div>
-        <div className="set-row">
-          <span className="set-name">대화 시작할 때 묻기<small>{s.askMode !== false ? '시작할 때마다 고르고, 위 설정은 추천으로 보여 줘요' : '묻지 않고 위 설정대로 바로 시작해요'}</small></span>
-          <Switch on={s.askMode !== false} label="대화 시작할 때 묻기" onClick={() => store.setSettings({ askMode: s.askMode === false })} />
-        </div>
-        <div className="set-col">
-          <span className="set-name" id="set-noise">주변 소리<small>{noiseLevel(s.noise) ? '대화하는 동안 그 장소 소리(가게 웅성거림, 역 소리)를 깔아 줘요' : '조용한 곳에서 대화해요. 다시 만난 사람부터 켜 보면 좋아요'}</small></span>
-          <Segs labelId="set-noise" value={noiseLevel(s.noise)} options={NOISE_LEVELS} onPick={(v) => store.setSettings({ noise: v })} />
-        </div>
-        <div className="set-col">
-          <span className="set-name" id="set-kansai">오사카 말<small>{{ trip: '여행지가 오사카 · 교토 · 나라면 몇몇 대화를 오사카 말로 들려줘요', on: '몇몇 대화를 늘 오사카 말로 들려줘요', off: '모든 대화를 도쿄 말로 들어요 (오사카 시장 · 쿠시카쓰는 그대로)' }[s.kansai || 'trip']}</small></span>
-          <Segs labelId="set-kansai" value={s.kansai || 'trip'} options={[['trip', '여행 따라'], ['on', '늘'], ['off', '끄기']]} onPick={(v) => store.setSettings({ kansai: v })} />
-        </div>
-      </div>
-
-      <h2 className="set-h2">쌓는 속도</h2>
-      <div className="set-card" style={{ padding: '10px 12px' }}>
-        <p className="small muted" style={{ marginBottom: 8 }}>하루에 얼마나 쌓을지 골라요. 빨리 쌓을수록 쉬는 날에 빨리 흔들려요. 레벨(얼마나 어렵게)과는 따로예요. 3일에 한 번 바꿀 수 있어요.</p>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }} role="radiogroup" aria-label="쌓는 속도">
-          {SPEED_KEYS.map((k) => {
-            const o = SPEEDS[k];
-            const on = (pref?.speed || 'normal') === k;
-            const locked = !on && !!pref?.nextChangeAt;
-            return (
-              <button key={k} className={'speed-opt' + (on ? ' on' : '')} role="radio" aria-checked={on} disabled={locked} onClick={() => changeSpeed(k)}>
-                <span className="speed-name">{o.label}</span>
-                {on && <span className="chip dark">지금</span>}
-                <span className="small speed-desc">하루 브릭 {o.bricks}개 · 복습 단어 {o.review}개<br /><span className="muted">{crackRule(o)}</span></span>
-              </button>
-            );
-          })}
-        </div>
-        {pref?.nextChangeAt && <p className="small muted" style={{ marginTop: 8 }}>{new Date(pref.nextChangeAt).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })}부터 다시 바꿀 수 있어요.</p>}
-        <div className="set-col" style={{ paddingBottom: 2 }}>
-          <span className="set-name" id="set-pre">대화 전에 단어 맞혀 보기<small>복습할 단어가 있을 때만 떠요. 건너뛸 수 있어요</small></span>
-          <Segs labelId="set-pre" value={preValue} options={[[0, '끄기'], [3, '3개'], [5, '5개']]} onPick={(v) => store.setSettings({ preWords: v })} />
-        </div>
-      </div>
-
-      <h2 className="set-h2">듣기</h2>
-      <div className="set-card">
-        <div className="set-col">
-          <span className="set-name" id="set-speed">말 빠르기</span>
-          <Segs labelId="set-speed" value={s.speed} options={[['slow', '느리게'], ['normal', '보통'], ['fast', '빠르게']]} onPick={(v) => { store.setSettings({ speed: v }); unlock(); speak('こんにちは'); }} />
-        </div>
-        <VoicePick />
-        <div className="set-col">
-          <span className="set-name" id="set-fv">상대 목소리<small>{(s.faceVoice || 'face') === 'face' ? '할머니는 느리고 높게, 기사님은 낮고 빠르게. 여러 목소리에 귀를 익혀요' : '모든 사람이 같은 목소리로 말해요'}</small></span>
-          <Segs labelId="set-fv" value={s.faceVoice || 'face'} options={[['face', '얼굴마다'], ['one', '한 목소리']]} onPick={(v) => store.setSettings({ faceVoice: v })} />
-          <div className="me-fv">
-            {VOICE_SAMPLES.map(([face, name, ja]) => (
-              <button key={face} onClick={() => { unlock(); speakAs(ja, 1, face); }} aria-label={`${name} 목소리 들어 보기`}>
-                <Face kind={face} size={30} />
-                <span>{name}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="set-row">
-          <span className="set-name">한글 발음 보기<small>상대 말에 한글로 소리를 적어 줘요</small></span>
-          <Switch on={s.kana} label="한글 발음 보기" onClick={() => store.setSettings({ kana: !s.kana })} />
-        </div>
-        <div className="set-col">
-          <span className="set-name" id="set-ja">일본어 글자<small>한글 발음 아래에 작게 보여 줘요</small></span>
-          <Segs labelId="set-ja" value={s.ja} options={[['faint', '흐리게'], ['clear', '진하게'], ['hide', '안 보기']]} onPick={(v) => store.setSettings({ ja: v })} />
-        </div>
-        {canSpeak && !hasJaVoice() && <p className="small" style={{ padding: '0 0 10px', color: 'var(--coral-ink)' }}>이 기기에 일본어 목소리가 없을 수 있어요. 휴대폰 설정에서 일본어 음성을 받아 주세요.</p>}
-      </div>
-
-      <PushSettings />
-
-      <h2 className="set-h2">소리와 진동</h2>
-      <div className="set-card">
-        <div className="set-row">
-          <span className="set-name">효과음<small>딸깍, 툭, 퉁 소리</small></span>
-          <Switch on={s.sfx} label="효과음" onClick={() => store.setSettings({ sfx: !s.sfx })} />
-        </div>
-        <div className="set-row">
-          <span className="set-name">진동<small>안드로이드 휴대폰에서만 돼요</small></span>
-          <Switch on={s.vib} label="진동" onClick={() => store.setSettings({ vib: !s.vib })} />
-        </div>
-      </div>
-
-      <h2 className="set-h2">화면</h2>
-      <div className="set-card">
-        <div className="set-col">
-          <span className="set-name" id="set-theme">화면 밝기<small>{{ auto: '휴대폰이 어두운 화면이면 같이 어두워져요', light: '늘 밝은 화면', dark: '늘 어두운 화면' }[s.theme || 'auto']}</small></span>
-          <Segs labelId="set-theme" value={s.theme || 'auto'} options={[['auto', '휴대폰 따라'], ['light', '밝게'], ['dark', '어둡게']]} onPick={(v) => store.setSettings({ theme: v })} />
-        </div>
-      </div>
-
-      <h2 className="set-h2">도움말</h2>
-      <div className="set-card">
-        <Link className="go-row" to="/about">OracyBlock 소개 페이지<Chevron /></Link>
-        <button className="go-row" onClick={() => setGuide('intro')}>처음 온 사람 안내 다시 보기<Chevron /></button>
-        <button className="go-row" onClick={() => setGuide('game')}>게임 방법 다시 보기<Chevron /></button>
-        <button className="go-row" onClick={() => setGuide('check')}>소리 다시 확인<Chevron /></button>
-        <button className="go-row" onClick={openContact}>문의하기 · 의견 보내기<Chevron /></button>
-        <Link className="go-row" to="/terms">이용약관<Chevron /></Link>
-        <Link className="go-row" to="/privacy">개인정보 처리방침<Chevron /></Link>
+      <div className="set-card me-list">
+        <MeRow name="레벨" value={`Lv${st.level}`} onClick={() => nav('/learn')} />
+        <MeRow name="여행 날짜" value={trip ? `${dayLabel(trip.date)} 출발${trip.area ? ' · ' + AREA_NAME[trip.area] : ''}` : '넣기'} onClick={() => setTripOpen(true)} />
+        <MeRow name="대화 방식" value={{ auto: '자동', hear: '듣기만', reply: '대답만', both: '둘 다' }[s.talkMode || 'auto'] + (s.askMode !== false ? ' · 시작할 때 묻기' : '')} onClick={() => setOpen('mode')} />
+        <MeRow name="쌓는 속도" value={SPEEDS[pref?.speed || 'normal'].label} onClick={() => setOpen('speed')} />
+        <MeRow name="듣기" value={{ slow: '느리게', normal: '보통', fast: '빠르게' }[s.speed] + ((s.faceVoice || 'face') === 'face' ? ' · 얼굴마다 목소리' : ' · 한 목소리')} onClick={() => setOpen('listen')} />
+        <MeRow name="알림" value={s.push?.on ? `켬 · ${(s.push.hour || 21) - 12}시` : '끔'} onClick={() => setOpen('push')} />
+        <MeRow name="소리 · 진동" value={[s.sfx && '효과음', s.vib && '진동'].filter(Boolean).join(' · ') || '끔'} onClick={() => setOpen('sound')} />
+        <MeRow name="화면" value={{ auto: '휴대폰 따라', light: '밝게', dark: '어둡게' }[s.theme || 'auto']} onClick={() => setOpen('screen')} />
+        <MeRow name="도움말 · 문의" value="" onClick={() => setOpen('help')} />
       </div>
 
       {user && (
@@ -280,6 +177,139 @@ export default function Me() {
 
       <Tabs />
       {tripOpen && <TripSheet onClose={() => setTripOpen(false)} />}
+      {open === 'mode' && (
+        <Sheet title="대화 방식" onClose={close} labelId="me-sh-mode">
+          <div className="set-card">
+            <div className="set-col">
+              <span className="set-name" id="set-mode">{s.askMode !== false ? '추천 방식' : '한 판에 할 일'}<small>{{
+                auto: '처음 만나면 알아듣기(뜻 맞히기), 다시 만나면 대답하기(대답 고르기)',
+                hear: '상대 말 뜻만 맞혀요. 내 대답은 저절로 들려줘요',
+                reply: '상대 말 뜻은 보여 주고, 내 대답만 골라요',
+                both: '상대 말 뜻을 맞히고 대답도 골라요 (한 판이 길어요)',
+              }[s.talkMode || 'auto']}</small></span>
+              <Segs labelId="set-mode" value={s.talkMode || 'auto'} options={[['auto', '자동'], ['hear', '듣기만'], ['reply', '대답만'], ['both', '둘 다']]} onPick={(v) => store.setSettings({ talkMode: v })} />
+            </div>
+            <div className="set-row">
+              <span className="set-name">대화 시작할 때 묻기<small>{s.askMode !== false ? '시작할 때마다 고르고, 위 설정은 추천으로 보여 줘요' : '묻지 않고 위 설정대로 바로 시작해요'}</small></span>
+              <Switch on={s.askMode !== false} label="대화 시작할 때 묻기" onClick={() => store.setSettings({ askMode: s.askMode === false })} />
+            </div>
+            <div className="set-col">
+              <span className="set-name" id="set-noise">주변 소리<small>{noiseLevel(s.noise) ? '대화하는 동안 그 장소 소리(가게 웅성거림, 역 소리)를 깔아 줘요' : '조용한 곳에서 대화해요. 다시 만난 사람부터 켜 보면 좋아요'}</small></span>
+              <Segs labelId="set-noise" value={noiseLevel(s.noise)} options={NOISE_LEVELS} onPick={(v) => store.setSettings({ noise: v })} />
+            </div>
+            <div className="set-col">
+              <span className="set-name" id="set-kansai">오사카 말<small>{{ trip: '여행지가 오사카 · 교토 · 나라면 몇몇 대화를 오사카 말로 들려줘요', on: '몇몇 대화를 늘 오사카 말로 들려줘요', off: '모든 대화를 도쿄 말로 들어요 (오사카 시장 · 쿠시카쓰는 그대로)' }[s.kansai || 'trip']}</small></span>
+              <Segs labelId="set-kansai" value={s.kansai || 'trip'} options={[['trip', '여행 따라'], ['on', '늘'], ['off', '끄기']]} onPick={(v) => store.setSettings({ kansai: v })} />
+            </div>
+          </div>
+
+        </Sheet>
+      )}
+      {open === 'speed' && (
+        <Sheet title="쌓는 속도" onClose={close} labelId="me-sh-speed">
+          <div className="set-card">
+            <p className="small muted" style={{ marginBottom: 8 }}>하루에 얼마나 쌓을지 골라요. 3일에 한 번 바꿀 수 있어요.</p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }} role="radiogroup" aria-label="쌓는 속도">
+              {SPEED_KEYS.map((k) => {
+                const o = SPEEDS[k];
+                const on = (pref?.speed || 'normal') === k;
+                const locked = !on && !!pref?.nextChangeAt;
+                return (
+                  <button key={k} className={'speed-opt' + (on ? ' on' : '')} role="radio" aria-checked={on} disabled={locked} onClick={() => changeSpeed(k)}>
+                    <span className="speed-name">{o.label}</span>
+                    {on && <span className="chip dark">지금</span>}
+                    <span className="small speed-desc">하루 브릭 {o.bricks}개 · 복습 단어 {o.review}개<br /><span className="muted">{crackRule(o)}</span></span>
+                  </button>
+                );
+              })}
+            </div>
+            {pref?.nextChangeAt && <p className="small muted" style={{ marginTop: 8 }}>{new Date(pref.nextChangeAt).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })}부터 다시 바꿀 수 있어요.</p>}
+            <div className="set-col" style={{ paddingBottom: 2 }}>
+              <span className="set-name" id="set-pre">대화 전에 단어 맞혀 보기<small>복습할 단어가 있을 때만 떠요. 건너뛸 수 있어요</small></span>
+              <Segs labelId="set-pre" value={preValue} options={[[0, '끄기'], [3, '3개'], [5, '5개']]} onPick={(v) => store.setSettings({ preWords: v })} />
+            </div>
+          </div>
+
+        </Sheet>
+      )}
+      {open === 'listen' && (
+        <Sheet title="듣기" onClose={close} labelId="me-sh-listen">
+          <div className="set-card">
+            <div className="set-col">
+              <span className="set-name" id="set-speed">말 빠르기</span>
+              <Segs labelId="set-speed" value={s.speed} options={[['slow', '느리게'], ['normal', '보통'], ['fast', '빠르게']]} onPick={(v) => { store.setSettings({ speed: v }); unlock(); speak('こんにちは'); }} />
+            </div>
+            <VoicePick />
+            <div className="set-col">
+              <span className="set-name" id="set-fv">상대 목소리<small>{(s.faceVoice || 'face') === 'face' ? '할머니는 느리고 높게, 기사님은 낮고 빠르게. 여러 목소리에 귀를 익혀요' : '모든 사람이 같은 목소리로 말해요'}</small></span>
+              <Segs labelId="set-fv" value={s.faceVoice || 'face'} options={[['face', '얼굴마다'], ['one', '한 목소리']]} onPick={(v) => store.setSettings({ faceVoice: v })} />
+              <div className="me-fv">
+                {VOICE_SAMPLES.map(([face, name, ja]) => (
+                  <button key={face} onClick={() => { unlock(); speakAs(ja, 1, face); }} aria-label={`${name} 목소리 들어 보기`}>
+                    <Face kind={face} size={30} />
+                    <span>{name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="set-row">
+              <span className="set-name">한글 발음 보기<small>상대 말에 한글로 소리를 적어 줘요</small></span>
+              <Switch on={s.kana} label="한글 발음 보기" onClick={() => store.setSettings({ kana: !s.kana })} />
+            </div>
+            <div className="set-col">
+              <span className="set-name" id="set-ja">일본어 글자<small>한글 발음 아래에 작게 보여 줘요</small></span>
+              <Segs labelId="set-ja" value={s.ja} options={[['faint', '흐리게'], ['clear', '진하게'], ['hide', '안 보기']]} onPick={(v) => store.setSettings({ ja: v })} />
+            </div>
+            {canSpeak && !hasJaVoice() && <p className="small" style={{ padding: '0 0 10px', color: 'var(--coral-ink)' }}>이 기기에 일본어 목소리가 없을 수 있어요. 휴대폰 설정에서 일본어 음성을 받아 주세요.</p>}
+          </div>
+
+        </Sheet>
+      )}
+      {open === 'push' && (
+        <Sheet title="알림" onClose={close} labelId="me-sh-push">
+          <PushSettings bare />
+        </Sheet>
+      )}
+      {open === 'sound' && (
+        <Sheet title="소리 · 진동" onClose={close} labelId="me-sh-sound">
+          <div className="set-card">
+            <div className="set-row">
+              <span className="set-name">효과음<small>딸깍, 툭, 퉁 소리</small></span>
+              <Switch on={s.sfx} label="효과음" onClick={() => store.setSettings({ sfx: !s.sfx })} />
+            </div>
+            <div className="set-row">
+              <span className="set-name">진동<small>안드로이드 휴대폰에서만 돼요</small></span>
+              <Switch on={s.vib} label="진동" onClick={() => store.setSettings({ vib: !s.vib })} />
+            </div>
+          </div>
+
+        </Sheet>
+      )}
+      {open === 'screen' && (
+        <Sheet title="화면" onClose={close} labelId="me-sh-screen">
+          <div className="set-card">
+            <div className="set-col">
+              <span className="set-name" id="set-theme">화면 밝기<small>{{ auto: '휴대폰이 어두운 화면이면 같이 어두워져요', light: '늘 밝은 화면', dark: '늘 어두운 화면' }[s.theme || 'auto']}</small></span>
+              <Segs labelId="set-theme" value={s.theme || 'auto'} options={[['auto', '휴대폰 따라'], ['light', '밝게'], ['dark', '어둡게']]} onPick={(v) => store.setSettings({ theme: v })} />
+            </div>
+          </div>
+
+        </Sheet>
+      )}
+      {open === 'help' && (
+        <Sheet title="도움말 · 문의" onClose={close} labelId="me-sh-help">
+          <div className="set-card">
+            <Link className="go-row" to="/about">OracyBlock 소개 페이지<Chevron /></Link>
+            <button className="go-row" onClick={() => { close(); setGuide('intro'); }}>처음 온 사람 안내 다시 보기<Chevron /></button>
+            <button className="go-row" onClick={() => { close(); setGuide('game'); }}>게임 방법 다시 보기<Chevron /></button>
+            <button className="go-row" onClick={() => { close(); setGuide('check'); }}>소리 다시 확인<Chevron /></button>
+            <button className="go-row" onClick={() => { close(); openContact(); }}>문의하기 · 의견 보내기<Chevron /></button>
+            <Link className="go-row" to="/terms">이용약관<Chevron /></Link>
+            <Link className="go-row" to="/privacy">개인정보 처리방침<Chevron /></Link>
+          </div>
+
+        </Sheet>
+      )}
       {guide === 'intro' && <Guide slides={INTRO} label="처음 온 사람 안내" doneLabel="닫기" skipLabel="닫기" onDone={() => setGuide(null)} />}
       {guide === 'check' && <SoundCheck onDone={() => setGuide(null)} onClose={() => setGuide(null)} />}
       {guide === 'game' && <Guide slides={GAME} label="게임 방법" doneLabel="알겠어요" skipLabel="닫기" onDone={() => setGuide(null)} />}

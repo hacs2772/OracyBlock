@@ -58,7 +58,7 @@ export default function Follow() {
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>짧게 물어서 길게</h2>
-        <p className="small muted" style={{ margin: '2px 0 6px' }}>상대 이야기에서 아직 안 나온 것을 물어요. 이미 말한 걸 다시 물으면 안 들은 게 돼요. 눌러서 들어 보세요.</p>
+        <p className="small muted" style={{ margin: '2px 0 6px' }}>아직 안 나온 것을 물어요</p>
         <div className="az-list">
           {ASK_KEYS.map((k) => (
             <button key={k} className="az-item" onClick={() => { unlock(); speak(FOLLOW_Q[k].ja, 0.85); }} aria-label={`${FOLLOW_Q[k].ko}, ${FOLLOW_Q[k].mean}, 들어 보기`}>

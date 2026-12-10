@@ -95,7 +95,7 @@ export default function Place() {
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>어디서 들어 볼까요?</h2>
-        <p className="small muted" style={{ margin: '2px 0 8px' }}>그곳 사람들이 하는 말 10개를 이어서 들어요. 끝낸 대화의 말이 먼저 나와요.</p>
+        <p className="small muted" style={{ margin: '2px 0 8px' }}>그곳 말 10개를 이어서 들어요</p>
         <div className="pl-boards">
           {PLACE_BOARDS.map(([k, name]) => {
             const talks = boardTalks(k);

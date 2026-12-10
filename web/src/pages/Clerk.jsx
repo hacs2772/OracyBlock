@@ -73,7 +73,7 @@ export default function Clerk() {
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>어디서 들어 볼까요?</h2>
-        <p className="small muted" style={{ margin: '2px 0 8px' }}>점원이 묻는 말은 거의 정해져 있어요. 장소마다 여섯 마디, 섞어서는 10문제.</p>
+        <p className="small muted" style={{ margin: '2px 0 8px' }}>점원이 묻는 말은 거의 정해져 있어요</p>
         <div className="cl-places">
           {[['mix', '섞어서'], ...CLERK_PLACES].map(([k, name]) => (
             <button key={k} className={'ob-btn sm' + (k === kind ? ' coral' : '')} onClick={() => start(k)}><span className="t">{name}</span></button>

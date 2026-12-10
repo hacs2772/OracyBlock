@@ -92,7 +92,7 @@ export default function Gap() {
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>모르는 말이 하나 섞여도</h2>
-        <p className="small muted" style={{ margin: '2px 0 8px' }}>단어 하나를 "삐-"로 가렸어요. 아는 말만 잡아서 뜻을 골라요. 한 판 10문제.</p>
+        <p className="small muted" style={{ margin: '2px 0 8px' }}>"삐-" 말고 아는 말만 잡아요</p>
         <button className="gp-ex" onClick={() => { unlock(); speakGap('', 'まで行くんですか？', 0.9); }} aria-label="예시 들어 보기">
           <span><Beep />마데 이꾼데스까?</span>
           <span className="play-dot sm"><Play size={10} /></span>

@@ -67,7 +67,7 @@ export default function Bye() {
       </div>
       <div className="card">
         <h2 style={{ fontSize: 21 }}>웃으며 한마디</h2>
-        <p className="small muted" style={{ margin: '2px 0 6px' }}>내리는 역에서, 먼저 일어날 때. 상대 인사에 이 여섯 마디로 대답해요. 눌러서 들어 보세요.</p>
+        <p className="small muted" style={{ margin: '2px 0 6px' }}>헤어질 때 이 여섯 마디로 대답해요</p>
         <div className="az-list">
           {BYE_ORDER.map((k) => (
             <button key={k} className="az-item" onClick={() => { unlock(); speak(BYE_REPLY[k].ja, 0.85); }} aria-label={`${BYE_REPLY[k].ko}, ${BYE_REPLY[k].mean}, 들어 보기`}>

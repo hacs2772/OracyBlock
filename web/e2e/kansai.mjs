@@ -102,6 +102,7 @@ ok(!(await p.getByRole('heading', { name: '오사카 말' }).count()), '끄기�
 
 // 4) 내 정보
 await p.goto(BASE + '/me'); await p.waitForTimeout(1200);
+await p.locator('.me-li', { hasText: '대화 방식' }).click(); await p.waitForTimeout(300);
 const g = p.getByRole('group', { name: /오사카 말/ });
 ok(await g.count(), '내 정보에 오사카 말 줄이 없어요');
 ok(await g.getByRole('button', { name: '끄기', pressed: true }).count(), '내 정보 오사카 말이 끄기로 안 보여요');
