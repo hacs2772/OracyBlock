@@ -1462,3 +1462,4 @@
 - 다음 시안 12 (이름 귀 · 빈칸 귀 · 얼굴마다 목소리): https://claude.ai/artifact/Np3j5QGe1PBcvC747CTgbD
 - 다음 시안 13 (화면 정리: 홈 한 화면 · 복습 탭과 연습장 · 내 탑 칸 셋): https://claude.ai/artifact/CBnwL9MipbXvmnZR9iDUvz
 - 다음 시안 14 (화면 정리 2: 학습 여섯 묶음 · 미션은 받을 것만 · 내 정보 목록 한 장): https://claude.ai/artifact/QC6RhAEf9EZ3RD4ZHD3V3v
+- 다음 시안 15 (화면 정리 3: 대화 끝 한 화면 · 맞힌 뒤 칸은 단어만 · 시작 창은 고르기 먼저): https://claude.ai/artifact/NNN9FGtq1jVwDZoJmKdybT
