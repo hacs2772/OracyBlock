@@ -1506,3 +1506,4 @@
 - 다음 시안 16 (화면 정리 4: 소개 페이지 짧게 · 단어 복습 맞힌 뒤 한 화면 · 두 번 튕긴 뒤 답 하나): https://claude.ai/artifact/XvK7uxW7SBJHVjaVnaABu7
 - 다음 시안 17 (화면 정리 5: 가입은 한 화면 · 목록에는 해 본 것만 · 문의 버튼은 위 머리줄로): https://claude.ai/artifact/XYybi6X8TfCvTkJJJubpmS
 - 다음 시안 18 (맞히면 저절로 다음 · 찍기 어려운 보기와 애매한 대답 · 상점·미션 더하기, 사용자 "버튼 많이 누르지 않게 … 정답이거나 애매한 대답인데 틀렸다고 하면 쫌 그렇지"): https://claude.ai/artifact/3Ud1CmiNnL9nfBRMZAD1au
+- 다음 시안 19 (연습장 · 숫자 귀 · 단어 복습도 맞히면 저절로 · 12월 연말 대화 5개 · 대화 끝에서 바로 다음 대화): https://claude.ai/artifact/28myjQyf1hH4fBp8VM7acy
