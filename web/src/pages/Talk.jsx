@@ -7,7 +7,7 @@ import { api, quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
 import ArtPic, { artFor } from '../components/Art.jsx';
 import { artCells, artCount } from '../content/art.js';
-import { Play, Close, Ja, Sheet, Question, Meets, toast } from '../components/ui.jsx';
+import { Play, Close, Ja, Sheet, Question, Meets, toast, Chevron } from '../components/ui.jsx';
 import { Guide, GAME } from '../components/Guides.jsx';
 import { countCorrect, MEET_GAP, talkModeFor, MODE_NAME } from '../lib/progress.js';
 import { pushState, enablePush, shouldAskPush } from '../lib/push.js';
@@ -22,6 +22,9 @@ import { kansaiOn } from '../content/kansai.js';
 import { tripState } from '../lib/trip.js';
 import { ChallengeSend, ChallengeVs } from '../components/Challenge.jsx';
 import ArcEnd from '../components/ArcEnd.jsx';
+
+/** 대화 끝 화면에 처음 보여 주는 단어 수 */
+const END_WORDS = 4;
 
 /** 받침에 맞게 "은/는", "이에요/예요" 고르기 */
 export function josa(w, withB, withoutB) {
@@ -112,6 +115,8 @@ export default function Talk() {
   const [talking, setTalking] = useState(false); // 상대가 말하는 중 (얼굴 입이 움직여요)
   const stars = usePhraseStars(done); // 대화 끝 "써먹을 말"의 ★ (concept 11-71)
   const [big, setBig] = useState(null);
+  const [allW, setAllW] = useState(false); // 대화 끝 단어 모두 보기
+  const [endSheet, setEndSheet] = useState(null); // 대화 끝 창: 'phr' 써먹을 말 · 'send' 친구에게
   const sayN = useRef(0);
   // 휴대폰에서 빠르게 두 번 눌러도 깨지지 않게 (브릭 번호 = 차례 번호를 지켜요. 고치기가 이 번호를 써요)
   const placedAt = useRef(-1); // 이 차례 브릭을 이미 쌓았는지 (같은 차례에 두 번 쌓지 않게)
@@ -600,6 +605,10 @@ export default function Talk() {
     return out;
   }
   const useful = done ? pickUseful(myPhrases()) : [];
+  // 대화 끝 (시안 15 A): 놓친 단어 먼저 · 고칠 곳이 있을 때만 [고치기] · 친구에게 보내기는 창으로
+  const endWords = done ? [...allWords.filter((w) => stats.current.missed.has(w.key)), ...allWords.filter((w) => !stats.current.missed.has(w.key))] : [];
+  const fixN = done ? artTally.empty + artTally.tilt + artTally.miss : 0;
+  const canSend = done && (!chCode || chVs?.data.mine);
 
   // 위쪽 대화창: 상대(왼쪽 얼굴 + 말풍선) · 나(오른쪽). 가장 최근 두 마디만 (낮은 화면에서는 상대 말 차례에 내 지난 대답은 빼요)
   const face = talk.face || FACE_OF[talk.id];
@@ -616,7 +625,9 @@ export default function Talk() {
       const r = ph.result;
       // 대답하기 판은 상대 말을 한글 발음 · 일본어 · 뜻 모두 (뜻은 처음부터), 나머지는 맞힌 뜻을 크게
       chat.push({ key: 't' + prevThem.idx, side: 'them', line: prevThem.line, casual: prevThem.casual, dialect: prevThem.dialect, translated: mode !== 'reply' });
-      chat.push({ key: 'm' + step.idx, side: 'me', text: r?.kind === 'skip' ? null : r?.placed ? r.picked : null, skipped: r?.kind === 'skip' });
+      // 맞힌 뒤에는 내 말풍선 안에 일본어 · 뜻 (결과 칸에 같은 문장을 다시 쓰지 않아요, 시안 15 B)
+      const said1 = (r?.kind === 'ok' || r?.kind === 'fixed') && r.option != null ? step.options[r.option].natural : null;
+      chat.push({ key: 'm' + step.idx, side: 'me', text: r?.kind === 'skip' ? null : r?.placed ? r.picked : null, skipped: r?.kind === 'skip', ja: said1?.ja, mean: said1?.mean });
     }
   }
   const meetN = stats.current.again || again;
@@ -696,6 +707,8 @@ export default function Talk() {
             <div key={m.key} className="tk-row me">
               <div className={'tk-b me' + (m.text == null && !m.skipped ? ' ask' : '')}>
                 {m.skipped ? <span className="tk-skip">못 쌓고 넘어갔어요</span> : m.text == null ? <span className="tk-ask" aria-label="내 차례">?</span> : <div className="tk-main">{m.text}</div>}
+                {m.ja && <Ja>{m.ja}</Ja>}
+                {m.mean && <div className="tk-mean fade-up">{m.mean}</div>}
               </div>
               <Face kind="me" />
             </div>
@@ -703,7 +716,7 @@ export default function Talk() {
         </div>
       )}
 
-      {!done && needTap && <p className="small tk-tap-note">소리가 안 나면 말풍선의 재생 버튼을 눌러요.</p>}
+      {!done && needTap && <p className="small tk-tap-note">소리가 안 나면 재생 버튼을 눌러요</p>}
       {resumeAsk && (
         <Sheet title="이어서 할까요?" onClose={restart} labelId="resume-title">
           <p style={{ fontSize: 14, lineHeight: 1.6, marginTop: 6 }}>지난번에 {partner}{josa(partner, '과', '와')} 하던 대화가 있어요. 브릭 {resumeAsk.bricks.filter((b) => !b.gone).length}개를 쌓았어요.</p>
@@ -726,9 +739,9 @@ export default function Talk() {
         <div className="fade-up" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ textAlign: 'center' }}>
             <h1 style={{ fontSize: 30 }}>대화 하나 완성!</h1>
-            <p className="muted" style={{ fontSize: 14, marginTop: 4 }}>
-              {partner}{josa(partner, '과', '와')} {(stats.current.path || []).filter((i) => steps[i]?.type === 'me').length}번 주고받았어요.{' '}
-              {artTally.empty + artTally.tilt + artTally.miss === 0 ? `${art.name}${josa(art.name, '이', '가')} 빈 칸 없이 완성됐어요.` : `${art.name}에 ${[artTally.empty > 0 && `빈 칸 ${artTally.empty}개`, artTally.tilt > 0 && `비뚤어진 칸 ${artTally.tilt}개`, artTally.miss > 0 && `구멍 난 돌기 ${artTally.miss}개`].filter(Boolean).join(', ')}. 고치기에서 다시 끼울 수 있어요.`}
+            <p className="muted tk-end-sum">
+              {partner}{josa(partner, '과', '와')} {(stats.current.path || []).filter((i) => steps[i]?.type === 'me').length}번 주고받았어요 · 튕김 {stats.current.bounces}번
+              {fixN > 0 && <><br />{[artTally.empty > 0 && `빈 칸 ${artTally.empty}개`, artTally.tilt > 0 && `비뚤어진 칸 ${artTally.tilt}개`, artTally.miss > 0 && `구멍 난 돌기 ${artTally.miss}개`].filter(Boolean).join(' · ')}는 고치기에서 다시 끼워요</>}
               {mode === 'hear' && talkModeFor(store.s.settings.talkMode, 1) === 'reply' ? ` 다시 만나면 이번엔 내가 ${partner}에게 대답해요.` : ''}
             </p>
           </div>
@@ -770,31 +783,40 @@ export default function Talk() {
               </div>
             </div>
           )}
-          {(!chCode || chVs?.data.mine) && (
-            <ChallengeSend talk={talk} bounces={stats.current.bounces} cells={artNow.cells} words={allWords.filter((w) => !stats.current.missed.has(w.key)).map((w) => ({ key: w.key, ko: w.ko }))} />
-          )}
-          {useful.length > 0 && (
-            <div className="card ph-card">
-              <div className="ph-card-h">
-                <h2 style={{ fontSize: 19 }}>써먹을 말 {useful.length}개</h2>
-                <Link to="/phrases" className="small">바로 쓰기</Link>
-              </div>
-              <p className="small muted" style={{ margin: 0 }}>이번 대화에서 내가 한 말이에요. 별을 누르면 복습 탭 바로 쓰기에 남아요.</p>
-              {useful.map((p) => <PhraseRow key={p.key} p={p} starred={stars.keys.includes(p.key)} onStar={stars.toggle} onBig={setBig} />)}
+          {/* 오늘 들은 단어: 놓친 단어 먼저 넷, 나머지는 모두 보기 (시안 15 A, concept 11-126) */}
+          <div className="card tk-end-words">
+            <div className="tk-end-h">
+              <h2>오늘 들은 단어</h2>
+              {allWords.length > END_WORDS && <button className="link-btn small" onClick={() => setAllW(!allW)} aria-expanded={allW}>{allW ? '접기' : `${allWords.length}개 모두`}</button>}
             </div>
-          )}
-          <div className="card">
-            <h2 style={{ fontSize: 19 }}>오늘 대화의 단어</h2>
-            <p className="small muted">누르면 들려줘요. 놓친 단어는 고치기에 다시 나와요.</p>
-            <div className="word-row" style={{ marginTop: 14 }}>
-              {allWords.map((w) => <WordChip key={w.key} w={w} missed={stats.current.missed.has(w.key)} />)}
+            <div className="word-row">
+              {(allW ? endWords : endWords.slice(0, END_WORDS)).map((w) => <WordChip key={w.key} w={w} missed={stats.current.missed.has(w.key)} />)}
             </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <button className="ob-btn" onClick={() => nav('/fix')}><span className="t">고치기</span></button>
+          {(useful.length > 0 || canSend) && (
+            <div className="card tk-end-list">
+              {useful.length > 0 && <button className="tk-end-row" onClick={() => setEndSheet('phr')}><b>써먹을 말</b><span>{useful[0].ko}{useful.length > 1 ? ` 외 ${useful.length - 1}개` : ''}</span><Chevron /></button>}
+              {canSend && <button className="tk-end-row" onClick={() => setEndSheet('send')}><b>친구에게 같은 대화 보내기</b><span /><Chevron /></button>}
+            </div>
+          )}
+          <div className={'tk-end-btns' + (fixN > 0 ? '' : ' one')}>
+            {fixN > 0 && <button className="ob-btn" onClick={() => nav('/fix')}><span className="t">고치기</span></button>}
             <button className="ob-btn coral" onClick={() => nav('/')}><span className="t">홈으로</span></button>
           </div>
         </div>
+      )}
+      {endSheet === 'phr' && (
+        <Sheet title={`써먹을 말 ${useful.length}개`} onClose={() => setEndSheet(null)} labelId="tk-phr-title">
+          <div className="ph-card tk-end-sheet">
+            <p className="small muted" style={{ margin: 0 }}>별을 누르면 복습 탭 <Link to="/phrases">바로 쓰기</Link>에 남아요</p>
+            {useful.map((p) => <PhraseRow key={p.key} p={p} starred={stars.keys.includes(p.key)} onStar={stars.toggle} onBig={(x) => { setEndSheet(null); setBig(x); }} />)}
+          </div>
+        </Sheet>
+      )}
+      {endSheet === 'send' && (
+        <Sheet title="친구에게 같은 대화 보내기" onClose={() => setEndSheet(null)} labelId="tk-send-title">
+          <ChallengeSend bare talk={talk} bounces={stats.current.bounces} cells={artNow.cells} words={allWords.filter((w) => !stats.current.missed.has(w.key)).map((w) => ({ key: w.key, ko: w.ko }))} />
+        </Sheet>
       )}
       {big && <PhraseBig p={big} onClose={() => setBig(null)} />}
     </div>
@@ -866,18 +888,13 @@ function MePanel({ talkId, opener, step, ph, partner, pickAnswer, goNext, isLast
   if (r && (r.kind === 'ok' || r.kind === 'fixed')) {
     const opt = r.option != null ? step.options[r.option] : null;
     const title = r.auto ? '이렇게 대답해요' : { ok: '딸깍! 딱 맞아요', fixed: '스르륵, 바로 섰어요' }[r.kind];
-    const sub = r.auto ? '알아듣기 판이라 대답은 저절로 해요.' : { ok: '단어가 통했어요.', fixed: '비뚤어진 브릭이 바로 섰어요.' }[r.kind];
+    // 내 대답 문장과 뜻은 위 내 말풍선에 있어요. 여기는 단어만 크게 (시안 15 B, concept 11-126)
     return (
       <div className="result">
         <h3>{title}</h3>
-        <p className="small muted">{sub}{r.auto ? '' : ` 내 대답: ${r.picked}`}</p>
+        {r.auto && <p className="small muted">알아듣기 판이라 대답은 저절로 해요.</p>}
         {opt && (
           <>
-            <div style={{ padding: '6px 10px', borderRadius: 10, background: 'var(--plate)' }}>
-              <div style={{ fontWeight: 700 }}>{opt.natural.ko}</div>
-              <Ja>{opt.natural.ja}</Ja>
-              <div style={{ fontSize: 13 }}>{opt.natural.mean}</div>
-            </div>
             <div className="small" style={{ fontWeight: 700 }}>{r.auto ? '대답에 쓴 단어' : '통한 단어'}</div>
             {opt.words.filter((w) => w.ko !== '하이').slice(0, 2).map((w) => <BigWord key={w.key} w={w} />)}
           </>
@@ -921,7 +938,7 @@ function MePanel({ talkId, opener, step, ph, partner, pickAnswer, goNext, isLast
         ) : (
           <>
             <h2 className="tk-me-q">{partner}에게 뭐라고 대답할까요?</h2>
-            <p className="small muted tk-me-help">하고 싶은 말을 골라요. 맞는 대답이 여러 개일 수 있어요. 두 번 튕기면 답을 보고 넘어가요.</p>
+            <p className="small muted tk-me-help">두 번 튕기면 답을 보여 줘요</p>
           </>
         )
       )}

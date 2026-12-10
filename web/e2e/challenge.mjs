@@ -66,6 +66,7 @@ const A = 'chal-a-' + Date.now();
 const pa = await person(A, { seenIntro: true });
 await pa.goto(BASE + '/talk/izakaya'); await pa.waitForTimeout(1500);
 await playThrough(pa, true);
+await pa.locator('.tk-end-row', { hasText: '친구에게 같은 대화 보내기' }).click(); await pa.waitForTimeout(300); // 시안 15 A: 한 줄 → 창
 const card = pa.locator('.chs-card');
 ok(await card.count(), '끝 화면에 "친구에게 같은 대화 보내기"가 없어요');
 ok(!(await pa.locator('.chv-card').count()), '보통 대화 끝에 나란히 카드가 있어요');

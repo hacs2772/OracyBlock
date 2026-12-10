@@ -51,6 +51,9 @@ for (let guard = 0; guard < 40; guard++) {
   if (!ok) { fail.push('맞는 대답이 보기에 없음'); break; }
   await p.locator('.opt').nth(shown.indexOf(ok.natural.ko)).click();
   await p.waitForTimeout(700);
+  // 맞힌 뒤: 내 대답 뜻은 내 말풍선 안에, 결과 칸에는 같은 문장을 다시 쓰지 않아요 (시안 15 B)
+  if (!(await p.locator('.tk-b.me .tk-mean').count())) fail.push('맞힌 뒤 내 말풍선에 뜻이 없어요');
+  if ((await p.locator('.result').innerText()).includes('내 대답:')) fail.push('결과 칸에 "내 대답:" 줄이 남아 있어요');
   for (let k = 0; k < 2; k++) {
     const n = p.locator('.result .ob-btn.coral');
     if (await n.count()) { await n.first().click(); await p.waitForTimeout(400); }
@@ -58,6 +61,13 @@ for (let guard = 0; guard < 40; guard++) {
 }
 await p.waitForTimeout(3000); // 끝낸 기록이 서버에 가는 시간
 if (!(await p.getByRole('heading', { name: '대화 하나 완성!' }).count())) fail.push('대화가 끝나지 않음');
+// 대화 끝은 한 화면 (시안 15 A): 단어 넷 + 모두 보기, 써먹을 말 · 친구에게는 한 줄
+if ((await p.locator('.tk-end-words .word-row > *').count()) !== 4) fail.push('대화 끝 단어가 처음에 넷이 아니에요');
+if ((await p.locator('.tk-end-row').count()) < 2) fail.push('대화 끝에 써먹을 말 · 친구에게 줄이 없어요');
+if (ENGINE === 'chromium') { const h = await p.evaluate(() => document.documentElement.scrollHeight); if (h > 844 + 2) fail.push(`대화 끝 화면이 390×844 한 화면이 아니에요 (${h}px)`); }
+await p.locator('.tk-end-row', { hasText: '써먹을 말' }).click(); await p.waitForTimeout(300);
+if (!(await p.getByRole('dialog', { name: /써먹을 말/ }).locator('.ph-row').count())) fail.push('써먹을 말 창이 비었어요');
+await p.keyboard.press('Escape'); await p.waitForTimeout(300);
 
 // 2. 다른 화면들
 const pages = [['/', '내 탑'], ['/review', '복습'], ['/shop', '상점'], ['/tower', '내 탑'], ['/learn', '학습'], ['/places/', '장소별 일본어 회화'], ['/places/konbini/', '편의점']];

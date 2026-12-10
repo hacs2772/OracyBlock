@@ -10,7 +10,7 @@ import { DAY_NAME } from './arcs.js';
 import { speedOf } from './speed.js';
 import { loadResume } from './resume.js';
 import { markStep } from './steps.js';
-import { Sheet, Play } from '../components/ui.jsx';
+import { Sheet, Play, Chevron } from '../components/ui.jsx';
 import Face, { FACE_OF } from '../components/Face.jsx';
 import { talkById } from '../content/build.js';
 import { talkModeFor, MODE_NAME } from './progress.js';
@@ -36,6 +36,7 @@ export function useStartTalk(prog) {
   const modeRef = useRef(null); // 고른 대화 방식
   const [ask, setAsk] = useState(null); // 대화 방식 고르기 { id, rec }
   const [noAsk, setNoAsk] = useState(false);
+  const [sndOpen, setSndOpen] = useState(false); // 시작 창 소리 줄 펼침
   const go = (id) => {
     unlock();
     const q = [againRef.current ? 'again=' + againRef.current : '', modeRef.current ? 'mode=' + modeRef.current : ''].filter(Boolean).join('&');
@@ -51,6 +52,7 @@ export function useStartTalk(prog) {
     if (loadResume(id)) return go(id);
     if (store.s.settings.askMode !== false) {
       setNoAsk(false);
+      setSndOpen(!!noiseRec(againRef.current) && !noiseLevel(store.s.settings.noise)); // 다시 만난 사람에게 주변 소리를 권할 때는 펼친 채로
       setAsk({ id, rec: preferRef.current || talkModeFor(store.s.settings.talkMode, againRef.current) });
       return null;
     }
@@ -74,6 +76,7 @@ export function useStartTalk(prog) {
   };
 
   const askTalk = ask && talkById(ask.id);
+  const sndShown = sndOpen;
   const modeCard = (m, desc) => (
     <button className={'msk-card' + (ask.rec === m ? ' rec' : '')} onClick={() => pickMode(m)}>
       <span className="msk-top"><b>{MODE_NAME[m]}</b>{ask.rec === m && <span className="chip done">추천</span>}</span>
@@ -99,36 +102,46 @@ export function useStartTalk(prog) {
                 </div>
               </div>
             )}
-            <div className="msk-nz">
-              <div className="msk-nz-top">
-                <b id="msk-nz-h">주변 소리</b>
-                <span className="small muted">{noiseRec(againRef.current) && !noiseLevel(st.settings.noise) ? '다시 만난 사람이에요. 조금 켜 볼까요?' : NOISE_KIND[noiseKind(askTalk.id)].sounds}</span>
-              </div>
-              <div className="segs" role="group" aria-labelledby="msk-nz-h">
-                {NOISE_LEVELS.map(([v, l]) => {
-                  const on = noiseLevel(st.settings.noise) === v;
-                  return <button key={v} className={'seg' + (on ? ' on' : '') + (noiseRec(againRef.current) === v && v ? ' msk-nz-rec' : '')} aria-pressed={on} onClick={() => store.setSettings({ noise: v })}>{l}</button>;
-                })}
-              </div>
-            </div>
-            <div className="msk-nz msk-fv">
-              <div className="msk-nz-top">
-                <b id="msk-fv-h">목소리</b>
-                <button className="link-btn msk-fv-try" onClick={() => { unlock(); speakAs(firstThem(askTalk), 0.95, FACE_OF[askTalk.id]); }} aria-label={`${askTalk.partner} 목소리 들어 보기`}>
-                  <span className="play-dot sm"><Play size={10} /></span>
-                  <span className="small muted">{(st.settings.faceVoice || 'face') === 'face' ? voiceDesc(FACE_OF[askTalk.id]) : '한 목소리'}</span>
-                </button>
-              </div>
-              <div className="segs" role="group" aria-labelledby="msk-fv-h">
-                {[['face', '얼굴마다'], ['one', '한 목소리']].map(([v, l]) => {
-                  const on = (st.settings.faceVoice || 'face') === v;
-                  return <button key={v} className={'seg' + (on ? ' on' : '')} aria-pressed={on} onClick={() => store.setSettings({ faceVoice: v })}>{l}</button>;
-                })}
-              </div>
-            </div>
             {modeCard('hear', '상대 말의 뜻만 맞혀요. 내 대답은 저절로 나가요')}
             {modeCard('reply', '상대 말 뜻은 보여 줘요. 내 대답만 골라요')}
             <button className={'link-btn msk-both' + (ask.rec === 'both' ? ' rec' : '')} onClick={() => pickMode('both')}>둘 다 하기{ask.rec === 'both' ? ' (추천)' : ''}</button>
+            {/* 소리는 한 줄로 접어 두고, 누르면 그 자리에서 펼쳐요 (시안 15 C, concept 11-126). 다시 만난 사람에게 주변 소리를 권할 때는 펼친 채로 */}
+            <button className="msk-snd" onClick={() => setSndOpen(!sndShown)} aria-expanded={sndShown}>
+              <b>소리</b>
+              <span>{sndShown ? '접기' : `주변 소리 ${['끔', '조금', '많이'][noiseLevel(st.settings.noise)]} · ${(st.settings.faceVoice || 'face') === 'face' ? '얼굴마다 목소리' : '한 목소리'}`}</span>
+              <Chevron />
+            </button>
+            {sndShown && (
+              <>
+              <div className="msk-nz">
+                <div className="msk-nz-top">
+                  <b id="msk-nz-h">주변 소리</b>
+                  <span className="small muted">{noiseRec(againRef.current) && !noiseLevel(st.settings.noise) ? '다시 만난 사람이에요. 조금 켜 볼까요?' : NOISE_KIND[noiseKind(askTalk.id)].sounds}</span>
+                </div>
+                <div className="segs" role="group" aria-labelledby="msk-nz-h">
+                  {NOISE_LEVELS.map(([v, l]) => {
+                    const on = noiseLevel(st.settings.noise) === v;
+                    return <button key={v} className={'seg' + (on ? ' on' : '') + (noiseRec(againRef.current) === v && v ? ' msk-nz-rec' : '')} aria-pressed={on} onClick={() => store.setSettings({ noise: v })}>{l}</button>;
+                  })}
+                </div>
+              </div>
+              <div className="msk-nz msk-fv">
+                <div className="msk-nz-top">
+                  <b id="msk-fv-h">목소리</b>
+                  <button className="link-btn msk-fv-try" onClick={() => { unlock(); speakAs(firstThem(askTalk), 0.95, FACE_OF[askTalk.id]); }} aria-label={`${askTalk.partner} 목소리 들어 보기`}>
+                    <span className="play-dot sm"><Play size={10} /></span>
+                    <span className="small muted">{(st.settings.faceVoice || 'face') === 'face' ? voiceDesc(FACE_OF[askTalk.id]) : '한 목소리'}</span>
+                  </button>
+                </div>
+                <div className="segs" role="group" aria-labelledby="msk-fv-h">
+                  {[['face', '얼굴마다'], ['one', '한 목소리']].map(([v, l]) => {
+                    const on = (st.settings.faceVoice || 'face') === v;
+                    return <button key={v} className={'seg' + (on ? ' on' : '')} aria-pressed={on} onClick={() => store.setSettings({ faceVoice: v })}>{l}</button>;
+                  })}
+                </div>
+              </div>
+              </>
+            )}
             <label className="msk-check">
               <input type="checkbox" checked={noAsk} onChange={(e) => setNoAsk(e.target.checked)} />
               다음부터 묻지 않고 추천대로

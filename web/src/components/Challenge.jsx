@@ -38,7 +38,7 @@ async function shareLink(text, url) {
   }
 }
 
-export function ChallengeSend({ talk, bounces, cells, words }) {
+export function ChallengeSend({ talk, bounces, cells, words, bare = false }) {
   const [nick, setNick] = useState(() => store.s.settings.chNick || '');
   const [code, setCode] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -66,9 +66,9 @@ export function ChallengeSend({ talk, bounces, cells, words }) {
     if (r === 'again') toast('링크를 만들었어요. 한 번 더 누르면 보낼 곳이 떠요');
   };
   return (
-    <div className="card chs-card">
-      <h2 style={{ fontSize: 19 }}>친구에게 같은 대화 보내기</h2>
-      <p className="small muted" style={{ margin: 0 }}>받은 친구는 가입 없이 바로 같은 대화를 해요. 끝나면 두 사람 작품을 나란히 봐요.</p>
+    <div className={bare ? 'chs-card bare' : 'card chs-card'}>
+      {!bare && <h2 style={{ fontSize: 19 }}>친구에게 같은 대화 보내기</h2>}
+      <p className="small muted" style={{ margin: 0 }}>받은 친구는 가입 없이 바로 해요. 끝내면 두 작품이 나란히 떠요.</p>
       <p className="chs-quote">"{text}"</p>
       <label className="chs-nick">
         <span className="small">별명 (넣지 않아도 돼요)</span>

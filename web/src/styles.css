@@ -815,7 +815,7 @@ button.sp-row:first-child { border-top: 0; }
 .tw-plate { overflow: hidden; }
 .tw-plate > .lk-bg ~ * { position: relative; }
 /* 소리 안 날 때 안내 (대화 화면). 아이폰 SE처럼 아주 낮은 화면은 작게 (뜻 보기 5개가 한 화면에 들어오게) */
-.tk-tap-note { color: var(--coral-ink); font-weight: 700; margin-top: -4px; }
+.tk-tap-note { color: var(--ink2); margin-top: -4px; }
 .tk-me-q { font-size: 22px; }
 .tk-open { display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border-radius: 12px; background: var(--sky-bg); font-size: 13px; line-height: 1.45; }
 .tk-open b { font-size: 14px; }
@@ -824,7 +824,6 @@ button.sp-row:first-child { border-top: 0; }
   .opts { gap: 8px; }
   /* 내 차례: 질문을 조금 작게, 도움말은 뺌 (처음 안내 "이렇게 해요"에 같은 말이 있어요. 보기 5개가 한 화면에) */
   .tk-me-q { font-size: 19px; }
-  .tk-me-help { display: none; }
   .tk-open { padding: 6px 10px; font-size: 12px; line-height: 1.4; }
   .tk-open b { font-size: 13px; }
 }
@@ -1527,3 +1526,24 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .me-li > svg { flex: none; margin-left: auto; }
 .me-li-v + svg { margin-left: 0; }
 .sheet .set-card { margin-top: 6px; padding: 0 2px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+/* 대화 끝 한 화면 (시안 15 A, concept 11-126) */
+.tk-end-sum { font-size: 14px; margin-top: 4px; line-height: 1.5; }
+.tk-end-words { display: flex; flex-direction: column; gap: 10px; }
+.tk-end-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.tk-end-h h2 { font-size: 19px; }
+.tk-end-list { padding: 0 14px; }
+.tk-end-row { appearance: none; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 0; border: 0; border-bottom: 1.5px solid var(--divider); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.tk-end-row:last-child { border-bottom: 0; }
+.tk-end-row b { flex: none; font-size: 15px; }
+.tk-end-row span { flex: 1; min-width: 0; text-align: right; font-size: 12.5px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-end-row > svg { flex: none; }
+.tk-end-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tk-end-btns.one { grid-template-columns: 1fr; }
+.tk-end-sheet { margin-top: 6px; }
+.chs-card.bare { margin-top: 6px; }
+/* 시작 창 소리 한 줄 (시안 15 C, concept 11-126) */
+.msk-snd { appearance: none; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 4px 0; border: 0; border-top: 1.5px solid var(--divider); border-bottom: 1.5px solid var(--divider); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.msk-snd b { flex: none; font-size: 14px; }
+.msk-snd span { flex: 1; min-width: 0; text-align: right; font-size: 12.5px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msk-snd > svg { flex: none; }
+.msk-snd[aria-expanded="true"] > svg { transform: rotate(90deg); }

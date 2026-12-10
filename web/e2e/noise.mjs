@@ -44,6 +44,9 @@ await p.goto(BASE + '/'); await p.waitForTimeout(1200);
 await p.locator('.ob-btn.coral.wide').first().click(); await p.waitForTimeout(700);
 const sheet = p.getByRole('dialog', { name: '어떻게 할까요?' });
 ok(await sheet.count(), '시작 창이 안 떠요');
+// 소리는 한 줄로 접혀 있어요 (시안 15 C). 고르기 칸이 먼저
+ok(!(await sheet.getByRole('group', { name: /주변 소리|목소리/ }).count()), '시작 창 소리 줄이 처음부터 펼쳐져 있어요');
+await sheet.locator('.msk-snd').click(); await p.waitForTimeout(200);
 ok(await sheet.getByRole('group', { name: '주변 소리' }).count(), '시작 창에 "주변 소리" 줄이 없어요');
 ok(await sheet.getByRole('button', { name: '끄기', pressed: true }).count(), '주변 소리 기본이 끄기가 아니에요');
 ok(!(await wide()), '시작 창이 320 폭을 넘쳐요');
