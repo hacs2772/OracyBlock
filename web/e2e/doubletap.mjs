@@ -25,9 +25,10 @@ for (const [id, mode] of (process.env.CASES ? JSON.parse(process.env.CASES) : [[
     }
     if (await p.locator('.opt-row').count()) {
       const shown = (await p.locator('.opt').allInnerTexts()).map((x) => x.trim());
-      // 맞는 보기는 Lv에 따라 일부만 보여요 (concept 11-129) → 보이는 맞는 보기가 가장 많은 차례
-      const hit = (x) => x.options.filter((o) => shown.includes(o.natural.ko)).length;
-      const me = t.steps.filter((x) => x.type === 'me').sort((a, c) => hit(c) - hit(a))[0];
+      // 내 차례 = 바로 앞 상대 말풍선 다음 차례 (맞는 보기는 판마다 일부만 보여서, 보기로 차례를 찾으면 다른 질문의 대답과 헷갈려요)
+      const bub = await p.locator('.tk-b.them').last().innerText();
+      const ti = t.steps.findIndex((x) => x.type === 'them' && [x.line, ...x.alts].some((l) => bub.includes(l.ko)));
+      const me = t.steps[ti + 1];
       if (!wrongDbl) { // 틀린 보기를 한 번 빠르게 두 번 → 한 번만 튕겨야 해요 (넘어가면 안 돼요)
         wrongDbl = true;
         const okKos = [...me.options.map((o) => o.natural.ko), ...[...(me.choose || []), ...(me.spares || [])].filter((c) => c.kind === 'also').map((c) => c.ko)]; const wi = shown.findIndex((x) => !okKos.includes(x));
