@@ -25,10 +25,12 @@ for (const [id, mode] of (process.env.CASES ? JSON.parse(process.env.CASES) : [[
     }
     if (await p.locator('.opt-row').count()) {
       const shown = (await p.locator('.opt').allInnerTexts()).map((x) => x.trim());
-      const me = t.steps.find((x) => x.type === 'me' && x.options.every((o) => shown.includes(o.natural.ko)));
+      // 맞는 보기는 Lv에 따라 일부만 보여요 (concept 11-129) → 보이는 맞는 보기가 가장 많은 차례
+      const hit = (x) => x.options.filter((o) => shown.includes(o.natural.ko)).length;
+      const me = t.steps.filter((x) => x.type === 'me').sort((a, c) => hit(c) - hit(a))[0];
       if (!wrongDbl) { // 틀린 보기를 한 번 빠르게 두 번 → 한 번만 튕겨야 해요 (넘어가면 안 돼요)
         wrongDbl = true;
-        const okKos = me.options.map((o) => o.natural.ko); const wi = shown.findIndex((x) => !okKos.includes(x));
+        const okKos = [...me.options.map((o) => o.natural.ko), ...[...(me.choose || []), ...(me.spares || [])].filter((c) => c.kind === 'also').map((c) => c.ko)]; const wi = shown.findIndex((x) => !okKos.includes(x));
         await p.locator('.opt').nth(wi).dblclick(); await p.waitForTimeout(700);
         if (await p.locator('.result h3').count()) fail.push(`${id}: 틀린 보기를 두 번 눌렀더니 넘어가 버렸어요`);
       }
