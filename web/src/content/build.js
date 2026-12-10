@@ -30,6 +30,7 @@ const LEVEL_OF = {
   nemophila: 1, boat: 2, koinobori: 2, yozakura: 3, fuji: 3, shincha: 4, takenoko: 5, taue: 5,
   kuri: 1, cosmos: 2, dashi: 3, budou: 4, matsutake: 5, himawari: 1, somen: 2, hotaru: 4,
   shinmai: 1, shichigosan: 2, ajisai: 2, ropeway: 3, fukubukuro: 3, umeshu: 4,
+  xmasmarket: 1, xmascake: 2, toshikoshi: 2, joya: 2, yoiotoshi: 1,
   // 내가 먼저 말 걸기 (concept 11-92)
   askphoto: 1, inu: 1, bento: 2, gyouretsu: 2, kissa: 2, tonari: 3,
   archaru1: 1, archaru2: 1, archaru3: 1, arckiyo1: 2, arckiyo2: 2, arckiyo3: 2, arcsato1: 3, arcsato2: 3, arcsato3: 3, // 사흘 동안 같은 사람
@@ -421,14 +422,14 @@ function similarMeans(am, bm) {
  */
 const SCENES = {
   ride: ['plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben'],
-  drink: ['izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu'],
-  eat: ['ramen', 'sushi', 'okonomiyaki', 'udon', 'gyouretsu', 'somen'],
+  drink: ['izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu', 'yoiotoshi'],
+  eat: ['ramen', 'sushi', 'okonomiyaki', 'udon', 'gyouretsu', 'somen', 'toshikoshi'],
   cafe: ['cafe', 'kissa', 'catcafe', 'kakigori', 'tsukimi', 'arcsato1', 'arcsato2', 'arcsato3'],
   market: ['asaichi', 'shinmai', 'kuri', 'yakiimo', 'matsutake', 'osaka', 'flea'],
-  shop: ['konbini', 'drugstore', 'omiyage', 'yukata', 'fukubukuro'],
+  shop: ['konbini', 'drugstore', 'omiyage', 'yukata', 'fukubukuro', 'xmascake'],
   stay: ['guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3'],
   bath: ['onsen', 'onsen2', 'ashiyu', 'sauna'],
-  sights: ['photo', 'festival', 'baseball', 'arcade', 'aquarium', 'tenbo', 'hanabi', 'themepark', 'hatsumode', 'illumi', 'dashi', 'shichigosan', 'shrine', 'askphoto', 'sado', 'pottery', 'lost', 'nara', 'yozakura', 'rain'],
+  sights: ['photo', 'festival', 'baseball', 'arcade', 'aquarium', 'tenbo', 'hanabi', 'themepark', 'hatsumode', 'illumi', 'dashi', 'shichigosan', 'shrine', 'askphoto', 'sado', 'pottery', 'lost', 'nara', 'yozakura', 'rain', 'xmasmarket', 'joya'],
   snow: ['skilift', 'skirental', 'yuki'],
   nature: ['park', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'beach', 'nemophila', 'boat', 'koinobori', 'fuji', 'cosmos', 'himawari', 'hotaru', 'kodo', 'inu', 'ajisai', 'ropeway'],
   farm: ['ichigo', 'budou', 'shincha', 'takenoko', 'taue', 'umeshu'],
@@ -441,7 +442,7 @@ export const SEASON_TALKS = {
   sakura: [3, 4], hanami: [3, 4], ichigo: [2, 3, 4, 5],
   kakigori: [6, 7, 8, 9], yukata: [6, 7, 8], beach: [6, 7, 8, 9], festival: [7, 8], hanabi: [7, 8],
   tsukimi: [9, 10], momiji: [10, 11], yakiimo: [10, 11, 12, 1, 2],
-  illumi: [11, 12], kotatsu: [12, 1, 2], skilift: [12, 1, 2, 3], yuki: [1, 2], hatsumode: [12, 1],
+  illumi: [11, 12], xmasmarket: [11, 12], xmascake: [12], toshikoshi: [12], joya: [12], yoiotoshi: [12], kotatsu: [12, 1, 2], skilift: [12, 1, 2, 3], yuki: [1, 2], hatsumode: [12, 1],
   snowbus: [12, 1, 2], skirental: [12, 1, 2, 3], sansou: [7, 8, 9, 10],
   nemophila: [4, 5], boat: [3, 4], koinobori: [4, 5], yozakura: [3, 4], fuji: [4, 5], shincha: [4, 5], takenoko: [4], taue: [5, 6],
   kuri: [10, 11], cosmos: [9, 10], dashi: [10], budou: [9, 10], matsutake: [9, 10], himawari: [7, 8], somen: [7, 8], hotaru: [6],
@@ -561,6 +562,8 @@ const STEM_FREE = new Set(['아뇨', '아니', '그래', '그러', '정말', '�
 const meanStems = (mean) => words(mean).filter((w) => w.length >= 2).map((w) => w.slice(0, 2)).filter((w) => !STEM_FREE.has(w));
 /** 사람이 읽어 보고 "이것도 맞는 대답"이라 본 것: 틀린 보기로 쓰지 않아요 (뜻으로 적어요) */
 const NOT_WRONG = {
+  // 12월 연말 대화 (concept 11-130)
+  'xmasmarket:5': ['보러 갈게요!'], 'xmasmarket:7': ['처음이에요. 알려 줘서 고마워요', '고마웠어요', '알겠어요. 고마워요', '감사합니다'], 'toshikoshi:7': ['네, 괜찮아요'], 'joya:7': ['몰랐어요. 감사해요'], 'yoiotoshi:1': ['잘 먹었습니다'],
   'bento:2': ['예쁘네요'], 'bento:10': ['기대돼요'], 'askphoto:6': ['처음 와 봤어요'], 'askphoto:8': ['그러네요!'], 'gyouretsu:6': ['맡길게요'], 'gyouretsu:10': ['괜찮아요, 감사합니다', '괜찮아요, 감사해요', '신세 많이 졌어요'],
   'tonari:6': ['냄새 좋네요!'], 'inu:6': ['예쁘네요', '색이 예쁘네요', '정말 귀여워요', '정말 예쁘네요'], 'inu:8': ['처음 와 봤어요'], 'kissa:10': ['다녀올게요!', '가 볼게요!', '최고였어요!'], 'tonari:4': ['먹어 볼게요!'],
   'shichigosan:5': ['귀엽네요!'], 'shinmai:1': ['맛있어 보이네요'], 'shinmai:9': ['다녀올게요!', '가 볼게요!', '수고하세요'], 'umeshu:5': ['알겠어요, 해 볼게요'],
@@ -606,6 +609,7 @@ const NOT_WRONG = {
  * 브릭은 바로 서고, 더 자연스러운 대답을 한 줄 보여 줘요. 2026-12 틀린 보기 632곳을 사람이 다시 읽고 고름
  */
 const ALSO_OK = {
+  'yoiotoshi:5': ['또 올게요'],
   'plane:1': ['네, 관광이에요'], 'plane:7': ['네, 관광이에요'], 'onsen:9': ['감사해요. 따뜻해요!'], 'bar:9': ['수고 많으세요'], 'farewell:3': ['네, 기분 좋았어요'],
   'farewell:5': ['고맙습니다'], 'farewell:7': ['꼭 또 올게요!', '즐거웠어요!', '최고였어요!'], 'izakaya2:1': ['아뇨, 출장이에요'], 'onsen2:1': ['네, 여행 중이에요'],
   'bar2:7': ['즐거웠어요!'], 'shinkansen2:3': ['네, 관광이에요'], 'park2:9': ['이야기해서 즐거웠어요'], 'konbini:7': ['얼마예요?'], 'konbini:9': ['고맙습니다'],
