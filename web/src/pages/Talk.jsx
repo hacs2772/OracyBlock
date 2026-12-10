@@ -33,14 +33,27 @@ export function josa(w, withB, withoutB) {
   return c >= 0 && c <= 11171 && c % 28 ? withB : withoutB;
 }
 
-/** 튕기거나 못 알아들었을 때: "이 단어를 넣어 대답해 보세요" (대답마다 첫 단어, 크게 + 소리) */
-function TryWords({ step }) {
-  const seen = new Set();
-  const words = step.options.map((o) => o.words[0]).filter((w) => !seen.has(w.key) && seen.add(w.key));
+/** 두 번 튕긴 뒤: 가장 자연스러운 대답 하나 + 핵심 단어 하나. 다른 대답은 눌러서 (concept 11-127) */
+function SkipAnswer({ step }) {
+  const [more, setMore] = useState(false);
+  const [first, ...rest] = step.options;
+  const key = first.words.find((w) => w.ko !== '하이') || first.words[0];
+  const row = (op) => (
+    <div key={op.natural.ko} className="skip-ans">
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontWeight: 700 }}>{op.natural.ko}</div>
+        <Ja>{op.natural.ja}</Ja>
+        <div style={{ fontSize: 13 }}>{op.natural.mean}</div>
+      </div>
+      <button className="icon-btn" onClick={() => speak(op.natural.ja, 0.9)} aria-label={`${op.natural.ko} 들어 보기`}><span className="play-dot sm"><Play size={10} /></span></button>
+    </div>
+  );
   return (
     <>
-      <div className="small" style={{ fontWeight: 700 }}>이 단어를 넣어 대답해 보세요</div>
-      {words.map((w) => <BigWord key={w.key} w={w} />)}
+      <div className="small" style={{ fontWeight: 700 }}>이렇게 대답하면 돼요</div>
+      {row(first)}
+      {rest.length > 0 && (more ? rest.map(row) : <button className="link-btn tk-skip-more" onClick={() => setMore(true)}>다른 대답 {rest.length}개</button>)}
+      {key && <BigWord w={key} />}
     </>
   );
 }
@@ -831,7 +844,7 @@ function ThemPanel({ mode, say, talkId, step, ph, setPh, partner, rate, pick, ne
         <h3>{ph.skipped ? '퉁. 이번 뜻 브릭은 못 쌓았어요' : ph.wrong ? '딸깍! 다시 듣고 알아들었어요' : ph.hint ? '툭. 힌트로 알아들었어요' : '딸깍! 알아들었어요'}</h3>
         {ph.skipped && (
           <>
-            <p className="small muted">두 번 튕겨서 뜻을 보여 드려요. 빠진 자리는 고치기에서 다시 끼울 수 있어요.</p>
+            <p className="small muted">빠진 자리는 고치기에서 다시 끼워요</p>
             <div className="skip-ans"><div style={{ flex: 1, minWidth: 0, fontWeight: 700 }}>{step.line.mean}</div></div>
           </>
         )}
@@ -866,19 +879,8 @@ function MePanel({ talkId, opener, step, ph, partner, pickAnswer, goNext, isLast
     return (
       <div className="result">
         <h3>퉁. 이번 대답 브릭은 못 쌓았어요</h3>
-        <p className="small muted">두 번 튕겨서 이 차례는 넘어가요. 빠진 자리는 고치기에서 다시 끼울 수 있어요.</p>
-        <div className="small" style={{ fontWeight: 700 }}>이렇게 대답하면 돼요</div>
-        {step.options.map((op) => (
-          <div key={op.natural.ko} className="skip-ans">
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontWeight: 700 }}>{op.natural.ko}</div>
-              <Ja>{op.natural.ja}</Ja>
-              <div style={{ fontSize: 13 }}>{op.natural.mean}</div>
-            </div>
-            <button className="icon-btn" onClick={() => speak(op.natural.ja, 0.9)} aria-label={`${op.natural.ko} 들어 보기`}><span className="play-dot sm"><Play size={10} /></span></button>
-          </div>
-        ))}
-        <TryWords step={step} />
+        <p className="small muted">빠진 자리는 고치기에서 다시 끼워요</p>
+        <SkipAnswer key={step.idx} step={step} />
         <button className="ob-btn coral" onClick={goNext}><span className="t">{nextLabel}</span></button>
         <LineReport key={talkId + step.idx} kind="me" talkId={talkId} turnIdx={step.idx} line={`(두 번 튕김) 고른 대답: ${r.picked}`} />
       </div>

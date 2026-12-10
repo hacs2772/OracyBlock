@@ -94,38 +94,44 @@ export default function Shadow({ w }) {
   }, [url]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!canRecord) return null;
+  // 접힌 한 줄: 마이크 + "따라 말해 보기". 원어민 · 나 줄은 녹음한 뒤에만 (concept 11-127)
   return (
     <div className="sh-wrap">
-      <div className="sh-h">한 번 따라 말해 볼까요?</div>
       <div className="sh-row">
         <button className={'sh-mic' + (state === 'rec' ? ' rec' : '')} onClick={start} aria-label={state === 'rec' ? '녹음 멈추기' : `${w.ko} 따라 말하기 녹음`}>
-          <Mic size={28} />
+          <Mic size={22} />
         </button>
-        <div className="small" style={{ lineHeight: 1.5, minWidth: 0 }}>
+        <div className="sh-say">
           {state === 'rec' ? (
-            <><b>듣고 있어요.</b> 다 말하면 한 번 더 눌러요.</>
+            <><b>듣고 있어요</b> · 다 말하면 한 번 더 눌러요</>
           ) : state === 'nomic' ? (
-            <span style={{ color: 'var(--coral-ink)', fontWeight: 700 }}>마이크를 쓸 수 없어요. 건너뛰어도 괜찮아요.</span>
+            <span style={{ color: 'var(--coral-ink)', fontWeight: 700 }}>마이크를 쓸 수 없어요. 건너뛰어도 괜찮아요</span>
+          ) : state === 'done' ? (
+            <><b>다시 따라 말해 보기</b> · 녹음은 서버로 안 보내요</>
           ) : (
-            <>누르고 <b>{w.ko}</b>{state === 'done' ? ' 다시 말해 봐요.' : '라고 말해요.'}<br /><span className="muted">녹음은 서버로 보내지 않아요.</span></>
+            <><b>따라 말해 보기</b> · 녹음은 서버로 안 보내요</>
           )}
         </div>
       </div>
-      <div className="sh-lane">
-        <b>원어민</b>
-        <button className="icon-btn" style={{ width: 36, height: 36 }} onClick={() => speak(w.say, 0.85)} aria-label={`원어민 ${w.ko} 듣기`}><span className="play-dot sm"><Play size={10} /></span></button>
-        <span className="sh-word">{w.ko}</span>
-      </div>
-      <div className="sh-lane">
-        <b>나</b>
-        <button className="icon-btn" style={{ width: 36, height: 36 }} onClick={playMe} disabled={!url} aria-label="내 목소리 듣기"><span className="play-dot sm coral"><Play size={10} /></span></button>
-        {bars ? (
-          <span className="sh-wave" aria-hidden="true">{bars.map((v, i) => <i key={i} style={{ height: 4 + Math.round(v * 22) }} />)}</span>
-        ) : (
-          <span className="small muted">{url ? '녹음했어요' : '아직 녹음 전이에요'}</span>
-        )}
-      </div>
-      {url && <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={compare}>원어민 → 나 → 원어민 다시 듣기</button>}
+      {url && (
+        <>
+          <div className="sh-lane">
+            <b>원어민</b>
+            <button className="icon-btn" style={{ width: 36, height: 36 }} onClick={() => speak(w.say, 0.85)} aria-label={`원어민 ${w.ko} 듣기`}><span className="play-dot sm"><Play size={10} /></span></button>
+            <span className="sh-word">{w.ko}</span>
+          </div>
+          <div className="sh-lane">
+            <b>나</b>
+            <button className="icon-btn" style={{ width: 36, height: 36 }} onClick={playMe} aria-label="내 목소리 듣기"><span className="play-dot sm coral"><Play size={10} /></span></button>
+            {bars ? (
+              <span className="sh-wave" aria-hidden="true">{bars.map((v, i) => <i key={i} style={{ height: 4 + Math.round(v * 22) }} />)}</span>
+            ) : (
+              <span className="small muted">녹음했어요</span>
+            )}
+          </div>
+          <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={compare}>원어민 → 나 → 원어민 다시 듣기</button>
+        </>
+      )}
     </div>
   );
 }

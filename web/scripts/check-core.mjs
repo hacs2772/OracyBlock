@@ -780,10 +780,11 @@ const { PLACE_BOARDS: WH_BOARDS, boardOf: whBoardOf } = await import('../src/lib
   }
 }
 
-const { placeNames } = await import('./gen-places.mjs');
+const { placeBoards } = await import('./gen-places.mjs');
 const { readFileSync: rf } = await import('node:fs');
-const saved = JSON.parse(rf(new URL('../src/lib/place-names.json', import.meta.url), 'utf8'));
-if (JSON.stringify(saved) !== JSON.stringify(placeNames())) fail.push('src/lib/place-names.json이 대사와 달라요 → node scripts/gen-places.mjs');
+const saved = JSON.parse(rf(new URL('../src/lib/place-boards.json', import.meta.url), 'utf8'));
+if (JSON.stringify(saved) !== JSON.stringify(placeBoards())) fail.push('src/lib/place-boards.json이 대사와 달라요 → node scripts/gen-places.mjs');
+if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) fail.push('소개 화면 장소 묶음: 묶음마다 곳 수를 더하면 전체와 달라요 (한 장소가 두 묶음에?)');
 
 if (fail.length) {
   console.log(`✗ 나눠 쓰는 규칙 묶음 ${fail.length}곳\n` + fail.map((x) => '  ' + x).join('\n'));

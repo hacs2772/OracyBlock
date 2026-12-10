@@ -61,8 +61,8 @@ export default function App() {
   // 처음 온 사람만 소개 웹(/about)부터. 한 번 본 다음에는 들어오면 홈 (concept 11-16)
   const firstVisit = pathname === '/' && !st.seenIntro;
   const isLanding = pathname === '/about';
-  // 처음 온 사람 안내 6장(움직이는 그림)은 꼭 한 번 저절로 떠요 (소개 페이지나 홈 위에). 게임 방법 3장은 첫 대화를 시작할 때
-  const showTour = !st.seenTour && (pathname === '/' || pathname === '/about');
+  // 처음 온 사람 안내 6장(움직이는 그림)은 홈에서 한 번 저절로 떠요. 소개 페이지는 같은 6장을 페이지로 보여 주니 띄우지 않아요 (concept 11-127). 게임 방법 3장은 첫 대화를 시작할 때
+  const showTour = !st.seenTour && pathname === '/' && !firstVisit;
 
   // 화면 밝기 (휴대폰 따라 · 밝게 · 어둡게)
   useEffect(() => applyTheme(st.settings.theme), [st.settings.theme]);
@@ -148,7 +148,7 @@ export default function App() {
         <Route path="*" element={<Home />} />
       </Routes>
       </Suspense>
-      {showTour && <Guide slides={INTRO} label="처음 오셨나요" doneLabel={isLanding ? '알겠어요' : '시작하기'} onDone={() => store.set({ seenTour: true })} />}
+      {showTour && <Guide slides={INTRO} label="처음 오셨나요" doneLabel="시작하기" onDone={() => store.set({ seenTour: true })} />}
       <Contact />
       <Toaster />
     </div>

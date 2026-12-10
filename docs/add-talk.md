@@ -45,4 +45,4 @@
 | AI 검수 파일 | `cd web && node scripts/export-talks.mjs` → `docs/review/ai/new-*.txt` (옛 `new-*ofN.txt`는 지워요) |
 | 기록 | `docs/concept.md`에 새 절 (몇 개 · 어떤 장소 · 고친 읽기 · 보기 예외) |
 
-장소 소개 페이지(`/places/`)와 사이트맵, 소개 화면의 장소 이름 목록(`src/lib/place-names.json`)은 `npm run build`가 저절로 만들어요. 목록이 대사와 다르면 `npm run check`가 알려 줘요 (`node scripts/gen-places.mjs`). 올린 뒤 사용자에게 사이트맵 다시 내기를 알려요.
+장소 소개 페이지(`/places/`)와 사이트맵, 소개 화면의 장소 여섯 묶음 목록(`src/lib/place-boards.json`)은 `npm run build`가 저절로 만들어요. 목록이 대사와 다르면 `npm run check`가 알려 줘요 (`node scripts/gen-places.mjs`). 올린 뒤 사용자에게 사이트맵 다시 내기를 알려요.

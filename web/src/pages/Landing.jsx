@@ -133,12 +133,12 @@ export function HelpBricks({ onOpen }) {
 const TOPICS = ['#자기소개', '#여행', '#음식·술', '#고향', '#일', '#가족', '#연애', '#취미', '#고민'];
 
 export default function Landing() {
-  // 장소 이름 칩 (아래쪽이라 안 보일 때 채워져요)
-  const [places, setPlaces] = useState([]);
+  // 장소 여섯 묶음 (아래쪽이라 안 보일 때 채워져요, concept 11-127)
+  const [places, setPlaces] = useState(null);
   useEffect(() => {
     let alive = true;
-    // 장소 이름은 작은 목록으로 (대사 묶음 전체를 기다리지 않게). 대사 묶음은 조금 뒤 조용히 받아 둬요 (인터넷이 끊겨도 바로 대화할 수 있게)
-    import('../lib/place-names.json').then((m) => alive && setPlaces(m.default)).catch(() => {});
+    // 묶음은 작은 목록으로 (대사 묶음 전체를 기다리지 않게). 대사 묶음은 조금 뒤 조용히 받아 둬요 (인터넷이 끊겨도 바로 대화할 수 있게)
+    import('../lib/place-boards.json').then((m) => alive && setPlaces(m.default)).catch(() => {});
     const warm = setTimeout(() => import('../content/build.js').catch(() => {}), 4000);
     return () => {
       alive = false;
@@ -150,6 +150,8 @@ export default function Landing() {
   const st = useStore();
   useEffect(() => {
     markStep('about');
+    // 이 페이지가 처음 안내 6장을 그대로 보여 주니, 안내 창은 따로 띄우지 않아요 (concept 11-127)
+    if (!store.s.seenTour) store.set({ seenTour: true });
   }, []);
   const start = () => {
     unlock();
@@ -202,9 +204,17 @@ export default function Landing() {
         <section className="lp-sec">
           <h2 className="lp-h2">옆자리에서 시작하는 이야기</h2>
           <p className="lp-p">메뉴판은 사진 번역 앱이나 AI에 맡기고, 우리는 옆에 앉은 사람과의 대화를 연습해요. 글자를 외우거나 읽는 시험은 없어요. 상대 말은 한글 발음으로 보여 드려요.</p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px 12px', marginTop: 24 }}>
-            {places.map((place, i) => <span key={place} className="lp-chip" style={{ background: ['#29B6A5', '#FF7967', '#FFC857', '#FFFFFF'][i % 4] }}>{place}</span>)}
+          <div className="lp-brds">
+            {places?.boards.map(([b, name, n, ex]) => (
+              <div key={b} className={'lp-brd lp-brd-' + b}>
+                <i aria-hidden="true" />
+                <b>{name}</b>
+                <em>{n}곳</em>
+                <small>{ex.join(' · ')}</small>
+              </div>
+            ))}
           </div>
+          {places && <a className="lp-brd-all" href="/places/">{places.total}곳 모두 보기</a>}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 18 }}>
             {TOPICS.map((t) => <span key={t} className="lp-tag">{t}</span>)}
           </div>

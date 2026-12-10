@@ -128,12 +128,13 @@ export default function WordQuiz({ words, onDone, lastLabel = '복습 마치기'
                 <Brick tone={dayTone(today)} label={w.ko} {...WORD_BRICK} />
               </div>
             )}
-            <div>
+            <div style={{ minWidth: 0 }}>
               <h3>{st.ok ? '딸깍! 맞아요' : '아쉬워요'}</h3>
-              <p className="small muted">{st.ok ? `복습 탑에 "${w.ko}" 브릭이 쌓였어요. ${nextDays}일 뒤에 한 번 더 들려 드려요.` : '내일 다시 들려 드려요.'}</p>
+              {/* 단어는 위 카드에 크게 있으니 여기는 뜻 한 줄 (concept 11-127) */}
+              <p className="wq-mean"><b>{w.ko}</b> = <b>{w.mean}</b></p>
+              <p className="small muted">{st.ok ? `복습 탑에 쌓였어요 · ${nextDays}일 뒤에 한 번 더` : '내일 다시 들려 드려요'}</p>
             </div>
           </div>
-          <BigWordRow w={w} />
           {shadow && <Shadow key={w.key} w={w} />}
           <button ref={nextRef} className="ob-btn coral" onClick={next}><span className="t">{i + 1 < words.length ? '다음 단어' : lastLabel}</span></button>
         </div>

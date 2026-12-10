@@ -197,6 +197,9 @@ jobs:
       - name: 화면 정리 (홈 · 복습 · 내 탑)
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/screens.mjs
+      - name: 화면 정리 4 (소개 · 두 번 튕긴 뒤 · 고치기 · 단어 복습)
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/tidy4.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log
