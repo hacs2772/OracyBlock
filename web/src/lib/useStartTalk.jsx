@@ -58,6 +58,13 @@ export function useStartTalk(prog) {
     }
     return proceed(id, preferRef.current);
   };
+  /** 방식을 이미 골랐을 때 창 없이 바로 (대화 끝 "다음 대화" 카드, concept 11-130). 단어 맞혀 보기를 켜 두었으면 그건 거쳐요 */
+  const startNow = (id, mode) => {
+    unlock();
+    againRef.current = 0; preferRef.current = null; modeRef.current = null;
+    if (loadResume(id)) return go(id);
+    return proceed(id, mode);
+  };
   const pickMode = (mode) => {
     const id = ask.id;
     if (noAsk) store.setSettings({ askMode: false });
@@ -199,5 +206,5 @@ export function useStartTalk(prog) {
       )}
     </>
   );
-  return { start, showGuide: () => setGuide({ next: null }), overlays };
+  return { start, startNow, showGuide: () => setGuide({ next: null }), overlays };
 }

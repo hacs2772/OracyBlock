@@ -1578,3 +1578,13 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .fr-goldframe { border-color: var(--frame-gold); }
 .it-art-frame { left: 10px; width: 76px; height: 64px; }
 .it-art-face { display: flex; align-items: center; justify-content: center; }
+
+/* 대화 끝 바로 다음 대화 (시안 19 C, concept 11-130) */
+.tk-nx { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; align-items: center; background: var(--surface); border: 2px solid var(--navy); border-radius: 14px; box-shadow: 0 4px 0 var(--navy); padding: 8px; }
+.tk-nx-art { display: block; height: 68px; border-radius: 10px; background: var(--plate); overflow: hidden; }
+.tk-nx-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.tk-nx-txt b { font-family: var(--display); font-size: 21px; font-weight: 400; line-height: 1.1; }
+.tk-nx-txt .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tk-nx-mode { display: inline-flex; align-items: center; gap: 2px; margin-top: 2px; font: 700 12px var(--body); color: var(--mint-ink); background: var(--mint-bg); border: 0; border-radius: 6px; padding: 2px 6px 2px 8px; cursor: pointer; }
+.tk-nx-mode svg { width: 12px; height: 12px; }
+.tk-nx-home { align-self: center; margin-top: -2px; }

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 // 홈·대화·내 탑은 첫 화면(소개 웹)에 필요 없는 대사 묶음을 쓰니까 따로 받아요. 소개 웹이 아니면 main.jsx에서 바로 받기 시작해요
 const Home = lazy(() => import('./pages/Home.jsx'));
 const Learn = lazy(() => import('./pages/Learn.jsx'));
@@ -50,6 +50,12 @@ import { sendSource } from './lib/source.js';
 import { unlock } from './lib/speech.js';
 import { applyTheme } from './lib/theme.js';
 import { PC_PAGES } from './lib/pc.js';
+
+/** 대화 끝 "다음 대화"로 다른 대화에 가면 화면을 새로 (concept 11-130) */
+function TalkById() {
+  const { id } = useParams();
+  return <Talk key={id} />;
+}
 
 const BASE_TITLE = 'OracyBlock · 일본 여행 스몰토크, 듣고 말하며 브릭 쌓기';
 let tokenFresh = false;
@@ -111,7 +117,7 @@ export default function App() {
         <Route path="/learn" element={<Learn />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/about" element={<Landing />} />
-        <Route path="/talk/:id" element={<Talk />} />
+        <Route path="/talk/:id" element={<TalkById />} />
         <Route path="/fix" element={<Fix />} />
         <Route path="/phrases" element={<Phrases />} />
         <Route path="/listen" element={<Listen />} />

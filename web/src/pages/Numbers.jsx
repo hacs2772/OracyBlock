@@ -7,6 +7,7 @@ import { talkById } from '../content/build.js';
 import { speak, speakAs, unlock, stopSpeaking, sfx } from '../lib/speech.js';
 import { quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
+import useAutoNext from '../lib/useAutoNext.js';
 import Face, { FACE_OF } from '../components/Face.jsx';
 import ArtPic, { artFor } from '../components/Art.jsx';
 import { Back, Play, Ja, AskBtn } from '../components/ui.jsx';
@@ -28,6 +29,7 @@ export default function Numbers() {
   const [marks, setMarks] = useState([]); // 문제마다 'ok' | 'miss'
   const [sent, setSent] = useState(false);
   const resultAt = useRef(0);
+  const [hold, setHold] = useState(-1); // 결과 카드를 누른 문제는 저절로 안 넘어가요
   const q = qs[i];
   const done = started && i >= NUM_ROUND; // 열 번째 답 카드를 본 다음에 끝 화면
   const rate = st.settings.listenSlow ? 0.75 : 0.9;
@@ -53,10 +55,10 @@ export default function Numbers() {
   const start = (k) => {
     unlock();
     store.set({ settings: { ...store.s.settings, numKind: k } });
-    setI(0); setPh(fresh); setMarks([]); setSent(false);
+    setI(0); setPh(fresh); setMarks([]); setSent(false); setHold(-1);
     setSp({ k }, { replace: true });
   };
-  const again = () => { setRound((r) => r + 1); setI(0); setPh(fresh); setMarks([]); setSent(false); };
+  const again = () => { setRound((r) => r + 1); setI(0); setPh(fresh); setMarks([]); setSent(false); setHold(-1); };
 
   const pick = (opt, idx) => {
     if (ph.solved || Date.now() - resultAt.current < 300) return;
@@ -84,6 +86,9 @@ export default function Numbers() {
     setI((x) => x + 1);
     setPh(fresh);
   };
+  // 맞히면 저절로 다음 숫자로 (concept 11-130). 놓친 숫자 · 결과 카드를 누르면 버튼으로
+  const auto = st.settings.autoNext !== false && hold !== i;
+  useAutoNext(auto && started && ph.solved && !ph.skipped, `${round}:${i}`, () => { setI((x) => x + 1); setPh(fresh); });
 
   const top = (
     <div className="talk-top">
@@ -162,13 +167,13 @@ export default function Numbers() {
         </div>
       </div>
       {ph.solved ? (
-        <div className="result nm-ok">
+        <div className="result nm-ok" onPointerDown={() => setHold(i)}>
           <h3>{ph.skipped ? '퉁. 이번 숫자는 놓쳤어요' : ph.wrong ? '딸깍! 다시 듣고 알아들었어요' : '딸깍! 알아들었어요'}</h3>
           <div className="nm-big">{q.answer}</div>
           <p className="small muted nm-where">{talk.place}에서 들은 말{ph.wrong ? ' · 이 숫자는 복습에 넣어요' : ''}</p>
           <div className="nm-parts">{q.num.map((pc) => <Piece key={pc.ja} pc={pc} />)}</div>
           {q.hint && <div className="nm-hint"><b>헷갈리기 쉬워요</b><span>{q.hint}</span></div>}
-          <button className="ob-btn coral" onClick={next}><span className="t">{i + 1 < NUM_ROUND ? '다음 숫자' : '결과 보기'}</span></button>
+          {(!auto || ph.skipped) && <button className="ob-btn coral" onClick={next}><span className="t">{i + 1 < NUM_ROUND ? '다음 숫자' : '결과 보기'}</span></button>}
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

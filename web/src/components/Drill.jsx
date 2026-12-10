@@ -10,6 +10,7 @@ import { store, useStore } from '../lib/store.js';
 import Face, { FACE_OF } from './Face.jsx';
 import ArtPic, { artFor } from './Art.jsx';
 import { Back, Play, Ja, AskBtn } from './ui.jsx';
+import useAutoNext from '../lib/useAutoNext.js';
 
 const fresh = { wrong: 0, shake: -1, n: 0, fb: '', solved: false, skipped: false };
 
@@ -82,6 +83,11 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
     setI((x) => x + 1);
     setPh(fresh);
   };
+  // 맞히면 저절로 다음 문제로 (concept 11-130, 대화와 같은 스위치 settings.autoNext). 두 번 튕겨 답을 본 문제는 버튼으로
+  // 결과 카드 안을 누르면(다시 듣기 · 원래 말 듣기) 멈추고 버튼으로 넘어가요
+  const [hold, setHold] = useState(-1);
+  const auto = st.settings.autoNext !== false && hold !== i;
+  useAutoNext(auto && !done && ph.solved && !ph.skipped, i, () => { setI((x) => x + 1); setPh(fresh); });
 
   const top = (
     <div className="talk-top">
@@ -149,10 +155,10 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
         </div>
       </div>
       {ph.solved ? (
-        <div className="result dr-ok">
+        <div className="result dr-ok" onPointerDown={() => setHold(i)}>
           <h3>{ph.skipped ? '퉁. 이번에는 놓쳤어요' : ph.wrong ? '딸깍! 다시 듣고 알아들었어요' : '딸깍! 알아들었어요'}</h3>
           {result(q, ph, talk)}
-          <button className="ob-btn coral" onClick={next}><span className="t">{i + 1 < total ? per(nextLabel) : '결과 보기'}</span></button>
+          {(!auto || ph.skipped) && <button className="ob-btn coral" onClick={next}><span className="t">{i + 1 < total ? per(nextLabel) : '결과 보기'}</span></button>}
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

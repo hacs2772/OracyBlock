@@ -9,6 +9,7 @@ import { freshFixes, nextTalk, dueMeets, talkModeFor, MODE_NAME, latestByTalk, p
 import { talkWords } from '../content/build.js';
 import { speedOf } from '../lib/speed.js';
 import { loadResume, resumeIds } from '../lib/resume.js';
+import { upNext } from '../lib/upNext.js';
 import { useStartTalk } from '../lib/useStartTalk.jsx';
 import { TopBar, Question, Tabs, Sheet } from '../components/ui.jsx';
 import Face, { FACE_OF } from '../components/Face.jsx';
@@ -82,9 +83,8 @@ export default function Home() {
   const trip = tripState(st.trip);
   const must = trip && prog ? mustPlaces(trip.area, level, prog.plays) : [];
   const mustDone = must.filter((m) => m.done).length;
-  const base = nextTalk(level, prog?.plays, resumeIds());
-  const mustNext = trip && !(base && loadResume(base.id)) ? must.find((m) => !m.done)?.talk : null;
-  const next = mustNext || base;
+  const next = prog ? upNext(level, prog.plays, st.trip) : nextTalk(level, undefined, resumeIds()); // 기록을 받기 전엔 꼭 만날 곳을 고르지 않아요 (깜박임)
+  const mustNext = !!next && !loadResume(next.id) && must.some((m) => !m.done && m.talk.id === next.id);
   const resuming = next && loadResume(next.id);
   const latest = latestByTalk(prog?.plays);
   const playsOf = (id) => (prog?.plays || []).filter((p) => p.talkId === id).length;

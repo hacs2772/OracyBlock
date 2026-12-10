@@ -194,7 +194,7 @@ export default function Me() {
               <Switch on={s.askMode !== false} label="대화 시작할 때 묻기" onClick={() => store.setSettings({ askMode: s.askMode === false })} />
             </div>
             <div className="set-row">
-              <span className="set-name">맞히면 저절로 넘기기<small>{s.autoNext !== false ? '맞히면 단어를 들려주고 다음 차례로 넘어가요' : '맞힌 뒤 버튼을 눌러 넘어가요 (천천히 읽고 싶을 때)'}</small></span>
+              <span className="set-name">맞히면 저절로 넘기기<small>{s.autoNext !== false ? '대화 · 연습장 · 단어 복습 모두 맞히면 다음으로 넘어가요' : '맞힌 뒤 버튼을 눌러 넘어가요 (천천히 읽고 싶을 때)'}</small></span>
               <Switch on={s.autoNext !== false} label="맞히면 저절로 넘기기" onClick={() => store.setSettings({ autoNext: s.autoNext === false })} />
             </div>
             <div className="set-col">

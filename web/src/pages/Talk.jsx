@@ -21,6 +21,8 @@ import { NOISE_KIND, noiseKind, noiseLevel } from '../lib/noise.js';
 import { startNoise, stopNoise } from '../lib/noiseAudio.js';
 import { kansaiOn } from '../content/kansai.js';
 import { tripState } from '../lib/trip.js';
+import { upNext } from '../lib/upNext.js';
+import { useStartTalk } from '../lib/useStartTalk.jsx';
 import { ChallengeSend, ChallengeVs } from '../components/Challenge.jsx';
 import ArcEnd from '../components/ArcEnd.jsx';
 
@@ -28,6 +30,8 @@ import ArcEnd from '../components/ArcEnd.jsx';
 const END_WORDS = 4;
 
 /** 받침에 맞게 "은/는", "이에요/예요" 고르기 */
+const NX_NEXT = { hear: 'reply', reply: 'both', both: 'hear' }; // 다음 대화 카드에서 방식 바꾸기
+
 export function josa(w, withB, withoutB) {
   const s = String(w || '').trim();
   const c = s.charCodeAt(s.length - 1) - 0xac00;
@@ -115,6 +119,9 @@ export default function Talk() {
   const later = (ms, fn) => timers.current.push(setTimeout(fn, ms));
   const [levelUp, setLevelUp] = useState(null);
   const [capNote, setCapNote] = useState(null);
+  const [endProg, setEndProg] = useState(null); // 끝낸 뒤 받은 기록: 다음 대화 카드 (concept 11-130)
+  const [nxMode, setNxMode] = useState(null);
+  const { startNow, overlays: startOverlays } = useStartTalk(endProg);
   const [arcPlays, setArcPlays] = useState(null); // 사흘 이야기 셋째 날 끝: 앞날 작품 (concept 11-117)
   const [askPush, setAskPush] = useState(() => shouldAskPush()); // 대화 끝 "알림 받기" (시안 B, concept 11-32)
   const [resumeAsk, setResumeAsk] = useState(() => loadResume(id)); // 중간에 나갔던 대화면 이어 할지 물어봐요
@@ -618,6 +625,7 @@ export default function Talk() {
       const prog = await quiet('/progress');
       if (prog && talk.arc) setArcPlays(prog.plays);
       if (prog) {
+        setEndProg(prog);
         if (prog.finishedToday > prog.dayCap) setCapNote({ cap: prog.dayCap, fast: prog.speed === 'fast' });
         const lv = store.s.level;
         const c = countCorrect(prog.plays, lv);
@@ -670,6 +678,12 @@ export default function Talk() {
   // 대화 끝 (시안 15 A): 놓친 단어 먼저 · 고칠 곳이 있을 때만 [고치기] · 친구에게 보내기는 창으로
   const endWords = done ? [...allWords.filter((w) => stats.current.missed.has(w.key)), ...allWords.filter((w) => !stats.current.missed.has(w.key))] : [];
   const fixN = done ? artTally.empty + artTally.tilt + artTally.miss : 0;
+  const nx = (() => {
+    if (!done || !endProg || endProg.finishedToday >= endProg.dayCap) return null;
+    const n = upNext(store.s.level || 1, endProg.plays, store.s.trip);
+    return n && n.id !== talk.id ? n : null;
+  })();
+  const nxM = nxMode || talkModeFor(st.settings.talkMode, 0);
   const canSend = done && (!chCode || chVs?.data.mine);
 
   // 위쪽 대화창: 상대(왼쪽 얼굴 + 말풍선) · 나(오른쪽). 가장 최근 두 마디만 (낮은 화면에서는 상대 말 차례에 내 지난 대답은 빼요)
@@ -861,10 +875,30 @@ export default function Talk() {
               {canSend && <button className="tk-end-row" onClick={() => setEndSheet('send')}><b>친구에게 같은 대화 보내기</b><span /><Chevron /></button>}
             </div>
           )}
-          <div className={'tk-end-btns' + (fixN > 0 ? '' : ' one')}>
-            {fixN > 0 && <button className="ob-btn" onClick={() => nav('/fix')}><span className="t">고치기</span></button>}
-            <button className="ob-btn coral" onClick={() => nav('/')}><span className="t">홈으로</span></button>
-          </div>
+          {/* 바로 다음 대화 (시안 19 C, concept 11-130): 홈의 "다음 대화"와 같은 대화를 추천 방식으로 창 없이. 오늘 몫을 다 쌓았으면 홈으로만 */}
+          {nx ? (
+            <>
+              <div className="tk-nx">
+                <span className="tk-nx-art"><ArtPic art={artFor(nx)} cells={artFor(nx).pieces.map(() => 'ok')} height="100%" width="100%" label={`${nx.place} 그림`} /></span>
+                <div className="tk-nx-txt">
+                  <b>{nx.place}</b>
+                  <span className="small muted">{loadResume(nx.id) ? '하던 대화' : nx.opener ? `내가 먼저 ${nx.partner}에게` : nx.partnerDesc || nx.partner}</span>
+                  {!loadResume(nx.id) && <button className="tk-nx-mode" onClick={() => setNxMode(NX_NEXT[nxM])} aria-label={`대화 방식 ${MODE_NAME[nxM]}. 눌러서 바꾸기`}>{MODE_NAME[nxM]} <Chevron /></button>}
+                </div>
+              </div>
+              <div className={'tk-end-btns' + (fixN > 0 ? '' : ' one')}>
+                {fixN > 0 && <button className="ob-btn" onClick={() => nav('/fix')}><span className="t">고치기</span></button>}
+                <button className="ob-btn coral" onClick={() => startNow(nx.id, nxM)}><span className="t">{loadResume(nx.id) ? '이어서 하기' : '다음 대화'}</span></button>
+              </div>
+              <button className="link-btn tk-nx-home" onClick={() => nav('/')}>홈으로</button>
+            </>
+          ) : (
+            <div className={'tk-end-btns' + (fixN > 0 ? '' : ' one')}>
+              {fixN > 0 && <button className="ob-btn" onClick={() => nav('/fix')}><span className="t">고치기</span></button>}
+              <button className="ob-btn coral" onClick={() => nav('/')}><span className="t">홈으로</span></button>
+            </div>
+          )}
+          {startOverlays}
         </div>
       )}
       {endSheet === 'phr' && (

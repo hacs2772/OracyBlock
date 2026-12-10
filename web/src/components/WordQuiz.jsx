@@ -8,6 +8,8 @@ import { dayTone } from '../lib/progress.js';
 import Brick from './Brick.jsx';
 import { Play, Ja } from './ui.jsx';
 import Shadow from './Shadow.jsx';
+import { useStore } from '../lib/store.js';
+import useAutoNext from '../lib/useAutoNext.js';
 
 const STEPS_DAYS = [1, 3, 7, 14, 30];
 export const WORD_BRICK = { studs: 4, pitch: 22, h: 22, depth: 10, studH: 5 };
@@ -70,6 +72,11 @@ export default function WordQuiz({ words, onDone, lastLabel = '복습 마치기'
     if (sheet) sheet.scrollTo(0, 0);
     else window.scrollTo(0, 0);
   }, [i]);
+  // 맞히면 저절로 다음 단어로 (concept 11-130, 대화와 같은 스위치). 틀린 단어 · 결과 카드를 누르면(따라 말하기) 버튼으로
+  const auto = useStore().settings.autoNext !== false;
+  const [hold, setHold] = useState(-1);
+  const goNext = useRef(() => {});
+  useAutoNext(auto && hold !== i && !!st.picked && st.ok, i, () => goNext.current());
   if (!w) return null;
 
   // 빠르게 두 번 누르면: 같은 단어를 두 번 기록하거나, "다음 단어"를 누른 손가락이 새 단어의 보기를 바로 눌러 버리지 않게
@@ -94,6 +101,7 @@ export default function WordQuiz({ words, onDone, lastLabel = '복습 마치기'
     setI(i + 1);
     setSt({ picked: null, ok: false, n: st.n });
   };
+  goNext.current = next;
   const nextDays = STEPS_DAYS[Math.min(STEPS_DAYS.length - 1, (w.stage || 0) + 1)];
   const today = new Date().toLocaleDateString('sv-SE');
 
@@ -121,7 +129,7 @@ export default function WordQuiz({ words, onDone, lastLabel = '복습 마치기'
         })}
       </div>
       {st.picked && (
-        <div className="result">
+        <div className="result" onPointerDown={() => setHold(i)}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             {st.ok && (
               <div className="b-drop" aria-hidden="true">
@@ -136,7 +144,7 @@ export default function WordQuiz({ words, onDone, lastLabel = '복습 마치기'
             </div>
           </div>
           {shadow && <Shadow key={w.key} w={w} />}
-          <button ref={nextRef} className="ob-btn coral" onClick={next}><span className="t">{i + 1 < words.length ? '다음 단어' : lastLabel}</span></button>
+          {(!auto || hold === i || !st.ok) && <button ref={nextRef} className="ob-btn coral" onClick={next}><span className="t">{i + 1 < words.length ? '다음 단어' : lastLabel}</span></button>}
         </div>
       )}
     </div>
