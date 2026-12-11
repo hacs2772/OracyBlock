@@ -711,7 +711,7 @@ export default function Talk() {
   const correctNow = done && !bricks.some((b) => b.tilt || (b.gone && !b.path));
 
   return (
-    <div className="page" style={{ gap: 10 }}>
+    <div className="page tk-page" style={{ gap: 10 }}>
       <div className="talk-top">
         <Link className="icon-btn" to="/" aria-label="나가기"><Close /></Link>
         <div className="ttl">
