@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { talkById, mixMissed, trimOk, talkWords, isReviewWord, isCasual, LEVEL_RATE, RESCUE_LINES, ASK_AGAIN, READY_LEVELS, REPAIR } from '../content/build.js';
 import { nameLine, myCall } from '../lib/myname.js';
+import { earRate, nextEar, earNote, earBar, earLabel } from '../lib/earSpeed.js';
 import { speak, speakAs, stopSpeaking, stopListening, sfx, unlock } from '../lib/speech.js';
 import { api, quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
@@ -107,7 +108,11 @@ export default function Talk() {
   const [chVs, setChVs] = useState(null);
   const [missedKeys, setMissedKeys] = useState(null); // 내가 놓친 단어: 틀린 보기에 하나씩 섞어요
   const level = talk?.level || 1;
-  const rate = LEVEL_RATE[level] || 1;
+  // 내 귀에 맞춘 말 빠르기 (시안 24 C, concept 11-135): 레벨 빠르기 × 내 귀 배수. 대화 하나 동안은 그대로
+  const earOn = st.settings.earAuto !== false;
+  const rate = useMemo(() => earRate(LEVEL_RATE[level] || 1, store.s.ear, store.s.settings.earAuto !== false), [id, level]); // eslint-disable-line react-hooks/exhaustive-deps
+  const earAt = useMemo(() => store.s.ear, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [earChange, setEarChange] = useState(null);
 
   const [si, setSi] = useState(0); // 몇 번째 차례
   const [bricks, setBricks] = useState([]);
@@ -438,6 +443,8 @@ export default function Talk() {
 
   const partner = talk.partner;
   const prevThem = step?.type === 'me' ? eff(steps[si - 1]) : null;
+  // 둘 다 판 맞힌 카드 (MePanel과 같은 조건)
+  const hbOn = !done && step?.type === 'me' && !step.opener && !!ph.heard && !!prevThem?.keys?.length && !small;
 
   // 차례별 기록 (관리자 화면 "어려운 차례"): w 튕긴 횟수 · s 두 번 튕겨 넘어감 · h 힌트 · n 어색한 대답
   const mark = (idx, v) => {
@@ -618,6 +625,12 @@ export default function Talk() {
     setDone(true);
     clearResume(talk.id);
     const s = stats.current;
+    // 내 귀 배수: 듣는 판(알아듣기 · 둘 다)만 세요. 대답하기 판 튕김은 대답을 고른 거라서요
+    if (store.s.settings.earAuto !== false && (s.mode || mode) !== 'reply') {
+      const ne = nextEar(store.s.ear, s.bounces);
+      store.set({ ear: { f: ne.f, hist: ne.hist } });
+      setEarChange(ne.change);
+    }
     const words = pathWords();
     const body = {
       crooked: finalBricks.some((b) => b.tilt || (b.gone && !b.path)),
@@ -739,8 +752,9 @@ export default function Talk() {
       </div>
       {help && <Guide slides={GAME} label="게임 방법" doneLabel="알겠어요" skipLabel="닫기" onDone={() => setHelp(false)} />}
 
-      {/* 대화 끝에 다음 대화 카드가 있으면 무대를 낮춰 한 화면에 (concept 11-130) */}
-      <div className={'stage plate' + (small ? '' : ' tk-tall')} style={{ boxShadow: 'none', padding: 0, height: done && nx ? Math.min(stageH, 108) : stageH }}>
+      {/* 대화 끝에 다음 대화 카드가 있으면 무대를 낮춰 한 화면에 (concept 11-130).
+          둘 다 판에서 맞힌 카드가 남은 대답 차례도 무대를 낮춰 보기 5개가 한 화면에 (시안 24 A) */}
+      <div className={'stage plate' + (small ? '' : ' tk-tall')} style={{ boxShadow: 'none', padding: 0, height: done && nx ? Math.min(stageH, 108) : hbOn ? Math.min(stageH, 96) : stageH }}>
         {!done && step?.type === 'them' && !ph.solved && !rep && (
           <div className="tk-tools">
             <button className="pill tk-rp" onClick={() => doRepair('again')} aria-label={`${partner}에게 한 번 더 말해 달라고 하기 (${REPAIR.again.ko})`}><span className="play-dot sm"><Play size={10} /></span>{REPAIR.again.short}</button>
@@ -763,6 +777,11 @@ export default function Talk() {
               <button className={'pill' + (ph.hint ? ' on' : '')} onClick={() => setPh({ ...ph, hint: true })} aria-expanded={ph.hint} aria-label="힌트 보기 (쓰면 브릭이 살짝 비뚤게 쌓여요)">힌트</button>
             )}
           </div>
+        )}
+        {!done && earOn && earAt && earAt.f && earAt.f !== 1 && (
+          <span className="tk-ear" aria-label={`말 빠르기 ${earLabel(earAt)} (내 귀에 맞춤)`}>
+            말 빠르기 <i style={{ '--v': earBar(earAt) + '%' }} aria-hidden="true" />
+          </span>
         )}
         <div className="tk-art">
           <ArtPic art={art} cells={artNow.cells} next={!done && !skipsBrick ? artNow.next : -1} anims={artNow.src.map((i) => bricks[i]?.cls)} bounce={mover?.n || 0} height="100%" width="100%" label={`${talk.place} 작품, 브릭 ${bricks.filter((b) => !b.gone).length}개`} />
@@ -839,6 +858,7 @@ export default function Talk() {
               {fixN > 0 && <><br />{[artTally.empty > 0 && `빈 칸 ${artTally.empty}개`, artTally.tilt > 0 && `비뚤어진 칸 ${artTally.tilt}개`, artTally.miss > 0 && `구멍 난 돌기 ${artTally.miss}개`].filter(Boolean).join(' · ')}는 고치기에서 다시 끼워요</>}
               {mode === 'hear' && talkModeFor(store.s.settings.talkMode, 1) === 'reply' ? ` 다시 만나면 이번엔 내가 ${partner}에게 대답해요.` : ''}
             </p>
+            {earChange && <p className="tk-ear-note">{earNote(earChange)}</p>}
           </div>
           {chVs && !chVs.data.mine && (
             <ChallengeVs data={chVs.data} talk={talk} bounces={stats.current.bounces} cells={chVs.cells} words={allWords.filter((w) => !stats.current.missed.has(w.key)).map((w) => ({ key: w.key, ko: w.ko }))} />

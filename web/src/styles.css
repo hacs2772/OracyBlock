@@ -599,6 +599,7 @@ textarea.input { height: 120px; padding: 10px 12px; resize: vertical; line-heigh
 /* 높은 무대: 느리게 · 힌트는 위에 한 줄로, 작품은 그 아래 넓게 */
 .stage.tk-tall .tk-tools { flex-direction: row; }
 .stage.tk-tall .tk-art { left: 10px; right: 10px; top: 50px; bottom: 8px; }
+.stage.tk-tall { transition: height 0.3s ease; } /* 시안 24 A: 맞힌 카드가 남을 때 무대가 부드럽게 낮아져요 (버튼 아님) */
 
 /* 소개 첫 화면 오른쪽: 안내 6장 슬라이드 */
 .lp-show { flex: 1 1 320px; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; padding: 18px 16px 12px; border-radius: 28px; border: 3px solid var(--navy); box-shadow: 0 8px 0 var(--navy); background: var(--surface); }
@@ -1741,5 +1742,11 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 @media (prefers-reduced-motion: reduce) { .tk-hr-keys, .tk-hr-more, .tk-ask-in { animation: none; } }
 
 /* 알아듣고 대답하기 판 (시안 24 A, concept 11-135): 맞힌 카드가 한 줄로 남고 그 아래 대답 보기 */
-.tk-hb { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 10px; border-radius: 14px; background: var(--surface); border: 2px solid var(--navy); box-shadow: 0 4px 0 var(--navy); }
-.tk-hb h3 { font-size: 20px; line-height: 1.15; }
+.tk-hb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 7px 12px 8px; border-radius: 14px; background: var(--surface); border: 2px solid var(--navy); box-shadow: 0 4px 0 var(--navy); }
+.tk-hb h3 { font-size: 17px; line-height: 1.15; }
+.tk-hb .tk-hr-keys { margin: 0; }
+
+/* 내 귀에 맞춘 말 빠르기 (시안 24 C, concept 11-135) */
+.tk-ear { position: absolute; right: 8px; bottom: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 1.5px solid var(--navy); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 11px; font-weight: 700; }
+.tk-ear i { display: block; width: 34px; height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--mint) var(--v), var(--card-line) var(--v)); }
+.tk-ear-note { margin: 8px auto 0; max-width: 34em; padding: 8px 12px; border-radius: 10px; background: var(--navy); color: var(--surface); font-size: 13px; line-height: 1.45; text-align: left; }

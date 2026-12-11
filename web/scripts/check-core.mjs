@@ -49,6 +49,7 @@ export const CORE = [
   'lib/arcs.js', // 사흘 동안 같은 사람
   'lib/wall.js', // 잠금 화면 단어 카드
   'lib/myname.js', // 내 이름이 불릴 때
+  'lib/earSpeed.js', // 내 귀에 맞춘 말 빠르기
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -807,6 +808,27 @@ const { PLACE_BOARDS: WH_BOARDS, boardOf: whBoardOf } = await import('../src/lib
   for (const b of ['stay', 'food']) for (let n = 0; n < 4; n++) {
     if (placeRound(b, '2026-05-01', n).some((q) => tb(q.talk)?.day > 1)) fail.push(`장소 한 판 ${b}: 안 끝낸 사흘 이야기 뒷날이 나와요`);
   }
+}
+
+{
+  // 내 귀에 맞춘 말 빠르기 (concept 11-135)
+  const { nextEar, earRate, earBar, earState, EAR_MIN, EAR_MAX } = await import('../src/lib/earSpeed.js');
+  let e = { f: 1, hist: [] };
+  const up = nextEar(e, 0);
+  if (up.change !== 'up' || !(up.f > 1)) fail.push('내 귀 빠르기: 안 튕겼는데 안 빨라져요');
+  let top = { f: EAR_MAX, hist: [] };
+  if (nextEar(top, 0).f > EAR_MAX || nextEar(top, 0).change) fail.push('내 귀 빠르기: 가장 빠를 때 더 빨라져요');
+  const one = nextEar(e, 4);
+  if (one.change) fail.push('내 귀 빠르기: 한 판만 어려워도 느려져요');
+  const two = nextEar(one, 3);
+  if (two.change !== 'down' || !(two.f < 1) || two.hist.length) fail.push('내 귀 빠르기: 두 판 연달아 어려운데 안 느려지거나 기록이 남아요');
+  let low = { f: EAR_MIN, hist: [5] };
+  if (nextEar(low, 5).f < EAR_MIN) fail.push('내 귀 빠르기: 가장 느릴 때 더 느려져요');
+  if (nextEar(e, 1).change || nextEar(e, 1).f !== 1) fail.push('내 귀 빠르기: 한 번 튕긴 판에서 바뀌어요');
+  if (earState(null).f !== 1 || earState({ f: 'x' }).f !== 1 || earState({ f: 9 }).f !== EAR_MAX) fail.push('내 귀 빠르기: 이상한 값을 못 거르네요');
+  if (earRate(1.2, { f: 2 }) > 1.2 * EAR_MAX + 1e-9 || earRate(1.05, up, false) !== 1.05) fail.push('내 귀 빠르기: 말 빠르기 계산이 이상해요');
+  if (earBar({ f: EAR_MIN }) !== 0 || earBar({ f: EAR_MAX }) !== 100) fail.push('내 귀 빠르기: 막대 끝이 안 맞아요');
+  for (let i = 0, x = e; i < 30; i++) { x = nextEar(x, 0); if (Math.round(x.f * 100) % 5) fail.push('내 귀 빠르기: 0.05 단위가 아니에요'); e = x; }
 }
 
 const { placeBoards } = await import('./gen-places.mjs');

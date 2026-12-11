@@ -16,6 +16,7 @@ const DEFAULTS = {
   seenCheck: false, // 첫 대화 전 소리·마이크 확인을 했는지
   seenHelp: {}, // 탭에 처음 들어올 때 설명 팝업을 봤는지 { learn, review, tower } (concept 11-20)
   offline: null, // 비행기 모드 준비로 받아 둔 판 { id, at } (concept 11-132, lib/offline.js)
+  ear: { f: 1, hist: [] }, // 내 귀에 맞춘 말 빠르기 배수 (concept 11-135, lib/earSpeed.js)
   myName: null, // 내 이름 { name: '김지훈', fko, gko } (concept 11-133, lib/myname.js). 이 기기에만, 서버로 보내지 않아요
   trip: null, // 여행 날짜 { date: 'YYYY-MM-DD', area } (concept 11-87, lib/trip.js)
   looks: [], // 쓰는 꾸미기 (서버 /tower · /shop에서 받아 둬요. 대화 화면 내 얼굴 · 작품 액자, concept 11-129)
@@ -26,6 +27,7 @@ const DEFAULTS = {
     kana: true, // 한글 발음 보기
     talkMode: 'auto', // 대화 방식 auto | hear | reply | both (concept 11-72). 시작할 때 묻는 창의 추천
     askMode: true, // 대화 시작할 때 방식 묻기 (concept 11-84)
+    earAuto: true, // 내 귀에 맞춘 말 빠르기 (concept 11-135)
     ja: 'faint', // faint | clear | hide
     quiet: false, // 내 차례를 글자로 시작
     sfx: true,

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
+import { earLabel } from '../lib/earSpeed.js';
 import { speak, speakAs, unlock, canSpeak, hasJaVoice } from '../lib/speech.js';
 import Brick from '../components/Brick.jsx';
 import { TopBar, Chevron, Sheet, toast, Tabs } from '../components/ui.jsx';
@@ -247,6 +248,10 @@ export default function Me() {
             <div className="set-col">
               <span className="set-name" id="set-speed">말 빠르기</span>
               <Segs labelId="set-speed" value={s.speed} options={[['slow', '느리게'], ['normal', '보통'], ['fast', '빠르게']]} onPick={(v) => { store.setSettings({ speed: v }); unlock(); speak('こんにちは'); }} />
+            </div>
+            <div className="set-row">
+              <span className="set-name">내 귀에 맞추기<small>{s.earAuto !== false ? `잘 들으면 조금 빠르게, 자꾸 튕기면 조금 천천히. 지금 ${earLabel(st.ear)}` : '대화마다 늘 같은 빠르기로 말해요'}</small></span>
+              <Switch on={s.earAuto !== false} label="내 귀에 맞추기" onClick={() => store.setSettings({ earAuto: s.earAuto === false })} />
             </div>
             <VoicePick />
             <div className="set-col">

@@ -216,7 +216,11 @@ jobs:
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next22.mjs
       - name: 시안 23 (알아듣기 판 한 카드로 이어서)
+        working-directory: web
         run: BASE=http://localhost:4173 node e2e/next23.mjs
+      - name: 둘 다 판 한 카드 · 6월 · 9월 대화 · 내 귀 빠르기 (시안 24)
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/next24.mjs
       - name: SE 한 화면 (글자 크게)
         working-directory: web
         run: TEXT=big BASE=http://localhost:4173 node e2e/se-fit.mjs
