@@ -47,6 +47,7 @@ export const CORE = [
   'lib/voices.js', // 얼굴마다 목소리
   'lib/where.js', // 어디서 들었을까
   'lib/arcs.js', // 사흘 동안 같은 사람
+  'lib/wall.js', // 잠금 화면 단어 카드
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 

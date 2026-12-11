@@ -2,6 +2,7 @@
 // [받아 두기] 한 번이면 모든 화면 · 대화 · 그림 · 글꼴을 휴대폰에. 브릭 48칸이 차요 (진행 막대 대신)
 // 아래에 이 휴대폰 일본어 목소리가 인터넷 없이 나는지
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Sheet } from './ui.jsx';
 import { useStore } from '../lib/store.js';
 import { canPack, downloadPack, packList, packState, phoneKind, voiceState, VOICE_HELP } from '../lib/offline.js';
@@ -32,6 +33,7 @@ export default function OfflineSheet({ onClose }) {
   const [err, setErr] = useState('');
   const [voice, setVoice] = useState(null);
   const ok = canPack();
+  const nav = useNavigate();
   useEffect(() => { packList().then(setList); voiceState().then(setVoice); }, []);
   const state = packState(list, st.offline);
   const busy = !!step && step[0] < step[1] && !err;
@@ -86,6 +88,7 @@ export default function OfflineSheet({ onClose }) {
       </div>
       {voice && voice !== 'local' && <button className="ob-btn wide" onClick={recheck}><span className="t">목소리 다시 확인</span></button>}
       {done && <p className="small muted" style={{ margin: 0, textAlign: 'center' }}>대화나 그림이 새로 생기면 여기 다시 알려 줄게요</p>}
+      {done && <button className="off-wall" onClick={() => { onClose(); nav('/wallpaper'); }}>놓친 단어를 잠금 화면 그림으로 만들기</button>}
     </Sheet>
   );
 }

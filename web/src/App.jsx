@@ -8,6 +8,7 @@ const Talk = lazy(() => import('./pages/Talk.jsx'));
 const Fix = lazy(() => import('./pages/Fix.jsx'));
 const Review = lazy(() => import('./pages/Review.jsx'));
 const Phrases = lazy(() => import('./pages/Phrases.jsx'));
+const Wallpaper = lazy(() => import('./pages/Wallpaper.jsx'));
 const Listen = lazy(() => import('./pages/Listen.jsx'));
 const Numbers = lazy(() => import('./pages/Numbers.jsx'));
 const Intro = lazy(() => import('./pages/Intro.jsx'));
@@ -122,6 +123,7 @@ export default function App() {
         <Route path="/talk/:id" element={<TalkById />} />
         <Route path="/fix" element={<Fix />} />
         <Route path="/phrases" element={<Phrases />} />
+        <Route path="/wallpaper" element={<Wallpaper />} />
         <Route path="/listen" element={<Listen />} />
         <Route path="/numbers" element={<Numbers />} />
         <Route path="/intro" element={<Intro />} />

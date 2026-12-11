@@ -72,6 +72,17 @@
   --trip-bg: #24324a;
   --trip-fg: #ffffff;
   --trip-num: #ffc857;
+  /* 잠금 화면 단어 카드 (concept 11-132): 그림 색이라 어두운 화면에서도 그대로 */
+  --wp-dark-bg: #24324a;
+  --wp-dark-cell: #2f3d57;
+  --wp-dark-line: #4a5a78;
+  --wp-dark-ink: #f6efe2;
+  --wp-dark-sub: #b9c2d3;
+  --wp-light-bg: #fff3dc;
+  --wp-light-cell: #ffffff;
+  --wp-light-line: #24324a;
+  --wp-light-ink: #24324a;
+  --wp-light-sub: #5d6880;
   --display: 'Do Hyeon', 'OracyBlock Fill', sans-serif;
   --body: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
 }
@@ -1672,3 +1683,26 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .off-voice .small { line-height: 1.5; color: var(--ink2); }
 .trp-off { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; margin-top: 14px; padding: 10px 12px; border: 2px solid var(--card-line); border-radius: 12px; background: var(--surface); color: var(--text); text-align: left; font: inherit; cursor: pointer; }
 .trp-off b { font-size: 15px; }
+.off-wall { align-self: center; border: 0; background: none; padding: 6px 4px; color: var(--text); font: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* 잠금 화면 단어 카드 (concept 11-132 C): 그림 색은 :root --wp-* */
+.rv-wall { margin-top: 14px; }
+.wp-page { gap: 10px; }
+.wp-note { margin: 0; }
+.wp-frame { border-radius: 14px; padding: 14px 10px 10px; }
+.wp-frame.dark { background: var(--wp-dark-bg); --wp-cell: var(--wp-dark-cell); --wp-line: var(--wp-dark-line); --wp-ink: var(--wp-dark-ink); --wp-sub: var(--wp-dark-sub); }
+.wp-frame.light { background: var(--wp-light-bg); border: 2px solid var(--navy); --wp-cell: var(--wp-light-cell); --wp-line: var(--wp-light-line); --wp-ink: var(--wp-light-ink); --wp-sub: var(--wp-light-sub); }
+.wp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 8px; }
+.wp-cell { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 64px; padding: 6px 4px; border-radius: 10px; border: 2px solid var(--wp-line); background: var(--wp-cell); color: var(--wp-ink); font: inherit; cursor: pointer; }
+.wp-cell::before, .wp-cell::after { content: ''; position: absolute; top: -6px; width: 16%; height: 5px; border: 2px solid var(--wp-line); border-bottom: 0; border-radius: 3px 3px 0 0; background: var(--wp-cell); }
+.wp-cell::before { left: 17%; }
+.wp-cell::after { right: 17%; }
+.wp-cell.empty { cursor: default; opacity: 0.35; }
+.wp-cell b { font-family: var(--display); font-weight: 400; font-size: 22px; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wp-cell span { font-size: 12.5px; color: var(--wp-sub); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wp-cell small { font-size: 10.5px; color: var(--wp-sub); opacity: 0.75; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wp-seg { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--navy); border-radius: 10px; overflow: hidden; }
+.wp-seg button { border: 0; padding: 9px 0; background: var(--surface); color: var(--text); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+.wp-seg button + button { border-left: 2px solid var(--navy); }
+.wp-seg button[aria-pressed='true'] { background: var(--yellow); color: var(--navy); }
+.wp-msg { margin: 0; text-align: center; }

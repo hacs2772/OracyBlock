@@ -262,6 +262,12 @@ export default function Review() {
               </button>
             ))}
           </div>
+          {(words || []).length > 0 && (
+            <button className="ob-btn wide rv-wall" onClick={() => nav('/wallpaper')}>
+              <span className="t">잠금 화면 그림 만들기</span>
+              <span className="s">놓친 단어 6개를 휴대폰 잠금 화면에</span>
+            </button>
+          )}
         </Sheet>
       )}
     </div>
