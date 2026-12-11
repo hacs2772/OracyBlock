@@ -1547,3 +1547,4 @@
 - 다음 시안 19 (연습장 · 숫자 귀 · 단어 복습도 맞히면 저절로 · 12월 연말 대화 5개 · 대화 끝에서 바로 다음 대화): https://claude.ai/artifact/28myjQyf1hH4fBp8VM7acy
 - 다음 시안 20 (글자 크게 보기 · 1·2월 겨울 대화 5개 · 여행 짝): https://claude.ai/artifact/B3zdTaudRQCYg69iGxKDzz
 - 다음 시안 21 (비행기 모드 준비 · 3월 봄 대화 5개 · 잠금 화면 단어 카드): https://claude.ai/artifact/WnRLvfX8bFQJcTF9eZyPxj
+- 다음 시안 22 (내 이름이 불릴 때 · 5월 골든위크 대화 5개 · 여행지 · 계절에 맞춘 꼭 만날 곳): https://claude.ai/artifact/8epZ3zDchaac81th74uuDC
