@@ -27,7 +27,7 @@ export function seasonPick(level, plays, today = localDay(), skip = []) {
   const recent = new Set((plays || []).filter((p) => p.day && dayNum(today) - dayNum(p.day) < SEASON_DAYS).map((p) => p.talkId));
   const pick = GAME_TALKS
     .filter((t) => SEASON_TALKS[t.id]?.includes(month) && t.level <= level && !recent.has(t.id) && !skip.includes(t.id))
-    // 레벨이 높은 것 → 같으면 이달에만 하는 대화 먼저 (12월 연말 대화가 겨울 대화보다 앞, concept 11-130)
+    // 레벨이 높은 것 → 같으면 이달에만 하는 대화 먼저 (12월 연말 · 5월 골든위크 대화가 다른 계절 대화보다 앞, concept 11-130 · 11-133)
     .sort((a, b) => b.level - a.level || (SEASON_TALKS[a.id].length === 1 ? 0 : 1) - (SEASON_TALKS[b.id].length === 1 ? 0 : 1))[0];
   return pick ? { talk: pick, month, ...seasonOf(month) } : null;
 }

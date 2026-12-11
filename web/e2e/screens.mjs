@@ -102,7 +102,7 @@ ok((await p.locator('.spot').count()) === Number(chips[1].match(/\d+$/)[0]), '�
 ok(!(await wide()), '학습 묶음이 320 폭을 넘쳐요');
 await p.locator('.lr-chip').first().click();
 await p.goto(BASE + '/me'); await p.waitForTimeout(1200);
-ok((await p.locator('.me-li').count()) === 9, '내 정보 목록이 아홉 줄이 아니에요');
+ok((await p.locator('.me-li').count()) === 10, '내 정보 목록이 열 줄이 아니에요');
 ok(!(await p.locator('.set-h2').count()), '내 정보에 묶음 제목이 남아 있어요 (창으로 옮김)');
 await p.locator('.me-li', { hasText: '화면' }).click(); await p.waitForTimeout(300);
 ok(await p.getByRole('dialog', { name: '화면' }).getByRole('group', { name: /화면 밝기/ }).count() === 1, '화면 창에 밝기 고르기가 없어요');

@@ -21,7 +21,7 @@ import { seasonPick } from '../lib/season.js';
 import { localDay } from '../lib/day.js';
 import { usePC } from '../lib/pc.js';
 import { HomeBoard } from '../components/PcBoard.jsx';
-import { tripState, mustPlaces, AREA_NAME, dayLabel } from '../lib/trip.js';
+import { tripState, mustPlaces, AREA_NAME, dayLabel, areaSlot } from '../lib/trip.js';
 import { TripMemoAsk, TripMemoDone } from '../components/TripMemo.jsx';
 import TripSheet from '../components/TripSheet.jsx';
 import OfflineSheet, { usePackState } from '../components/OfflineSheet.jsx';
@@ -86,7 +86,7 @@ export default function Home() {
   const trip = tripState(st.trip);
   const [pal] = usePal(); // 여행 짝 (concept 11-131)
   const pack = usePackState(!!trip && trip.days <= 3); // 비행기 모드 준비 (concept 11-132)
-  const must = trip && prog ? mustPlaces(trip.area, level, prog.plays) : [];
+  const must = trip && prog ? mustPlaces(trip.area, level, prog.plays, trip.month) : [];
   const mustDone = must.filter((m) => m.done).length;
   const next = prog ? upNext(level, prog.plays, st.trip) : nextTalk(level, undefined, resumeIds()); // 기록을 받기 전엔 꼭 만날 곳을 고르지 않아요 (깜박임)
   const mustNext = !!next && !loadResume(next.id) && must.some((m) => !m.done && m.talk.id === next.id);
@@ -223,7 +223,7 @@ export default function Home() {
       <Tabs />
       {overlays}
       {mustOpen && trip && (
-        <Sheet title={`${areaName}여행에서 꼭 만날 곳`} onClose={() => setMustOpen(false)} labelId="hm-must-t">
+        <Sheet title={`${trip.area ? areaSlot(trip.area, trip.month).name + ' ' : ''}여행에서 꼭 만날 곳`} onClose={() => setMustOpen(false)} labelId="hm-must-t">
           <p className="small muted" style={{ margin: '4px 0 0' }}>
             {dayLabel(trip.date)} 출발 · {mustDone}/{must.length} 했어요 · {trip.days <= 1 ? <Link to="/phrases">써먹을 말 모아 보기</Link> : '다음 대화가 이 중에서 나와요'}
           </p>

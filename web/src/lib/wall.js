@@ -40,7 +40,7 @@ export function wallPool(words, trip, level, plays) {
   };
   const mine = (words || []).map((w) => ({ ko: w.ko, mean: w.mean, ja: w.say || '', missed: w.missed || 0, from: 'mine' }));
   for (const w of [...mine].filter((w) => w.missed > 0).sort((a, b) => b.missed - a.missed)) add({ ...w, from: 'missed' });
-  for (const p of mustPlaces(trip?.area, level || 1, plays)) for (const w of talkWords(p.talk)) add(w);
+  for (const p of mustPlaces(trip?.area, level || 1, plays, trip?.month)) for (const w of talkWords(p.talk)) add(w);
   for (const w of mine) add(w);
   return out;
 }

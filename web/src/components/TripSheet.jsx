@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Sheet, toast } from './ui.jsx';
 import { store, useStore } from '../lib/store.js';
 import { localDay } from '../lib/day.js';
-import { TRIP_AREAS, TRIP_AHEAD, addDays, isDay, tripState, dayLabel } from '../lib/trip.js';
+import { TRIP_AREAS, TRIP_AHEAD, addDays, isDay, tripState, dayLabel, areaPlaces } from '../lib/trip.js';
 import { PalSection } from './Pal.jsx';
 import OfflineSheet from './OfflineSheet.jsx';
 
@@ -18,6 +18,8 @@ export default function TripSheet({ onClose }) {
   // 여행 중이면 지난 출발일도 그대로 둘 수 있어요 (출발하고 7일까지)
   const min = now && now.date < today ? now.date : today;
   const valid = isDay(date) && date >= min && date <= max;
+  // 가는 곳 + 달이 정해지면 그 지역 칸 이름과 만날 곳 (concept 11-133: 홋카이도는 여름 · 겨울이 달라요)
+  const slot = area ? areaPlaces(area, isDay(date) ? Number(date.slice(5, 7)) : undefined) : null;
 
   const save = () => {
     if (!valid) return;
@@ -47,7 +49,11 @@ export default function TripSheet({ onClose }) {
             <button key={k || 'none'} className={'seg' + (area === k ? ' on' : '')} aria-pressed={area === k} onClick={() => setArea(k)}>{name}</button>
           ))}
         </div>
-        <span className="small muted">가는 곳을 고르면 그 지역에서 만날 곳(시장 · 사슴 공원 · 포장마차 등)이 들어가요</span>
+        {slot ? (
+          <span className="small trp-slot"><b>{slot.name}</b> {slot.places.join(' · ')}</span>
+        ) : (
+          <span className="small muted">가는 곳을 고르면 그 지역에서 만날 곳(시장 · 사슴 공원 · 포장마차 등)이 들어가요</span>
+        )}
       </div>
       <button className="ob-btn coral wide" disabled={!valid} onClick={save}><span className="t">저장</span></button>
       {st.trip && <button className="link-btn trp-clear" onClick={clear}>여행 날짜 지우기</button>}

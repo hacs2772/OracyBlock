@@ -212,6 +212,9 @@ jobs:
       - name: 비행기 모드 준비 · 잠금 화면 그림 (concept 11-132)
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next21.mjs
+      - name: 내 이름 · 5월 대화 · 계절 맞춤 꼭 만날 곳 (시안 22)
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/next22.mjs
       - name: SE 한 화면 (글자 크게)
         working-directory: web
         run: TEXT=big BASE=http://localhost:4173 node e2e/se-fit.mjs

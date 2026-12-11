@@ -80,7 +80,7 @@ export default function TowerPage() {
     : `하루 최대 ${sp.bricks}개 (${sp.label})`;
   const [pal] = usePal(); // 여행 짝 (concept 11-131)
   const trip = tripState(st.trip);
-  const must = trip && prog ? mustPlaces(trip.area, st.level || 1, prog.plays) : [];
+  const must = trip && prog ? mustPlaces(trip.area, st.level || 1, prog.plays, trip.month) : [];
   const myArts = prog ? new Set(prog.plays.map((p) => p.talkId)).size : 0;
   const weekPeek = week && WEEK_PEEK_DAYS.includes(new Date(localDay() + 'T00:00:00').getDay());
 

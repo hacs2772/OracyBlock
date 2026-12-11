@@ -51,7 +51,7 @@ export default function Place() {
   const trip = tripState(st.trip);
   const mustBoards = useMemo(() => {
     const m = new Map();
-    if (trip && prog) for (const p of mustPlaces(trip.area, st.level, prog.plays)) { const k = boardOf(p.talk.id); m.set(k, (m.get(k) || 0) + 1); }
+    if (trip && prog) for (const p of mustPlaces(trip.area, st.level, prog.plays, trip.month)) { const k = boardOf(p.talk.id); m.set(k, (m.get(k) || 0) + 1); }
     return m;
   }, [trip?.area, prog, st.level]); // eslint-disable-line react-hooks/exhaustive-deps
   const start = (b) => {

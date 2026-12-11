@@ -21,6 +21,8 @@ const PLACE = {
   xmasmarket: { d: 'tree', swap: { p: 'g', w: 'y', g: 'w' } }, xmascake: { d: 'cake', swap: { p: 'w', w: 'r', s: 'c' } }, toshikoshi: { d: 'bowl', swap: { y: 'd' } }, joya: { d: 'torii', swap: { r: 'n' } }, yoiotoshi: { d: 'noren', swap: { r: 'n', n: 'r' } },
   osechi: { d: 'bowl', swap: { c: 'r', d: 'y' } }, yukimatsuri: { d: 'snowman', swap: { c: 's' } }, setsubun: { d: 'torii', swap: { r: 'y' } }, valentine: { d: 'cake', swap: { p: 'r', w: 'd' } }, umemi: { d: 'tree', swap: { p: 'w' } },
   hinamatsuri: { d: 'ryokan', swap: { n: 'r' } }, kafun: { d: 'train', swap: { s: 'y' } }, whiteday: { d: 'cake', swap: { p: 'w', w: 's' } }, sotsugyo: { d: 'flower', swap: { y: 'p' } }, bashotori: { d: 'tree', swap: { g: 'd' } },
+  kashiwamochi: { d: 'cake', swap: { p: 'g', w: 'w' } }, hahanohi: { d: 'flower', swap: { p: 'r' } }, gwjiyuseki: { d: 'train', swap: { s: 'g' } }, sanja: { d: 'lantern', swap: { r: 'd' } }, shiohigari: { d: 'boat', swap: { s: 'd' } },
+  lavender: { d: 'flower', swap: { p: 'v' } }, otaru: { d: 'cup', swap: { c: 's' } }, jingisukan: { d: 'steam', swap: { c: 'd', s: 't' } }, dazaifu: { d: 'torii', swap: { r: 'p' } }, motsunabe: { d: 'bowl', swap: { y: 'r' } },
   festival: 'lantern', dashi: 'lantern', illumi: { d: 'star', swap: { y: 'm' } }, hanabi: 'firework', tsukimi: 'moon', tenbo: 'tower', hotaru: { d: 'firework', swap: { y: 'm' } },
   konbini: { d: 'bag', swap: { c: 'm' } }, drugstore: { d: 'bag', swap: { c: 's' } }, omiyage: 'bag', flea: { d: 'bag', swap: { c: 'd' } }, osaka: { d: 'bag', swap: { c: 'y' } },
   photo: 'samurai', shrine: 'torii', hatsumode: 'torii', shukubo: { d: 'torii', swap: { r: 'd' } }, kodo: 'samurai',

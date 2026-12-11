@@ -40,7 +40,7 @@ export function TripMemoAsk({ plays }) {
   const [openMissed, setOpenMissed] = useState(false);
   const [busy, setBusy] = useState(false);
   if (!ask || !plays) return null;
-  const choices = memoChoices(ask.area, st.level, plays);
+  const choices = memoChoices(ask.area, st.level, plays, ask.month);
   const flip = (list, set, k) => set(list.includes(k) ? list.filter((x) => x !== k) : [...list, k]);
   const area = ask.area ? AREA_NAME[ask.area] + ' ' : '';
 

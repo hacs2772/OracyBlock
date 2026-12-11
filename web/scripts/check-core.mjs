@@ -48,6 +48,7 @@ export const CORE = [
   'lib/where.js', // 어디서 들었을까
   'lib/arcs.js', // 사흘 동안 같은 사람
   'lib/wall.js', // 잠금 화면 단어 카드
+  'lib/myname.js', // 내 이름이 불릴 때
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -180,7 +181,7 @@ if (KANSAI_WORDS.some((w) => !w.ko || !w.mean || !w.stdKo)) fail.push('오사카
 if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', 'osaka') || !kansaiOn('on', '')) fail.push('kansaiOn이 이상해요');
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name):[ぁ-んァ-ヶー]{1,16}$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn):[ぁ-んァ-ヶー]{1,16}$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -272,6 +273,33 @@ for (let n = 0; n < 6; n++) {
   if (new Set(qs.map((q) => q.reply)).size < 5) fail.push('헤어질 때: 한 판에 대답이 고르지 않아요');
 }
 if (BYE_OFF.some((o) => /もう|ゆっくり|また|げんき|元気/.test(o.ja))) fail.push('헤어질 때: 틀린 보기에 이 순간에 맞을 수 있는 말');
+// 내 이름이 불릴 때 (concept 11-133): 이름 → 일본식 소리, 한 판 10문제 중 3개는 다른 사람, 이름은 복습 단어에 안 들어가요
+const { myCall, kanaFromKo, mynameRound, mynameWords, MYNAME_LINES, nameLine, NAME_IN_TALKS } = await import('../src/lib/myname.js');
+const NAME_CASES = [['김지훈', 'キム', 'ジフン', '키무', '지훈'], ['박민수', 'パク', 'ミンス', '파꾸', '민스'], ['최현우', 'チェ', 'ヒョヌ', '체', '효누'], ['정하은', 'チョン', 'ハウン', '촌', '하운'], ['남궁민', 'ナムグン', 'ミン', '나무군', '민'], ['류다연', 'リュ', 'ダヨン', '류', '다욘']];
+for (const [n, f, g, fk, gk] of NAME_CASES) {
+  const c = myCall({ name: n });
+  if (c?.f.ja !== f || c?.g.ja !== g || c?.f.ko !== fk || c?.g.ko !== gk) fail.push(`내 이름 ${n}: ${c?.f.ja}/${c?.g.ja} ${c?.f.ko}/${c?.g.ko} (기대 ${f}/${g} ${fk}/${gk})`);
+}
+if (kanaFromKo('기무') !== 'ギム' || myCall({ name: '김지훈', fko: '기무' }).f.ja !== 'ギム') fail.push('내 이름: 고쳐 쓴 소리가 가타카나로 안 바뀌어요');
+if (myCall({ name: '김' }) || myCall({ name: 'kim' }) || myCall(null)) fail.push('내 이름: 한 글자 · 영어 이름을 받았어요');
+for (const l of MYNAME_LINES) if (!khas(l[5], l[7][1])) fail.push(`내 이름 귀: "${l[7][1]}"가 "${l[5]}" 안에 없어요`);
+for (const n of ['김지훈', '이서연', '남궁민']) for (let k = 0; k < 6; k++) {
+  const call = myCall({ name: n });
+  const qs = mynameRound(call, '2026-12-11', k);
+  checkRound('내 이름 귀', qs, mynameWords, 10);
+  if (qs.filter((q) => !q.mine).length !== 3) fail.push('내 이름 귀: 다른 사람 이름 문제가 셋이 아니에요');
+  qs.forEach((q) => {
+    if (!q.ja.startsWith(q.nameJa)) fail.push(`내 이름 귀 "${q.ko}": 이름으로 시작하지 않아요`);
+    if (q.options.filter((o) => o.endsWith(q.answer.split(', ').slice(1).join(', '))).length < 2) fail.push(`내 이름 귀 "${q.ko}": 같은 말 다른 이름 보기가 없어요`);
+  });
+  if (mynameWords(qs).some((w) => [call.name, call.f.ko + ' 사마', call.g.ko + ' 상', call.f.ja, call.g.ja].some((x) => (w.key + w.ko + w.mean + w.say).includes(x)))) fail.push('내 이름 귀: 복습 단어에 이름이 들어가요 (서버로 가요)');
+}
+for (const [id, [idx]] of Object.entries(NAME_IN_TALKS)) {
+  const t = GT.find((x) => x.id === id);
+  if (!t?.steps.find((s) => s.type === 'them' && s.idx === idx)) fail.push(`내 이름 대화 ${id}:${idx}: 상대 차례가 아니에요`);
+  if (!nameLine(id, idx, myCall({ name: '김지훈' }))?.ja.startsWith('キム') && !nameLine(id, idx, myCall({ name: '김지훈' }))?.ja.startsWith('ジフン')) fail.push(`내 이름 대화 ${id}: 이름이 안 붙어요`);
+  if (nameLine(id, idx, null)) fail.push(`내 이름 대화 ${id}: 이름이 없는데 붙어요`);
+}
 // 출발 전 한 판 (concept 11-104): 연습마다 두 문제, 연달아 같은 연습 없음
 const { mixRound, mixWords, mixScore, MIX_KINDS, MIX_EACH } = await import('../src/lib/mix.js');
 for (const saved of [null, { from: 'busan', food: 'sushi' }]) {

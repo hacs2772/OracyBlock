@@ -22,7 +22,7 @@ export default function EarMap({ plays }) {
   const today = new Date().toLocaleDateString('sv-SE');
   const map = useMemo(() => earMap(plays, today), [plays, today]);
   const trip = tripState(st.trip);
-  const must = useMemo(() => (trip ? mustPlaces(trip.area, st.level, plays) : []), [trip?.area, st.level, plays]); // eslint-disable-line react-hooks/exhaustive-deps
+  const must = useMemo(() => (trip ? mustPlaces(trip.area, st.level, plays, trip.month) : []), [trip?.area, trip?.month, st.level, plays]); // eslint-disable-line react-hooks/exhaustive-deps
   const mustB = new Set(must.map((m) => boardOf(m.talk.id)));
   const rows = trip ? [...map].sort((a, b) => Number(mustB.has(b.board)) - Number(mustB.has(a.board))) : map;
   const weak = weakBoard(map);

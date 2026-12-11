@@ -8,7 +8,7 @@ export function upNext(level, plays, trip) {
   const base = nextTalk(level, plays, resumeIds());
   const t = tripState(trip);
   if (t && !(base && loadResume(base.id))) {
-    const m = mustPlaces(t.area, level, plays).find((x) => !x.done);
+    const m = mustPlaces(t.area, level, plays, t.month).find((x) => !x.done);
     if (m) return m.talk;
   }
   return base;

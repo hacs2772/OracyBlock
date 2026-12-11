@@ -44,6 +44,8 @@ export const FACE_OF = {
   xmasmarket: 'youngW2', xmascake: 'office2', toshikoshi: 'grandpa', joya: 'student', yoiotoshi: 'master',
   osechi: 'auntie3', yukimatsuri: 'youngW', setsubun: 'auntie', valentine: 'bob', umemi: 'grandpa',
   hinamatsuri: 'grandma', kafun: 'office2', whiteday: 'office', sotsugyo: 'student', bashotori: 'youngM',
+  kashiwamochi: 'auntie3', hahanohi: 'youngW2', gwjiyuseki: 'office', sanja: 'master', shiohigari: 'youngM',
+  lavender: 'youngW', otaru: 'staff', jingisukan: 'office2', dazaifu: 'grandma', motsunabe: 'auntie',
   sakura: 'grandma', kakigori: 'youngW2', yakiimo: 'driver', ichigo: 'youngW', tsukimi: 'auntie3', asaichi: 'auntie', seaside: 'grandpa', illumi: 'youngM', kotatsu: 'grandma', kushikatsu: 'office',
   snowbus: 'auntie2', skirental: 'clerk', sansou: 'office2', flea: 'grandpa', birthday: 'youngW', shukubo: 'host', pottery: 'master', kodo: 'auntie3',
   nemophila: 'auntie2', boat: 'driver', koinobori: 'grandpa', yozakura: 'office', fuji: 'grandma', shincha: 'auntie', takenoko: 'master', taue: 'host',

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { talkById, mixMissed, trimOk, talkWords, isReviewWord, isCasual, LEVEL_RATE, RESCUE_LINES, ASK_AGAIN, READY_LEVELS, REPAIR } from '../content/build.js';
+import { nameLine, myCall } from '../lib/myname.js';
 import { speak, speakAs, stopSpeaking, stopListening, sfx, unlock } from '../lib/speech.js';
 import { api, quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
@@ -252,6 +253,9 @@ export default function Talk() {
         const k = stats.current.kansai && s0.kansai;
         if (k) s1 = { ...s0, line: { ...s0.line, ja: k.ja, ko: k.ko }, keys: k.keys, casual: isCasual(k.ja), std: { ja: s0.line.ja, ko: s0.line.ko }, dialect: true };
         else if (s1.std) s1 = { ...s1, dialect: true };
+        // 내 이름 (concept 11-133): 예약한 곳 · 친해진 사람은 "손님" 대신 내 이름을 불러요. 뜻 · 뜻 보기는 그대로
+        const nm = nameLine(talk.id, s0.idx, myCall(store.s.myName));
+        if (nm) s1 = { ...s1, line: { ...s1.line, ja: nm.ja + s1.line.ja, ko: nm.ko + s1.line.ko }, named: true };
       }
       // 맞는 대답은 Lv1~2 둘, Lv3부터 하나만 보기에 (판마다 다른 걸로, concept 11-129)
       if (s0.type === 'me') s1 = trimOk(s1, level);
