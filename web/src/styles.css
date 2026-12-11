@@ -1263,7 +1263,8 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .mn-line { margin: 0; }
 .fo-opts .dr-opt { font-size: 18px; }
 /* 빈칸 귀 보기는 문장이라 길어요: 긴 문장이 여럿 나와도 SE 한 화면에 */
-.gp-opts .dr-opt { font-size: 17px; padding: 4px 8px; min-height: 42px; }
+.gp-opts { gap: 6px; }
+.gp-opts .dr-opt { font-size: 17px; padding: 4px 8px; min-height: 40px; }
 .fo-mean { margin: -2px 0 0; }
 .fo-heard { display: flex; flex-direction: column; gap: 6px; text-align: left; }
 .fo-heard > div { display: grid; grid-template-columns: 74px 1fr; gap: 6px; align-items: center; }
