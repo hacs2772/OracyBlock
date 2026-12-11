@@ -35,6 +35,7 @@ const LEVEL_OF = {
   hinamatsuri: 1, kafun: 1, whiteday: 2, sotsugyo: 2, bashotori: 2,
   kashiwamochi: 1, hahanohi: 1, gwjiyuseki: 2, sanja: 2, shiohigari: 2,
   lavender: 1, otaru: 2, jingisukan: 2, dazaifu: 1, motsunabe: 2,
+  kasa: 1, sakuranbo: 1, taifu: 2, nashi: 1, hiyaoroshi: 2,
   // 내가 먼저 말 걸기 (concept 11-92)
   askphoto: 1, inu: 1, bento: 2, gyouretsu: 2, kissa: 2, tonari: 3,
   archaru1: 1, archaru2: 1, archaru3: 1, arckiyo1: 2, arckiyo2: 2, arckiyo3: 2, arcsato1: 3, arcsato2: 3, arcsato3: 3, // 사흘 동안 같은 사람
@@ -325,6 +326,7 @@ const jac = (a, b) => {
 // 말 줄기 규칙으로 못 잡는 같은 뜻 (직접 적어 둬요)
 const ALSO_SIMILAR = [
   // 뜻이 사실상 같은 말 묶음 (사람이 읽고 고름). 같은 묶음끼리는 서로 틀린 보기로 나오지 않아요
+  ['오늘은 하루 종일 비 온대요', '오후부터 비가 온대요, 우산 가져가세요'],
   ['다음엔 뭐 부를래?', '한 곡 더 가자! 뭐가 좋아?'],
   ['뭘로 하시겠어요?', '어서 와! 뭘로 할래?', '어서 와요! 뭐부터 쥘까요?', '속은 뭘로 할래요?', '매실이랑 연어, 어느 게 좋아요?'],
   ['그럼 좋은 여행 하세요!', '좋네요. 즐거운 여행 되세요!', '즐겁게 다녀와!', '아, 곧 나고야네. 그럼 좋은 여행 되세요!', '좋은 여행 되길 바라. 조심히 가거라', '오늘 만나서 좋았어! 즐겁게 보내!', '그럼 즐겁게 보내세요!', '교토, 즐겁게 다녀와!', '만나서 좋았어! 여행 즐겁게 해!', '즐거운 여행이 되면 좋겠네요', '좋은 여행 하거라. 조심히 가', '슬슬 나고야네. 그럼 좋은 여행 되세요!', '감사합니다. 교토 즐겁게 보내세요', '자, 슬슬 숙소로 돌아갈까. 좋은 여행 해', '즐거웠어! 여행 즐겁게 해', '자, 이제 곧 도착해. 조심하고 좋은 여행 해', '아, 섬이 보이네. 즐기다 와', '그럼 저희는 펭귄 보러 갈게요. 즐겁게 보세요', '아, 딸이 불러서 이만. 좋은 하루 보내세요', '그럼 저는 이만. 좋은 여행 되세요', '조심히 가세요. 즐겁게 보내세요', '아, 이제 타야 해서요. 좋은 여행 되세요!', '그럼 서로 즐거운 여행 해요', '그럼 좋은 하루 보내세요!', '그럼 여기서요. 좋은 하루 보내세요', '아, 여기서 내려요. 좋은 여행 되세요!', '자, 내일도 일찍이니 들어갈까. 즐거웠어', '여긴 내가 낼게. 일본 즐기다 가', '오늘 정말 즐거웠어. 또 일본 오면 연락해', '아, 끝났나 봐요. 그럼 먼저 갈게요!', '아, 이제 가 봐야 해요. 또 어디선가 봬요', '그럼 먼저 실례할게요', '먼저 내릴게요', '그럼 저희는 여기서. 안녕!', '잘 먹었어! 내일도 조심히 다녀', '됐어! 그럼 조심히 가~', '그럼 또 봐! 도쿄 즐겨', '얘기해서 즐거웠어! 조심히 들어가', '끝났네. 돌아갈 때 역이 엄청 붐비니까 조심해', '즐거웠지. 또 여름에 일본에 와', '그럼 편히 즐기세요. 좋은 여행 되세요', '만나서 반가웠어요. 조심히 가세요', '그럼 나는 슬슬 갈게. 기념품으로 한 병 사 가', '즐거웠어. 좋은 여행 해', '또 일본 와. 기다릴게', '그럼 즐겁게 보내세요', '좋은 하루 보내세요', '그럼 저희는 슬슬 갈게요. 좋은 여행 되세요', '이 아이가 배고프대요. 그럼 이만', '그럼 난 슬슬 갈게. 조심히 가', '내일도 일이라 들어갈게. 즐겨', '그럼 천천히 즐기세요', '조심히 가세요. 좋은 여행 되세요', '아, 도착했어요. 좋은 하루 보내세요', '여기예요. 조심히 내리세요', '그럼 난 돌아갈게. 축제 즐기다 가!', '슬슬 출발이야. 또 어디선가 봐!', '그럼 우리는 슬슬 갈게. 메리 크리스마스!', '그럼 우린 슬슬 갈게. 딸기 많이 먹어!', '많이 땄네. 조심히 가', '그럼 난 슬슬 갈게. 조심히 가', '조심히 가. 또 가을에 와', '자, 고마워. 숙소에서 구워 달라고 해', '그럼 저희는 먼저 갈게요', '이 아이가 불러서 이만', '그럼 또 봐! 여름휴가 즐겨', '얘기해서 즐거웠어! 조심히 가', '그럼 또 봐! 도쿄 즐겨', '좋은 밤이었네. 내년에도 또 와', '반딧불이 봐서 다행이야. 조심히 가', '좋은 여행 되길 바라. 조심히 가거라'],
@@ -425,24 +427,25 @@ function similarMeans(am, bm) {
  * 엘리베이터에서 하는 "몇 층이세요?"가 비행기 대화에 나오지 않게
  */
 const SCENES = {
-  ride: ['plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki'],
-  drink: ['izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu', 'yoiotoshi'],
+  ride: ['plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki', 'taifu'],
+  drink: ['izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu', 'yoiotoshi', 'hiyaoroshi'],
   eat: ['ramen', 'sushi', 'okonomiyaki', 'udon', 'gyouretsu', 'somen', 'toshikoshi', 'jingisukan', 'motsunabe'],
   cafe: ['cafe', 'kissa', 'catcafe', 'kakigori', 'tsukimi', 'arcsato1', 'arcsato2', 'arcsato3'],
-  market: ['asaichi', 'shinmai', 'kuri', 'yakiimo', 'matsutake', 'osaka', 'flea'],
+  market: ['asaichi', 'shinmai', 'kuri', 'yakiimo', 'matsutake', 'osaka', 'flea', 'nashi'],
   shop: ['konbini', 'drugstore', 'omiyage', 'yukata', 'fukubukuro', 'xmascake', 'valentine', 'whiteday', 'kashiwamochi', 'hahanohi'],
-  stay: ['guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3', 'osechi', 'hinamatsuri'],
+  stay: ['guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3', 'osechi', 'hinamatsuri', 'kasa'],
   bath: ['onsen', 'onsen2', 'ashiyu', 'sauna'],
   sights: ['photo', 'festival', 'baseball', 'arcade', 'aquarium', 'tenbo', 'hanabi', 'themepark', 'hatsumode', 'illumi', 'dashi', 'shichigosan', 'shrine', 'askphoto', 'sado', 'pottery', 'lost', 'nara', 'yozakura', 'rain', 'xmasmarket', 'joya', 'setsubun', 'sotsugyo', 'sanja', 'otaru', 'dazaifu'],
   snow: ['skilift', 'skirental', 'yuki', 'yukimatsuri'],
   nature: ['park', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'beach', 'nemophila', 'boat', 'koinobori', 'fuji', 'cosmos', 'himawari', 'hotaru', 'kodo', 'inu', 'ajisai', 'ropeway', 'umemi', 'bashotori', 'shiohigari', 'lavender'],
-  farm: ['ichigo', 'budou', 'shincha', 'takenoko', 'taue', 'umeshu'],
+  farm: ['ichigo', 'budou', 'shincha', 'takenoko', 'taue', 'umeshu', 'sakuranbo'],
   // 미용실 · 코인 세탁소는 따로 (거기서 하는 말이 다른 곳에선 어색해요)
 };
 /** 이웃 묶음: 거기서도 들을 법한 말이 나오는 곳 */
 const NEAR_SCENE = { ride: [], drink: ['eat'], eat: ['drink', 'cafe'], cafe: ['eat'], market: ['shop', 'eat'], shop: ['market'], stay: ['bath'], bath: ['stay'], sights: ['nature'], nature: ['sights', 'farm'], farm: ['nature'], snow: [] };
 /** 대화마다 어울리는 달 (1~12). 여기 없는 대화는 계절과 상관없어요 */
 export const SEASON_TALKS = {
+  kasa: [6], sakuranbo: [6, 7], taifu: [8, 9], nashi: [8, 9], hiyaoroshi: [9, 10],
   sakura: [3, 4], hanami: [3, 4], ichigo: [2, 3, 4, 5],
   kakigori: [6, 7, 8, 9], yukata: [6, 7, 8], beach: [6, 7, 8, 9], festival: [7, 8], hanabi: [7, 8],
   tsukimi: [9, 10], momiji: [10, 11], yakiimo: [10, 11, 12, 1, 2],
@@ -566,6 +569,8 @@ const STEM_FREE = new Set(['아뇨', '아니', '그래', '그러', '정말', '�
 const meanStems = (mean) => words(mean).filter((w) => w.length >= 2).map((w) => w.slice(0, 2)).filter((w) => !STEM_FREE.has(w));
 /** 사람이 읽어 보고 "이것도 맞는 대답"이라 본 것: 틀린 보기로 쓰지 않아요 (뜻으로 적어요) */
 const NOT_WRONG = {
+  // 6월 · 9월 대화 (concept 11-135)
+  'nashi:3': ['향이 엄청 좋네요', '해 볼게요'], 'nashi:7': ['해 볼게요'], 'hiyaoroshi:1': ['조금만 해요', '맛있어요?'],
   // 12월 연말 대화 (concept 11-130)
   'xmasmarket:5': ['보러 갈게요!'], 'xmasmarket:7': ['처음이에요. 알려 줘서 고마워요', '고마웠어요', '알겠어요. 고마워요', '감사합니다'], 'toshikoshi:7': ['네, 괜찮아요'], 'joya:7': ['몰랐어요. 감사해요'], 'yoiotoshi:1': ['잘 먹었습니다'],
   'bento:2': ['예쁘네요'], 'bento:10': ['기대돼요'], 'askphoto:6': ['처음 와 봤어요'], 'askphoto:8': ['그러네요!'], 'gyouretsu:6': ['맡길게요'], 'gyouretsu:10': ['괜찮아요, 감사합니다', '괜찮아요, 감사해요', '신세 많이 졌어요'],

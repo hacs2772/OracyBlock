@@ -414,7 +414,9 @@ export default function Talk() {
       setPh({ at: si, result: { kind: 'ok', option: oi, picked: o.natural.ko, placed: true, auto: true, heard }, fb: '', shake: -1, n: 0, wrong: 0 });
       later(400, () => speak(o.natural.ja, rate));
     } else {
-      setPh({ at: si, result: null, fb: '', shake: -1, n: 0, wrong: 0 });
+      // 알아듣고 대답하기 판 (시안 24 A): 맞힌 카드 제목 · 단어 한 줄을 남기고 그 아래에 대답 보기
+      const heard = mode === 'both' && !step.opener && ph.at === si - 1 && ph.solved ? themTitle(ph) : null;
+      setPh({ at: si, result: null, fb: '', shake: -1, n: 0, wrong: 0, heard });
       // 대답하기 판: 상대 말을 여기서 들려줘요
       const pt = mode === 'reply' ? eff(steps[si - 1]) : null;
       if (pt?.type === 'them') {
@@ -713,10 +715,13 @@ export default function Talk() {
     } else if (prevThem) {
       const r = ph.result;
       // 대답하기 판은 상대 말을 한글 발음 · 일본어 · 뜻 모두 (뜻은 처음부터), 나머지는 맞힌 뜻을 크게
-      chat.push({ key: 't' + prevThem.idx, side: 'them', line: prevThem.line, casual: prevThem.casual, dialect: prevThem.dialect, translated: mode !== 'reply' });
+      const ro = ph.reacted && r?.option != null ? step.options[r.option]?.react : null;
+      // 상대 반응은 상대 말풍선으로 (시안 24 A). 낮은 화면은 앞 상대 말을 빼요
+      if (!(ro && small)) chat.push({ key: 't' + prevThem.idx, side: 'them', line: prevThem.line, casual: prevThem.casual, dialect: prevThem.dialect, translated: mode !== 'reply' });
       // 맞힌 뒤에는 내 말풍선 안에 일본어 · 뜻 (결과 칸에 같은 문장을 다시 쓰지 않아요, 시안 15 B)
       const said1 = (r?.kind === 'ok' || r?.kind === 'fixed') && r.option != null ? step.options[r.option].natural : r?.kind === 'also' ? r.own : null;
       chat.push({ key: 'm' + step.idx, side: 'me', text: r?.kind === 'skip' ? null : r?.placed ? r.picked : null, skipped: r?.kind === 'skip', ja: said1?.ja, mean: said1?.mean });
+      if (ro) chat.push({ key: 'r' + step.idx, side: 'them', line: ro, react: true });
     }
   }
   const meetN = stats.current.again || again;
@@ -822,7 +827,7 @@ export default function Talk() {
       )}
 
       {!done && ph.at === si && step?.type === 'me' && (
-        <MePanel talkId={talk.id} prevKeys={prevThem?.keys} opener={step.opener ? talk.opener : null} step={step} ph={ph} partner={partner} pickAnswer={pickAnswer} goNext={goNext} auto={autoOn} isLast={nextIdx(si) === -1 && !step.options.some((o) => o.go)} nextIsThem={steps[nextIdx(si)]?.type === 'them' || step.options.some((o) => o.go)} />
+        <MePanel talkId={talk.id} prevKeys={prevThem?.keys} small={small} opener={step.opener ? talk.opener : null} step={step} ph={ph} partner={partner} pickAnswer={pickAnswer} goNext={goNext} auto={autoOn} isLast={nextIdx(si) === -1 && !step.options.some((o) => o.go)} nextIsThem={steps[nextIdx(si)]?.type === 'them' || step.options.some((o) => o.go)} />
       )}
 
       {done && (
@@ -971,7 +976,7 @@ function ThemPanel({ mode, say, talkId, step, ph, setPh, partner, rate, pick, ne
   );
 }
 
-function MePanel({ talkId, prevKeys, opener, step, ph, partner, pickAnswer, goNext, auto, isLast, nextIsThem }) {
+function MePanel({ talkId, prevKeys, small, opener, step, ph, partner, pickAnswer, goNext, auto, isLast, nextIsThem }) {
   const r = ph.result;
   const nextLabel = isLast ? '대화 마무리' : nextIsThem ? `${partner} 말 듣기` : '다음';
 
@@ -1045,7 +1050,8 @@ function MePanel({ talkId, prevKeys, opener, step, ph, partner, pickAnswer, goNe
             {opt.words.filter((w) => w.ko !== '하이').slice(0, 2).map((w) => <BigWord key={w.key} w={w} />)}
           </>
         )}
-        {ph.reacted && opt?.react && (
+        {/* 상대 반응은 위 상대 말풍선으로 (시안 24 A). 위에 대화창이 없는 첫마디 차례만 여기에 */}
+        {ph.reacted && opt?.react && !prevKeys && (
           <div className="bubble">
             <div style={{ flex: 1 }}>
               <div className="ko">{opt.react.ko}</div>
@@ -1080,6 +1086,21 @@ function MePanel({ talkId, prevKeys, opener, step, ph, partner, pickAnswer, goNe
             {/* 먼저 말 걸기 (concept 11-92): 장면을 보고 첫마디를 골라요 */}
             <div className="tk-open"><b>먼저 말 걸어 볼까요?</b><span>{opener}</span></div>
             <h2 className="tk-me-q">{partner}에게 첫마디를 골라요</h2>
+          </>
+        ) : ph.heard && prevKeys?.length && !small ? (
+          <>
+            {/* 알아듣고 대답하기 판 (시안 24 A): 맞힌 카드가 한 줄로 남고 바로 아래에 대답 보기 */}
+            <div className="tk-hb">
+              <h3>{ph.heard}</h3>
+              <div className="tk-hr-keys">
+                {prevKeys.map((w) => (
+                  <button key={w.key} className="tk-hr-key" onClick={() => speak(w.say, 0.8)} aria-label={`${w.ko} ${w.mean} 들어 보기`}>
+                    <b>{w.ko}</b><span>{w.mean}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <h2 className="tk-me-q">뭐라고 대답할까요?</h2>
           </>
         ) : (
           <>

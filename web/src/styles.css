@@ -1739,3 +1739,7 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .tk-ask-in { animation: fadeUp 0.4s both ease-out; }
 .tk-b.me .tk-mean { font-size: 14px; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .tk-hr-keys, .tk-hr-more, .tk-ask-in { animation: none; } }
+
+/* 알아듣고 대답하기 판 (시안 24 A, concept 11-135): 맞힌 카드가 한 줄로 남고 그 아래 대답 보기 */
+.tk-hb { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 10px; border-radius: 14px; background: var(--surface); border: 2px solid var(--navy); box-shadow: 0 4px 0 var(--navy); }
+.tk-hb h3 { font-size: 20px; line-height: 1.15; }
