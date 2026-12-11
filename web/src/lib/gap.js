@@ -74,6 +74,8 @@ export function gapQuestion(item, seed) {
     for (const x of shuffleR(gapLines().filter(tier), r)) {
       if (wrong.length >= 4) break;
       if (x.line === line || x.gap.mean === gap.mean || wrong.some((w) => w.gap.mean === x.gap.mean)) continue;
+      // 긴 보기는 빼요: 정답보다 길거나 14자 넘으면 (두 줄짜리 보기가 쌓이면 SE 화면 밖으로, 길이로 찍기도 쉬워요)
+      if (hangul(x.gap.mean) > Math.min(14, Math.max(12, hangul(gap.mean)))) continue;
       if (similar(x.line, line) || wrong.some((w) => similar(w.line, x.line))) continue;
       wrong.push(x);
     }
