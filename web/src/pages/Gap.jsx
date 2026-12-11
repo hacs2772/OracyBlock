@@ -64,6 +64,7 @@ export default function Gap() {
         key={round}
         game="gap"
         title="빈칸 귀"
+        optsClass="dr-opts gp-opts"
         qs={qs}
         ask="삐- 빼고 들으면 무슨 말?"
         nextLabel="다음"

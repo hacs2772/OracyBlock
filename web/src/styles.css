@@ -1262,6 +1262,8 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .mn-word span { font-size: 15px; color: var(--ink2); }
 .mn-line { margin: 0; }
 .fo-opts .dr-opt { font-size: 18px; }
+/* 빈칸 귀 보기는 문장이라 길어요: 긴 문장이 여럿 나와도 SE 한 화면에 */
+.gp-opts .dr-opt { font-size: 17px; padding: 4px 8px; min-height: 42px; }
 .fo-mean { margin: -2px 0 0; }
 .fo-heard { display: flex; flex-direction: column; gap: 6px; text-align: left; }
 .fo-heard > div { display: grid; grid-template-columns: 74px 1fr; gap: 6px; align-items: center; }
@@ -1621,6 +1623,7 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
   :root[data-text='big'] .by-opts .dr-opt,
   :root[data-text='big'] .fo-opts .dr-opt { font-size: 19.5px; }
   :root[data-text='big'] .mx-rep .dr-opt { font-size: 18.5px; }
+  :root[data-text='big'] .gp-opts .dr-opt { font-size: 18.5px; }
   :root[data-text='big'] .nm-opts .dr-opt { font-size: 22px; }
   :root[data-text='big'] .cs-opts .dr-opt { font-size: 17px; }
   :root[data-text='big'] .rd-opts .dr-opt,
