@@ -364,7 +364,9 @@ export default function Talk() {
       if (sy && (sy.speaking || sy.pending) && Date.now() - t0 < 8000) { later(250, tick); return; }
       if (a.them) a.advance(); else a.goNext();
     };
-    later(key === 'also' ? 2400 : key === 'them' || key === 'ok' || key === 'fixed' ? 1300 : 700, tick); // 이것도 통해요는 한 줄 더 읽게
+    // 이것도 통해요는 한 줄 더 읽게. 알아듣기 판은 맞힌 카드 · 내 대답을 조금 더 오래 (시안 23 A)
+    const hearAuto = mode === 'hear' && (key === 'them' || ph.result?.auto);
+    later(key === 'also' ? 2400 : hearAuto ? (key === 'them' ? 1700 : 2200) : key === 'them' || key === 'ok' || key === 'fixed' ? 1300 : 700, tick);
   }, [autoKey, si]); // eslint-disable-line react-hooks/exhaustive-deps
   // "소리가 안 나면…" 안내가 나오면 그만큼 아래가 밀려 내려가요. 낮은 화면은 다시 맞춰요 (빨리 맞혀서 결과가 먼저 나왔으면 다음 버튼을)
   useEffect(() => {
@@ -407,7 +409,9 @@ export default function Talk() {
       const oi = Math.floor(Math.random() * step.options.length);
       const o = step.options[oi];
       setBricks((b) => [...b, { tone: 'coral', gone: true, path: true, key: 'h' + si }]);
-      setPh({ at: si, result: { kind: 'ok', option: oi, picked: o.natural.ko, placed: true, auto: true }, fb: '', shake: -1, n: 0, wrong: 0 });
+      // 바로 앞 차례에서 뜻을 맞혔으면 그 카드를 이어 써요 (시안 23 A): 제목은 그대로, 단어는 한 줄로 줄이고 내 대답 단어를 아래에
+      const heard = ph.at === si - 1 && ph.solved ? themTitle(ph) : null;
+      setPh({ at: si, result: { kind: 'ok', option: oi, picked: o.natural.ko, placed: true, auto: true, heard }, fb: '', shake: -1, n: 0, wrong: 0 });
       later(400, () => speak(o.natural.ja, rate));
     } else {
       setPh({ at: si, result: null, fb: '', shake: -1, n: 0, wrong: 0 });
@@ -700,7 +704,11 @@ export default function Talk() {
       // 곧 내 차례로 넘어가요
     } else if (step.type === 'them') {
       const prev = steps[[...(stats.current.path || [])].filter((i) => i < si).pop() ?? -1];
-      if (prev?.type === 'me' && prev.idx in said && !small) chat.push({ key: 'm' + prev.idx, side: 'me', text: said[prev.idx], skipped: said[prev.idx] === null });
+      if (prev?.type === 'me' && prev.idx in said && !small) {
+        // 지난 내 대답도 일본어 · 뜻을 그대로 남겨요 (시안 23)
+        const po = said[prev.idx] ? eff(prev).options.find((o) => o.natural.ko === said[prev.idx])?.natural : null;
+        chat.push({ key: 'm' + prev.idx, side: 'me', text: said[prev.idx], skipped: said[prev.idx] === null, ja: po?.ja, mean: po?.mean });
+      }
       chat.push({ key: 't' + step.idx, side: 'them', line: step.line, casual: step.casual, dialect: step.dialect, std: step.std, guess: !ph.solved });
     } else if (prevThem) {
       const r = ph.result;
@@ -814,7 +822,7 @@ export default function Talk() {
       )}
 
       {!done && ph.at === si && step?.type === 'me' && (
-        <MePanel talkId={talk.id} opener={step.opener ? talk.opener : null} step={step} ph={ph} partner={partner} pickAnswer={pickAnswer} goNext={goNext} auto={autoOn} isLast={nextIdx(si) === -1 && !step.options.some((o) => o.go)} nextIsThem={steps[nextIdx(si)]?.type === 'them' || step.options.some((o) => o.go)} />
+        <MePanel talkId={talk.id} prevKeys={prevThem?.keys} opener={step.opener ? talk.opener : null} step={step} ph={ph} partner={partner} pickAnswer={pickAnswer} goNext={goNext} auto={autoOn} isLast={nextIdx(si) === -1 && !step.options.some((o) => o.go)} nextIsThem={steps[nextIdx(si)]?.type === 'them' || step.options.some((o) => o.go)} />
       )}
 
       {done && (
@@ -925,12 +933,15 @@ export default function Talk() {
   );
 }
 
+// 뜻을 맞힌 결과 카드 제목. 알아듣기 판에서는 내 대답 카드도 같은 제목을 이어 써요 (시안 23 A)
+const themTitle = (ph) => (ph.skipped ? '퉁. 이번 뜻 브릭은 못 쌓았어요' : ph.wrong ? '딸깍! 다시 듣고 알아들었어요' : ph.hint ? '툭. 힌트로 알아들었어요' : '딸깍! 알아들었어요');
+
 function ThemPanel({ mode, say, talkId, step, ph, setPh, partner, rate, pick, next, auto, onHear }) {
   const opts = step.meanings || [];
   if (ph.solved) {
     return (
       <div className="result">
-        <h3>{ph.skipped ? '퉁. 이번 뜻 브릭은 못 쌓았어요' : ph.wrong ? '딸깍! 다시 듣고 알아들었어요' : ph.hint ? '툭. 힌트로 알아들었어요' : '딸깍! 알아들었어요'}</h3>
+        <h3>{themTitle(ph)}</h3>
         {ph.skipped && (
           <>
             <p className="small muted">빠진 자리는 고치기에서 다시 끼워요</p>
@@ -947,7 +958,7 @@ function ThemPanel({ mode, say, talkId, step, ph, setPh, partner, rate, pick, ne
     );
   }
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div className="tk-ask-in" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {ph.hint && <div className="hint-box">힌트 단어: {step.keys.map((w) => `${w.ko}(${w.mean})`).join(' · ')} <span className="small muted">(브릭이 살짝 비뚤게 쌓여요)</span></div>}
       <h2 className="tk-qh" style={{ fontSize: 21, marginTop: 2 }}>{partner}{josa(partner, '이', '가')} 뭐라고 했을까요?</h2>
       {ph.fb && <p className="fb" aria-live="polite">{ph.fb}</p>}
@@ -960,7 +971,7 @@ function ThemPanel({ mode, say, talkId, step, ph, setPh, partner, rate, pick, ne
   );
 }
 
-function MePanel({ talkId, opener, step, ph, partner, pickAnswer, goNext, auto, isLast, nextIsThem }) {
+function MePanel({ talkId, prevKeys, opener, step, ph, partner, pickAnswer, goNext, auto, isLast, nextIsThem }) {
   const r = ph.result;
   const nextLabel = isLast ? '대화 마무리' : nextIsThem ? `${partner} 말 듣기` : '다음';
 
@@ -990,6 +1001,32 @@ function MePanel({ talkId, opener, step, ph, partner, pickAnswer, goNext, auto, 
         {best && best.words.filter((w) => w.ko !== '하이').slice(0, 1).map((w) => <BigWord key={w.key} w={w} />)}
         {!auto && <button className="ob-btn coral" onClick={goNext}><span className="t">{nextLabel}</span></button>}
         <LineReport key={talkId + step.idx} kind="me" talkId={talkId} turnIdx={step.idx} line={`(이것도 통해요) ${r.picked}`} />
+      </div>
+    );
+  }
+
+  if (r?.auto && r.heard && prevKeys?.length) {
+    const opt = step.options[r.option];
+    // 알아듣기 판 (시안 23 A): 알아들었어요 카드가 그대로 남고, 들은 단어는 한 줄로 줄고, 아래에 내 대답 단어가 이어 붙어요. 내 대답 문장과 뜻은 위 내 말풍선에
+    return (
+      <div className="result tk-hr">
+        <h3>{r.heard}</h3>
+        <div className="tk-hr-keys">
+          {prevKeys.map((w) => (
+            <button key={w.key} className="tk-hr-key" onClick={() => speak(w.say, 0.8)} aria-label={`${w.ko} ${w.mean} 들어 보기`}>
+              <b>{w.ko}</b><span>{w.mean}</span>
+            </button>
+          ))}
+        </div>
+        {opt && (
+          <div className="tk-hr-more">
+            {!auto && <p className="small muted">알아듣기 판이라 대답은 저절로 해요.</p>}
+            <div className="small" style={{ fontWeight: 700 }}>내 대답에 쓴 단어</div>
+            {opt.words.filter((w) => w.ko !== '하이').slice(0, 2).map((w) => <BigWord key={w.key} w={w} />)}
+          </div>
+        )}
+        {!auto && <button className="ob-btn coral" onClick={goNext}><span className="t">{nextLabel}</span></button>}
+        <LineReport key={talkId + step.idx} kind="me" talkId={talkId} turnIdx={step.idx} line={opt ? `${opt.natural.ko} / ${opt.natural.ja} / ${opt.natural.mean}` : r.picked} />
       </div>
     );
   }
@@ -1025,7 +1062,7 @@ function MePanel({ talkId, opener, step, ph, partner, pickAnswer, goNext, auto, 
 
   const near = r?.kind === 'near' ? r.near : null;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div className={near ? '' : 'tk-ask-in'} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {near ? (
         <div className="result">
           <h3>툭. 통하긴 했어요</h3>

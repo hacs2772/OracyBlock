@@ -1728,3 +1728,14 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .mn-key-m { grid-area: m; font-size: 13px; color: var(--ink2); }
 .mn-key .play-dot { grid-area: p; }
 .mn-rule { margin: 8px 0 0; color: var(--ink2); text-align: left; word-break: keep-all; }
+
+/* 알아듣기 판 한 카드로 이어서 (시안 23 A, concept 11-134): 카드는 새로 뜨지 않고, 들은 단어는 한 줄로, 내 대답 단어가 아래로 스르르 */
+.result.tk-hr { animation: none; }
+.tk-hr-keys { display: flex; flex-wrap: wrap; gap: 6px; animation: fadeUp 0.35s both ease-out; }
+.tk-hr-key { appearance: none; display: inline-flex; align-items: baseline; gap: 6px; min-height: 36px; padding: 4px 10px; border: 1.5px solid var(--card-line); border-radius: 8px; background: var(--yellow-bg); color: var(--text); font: inherit; cursor: pointer; }
+.tk-hr-key b { font-family: var(--display); font-weight: 400; font-size: 18px; line-height: 1.1; }
+.tk-hr-key span { font-size: 13px; color: var(--ink2); }
+.tk-hr-more { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1.5px dashed var(--card-line); animation: fadeUp 0.4s 0.15s both ease-out; }
+.tk-ask-in { animation: fadeUp 0.4s both ease-out; }
+.tk-b.me .tk-mean { font-size: 14px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .tk-hr-keys, .tk-hr-more, .tk-ask-in { animation: none; } }

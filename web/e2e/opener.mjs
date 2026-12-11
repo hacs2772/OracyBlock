@@ -35,7 +35,7 @@ for (const id of ['bento', 'tonari', 'askphoto']) {
   ok(await p.getByText('먼저 말 걸어 볼까요?').count(), `${id}: 장면 상자가 없어요`);
   ok(await p.getByRole('heading', { name: `${talk.partner}에게 첫마디를 골라요` }).count(), `${id}: "첫마디를 골라요"가 없어요`);
   ok(!(await p.locator('.tk-b.them').count()), `${id}: 첫마디 전에 상대 말풍선이 나왔어요`);
-  ok(!(await p.getByRole('heading', { name: '이렇게 대답해요' }).count()), `${id}: 알아듣기 판에서 첫마디를 저절로 했어요`);
+  ok(!(await p.getByRole('heading', { name: '이렇게 대답해요' }).count()) && !(await p.locator('.tk-hr-more').count()), `${id}: 알아듣기 판에서 첫마디를 저절로 했어요`);
   const r = await p.evaluate(() => ({ n: document.querySelectorAll('.opt').length, bottom: Math.round(Math.max(...[...document.querySelectorAll('.opt')].map((o) => o.getBoundingClientRect().bottom))), wide: document.documentElement.scrollWidth > innerWidth + 1 }));
   ok(r.n === 5, `${id}: 첫마디 보기가 ${r.n}개예요`);
   ok(r.bottom <= 568, `${id}: 다섯째 첫마디가 SE 화면 밖 (${r.bottom}/568)`);

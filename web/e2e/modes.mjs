@@ -1,5 +1,5 @@
 // 대화 방식 두 갈래 (concept 11-72) 해 보기: 설정이 "자동"이면
-//  - 처음 만남(/talk/id)은 알아듣기 판: 뜻 보기만 나오고 내 대답은 저절로 ("이렇게 대답해요"), 대답 보기는 안 나와요
+//  - 처음 만남(/talk/id)은 알아듣기 판: 뜻 보기만 나오고 내 대답은 저절로 (알아들었어요 카드 아래 "내 대답에 쓴 단어"), 대답 보기는 안 나와요
 //  - 다시 만남(/talk/id?again=1)은 대답하기 판: 뜻 보기는 안 나오고 상대 말 뜻이 처음부터 보이며 대답만 골라요 (대답 5개가 SE 화면 안에)
 // 로컬: BASE=http://localhost:8090 PW=/opt/node-tools/node_modules/playwright/index.js node e2e/modes.mjs
 import { talkById } from '../src/content/build.js';
@@ -41,7 +41,8 @@ for (let g = 0; g < 40 && !(await done()); g++) {
     await p.getByRole('button', { name: '내 대답 듣기' }).click(); await p.waitForTimeout(500);
     continue;
   }
-  if (await p.getByRole('heading', { name: '이렇게 대답해요' }).count()) autoN++;
+  // 저절로 한 대답: 알아들었어요 카드 아래에 이어 붙거나(시안 23 A) 따로 "이렇게 대답해요"
+  if ((await p.locator('.tk-hr-more').count()) || (await p.getByRole('heading', { name: '이렇게 대답해요' }).count())) autoN++;
   const n = p.locator('.result .ob-btn.coral');
   if (await n.count()) { await n.first().click(); await p.waitForTimeout(450); continue; }
   await p.waitForTimeout(300);
