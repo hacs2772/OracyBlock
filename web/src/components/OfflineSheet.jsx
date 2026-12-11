@@ -87,7 +87,7 @@ export default function OfflineSheet({ onClose }) {
         {vBody && <span className="small">{vBody}</span>}
       </div>
       {voice && voice !== 'local' && <button className="ob-btn wide" onClick={recheck}><span className="t">목소리 다시 확인</span></button>}
-      {done && <p className="small muted" style={{ margin: 0, textAlign: 'center' }}>대화나 그림이 새로 생기면 여기 다시 알려 줄게요</p>}
+      {done && <p className="small muted" style={{ margin: '6px 0 0', textAlign: 'center' }}>대화나 그림이 새로 생기면 여기 다시 알려 줄게요</p>}
       {done && <button className="off-wall" onClick={() => { onClose(); nav('/wallpaper'); }}>놓친 단어를 잠금 화면 그림으로 만들기</button>}
     </Sheet>
   );
