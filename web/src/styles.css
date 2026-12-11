@@ -1599,7 +1599,16 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 :root[data-text='big'] .ja { font-size: 13px; }
 :root[data-text='big'] .tk-b.them .ja { font-size: 13px; }
 :root[data-text='big'] .opt { font-size: 18.5px; line-height: 1.3; }
-:root[data-text='big'] .dr-opts .dr-opt { font-size: 23px; }
+:root[data-text='big'] .dr-opts .dr-opt { font-size: 21.5px; }
+/* 연습장마다 원래 크기에서 한 단계씩만 (긴 문장 보기 · 숫자 · 지도는 SE에 들어오게) */
+:root[data-text='big'] .in-opts .dr-opt,
+:root[data-text='big'] .by-opts .dr-opt,
+:root[data-text='big'] .fo-opts .dr-opt { font-size: 19.5px; }
+:root[data-text='big'] .mx-rep .dr-opt { font-size: 18.5px; }
+:root[data-text='big'] .nm-opts .dr-opt { font-size: 22px; }
+:root[data-text='big'] .cs-opts .dr-opt { font-size: 17px; }
+:root[data-text='big'] .rd-opts .dr-opt,
+:root[data-text='big'] .wh-opts .dr-opt { font-size: 19px; }
 :root[data-text='big'] .word-big .w { font-size: 36px; }
 :root[data-text='big'] .word-chip .w { font-size: 21px; }
 :root[data-text='big'] .word-chip .m { font-size: 13px; }
@@ -1610,6 +1619,7 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
   :root[data-text='big'] .tk-b.them .tk-main { font-size: 18.5px; line-height: 1.25; }
   :root[data-text='big'] .tk-b.them .ja { font-size: 12px; line-height: 1.25; }
   :root[data-text='big'] .opt { font-size: 17px; line-height: 1.2; min-height: 38px; }
+  :root[data-text='big'] .cs-opts .dr-opt { font-size: 16px; }
 }
 
 /* 여행 짝 (concept 11-131): 여행 날짜 창 · /p/코드 · 홈 한 줄 · 내 탑 두 탑 */
@@ -1640,3 +1650,7 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .pal-key i { display: inline-block; width: 11px; height: 11px; margin-right: 4px; border: 1.5px solid var(--navy); border-radius: 3px; background: var(--surface); vertical-align: -1px; }
 .pal-key i.me { background: var(--mint-bg); }
 .pal-key i.pal { background: var(--yellow-bg); }
+/* 키 작은 화면: 두 줄짜리 문장 보기 다섯이 SE 안에 들어오게 */
+@media (max-height: 599px) {
+  .dr-opts.cs-opts { gap: 6px; }
+}
