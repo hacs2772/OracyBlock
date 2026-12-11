@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/gen-places.mjs && vite build && node scripts/places-pages.mjs",
+    "build": "node scripts/gen-places.mjs && vite build && node scripts/places-pages.mjs && node scripts/offline-list.mjs",
     "preview": "vite preview",
     "check": "node scripts/check-talks.mjs && node scripts/check-season.mjs && node scripts/check-core.mjs && node scripts/check-font.mjs && node scripts/check-art.mjs",
     "export:review": "node scripts/export-talks.mjs",

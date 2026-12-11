@@ -1656,3 +1656,19 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 @media (max-height: 599px) {
   .dr-opts.cs-opts { gap: 6px; }
 }
+
+/* 비행기 모드 준비 (concept 11-132): 브릭 48칸 · 목소리 확인 */
+.off-bricks { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; padding: 8px; border-radius: 10px; background: var(--plate); }
+.off-bricks i { height: 11px; border-radius: 3px; border: 1.5px solid var(--plate-line); background: var(--surface); }
+.off-bricks i.on { background: var(--coral); border-color: var(--navy); }
+.off-bricks.full i.on { background: var(--mint); }
+.off-line { margin: 0; min-height: 1.4em; text-align: center; }
+.off-ok { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.off-ok i { width: 11px; height: 11px; border-radius: 50%; background: var(--mint-ink); flex: none; }
+.off-err { color: var(--err); font-weight: 700; }
+.off-voice { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 2px solid var(--card-line); border-radius: 12px; }
+.off-voice b { font-size: 14px; }
+.off-voice.good { border-color: var(--mint); background: var(--mint-bg); }
+.off-voice .small { line-height: 1.5; color: var(--ink2); }
+.trp-off { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; margin-top: 14px; padding: 10px 12px; border: 2px solid var(--card-line); border-radius: 12px; background: var(--surface); color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.trp-off b { font-size: 15px; }

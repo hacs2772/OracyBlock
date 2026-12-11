@@ -2,14 +2,17 @@
 // 화면(index.html): 먼저 인터넷에서 새로 받고, 3초 안에 안 오거나 끊겼으면 받아 둔 것으로
 // 그림·코드(/assets/): 이름에 판 번호가 붙어 있어서, 한 번 받으면 휴대폰에 둔 것을 써요
 // 서버 기록(/api/)은 받아 두지 않아요 (늘 새로)
+// 비행기 모드 준비(concept 11-132): 화면에서 [받아 두기]를 누르면 offline.json의 파일을 oracy-pack-<판 번호>에 모두 받아 둬요.
+//   이 상자는 줄이지 않고, 새 판을 받으면 옛 상자만 지워요
 const CACHE = 'oracy-v2';
 const SHELL = '/index.html';
+const PACK = 'oracy-pack-';
 const KEEP = 90; // 받아 둘 파일 수 (넘치면 오래된 것부터 지워요)
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+    for (const k of await caches.keys()) if (k !== CACHE && !k.startsWith(PACK)) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -32,7 +35,7 @@ async function page(req) {
   } catch {
     /* 끊겼어요 → 받아 둔 것 */
   }
-  const saved = await cache.match(SHELL);
+  const saved = (await cache.match(SHELL)) || (await caches.match(SHELL));
   if (saved) {
     net.catch(() => {}); // 늦게라도 오면 다음에 쓸 수 있게 받아 둬요
     return saved;
@@ -41,9 +44,9 @@ async function page(req) {
 }
 
 async function asset(req) {
-  const cache = await caches.open(CACHE);
-  const hit = await cache.match(req);
+  const hit = await caches.match(req); // 받아 둔 상자(oracy-pack-)까지 같이 찾아요
   if (hit) return hit;
+  const cache = await caches.open(CACHE);
   const res = await fetch(req);
   if (res.ok && res.type === 'basic') {
     await cache.put(req, res.clone());

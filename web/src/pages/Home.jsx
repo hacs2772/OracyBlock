@@ -24,6 +24,7 @@ import { HomeBoard } from '../components/PcBoard.jsx';
 import { tripState, mustPlaces, AREA_NAME, dayLabel } from '../lib/trip.js';
 import { TripMemoAsk, TripMemoDone } from '../components/TripMemo.jsx';
 import TripSheet from '../components/TripSheet.jsx';
+import OfflineSheet, { usePackState } from '../components/OfflineSheet.jsx';
 import { MIX_KINDS, mixKinds } from '../lib/mix.js';
 import { unlock } from '../lib/speech.js';
 import ArtPic, { artFor } from '../components/Art.jsx';
@@ -67,6 +68,7 @@ export default function Home() {
   const [shop, setShop] = useState(null);
   const [words, setWords] = useState(null);
   const [tripOpen, setTripOpen] = useState(false);
+  const [offOpen, setOffOpen] = useState(false);
   const [mustOpen, setMustOpen] = useState(false);
   const [allMore, setAllMore] = useState(false);
   const level = st.level;
@@ -83,6 +85,7 @@ export default function Home() {
   // 여행 날짜가 있으면 (concept 11-87): 여행에서 꼭 만날 곳 6곳 중 아직 안 한 곳이 다음 대화 (하던 대화가 먼저)
   const trip = tripState(st.trip);
   const [pal] = usePal(); // 여행 짝 (concept 11-131)
+  const pack = usePackState(!!trip && trip.days <= 3); // 비행기 모드 준비 (concept 11-132)
   const must = trip && prog ? mustPlaces(trip.area, level, prog.plays) : [];
   const mustDone = must.filter((m) => m.done).length;
   const next = prog ? upNext(level, prog.plays, st.trip) : nextTalk(level, undefined, resumeIds()); // 기록을 받기 전엔 꼭 만날 곳을 고르지 않아요 (깜박임)
@@ -128,6 +131,11 @@ export default function Home() {
 
   // 오늘 더: 출발 전 한 판 → 사흘 이야기 → 다시 만날 사람 → 고칠 곳 → 계절 대화 → 내일 열리는 사흘 이야기
   const rows = [];
+  // 비행기 모드 준비 (concept 11-132): 출발 3일 전부터 여행 중까지, 아직 안 받았거나 새 판이 나왔을 때만
+  if (pack === 'none' || pack === 'old') {
+    rows.push(<MoreRow key="offline" cls="hm-off" icon={<Brick tone="mint" studs={2} pitch={9} h={12} depth={5} studH={3} />} title="비행기 모드 준비"
+      sub={pack === 'old' ? '새 대화가 생겼어요 · 한 번 더 받아 두기' : '인터넷 없이도 되게 받아 두기'} go="받기" onClick={() => setOffOpen(true)} />);
+  }
   if (trip && !trip.during && trip.days <= 3) {
     const lm = st.lastDrill?.mix;
     rows.push(<MoreRow key="mix" cls="hm-mix" icon={<Brick tone="coral" studs={2} pitch={9} h={12} depth={5} studH={3} />} title="출발 전 한 판"
@@ -236,6 +244,7 @@ export default function Home() {
         </Sheet>
       )}
       {tripOpen && <TripSheet onClose={() => setTripOpen(false)} />}
+      {offOpen && <OfflineSheet onClose={() => setOffOpen(false)} />}
     </div>
   );
 }

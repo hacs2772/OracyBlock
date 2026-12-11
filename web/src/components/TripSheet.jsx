@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { Sheet, toast } from './ui.jsx';
 import { store, useStore } from '../lib/store.js';
 import { localDay } from '../lib/day.js';
-import { TRIP_AREAS, TRIP_AHEAD, addDays, isDay, tripState } from '../lib/trip.js';
+import { TRIP_AREAS, TRIP_AHEAD, addDays, isDay, tripState, dayLabel } from '../lib/trip.js';
 import { PalSection } from './Pal.jsx';
+import OfflineSheet from './OfflineSheet.jsx';
 
 export default function TripSheet({ onClose }) {
   const st = useStore();
@@ -12,6 +13,7 @@ export default function TripSheet({ onClose }) {
   const today = localDay();
   const [date, setDate] = useState(now ? now.date : '');
   const [area, setArea] = useState(now ? now.area : '');
+  const [off, setOff] = useState(false);
   const max = addDays(today, TRIP_AHEAD);
   // 여행 중이면 지난 출발일도 그대로 둘 수 있어요 (출발하고 7일까지)
   const min = now && now.date < today ? now.date : today;
@@ -29,6 +31,8 @@ export default function TripSheet({ onClose }) {
     onClose();
   };
 
+  // 비행기 모드 준비 창은 이 창 대신 열리고, 닫으면 여행 날짜 창으로 돌아와요
+  if (off) return <OfflineSheet onClose={() => setOff(false)} />;
   return (
     <Sheet title="여행 날짜" onClose={onClose} labelId="trip-title">
       <p className="small muted" style={{ marginTop: 2 }}>넣으면 홈에서 여행에 맞춰 골라 드려요. 출발하고 일주일 뒤에는 저절로 사라져요.</p>
@@ -47,6 +51,12 @@ export default function TripSheet({ onClose }) {
       </div>
       <button className="ob-btn coral wide" disabled={!valid} onClick={save}><span className="t">저장</span></button>
       {st.trip && <button className="link-btn trp-clear" onClick={clear}>여행 날짜 지우기</button>}
+      {st.trip && (
+        <button className="trp-off" onClick={() => setOff(true)}>
+          <b>비행기 모드 준비</b>
+          <span className="small muted">{st.offline?.at ? `받아 둠 · ${dayLabel(st.offline.at)}` : '인터넷 없이도 되게 받아 두기'}</span>
+        </button>
+      )}
       <PalSection />
     </Sheet>
   );
