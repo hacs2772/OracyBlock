@@ -17,8 +17,8 @@ export function josa(w, withB, withoutB) {
   return c >= 0 && c <= 11171 && c % 28 ? withB : withoutB;
 }
 
-/** 공유 창 (없거나 막히면 링크 복사). 사용자가 닫으면 false */
-async function shareLink(text, url) {
+/** 공유 창 (없거나 막히면 링크 복사). 사용자가 닫으면 false. 여행 짝 초대(Pal.jsx)도 같이 써요 */
+export async function shareLink(text, url, copied = '도전장 링크를 복사했어요. 친구에게 붙여 넣어 보내요') {
   try {
     if (navigator.share) {
       await navigator.share({ text, url });
@@ -30,7 +30,7 @@ async function shareLink(text, url) {
   }
   try {
     await navigator.clipboard.writeText(`${text}\n${url}`);
-    toast('도전장 링크를 복사했어요. 친구에게 붙여 넣어 보내요');
+    toast(copied);
     return true;
   } catch {
     toast(`링크: ${url}`);

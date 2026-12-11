@@ -4,6 +4,7 @@ import { Sheet, toast } from './ui.jsx';
 import { store, useStore } from '../lib/store.js';
 import { localDay } from '../lib/day.js';
 import { TRIP_AREAS, TRIP_AHEAD, addDays, isDay, tripState } from '../lib/trip.js';
+import { PalSection } from './Pal.jsx';
 
 export default function TripSheet({ onClose }) {
   const st = useStore();
@@ -46,6 +47,7 @@ export default function TripSheet({ onClose }) {
       </div>
       <button className="ob-btn coral wide" disabled={!valid} onClick={save}><span className="t">저장</span></button>
       {st.trip && <button className="link-btn trp-clear" onClick={clear}>여행 날짜 지우기</button>}
+      <PalSection />
     </Sheet>
   );
 }

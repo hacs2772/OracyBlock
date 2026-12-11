@@ -19,6 +19,7 @@ const PLACE = {
   shinkansen: 'train', platform: 'steam', train: { d: 'train', swap: { s: 'm' } }, seaside: { d: 'steam', swap: { c: 's', s: 'm' } }, ekiben: { d: 'bag', swap: { c: 'r' } },
   taxi: 'taxi', highway: { d: 'coach', swap: { c: 'g' } }, busstop: 'coach', snowbus: { d: 'coach', swap: { c: 'w', s: 'n' } },
   xmasmarket: { d: 'tree', swap: { p: 'g', w: 'y', g: 'w' } }, xmascake: { d: 'cake', swap: { p: 'w', w: 'r', s: 'c' } }, toshikoshi: { d: 'bowl', swap: { y: 'd' } }, joya: { d: 'torii', swap: { r: 'n' } }, yoiotoshi: { d: 'noren', swap: { r: 'n', n: 'r' } },
+  osechi: { d: 'bowl', swap: { c: 'r', d: 'y' } }, yukimatsuri: { d: 'snowman', swap: { c: 's' } }, setsubun: { d: 'torii', swap: { r: 'y' } }, valentine: { d: 'cake', swap: { p: 'r', w: 'd' } }, umemi: { d: 'tree', swap: { p: 'w' } },
   festival: 'lantern', dashi: 'lantern', illumi: { d: 'star', swap: { y: 'm' } }, hanabi: 'firework', tsukimi: 'moon', tenbo: 'tower', hotaru: { d: 'firework', swap: { y: 'm' } },
   konbini: { d: 'bag', swap: { c: 'm' } }, drugstore: { d: 'bag', swap: { c: 's' } }, omiyage: 'bag', flea: { d: 'bag', swap: { c: 'd' } }, osaka: { d: 'bag', swap: { c: 'y' } },
   photo: 'samurai', shrine: 'torii', hatsumode: 'torii', shukubo: { d: 'torii', swap: { r: 'd' } }, kodo: 'samurai',

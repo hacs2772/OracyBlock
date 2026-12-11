@@ -284,7 +284,8 @@ export default function Talk() {
   const step = eff(talk?.steps[si]);
   const steps = talk?.steps || [];
   // 화면이 낮은 휴대폰(아이폰 SE 등)은 무대를 조금 낮게
-  const stageH = typeof window === 'undefined' ? 200 : window.innerHeight < 600 ? 88 : window.innerHeight < 700 ? 118 : 200; // 아주 낮은 화면(SE 1세대)은 탑 무대를 더 낮게
+  const bigText = typeof document !== 'undefined' && document.documentElement.dataset.text === 'big'; // 글자 크게 (concept 11-131): 무대를 낮춰 보기 5개가 한 화면에
+  const stageH = typeof window === 'undefined' ? 200 : window.innerHeight < 600 ? (bigText ? 60 : 88) : window.innerHeight < 700 ? (bigText ? 84 : 118) : bigText ? 150 : 200; // 아주 낮은 화면(SE 1세대)은 탑 무대를 더 낮게
   const small = stageH < 200;
 
   // 차례가 바뀔 때마다 이 기기에 기억해 둬요 (나갔다 와도 이어 하기)

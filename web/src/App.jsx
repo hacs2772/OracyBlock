@@ -31,6 +31,7 @@ const Where = lazy(() => import('./pages/Where.jsx'));
 const Menu = lazy(() => import('./pages/Menu.jsx'));
 const Follow = lazy(() => import('./pages/Follow.jsx'));
 const ChallengeIn = lazy(() => import('./pages/ChallengeIn.jsx'));
+const PalIn = lazy(() => import('./pages/PalIn.jsx'));
 const TowerPage = lazy(() => import('./pages/TowerPage.jsx'));
 const Me = lazy(() => import('./pages/Me.jsx'));
 const Auth = lazy(() => import('./pages/Auth.jsx'));
@@ -48,7 +49,7 @@ import { quiet } from './lib/api.js';
 import { flushOutbox } from './lib/outbox.js';
 import { sendSource } from './lib/source.js';
 import { unlock } from './lib/speech.js';
-import { applyTheme } from './lib/theme.js';
+import { applyTheme, applyText } from './lib/theme.js';
 import { PC_PAGES } from './lib/pc.js';
 
 /** 대화 끝 "다음 대화"로 다른 대화에 가면 화면을 새로 (concept 11-130) */
@@ -72,6 +73,7 @@ export default function App() {
 
   // 화면 밝기 (휴대폰 따라 · 밝게 · 어둡게)
   useEffect(() => applyTheme(st.settings.theme), [st.settings.theme]);
+  useEffect(() => applyText(st.settings.textSize), [st.settings.textSize]);
 
   // 하루에 한 번 "왔어요" 남기기 (관리자 통계) + 로그인 정보 새로 받기
   useEffect(() => {
@@ -143,6 +145,7 @@ export default function App() {
         <Route path="/menu" element={<Menu />} />
         <Route path="/follow" element={<Follow />} />
         <Route path="/c/:code" element={<ChallengeIn />} />
+        <Route path="/p/:code" element={<PalIn />} />
         <Route path="/review" element={<Review />} />
         <Route path="/tower" element={<TowerPage />} />
         <Route path="/me" element={<Me />} />

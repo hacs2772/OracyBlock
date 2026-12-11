@@ -27,6 +27,9 @@ expect('한 계절 지나 다시', pick(1, [{ talkId: 'yakiimo', day: old }], '2
 // 홈에 이미 보이는 대화는 빼요
 expect('다음 대화와 겹치면 다음 것', pick(1, [], '2026-12-05', ['yoiotoshi']), 'yakiimo');
 expect('12월 Lv1은 연말 대화 먼저', pick(1, [], '2026-12-05'), 'yoiotoshi');
+expect('1월 Lv1은 오세치', pick(1, [], '2027-01-02'), 'osechi');
+expect('2월 Lv1은 눈 축제', pick(1, [], '2027-02-05'), 'yukimatsuri');
+expect('2월 Lv2는 겨울 대화', ['setsubun', 'valentine', 'umemi'].includes(pick(2, [], '2027-02-05')), true);
 
 console.log(fail.length ? `계절 대화 규칙 ✗ ${fail.join(' · ')}` : '계절 대화 규칙 문제 없음');
 process.exit(fail.length ? 1 : 0);

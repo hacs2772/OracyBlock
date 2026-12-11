@@ -29,6 +29,7 @@ import { unlock } from '../lib/speech.js';
 import ArtPic, { artFor } from '../components/Art.jsx';
 import { artCells } from '../content/art.js';
 import { arcRows, DAY_NAME } from '../lib/arcs.js';
+import { PalLine, usePal } from '../components/Pal.jsx';
 
 /** "오늘 더"에 처음 보이는 줄 수 (나머지는 "모두 보기") */
 const MORE_PEEK = 3;
@@ -81,6 +82,7 @@ export default function Home() {
   const { start, showGuide, overlays } = useStartTalk(prog);
   // 여행 날짜가 있으면 (concept 11-87): 여행에서 꼭 만날 곳 6곳 중 아직 안 한 곳이 다음 대화 (하던 대화가 먼저)
   const trip = tripState(st.trip);
+  const [pal] = usePal(); // 여행 짝 (concept 11-131)
   const must = trip && prog ? mustPlaces(trip.area, level, prog.plays) : [];
   const mustDone = must.filter((m) => m.done).length;
   const next = prog ? upNext(level, prog.plays, st.trip) : nextTalk(level, undefined, resumeIds()); // 기록을 받기 전엔 꼭 만날 곳을 고르지 않아요 (깜박임)
@@ -167,6 +169,7 @@ export default function Home() {
       {prog && tower && (stat.open
         ? <button className={'hm-stat trip'} onClick={() => setMustOpen(true)}>{statBody}</button>
         : <Link className={'hm-stat ' + (stat.tone || '')} to={stat.to}>{statBody}</Link>)}
+      <PalLine pal={pal} />
 
       <TripMemoAsk plays={prog?.plays} />
       <TripMemoDone />

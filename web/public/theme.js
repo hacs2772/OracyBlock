@@ -2,4 +2,6 @@
 try {
   var t = (JSON.parse(localStorage.getItem('oracy.v1') || '{}').settings || {}).theme;
   if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  // 글자 크기를 "크게"로 골랐으면 (concept 11-131). auto는 앱이 열린 뒤 휴대폰 글자 크기를 보고 정해요
+  if ((JSON.parse(localStorage.getItem('oracy.v1') || '{}').settings || {}).textSize === 'big') document.documentElement.setAttribute('data-text', 'big');
 } catch (e) { /* 저장소를 못 쓰면 휴대폰 설정대로 */ }

@@ -22,11 +22,14 @@ public class UserService {
     private final com.oracyblock.numbers.NumbersController.NumMapper nums;
     private final com.oracyblock.challenge.ChallengeController.ChallengeMapper challenges;
     private final com.oracyblock.drill.DrillController.DrillMapper drills;
+    private final com.oracyblock.pal.PalController.PalMapper pals;
 
     public UserService(UserMapper users, ShopService shop, PushMapper push, com.oracyblock.phrase.PhraseController.PhraseMapper phrases,
                        com.oracyblock.trip.TripController.TripMapper trips, com.oracyblock.numbers.NumbersController.NumMapper nums,
                        com.oracyblock.challenge.ChallengeController.ChallengeMapper challenges,
-                       com.oracyblock.drill.DrillController.DrillMapper drills) {
+                       com.oracyblock.drill.DrillController.DrillMapper drills,
+                       com.oracyblock.pal.PalController.PalMapper pals) {
+        this.pals = pals;
         this.drills = drills;
         this.nums = nums;
         this.challenges = challenges;
@@ -79,6 +82,15 @@ public class UserService {
         challenges.claimPlays(from, to);
         challenges.deletePlays(from);
         drills.claimOwner(from, to); // 짧은 연습 (concept 11-96~98)
+        // 여행 짝 (concept 11-131): 계정에 짝이 없을 때만 이 기기의 짝을 옮겨요. 계정에 이미 짝이 있으면 이 기기 짝은 끊어요
+        if (pals.palOf(to) == null) {
+            pals.moveOwner(from, to);
+            pals.movePal(from, to);
+        } else {
+            pals.dropPal(from);
+        }
+        if (pals.inviteOf(to) == null && pals.palOf(to) == null) pals.moveInvite(from, to);
+        else pals.dropInvite(from);
     }
 
     @Transactional
@@ -96,6 +108,8 @@ public class UserService {
         challenges.deletePlays(owner);
         challenges.deleteOwner(owner);
         drills.deleteOwner(owner);
+        pals.dropPal(owner); // 여행 짝 (concept 11-131)
+        pals.dropInvite(owner);
         users.delete(userId); // 대화 기록은 함께 지워짐 (ON DELETE CASCADE)
     }
 

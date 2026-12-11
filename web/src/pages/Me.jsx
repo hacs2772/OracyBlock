@@ -19,6 +19,7 @@ import { nameFont } from '../lib/font.js';
 import TripSheet from '../components/TripSheet.jsx';
 import { tripState, dayLabel, AREA_NAME } from '../lib/trip.js';
 import { NOISE_LEVELS, noiseLevel } from '../lib/noise.js';
+import { textIsBig } from '../lib/theme.js';
 
 function Switch({ on, label, onClick }) {
   return (
@@ -163,7 +164,7 @@ export default function Me() {
         <MeRow name="듣기" value={{ slow: '느리게', normal: '보통', fast: '빠르게' }[s.speed] + ((s.faceVoice || 'face') === 'face' ? ' · 얼굴마다 목소리' : ' · 한 목소리')} onClick={() => setOpen('listen')} />
         <MeRow name="알림" value={s.push?.on ? `켬 · ${(s.push.hour || 21) - 12}시` : '끔'} onClick={() => setOpen('push')} />
         <MeRow name="소리 · 진동" value={[s.sfx && '효과음', s.vib && '진동'].filter(Boolean).join(' · ') || '끔'} onClick={() => setOpen('sound')} />
-        <MeRow name="화면" value={{ auto: '휴대폰 따라', light: '밝게', dark: '어둡게' }[s.theme || 'auto']} onClick={() => setOpen('screen')} />
+        <MeRow name="화면" value={{ auto: '휴대폰 따라', light: '밝게', dark: '어둡게' }[s.theme || 'auto'] + (textIsBig(s.textSize) ? ' · 글자 크게' : '')} onClick={() => setOpen('screen')} />
         <MeRow name="도움말 · 문의" value="" onClick={() => setOpen('help')} />
       </div>
 
@@ -295,6 +296,11 @@ export default function Me() {
             <div className="set-col">
               <span className="set-name" id="set-theme">화면 밝기<small>{{ auto: '휴대폰이 어두운 화면이면 같이 어두워져요', light: '늘 밝은 화면', dark: '늘 어두운 화면' }[s.theme || 'auto']}</small></span>
               <Segs labelId="set-theme" value={s.theme || 'auto'} options={[['auto', '휴대폰 따라'], ['light', '밝게'], ['dark', '어둡게']]} onPick={(v) => store.setSettings({ theme: v })} />
+            </div>
+            <div className="set-col">
+              <span className="set-name" id="set-text">글자 크기<small>{(s.textSize || 'auto') === 'auto' ? (textIsBig('auto') ? '휴대폰 글자가 커서 크게 보여요' : '휴대폰 글자 크기를 따라가요') : s.textSize === 'big' ? '한글 발음 · 보기 · 단어가 크게' : '보통 크기'}</small></span>
+              <Segs labelId="set-text" value={s.textSize === 'big' || s.textSize === 'normal' ? s.textSize : textIsBig('auto') ? 'big' : 'normal'} options={[['normal', '보통'], ['big', '크게']]} onPick={(v) => store.setSettings({ textSize: v })} />
+              <div className="me-text-prev"><b>도찌라까라 키딴데스까?</b><span className="ja">どちらから来たんですか？</span></div>
             </div>
           </div>
 

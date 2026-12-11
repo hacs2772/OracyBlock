@@ -11,3 +11,26 @@ export function applyTheme(t) {
     m.setAttribute('content', t === 'light' || t === 'dark' ? BAR[t] : BAR[mode] || BAR.light);
   }
 }
+
+// 글자 크기 (concept 11-131): big이면 <html data-text="big"> → styles.css 맨 아래 규칙이 한글 발음 · 보기 · 단어를 1.25배로
+// auto = 휴대폰(브라우저) 글자 크기를 키워 둔 사람(기본 16px의 120% 이상)이면 크게
+export function bigTextFromPhone() {
+  try {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;visibility:hidden;font-size:medium';
+    document.body.appendChild(probe);
+    const px = parseFloat(getComputedStyle(probe).fontSize) || 16;
+    probe.remove();
+    return px >= 19;
+  } catch { return false; }
+}
+export function textIsBig(t) {
+  if (t === 'big') return true;
+  if (t === 'normal') return false;
+  return bigTextFromPhone();
+}
+export function applyText(t) {
+  const root = document.documentElement;
+  if (textIsBig(t)) root.setAttribute('data-text', 'big');
+  else root.removeAttribute('data-text');
+}
