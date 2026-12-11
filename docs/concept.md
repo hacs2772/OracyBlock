@@ -1566,3 +1566,4 @@
 - 다음 시안 20 (글자 크게 보기 · 1·2월 겨울 대화 5개 · 여행 짝): https://claude.ai/artifact/B3zdTaudRQCYg69iGxKDzz
 - 다음 시안 21 (비행기 모드 준비 · 3월 봄 대화 5개 · 잠금 화면 단어 카드): https://claude.ai/artifact/WnRLvfX8bFQJcTF9eZyPxj
 - 다음 시안 22 (내 이름이 불릴 때 · 5월 골든위크 대화 5개 · 여행지 · 계절에 맞춘 꼭 만날 곳): https://claude.ai/artifact/8epZ3zDchaac81th74uuDC
+- 다음 시안 23 (알아듣기 판 더 부드럽게 · 내 대답 뜻 또렷하게): https://claude.ai/artifact/7o6u3sn4qM5L61FLhieprL
