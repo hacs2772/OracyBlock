@@ -1,15 +1,15 @@
 // 연습장 정리 (concept 11-112 · 11-124): 연습을 선반 셋에 나누고, 맨 위에 "오늘은 이거" 하나만 권해요. 선반은 문 하나 → 누르면 한 줄 목록
 // 웹·앱이 같이 쓰는 규칙 파일이라 브라우저 기능을 쓰지 않아요
 
-/** [선반 키, 이름, 연습들]. 연습 키는 lastDrill · /drill game 이름과 같아요 (listen · phrases는 점수 없는 연습) */
+/** [선반 키, 이름, 연습들]. 연습 키는 lastDrill · /drill game 이름과 같아요 (listen · phrases · warm은 점수 없는 연습) */
 export const SHELVES = [
-  ['ear', '귀 열기', ['plc', 'where', 'sty', 'gap', 'name', 'myn', 'loan', 'fast', 'listen', 'ann', 'numbers', 'menu', 'clk']],
+  ['ear', '귀 열기', ['plc', 'where', 'sty', 'gap', 'name', 'myn', 'loan', 'fast', 'listen', 'warm', 'ann', 'numbers', 'menu', 'clk']],
   ['reply', '대답하기', ['aiz', 'prs', 'fol', 'one', 'bye', 'intro']],
   ['style', '말투 · 길', ['cas', 'road', 'mix', 'phrases']],
 ];
 /** 점수가 이보다 낮으면 "많이 놓친 것"으로 권해요 */
 export const WEAK = 0.8;
-const NO_SCORE = new Set(['listen', 'phrases']);
+const NO_SCORE = new Set(['listen', 'phrases', 'warm']);
 
 const dayNum = (d) => Math.round(new Date(d + 'T00:00:00Z').getTime() / 864e5);
 

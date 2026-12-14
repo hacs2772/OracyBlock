@@ -50,6 +50,7 @@ export const CORE = [
   'lib/wall.js', // 잠금 화면 단어 카드
   'lib/myname.js', // 내 이름이 불릴 때
   'lib/earSpeed.js', // 내 귀에 맞춘 말 빠르기
+  'lib/warm.js', // 들어가기 전 1분
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -117,6 +118,16 @@ for (const t of GAME_TALKS) {
   if (t.partner2 && !t.steps.some((x) => x.who === 2)) fail.push(`${t.id}: partner2가 있는데 그 사람이 하는 말이 없어요`);
   for (const x of t.steps) if (x.type === 'me') for (const o of x.options) if (o.react2 && !o.react) fail.push(`${t.id}:${x.idx} react2는 react 다음에 와요`);
 }
+// 들어가기 전 1분 (concept 11-136): 여섯 곳 × 6마디, 끝낸 대화 먼저, 핵심 단어가 발음 줄 안에
+const { warmLines, WARM_PLACES, warmOpen, splitKey } = await import('../src/lib/warm.js');
+for (const [k] of WARM_PLACES) {
+  const L = warmLines(k);
+  if (L.length !== 6 || new Set(L.map((l) => l.key.ko)).size !== 6) fail.push(`warmLines ${k}: 핵심 단어가 다른 6마디`);
+  for (const l of L) if (!splitKey(l.ko, l.key.ko)[1]) fail.push(`warmLines ${k}: "${l.ko}"에서 핵심 단어 ${l.key.ko}를 못 찾아요`);
+}
+if (warmLines('konbini', new Set(['drugstore']))[0]?.talk !== 'drugstore') fail.push('warmLines: 끝낸 대화의 말이 먼저');
+if (!warmOpen({ days: 0 }) || !warmOpen({ days: -7 }) || warmOpen({ days: 1 }) || warmOpen(null)) fail.push('warmOpen: 출발한 날부터 여행 중에만');
+if (splitKey('첵꾸인데스까?', '첵꾸잉')[1] !== '첵꾸인') fail.push('splitKey: 받침만 다른 핵심 단어');
 if (listenQueue([talkById('shinmai'), talkById('plane')]).at(-1).talkNo !== 1) fail.push('listenQueue: 둘째 대화 번호');
 {
   const lb = listenLines(talkById('bento'));

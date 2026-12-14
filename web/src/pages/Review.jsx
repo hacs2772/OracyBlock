@@ -124,6 +124,7 @@ export default function Review() {
     cas: ['반말 귀', '친구끼리 반말 알아듣기', '/casual'],
     road: ['길 귀', '길 안내 듣고 지도에서', '/road'],
     mix: ['섞어서', '여러 연습 섞어서 10문제', '/mix'],
+    warm: ['들어가기 전 1분', '가게 문 앞에서 그곳 말 6개 듣기', '/warm', '6곳'],
     phrases: ['바로 쓰기', '내 대답 문장 모음', '/phrases', starred.length ? `남긴 ${starred.length}` : `${phraseTotal}문장`],
     kansai: ['오사카 말', st.settings.kansai === 'on' ? '늘 켜 둠 · 자주 듣는 말' : '여행지가 오사카라서', null, ''],
   };
