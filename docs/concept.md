@@ -1585,3 +1585,4 @@
 - 다음 시안 22 (내 이름이 불릴 때 · 5월 골든위크 대화 5개 · 여행지 · 계절에 맞춘 꼭 만날 곳): https://claude.ai/artifact/8epZ3zDchaac81th74uuDC
 - 다음 시안 23 (알아듣기 판 더 부드럽게 · 내 대답 뜻 또렷하게): https://claude.ai/artifact/7o6u3sn4qM5L61FLhieprL
 - 다음 시안 24 (대답하는 판도 한 카드로 · 6월 · 9월 대화 5개 · 내 귀에 맞춘 말 빠르기): https://claude.ai/artifact/PgvD5JFKyPFNTehffp749e
+- 다음 시안 25 (들어가기 전 1분 · Lv4 · Lv5 대화 5개 · 두 사람이 같이 말 걸 때): https://claude.ai/artifact/RxtpxNMDuWiWLCE1e1bPoa
