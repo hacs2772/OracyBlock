@@ -9,7 +9,7 @@ import { speak, speakAs, speakKo, unlock, stopSpeaking, canSpeak } from '../lib/
 import { listenQueue, LISTEN_PAUSE } from '../lib/listen.js';
 import { finishedTalks } from './Phrases.jsx';
 import ArtPic, { artFor } from '../components/Art.jsx';
-import Face, { FACE_OF } from '../components/Face.jsx';
+import Face, { FACE_OF, faceFor } from '../components/Face.jsx';
 import { Back, Ja, AskBtn } from '../components/ui.jsx';
 
 const wait = (ms, alive) => new Promise((r) => {
@@ -45,7 +45,7 @@ export default function Listen() {
   useEffect(() => { quiet('/progress').then((p) => setProg(p || { plays: [] })); }, [st.user?.id]);
 
   const talks = finishedTalks(prog?.plays);
-  const faceOf = (n) => (talks[n] ? talks[n].face || FACE_OF[talks[n].id] : null);
+  const faceOf = (n, who = 1) => (talks[n] ? faceFor(talks[n], who) : null); // 두 사람 대화는 말한 사람 얼굴로 (concept 11-136)
   const lines = listenQueue(talks);
   const line = lines[at];
   const talk = line ? talks[line.talkNo] : null;
@@ -92,7 +92,7 @@ export default function Listen() {
         if (!alive()) return;
       }
       setPhase('them');
-      await speakAs(l.them.ja, rate, faceOf(l.talkNo)); // 상대는 얼굴마다 목소리 (concept 11-123)
+      await speakAs(l.them.ja, rate, faceOf(l.talkNo, l.who)); // 상대는 얼굴마다 목소리 (concept 11-123)
       if (!alive()) return;
       setPhase('pause');
       await wait(LISTEN_PAUSE, alive);

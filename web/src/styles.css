@@ -563,7 +563,7 @@ textarea.input { height: 120px; padding: 10px 12px; resize: vertical; line-heigh
 .tk-b.them.guess { border-color: var(--red); box-shadow: 0 0 0 3px var(--pink-bg); }
 .tk-b.me { max-width: 78%; padding: 7px 12px; border-radius: 16px 4px 16px 16px; background: var(--pink-bg); }
 .tk-b.me.ask { padding: 2px 16px; background: var(--coral); animation: tkBob 1.4s ease-in-out infinite; }
-.tk-who { font-size: 11px; color: var(--faint); line-height: 1.3; }
+.tk-who { display: block; font-size: 11px; font-weight: 700; color: var(--faint); line-height: 1.3; }
 .tk-main { font-size: 16px; line-height: 1.35; font-weight: 800; word-break: keep-all; overflow-wrap: anywhere; }
 .tk-sub { font-size: 12px; line-height: 1.35; color: var(--faint); }
 .tk-mean { font-size: 13px; line-height: 1.4; margin-top: 2px; }

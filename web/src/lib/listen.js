@@ -18,7 +18,7 @@ export function listenLines(talk) {
     if (s.type !== 'them') return;
     const next = steps[i + 1];
     const me = next?.type === 'me' ? next.options[0]?.natural : null;
-    const line = { talkId: talk.id, turn: s.idx, them: { ja: s.line.ja, ko: s.line.ko, mean: s.line.mean }, me: me ? { ja: me.ja, ko: me.ko, mean: me.mean } : null };
+    const line = { talkId: talk.id, turn: s.idx, them: { ja: s.line.ja, ko: s.line.ko, mean: s.line.mean }, who: s.who || 1, me: me ? { ja: me.ja, ko: me.ko, mean: me.mean } : null };
     if (open && !out.length) line.lead = { ja: open.ja, ko: open.ko, mean: open.mean };
     out.push(line);
   });

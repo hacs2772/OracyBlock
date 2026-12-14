@@ -105,9 +105,18 @@ if (addDays('2026-12-30', 3) !== '2027-01-02') fail.push('addDays: 해 넘기기
 const must = mustPlaces('osaka', 1, [{ talkId: 'taxi' }]);
 if (must.length !== 6 || !must.find((m) => m.talk.id === 'taxi' && m.done) || must[5].name !== '오사카') fail.push('mustPlaces: 6곳 · 한 택시는 했어요 · 마지막 칸은 오사카');
 const { listenLines, listenQueue, listenMinutes } = await import('../src/lib/listen.js');
-const { talkById } = await import('../src/content/build.js');
+const { talkById, GAME_TALKS } = await import('../src/content/build.js');
 const ll = listenLines(talkById('shinmai'));
 if (ll.length !== 5 || ll[0].them.ja !== '新米ですよ、おいしいですよ。' || ll[0].me?.ja !== '一つください') fail.push('listenLines: 햅쌀 주먹밥 5줄 · 첫 줄 상대 말과 첫째 대답');
+// 두 사람 대화 (concept 11-136): 줄마다 누가 말했는지, 두 번째 사람이 있는 대화만 who: 2 · react2
+const lr = listenLines(talkById('ramenfufu'));
+if (lr[0]?.who !== 1 || lr[1]?.who !== 2) fail.push('listenLines: 두 사람 대화는 줄마다 누가 말했는지(who)');
+for (const t of GAME_TALKS) {
+  const two = t.steps.some((x) => x.who === 2) || t.steps.some((x) => x.type === 'me' && x.options.some((o) => o.react2 || o.react?.who === 2));
+  if (two && !t.partner2) fail.push(`${t.id}: 두 번째 사람(who: 2 · react2)이 나오는데 partner2가 없어요`);
+  if (t.partner2 && !t.steps.some((x) => x.who === 2)) fail.push(`${t.id}: partner2가 있는데 그 사람이 하는 말이 없어요`);
+  for (const x of t.steps) if (x.type === 'me') for (const o of x.options) if (o.react2 && !o.react) fail.push(`${t.id}:${x.idx} react2는 react 다음에 와요`);
+}
 if (listenQueue([talkById('shinmai'), talkById('plane')]).at(-1).talkNo !== 1) fail.push('listenQueue: 둘째 대화 번호');
 {
   const lb = listenLines(talkById('bento'));

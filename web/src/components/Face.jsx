@@ -48,6 +48,7 @@ export const FACE_OF = {
   lavender: 'youngW', otaru: 'staff', jingisukan: 'office2', dazaifu: 'grandma', motsunabe: 'auntie',
   kasa: 'clerk', sakuranbo: 'auntie2', taifu: 'staff', nashi: 'grandpa', hiyaoroshi: 'master',
   planework: 'office2', yuushoku: 'auntie3', sento: 'grandpa', kakueki: 'host', minato: 'chef',
+  ramenfufu: 'chef', ryokanfufu: 'grandma', izakayaduo: 'office', shinkansenfufu: 'master', takoline: 'auntie2',
   sakura: 'grandma', kakigori: 'youngW2', yakiimo: 'driver', ichigo: 'youngW', tsukimi: 'auntie3', asaichi: 'auntie', seaside: 'grandpa', illumi: 'youngM', kotatsu: 'grandma', kushikatsu: 'office',
   snowbus: 'auntie2', skirental: 'clerk', sansou: 'office2', flea: 'grandpa', birthday: 'youngW', shukubo: 'host', pottery: 'master', kodo: 'auntie3',
   nemophila: 'auntie2', boat: 'driver', koinobori: 'grandpa', yozakura: 'office', fuji: 'grandma', shincha: 'auntie', takenoko: 'master', taue: 'host',
@@ -119,6 +120,11 @@ function Wear({ id }) {
   if (id === 'scarf') return <path d="M12 33.5c6 3 14 3 20 0l1 4c-7 3-15 3-22 0zM27 36l2 6h-4z" fill="#29B6A5" stroke={N} strokeWidth="1.6" strokeLinejoin="round" />;
   return null;
 }
+
+/** 두 사람 대화의 두 번째 얼굴 (concept 11-136) */
+export const FACE2_OF = { ramenfufu: 'auntie', ryokanfufu: 'grandpa', izakayaduo: 'youngM', shinkansenfufu: 'grandma', takoline: 'student' };
+/** 이 대화에서 who(1 | 2)의 얼굴 */
+export const faceFor = (talk, who = 1) => (who === 2 && FACE2_OF[talk.id]) || talk.face || FACE_OF[talk.id];
 
 export default function Face({ kind = 'auntie', size = 40, talking = false, wear = null }) {
   const f = FACES[kind] || FACES.auntie;

@@ -4,6 +4,8 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GAME_TALKS } from '../src/content/build.js';
+/** 두 사람 대화 (concept 11-136): who 2 = partner2 */
+const nm = (t, who) => (who === 2 && t.partner2) || t.partner;
 
 const here = dirname(fileURLToPath(import.meta.url));
 const out = resolve(here, '../../docs/review/talks-review.csv');
@@ -17,12 +19,13 @@ for (const t of GAME_TALKS) {
     const turn = s.idx + 1;
     const br = s.when || '';
     if (s.type === 'them') {
-      rows.push([++n, t.level, t.place, turn, t.partner, '상대 말', s.line.ja, s.line.ko, s.line.mean, br, '', '']);
-      for (const a of s.alts || []) rows.push([++n, t.level, t.place, turn, t.partner, '상대 말 (다른 말투)', a.ja, a.ko, a.mean || s.line.mean, br, '', '']);
+      rows.push([++n, t.level, t.place, turn, nm(t, s.who), '상대 말', s.line.ja, s.line.ko, s.line.mean, br, '', '']);
+      for (const a of s.alts || []) rows.push([++n, t.level, t.place, turn, nm(t, s.who), '상대 말 (다른 말투)', a.ja, a.ko, a.mean || s.line.mean, br, '', '']);
     } else {
       for (const o of s.options) {
         rows.push([++n, t.level, t.place, turn, '나', '맞는 대답', o.natural.ja, o.natural.ko, o.natural.mean, br, '', '']);
-        if (o.react) rows.push([++n, t.level, t.place, turn, t.partner, '상대 반응', o.react.ja, o.react.ko, o.react.mean, br, '', '']);
+        if (o.react) rows.push([++n, t.level, t.place, turn, nm(t, o.react.who), '상대 반응', o.react.ja, o.react.ko, o.react.mean, br, '', '']);
+        if (o.react2) rows.push([++n, t.level, t.place, turn, nm(t, o.react2.who), '상대 반응', o.react2.ja, o.react2.ko, o.react2.mean, br, '', '']);
       }
       for (const nr of s.near || []) if (nr.say) rows.push([++n, t.level, t.place, turn, '나', '어색한 대답 (일부러)', nr.say[0], nr.say[1], nr.say[2], br, '', '']);
       if (s.opener) for (const o of t.turns[0].off || []) rows.push([++n, t.level, t.place, turn, '나', '장면에 안 맞는 첫마디 (일부러)', o.ja, o.ko, o.mean, br, '', '']);
@@ -67,7 +70,7 @@ for (const g of ai) {
 if (cur.length) parts.push(cur);
 parts.forEach((part, i) => {
   const body = part.map((g) => {
-    const head = `\n### ${g.t.place} (Lv${g.t.level}) · 상대: ${g.t.partner}, ${g.t.partnerDesc} · 상황: ${g.t.scene || ''}${g.t.opener ? ` · 내가 먼저 말 걸기: ${g.t.opener}` : ''}`;
+    const head = `\n### ${g.t.place} (Lv${g.t.level}) · 상대: ${g.t.partner}${g.t.partner2 ? ' · ' + g.t.partner2 : ''}, ${g.t.partnerDesc} · 상황: ${g.t.scene || ''}${g.t.opener ? ` · 내가 먼저 말 걸기: ${g.t.opener}` : ''}`;
     return [head, ...g.rows.map((r) => [r[0], r[4], r[5] + (r[9] ? ` (가지:${r[9]})` : ''), r[6], r[7], r[8]].join(' | '))].join('\n');
   }).join('\n');
   writeFileSync(resolve(aiDir, `part-${String(i + 1).padStart(2, '0')}.txt`), PROMPT + body + '\n');
@@ -89,7 +92,7 @@ for (const g of fresh) {
 if (fcur.length) freshParts.push(fcur);
 freshParts.forEach((part, i) => {
   const body = part.map((g) => {
-    const head = `\n### ${g.t.place} (Lv${g.t.level}) · 상대: ${g.t.partner}, ${g.t.partnerDesc} · 상황: ${g.t.scene || ''}${g.t.opener ? ` · 내가 먼저 말 걸기: ${g.t.opener}` : ''}`;
+    const head = `\n### ${g.t.place} (Lv${g.t.level}) · 상대: ${g.t.partner}${g.t.partner2 ? ' · ' + g.t.partner2 : ''}, ${g.t.partnerDesc} · 상황: ${g.t.scene || ''}${g.t.opener ? ` · 내가 먼저 말 걸기: ${g.t.opener}` : ''}`;
     return [head, ...g.rows.map((r) => [r[0], r[4], r[5] + (r[9] ? ` (가지:${r[9]})` : ''), r[6], r[7], r[8]].join(' | '))].join('\n');
   }).join('\n');
   writeFileSync(resolve(aiDir, `new-${i + 1}of${freshParts.length}.txt`), PROMPT + body + '\n');
