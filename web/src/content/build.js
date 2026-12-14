@@ -36,6 +36,7 @@ const LEVEL_OF = {
   kashiwamochi: 1, hahanohi: 1, gwjiyuseki: 2, sanja: 2, shiohigari: 2,
   lavender: 1, otaru: 2, jingisukan: 2, dazaifu: 1, motsunabe: 2,
   kasa: 1, sakuranbo: 1, taifu: 2, nashi: 1, hiyaoroshi: 2,
+  planework: 4, yuushoku: 4, sento: 4, kakueki: 5, minato: 5,
   // 내가 먼저 말 걸기 (concept 11-92)
   askphoto: 1, inu: 1, bento: 2, gyouretsu: 2, kissa: 2, tonari: 3,
   archaru1: 1, archaru2: 1, archaru3: 1, arckiyo1: 2, arckiyo2: 2, arckiyo3: 2, arcsato1: 3, arcsato2: 3, arcsato3: 3, // 사흘 동안 같은 사람
@@ -326,6 +327,8 @@ const jac = (a, b) => {
 // 말 줄기 규칙으로 못 잡는 같은 뜻 (직접 적어 둬요)
 const ALSO_SIMILAR = [
   // 뜻이 사실상 같은 말 묶음 (사람이 읽고 고름). 같은 묶음끼리는 서로 틀린 보기로 나오지 않아요
+  ['한국 분이세요? 저는 출장 갔다 돌아가는 길이에요', '한국 분이세요? 일본어 잘하시네요'],
+  ['내일은 어디 가세요?', '내일 아침엔 무슨 계획 있어요?', '내일 일정은 벌써 정해졌어요?'],
   ['오늘은 하루 종일 비 온대요', '오후부터 비가 온대요, 우산 가져가세요'],
   ['다음엔 뭐 부를래?', '한 곡 더 가자! 뭐가 좋아?'],
   ['뭘로 하시겠어요?', '어서 와! 뭘로 할래?', '어서 와요! 뭐부터 쥘까요?', '속은 뭘로 할래요?', '매실이랑 연어, 어느 게 좋아요?'],
@@ -427,14 +430,14 @@ function similarMeans(am, bm) {
  * 엘리베이터에서 하는 "몇 층이세요?"가 비행기 대화에 나오지 않게
  */
 const SCENES = {
-  ride: ['plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki', 'taifu'],
+  ride: ['plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki', 'taifu', 'planework', 'kakueki'],
   drink: ['izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu', 'yoiotoshi', 'hiyaoroshi'],
   eat: ['ramen', 'sushi', 'okonomiyaki', 'udon', 'gyouretsu', 'somen', 'toshikoshi', 'jingisukan', 'motsunabe'],
   cafe: ['cafe', 'kissa', 'catcafe', 'kakigori', 'tsukimi', 'arcsato1', 'arcsato2', 'arcsato3'],
-  market: ['asaichi', 'shinmai', 'kuri', 'yakiimo', 'matsutake', 'osaka', 'flea', 'nashi'],
+  market: ['asaichi', 'shinmai', 'kuri', 'yakiimo', 'matsutake', 'osaka', 'flea', 'nashi', 'minato'],
   shop: ['konbini', 'drugstore', 'omiyage', 'yukata', 'fukubukuro', 'xmascake', 'valentine', 'whiteday', 'kashiwamochi', 'hahanohi'],
-  stay: ['guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3', 'osechi', 'hinamatsuri', 'kasa'],
-  bath: ['onsen', 'onsen2', 'ashiyu', 'sauna'],
+  stay: ['guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3', 'osechi', 'hinamatsuri', 'kasa', 'yuushoku'],
+  bath: ['onsen', 'onsen2', 'ashiyu', 'sauna', 'sento'],
   sights: ['photo', 'festival', 'baseball', 'arcade', 'aquarium', 'tenbo', 'hanabi', 'themepark', 'hatsumode', 'illumi', 'dashi', 'shichigosan', 'shrine', 'askphoto', 'sado', 'pottery', 'lost', 'nara', 'yozakura', 'rain', 'xmasmarket', 'joya', 'setsubun', 'sotsugyo', 'sanja', 'otaru', 'dazaifu'],
   snow: ['skilift', 'skirental', 'yuki', 'yukimatsuri'],
   nature: ['park', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'beach', 'nemophila', 'boat', 'koinobori', 'fuji', 'cosmos', 'himawari', 'hotaru', 'kodo', 'inu', 'ajisai', 'ropeway', 'umemi', 'bashotori', 'shiohigari', 'lavender'],
@@ -571,6 +574,7 @@ const meanStems = (mean) => words(mean).filter((w) => w.length >= 2).map((w) => 
 const NOT_WRONG = {
   // 6월 · 9월 대화 (concept 11-135)
   'nashi:3': ['향이 엄청 좋네요', '해 볼게요'], 'nashi:7': ['해 볼게요'], 'hiyaoroshi:1': ['조금만 해요', '맛있어요?'],
+  'planework:1': ['네, 관광이에요'], 'planework:7': ['없어요'], 'sento:1': ['네, 처음이에요'], 'sento:5': ['우유로 할게요'], 'kakueki:1': ['물어보길 잘했어요'], 'minato:3': ['먹어 보고 싶어요'], 'minato:9': ['이거 뭐예요?'],
   // 12월 연말 대화 (concept 11-130)
   'xmasmarket:5': ['보러 갈게요!'], 'xmasmarket:7': ['처음이에요. 알려 줘서 고마워요', '고마웠어요', '알겠어요. 고마워요', '감사합니다'], 'toshikoshi:7': ['네, 괜찮아요'], 'joya:7': ['몰랐어요. 감사해요'], 'yoiotoshi:1': ['잘 먹었습니다'],
   'bento:2': ['예쁘네요'], 'bento:10': ['기대돼요'], 'askphoto:6': ['처음 와 봤어요'], 'askphoto:8': ['그러네요!'], 'gyouretsu:6': ['맡길게요'], 'gyouretsu:10': ['괜찮아요, 감사합니다', '괜찮아요, 감사해요', '신세 많이 졌어요'],
