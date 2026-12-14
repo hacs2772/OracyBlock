@@ -11,7 +11,7 @@ import { speedOf } from './speed.js';
 import { loadResume } from './resume.js';
 import { markStep } from './steps.js';
 import { Sheet, Play, Chevron } from '../components/ui.jsx';
-import Face, { FACE_OF } from '../components/Face.jsx';
+import Face, { FACE_OF, faceFor } from '../components/Face.jsx';
 import { talkById } from '../content/build.js';
 import { talkModeFor, MODE_NAME } from './progress.js';
 import WordQuiz, { BigWordRow } from '../components/WordQuiz.jsx';
@@ -20,7 +20,10 @@ import { Guide, GAME } from '../components/Guides.jsx';
 import { NOISE_KIND, NOISE_LEVELS, noiseKind, noiseLevel, noiseRec } from './noise.js';
 
 /** 이 대화 상대의 첫 말 (시작 창에서 목소리 들어 보기) */
-const firstThem = (talk) => talk.steps.find((x) => x.type === 'them')?.line.ja || 'こんにちは';
+const firstStep = (talk) => talk.steps.find((x) => x.type === 'them');
+const firstThem = (talk) => firstStep(talk)?.line.ja || 'こんにちは';
+/** 첫 상대 말을 하는 사람 얼굴 (두 사람 대화는 두 번째 사람이 먼저 말할 때도 있어요, concept 11-136) */
+const firstFace = (talk) => faceFor(talk, firstStep(talk)?.who || 1);
 
 export function useStartTalk(prog) {
   const st = useStore();
@@ -135,9 +138,9 @@ export function useStartTalk(prog) {
               <div className="msk-nz msk-fv">
                 <div className="msk-nz-top">
                   <b id="msk-fv-h">목소리</b>
-                  <button className="link-btn msk-fv-try" onClick={() => { unlock(); speakAs(firstThem(askTalk), 0.95, FACE_OF[askTalk.id]); }} aria-label={`${askTalk.partner} 목소리 들어 보기`}>
+                  <button className="link-btn msk-fv-try" onClick={() => { unlock(); speakAs(firstThem(askTalk), 0.95, firstFace(askTalk)); }} aria-label={`${(firstStep(askTalk)?.who === 2 && askTalk.partner2) || askTalk.partner} 목소리 들어 보기`}>
                     <span className="play-dot sm"><Play size={10} /></span>
-                    <span className="small muted">{(st.settings.faceVoice || 'face') === 'face' ? voiceDesc(FACE_OF[askTalk.id]) : '한 목소리'}</span>
+                    <span className="small muted">{(st.settings.faceVoice || 'face') === 'face' ? voiceDesc(firstFace(askTalk)) : '한 목소리'}</span>
                   </button>
                 </div>
                 <div className="segs" role="group" aria-labelledby="msk-fv-h">
