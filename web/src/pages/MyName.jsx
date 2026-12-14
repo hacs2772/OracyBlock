@@ -29,6 +29,7 @@ export default function MyName() {
         title="내 이름 귀"
         qs={qs}
         ask="무슨 말일까요?"
+        optsClass="dr-opts mn-opts"
         tag={(q) => q.place}
         nextLabel="다음 말"
         fold

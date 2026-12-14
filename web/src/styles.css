@@ -1261,6 +1261,9 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .mn-word b { font-family: var(--display); font-size: 36px; font-weight: 400; line-height: 1.05; }
 .mn-word span { font-size: 15px; color: var(--ink2); }
 .mn-line { margin: 0; }
+/* 내 이름 귀: 가게 말이 길어 말풍선이 세 줄이 돼도 보기 다섯 개가 SE 한 화면에 */
+.mn-opts { gap: 6px; }
+.mn-opts .dr-opt { min-height: 42px; }
 .fo-opts .dr-opt { font-size: 18px; }
 /* 빈칸 귀 보기는 문장이라 길어요: 긴 문장이 여럿 나와도 SE 한 화면에 */
 .gp-opts { gap: 6px; }
