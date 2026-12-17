@@ -62,17 +62,14 @@ export default function ArtShelf({ plays }) {
                       <span className={'ash-st' + (w.whole ? '' : ' fix')}>{w.whole ? '완성' : w.gaps ? `빈 칸 ${w.gaps}` : w.bent ? `비뚤 ${w.bent}` : `구멍 ${w.holes}`}</span>
                     </>
                   );
-                  return w.whole ? (
-                    <div key={w.talk.id} className="ash-cell">{body}</div>
-                  ) : (
-                    <Link key={w.talk.id} className="ash-cell" to={`/fix?talk=${w.talk.id}`} aria-label={`${w.talk.place} 고치러 가기`}>{body}</Link>
-                  );
+                  // 누르면 그 대화 기록 (concept 11-138). 고칠 곳이 있으면 기록 맨 아래 "놓친 차례만 다시"
+                  return <Link key={w.talk.id} className="ash-cell" to={`/log/${w.talk.id}`} aria-label={`${w.talk.place} 대화 다시 보기`}>{body}</Link>;
                 })}
               </div>
               {works.length > FIRST && (
                 <button className="link-btn" onClick={() => setAll(!all)}>{all ? '접기' : `${works.length - FIRST}개 더 보기`}</button>
               )}
-              <p className="small muted">빈 칸 · 비뚤어진 칸 · 구멍 난 돌기(놓친 단어)가 있는 작품은 눌러서 고칠 수 있어요.</p>
+              <p className="small muted">작품을 누르면 그 대화를 다시 볼 수 있어요. 빈 칸 · 비뚤 · 구멍이 있으면 거기서 고쳐요.</p>
             </>
           ) : (
             <>

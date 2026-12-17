@@ -55,6 +55,7 @@ export const CORE = [
   'lib/catch.js', // 들리면 탁
   'lib/soundalike.js', // 닮은 소리 귀
   'lib/picword.js', // 그림으로 듣기
+  'lib/talklog.js', // 내 대화 다시 보기
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -241,6 +242,40 @@ const { PICS, PIC_GROUPS, PIC_N, PIC_OPTS, picRound, picByGroup, picWords, picMi
   if (Object.values(by).reduce((a, [, t]) => a + t, 0) !== PIC_N) fail.push('그림으로 듣기: 묶음별 셈이 이상해요');
   const w = picWords(q, marks);
   if (w.length !== 4 || w.some((x) => !x.key.startsWith('pic:') || !KANA.test(x.say))) fail.push('그림으로 듣기: 복습 단어가 이상해요');
+}
+const { talkLog } = await import('../src/lib/talklog.js');
+{
+  // 모든 대화: 다 맞힌 기록이면 상대 말 · 내 대답이 번갈아, 놓친 차례 없음
+  for (const t of GAME_TALKS) {
+    const shown = [];
+    const tags = [];
+    t.steps.forEach((s) => {
+      if (s.when && !tags.includes(s.when)) return;
+      shown.push(s);
+      if (s.type === 'me' && s.options[0].go && !tags.includes(s.options[0].go)) tags.push(s.options[0].go);
+    });
+    const bricks = t.steps.map((s) => (shown.includes(s) ? { tone: 'mint' } : { tone: 'mint', gone: true, path: true }));
+    bricks.push({ tone: 'yellow' });
+    const { rows, missed } = talkLog(t, bricks);
+    const main = rows.filter((r) => !r.react);
+    if (missed || main.length !== shown.length) { fail.push(`대화 다시 보기 ${t.id}: 줄 수가 이상해요 (${main.length}/${shown.length})`); continue; }
+    if (rows.some((r) => !r.ko || !r.ja || !r.mean)) fail.push(`대화 다시 보기 ${t.id}: 빈 말풍선이 있어요`);
+    if (main.some((r) => r.side === 'me' && !/^[a-z0-9]+:\d+:\d+$/.test(r.phrase))) fail.push(`대화 다시 보기 ${t.id}: 바로 쓰기 key가 이상해요`);
+  }
+  // 가지: 두 번째 대답의 가지에 실제로 끼운 브릭이 있으면 그 대답과 그 가지 말이 나와요
+  const pl = talkById('plane');
+  const work = pl.steps.map((s) => (s.when === 'trip' ? { tone: 'mint', gone: true, path: true } : s.when === 'work' && s.type === 'them' ? { gone: true } : { tone: 'mint' }));
+  work.push({ tone: 'yellow' });
+  const lg = talkLog(pl, work);
+  if (!lg.rows.some((r) => r.side === 'me' && r.mean === '일 때문이에요') || lg.rows.some((r) => r.ko === pl.steps.find((s) => s.when === 'trip' && s.type === 'them').line.ko)) fail.push('대화 다시 보기: 가지를 못 찾아요');
+  if (lg.missed !== pl.steps.filter((s) => s.when === 'work' && s.type === 'them').length || !lg.rows.some((r) => r.mark === 'miss')) fail.push('대화 다시 보기: 놓친 차례 셈이 이상해요');
+  // 두 사람 대화: 두 번째 사람 말이 who 2
+  const duo = GAME_TALKS.find((t) => t.partner2);
+  if (duo) {
+    const b = duo.steps.map(() => ({ tone: 'mint' }));
+    b.push({ tone: 'yellow' });
+    if (!talkLog(duo, b).rows.some((r) => r.who === 2)) fail.push('대화 다시 보기: 두 번째 사람 말이 없어요');
+  }
 }
 if (splitKey('첵꾸인데스까?', '첵꾸잉')[1] !== '첵꾸인') fail.push('splitKey: 받침만 다른 핵심 단어');
 if (listenQueue([talkById('shinmai'), talkById('plane')]).at(-1).talkNo !== 1) fail.push('listenQueue: 둘째 대화 번호');
