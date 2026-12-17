@@ -26,6 +26,7 @@ import EarMap from '../components/EarMap.jsx';
 import WeekEar from '../components/WeekEar.jsx';
 import { weekSummary } from '../lib/week.js';
 import { localDay } from '../lib/day.js';
+import { checkTrend } from '../lib/levelcheck.js';
 import { PalBoard, usePal } from '../components/Pal.jsx';
 import { tripState, mustPlaces } from '../lib/trip.js';
 
@@ -142,6 +143,7 @@ export default function TowerPage() {
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ ...nameFont(st.user?.nickname), fontSize: 20, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{st.user ? st.user.nickname : '둘러보는 중'}</div>
               <div className="small muted">Lv{st.level} · 쌓는 속도 {sp.label} · 공부한 날 {days}일</div>
+              <LevelTrend checks={st.levelChecks} />
             </div>
           </div>
           <WeekEar week={week} onShare={() => setSharing('week')} />
@@ -220,5 +222,17 @@ export default function TowerPage() {
         </Sheet>
       )}
     </div>
+  );
+}
+
+const mdOf = (d) => { const [, m, dd] = String(d).split('-').map(Number); return `${m}월 ${dd}일`; };
+/** 내 레벨 찾기 기록 한 줄 (concept 11-137): "11월 17일 Lv2 → 12월 17일 Lv3" */
+function LevelTrend({ checks }) {
+  const t = checkTrend(checks);
+  if (!t) return null;
+  return (
+    <Link to="/levelcheck" className="small tw-lvc">
+      내 귀 레벨 {t.before ? `${mdOf(t.before.day)} Lv${t.before.rec} → ` : ''}{mdOf(t.now.day)} Lv{t.now.rec}
+    </Link>
   );
 }

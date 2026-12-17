@@ -1798,3 +1798,20 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .hm-warm-h b { font-size: 16px; }
 .hm-warm-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .hm-warm-chip { justify-content: center; padding: 0 6px; }
+/* 2분 듣고 내 레벨 찾기 (concept 11-137) */
+.lc-intro, .lc-end { margin-top: 12px; }
+.lc-last { margin: 0; font-weight: 700; }
+.lc-mean { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 2px; }
+.lc-opts .dr-opt.lc-right { background: var(--mint-bg); border-color: var(--mint); }
+.lc-opts .dr-opt.lc-wrong { background: var(--danger-bg); }
+.lc-opts .dr-opt:disabled { opacity: .55; }
+.lc-bars { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 2px; }
+.lc-bar { display: grid; grid-template-columns: 36px 1fr 30px; gap: 8px; align-items: center; font-size: 13px; font-weight: 700; }
+.lc-cells { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.lc-cells i { height: 16px; border: 2px solid var(--navy); border-radius: 4px; background: var(--surface); }
+.lc-cells i.ok { background: var(--mint); }
+.lc-cells i.miss { background: var(--stone-bg); }
+.lc-same { margin: 0; font-weight: 700; }
+.lv-find { margin-top: 10px; background: var(--yellow-bg); border-color: var(--text); box-shadow: 0 3px 0 var(--navy); }
+.lv-find b { font-family: var(--display); font-weight: 400; font-size: 19px; display: block; }
+.tw-lvc { display: block; color: var(--text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

@@ -23,6 +23,7 @@ import { usePC } from '../lib/pc.js';
 import { HomeBoard } from '../components/PcBoard.jsx';
 import { tripState, mustPlaces, AREA_NAME, dayLabel, areaSlot } from '../lib/trip.js';
 import { WARM_PLACES, warmOpen } from '../lib/warm.js';
+import { offerCheck } from '../lib/levelcheck.js';
 import { TripMemoAsk, TripMemoDone } from '../components/TripMemo.jsx';
 import TripSheet from '../components/TripSheet.jsx';
 import OfflineSheet, { usePackState } from '../components/OfflineSheet.jsx';
@@ -142,6 +143,12 @@ export default function Home() {
     rows.push(<MoreRow key="mix" cls="hm-mix" icon={<Brick tone="coral" studs={2} pitch={9} h={12} depth={5} studH={3} />} title="출발 전 한 판"
       sub={`${mixKinds(st.settings.intro).map((k) => MIX_KINDS[k].name).slice(0, 3).join(' · ')} 섞어서 10문제${lm ? ` · 지난번 ${lm.ok}/${lm.total}` : ''}`}
       go="시작" onClick={() => { unlock(); nav('/mix?go=home'); }} />);
+  }
+  // 2분 듣고 내 레벨 찾기 (concept 11-137): 첫 대화를 끝낸 사람에게 (대화 5개까지), 한 번 재면 사라져요
+  const played = new Set((prog?.plays || []).map((p) => p.talkId)).size;
+  if (played <= 5 && offerCheck({ checks: st.levelChecks, finished: played, dismissed: st.levelCheckOffer === false })) {
+    rows.push(<MoreRow key="lvc" cls="hm-lvc" icon={<Brick tone="sky" studs={2} pitch={9} h={12} depth={5} studH={3} />} title="내 레벨 찾기"
+      sub={`2분 듣고 내 귀에 맞는 레벨 알아보기 · 지금 Lv${level}`} go="재 보기" onClick={() => { unlock(); nav('/levelcheck?from=home'); }} />);
   }
   arcs.filter((a) => !a.wait).forEach((a) => rows.push(
     <MoreRow key={a.arc} cls="ar-row" face={FACE_OF[a.talk.id]} title={a.talk.partner} hidden="사흘 이야기" sub={`${a.talk.partnerDesc} · ${DAY_NAME[a.day]} 열렸어요`} go="만나기" onClick={() => start(a.talk.id, 0)} />,

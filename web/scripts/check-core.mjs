@@ -51,6 +51,7 @@ export const CORE = [
   'lib/myname.js', // 내 이름이 불릴 때
   'lib/earSpeed.js', // 내 귀에 맞춘 말 빠르기
   'lib/warm.js', // 들어가기 전 1분
+  'lib/levelcheck.js', // 2분 듣고 내 레벨 찾기
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -127,6 +128,23 @@ for (const [k] of WARM_PLACES) {
 }
 if (warmLines('konbini', new Set(['drugstore']))[0]?.talk !== 'drugstore') fail.push('warmLines: 끝낸 대화의 말이 먼저');
 if (!warmOpen({ days: 0 }) || !warmOpen({ days: -7 }) || warmOpen({ days: 1 }) || warmOpen(null)) fail.push('warmOpen: 출발한 날부터 여행 중에만');
+const { levelCheckRound, levelCheckStop, levelVerdict, addCheck, offerCheck, checkTrend, LC_PER, LC_KEEP } = await import('../src/lib/levelcheck.js');
+{
+  const q = levelCheckRound('2026-12-17', 0);
+  if (q.length !== 5 * LC_PER) fail.push(`내 레벨 찾기: 레벨마다 ${LC_PER}줄이 아니에요 (${q.length})`);
+  for (const x of q) if (x.options.length !== 5 || !x.options.includes(x.answer)) fail.push(`내 레벨 찾기: ${x.talk} 보기가 5개가 아니거나 답이 없어요`);
+  if (q.some((x, k) => k && x.level < q[k - 1].level)) fail.push('내 레벨 찾기: Lv1부터 차례로가 아니에요');
+  if (JSON.stringify(levelCheckRound('2026-12-17', 0)) !== JSON.stringify(q)) fail.push('내 레벨 찾기: 같은 날 같은 판이 달라요');
+  if (!levelCheckStop(q, [false, false]) || levelCheckStop(q, [false]) || levelCheckStop(q, [true, false])) fail.push('내 레벨 찾기: 둘 다 놓쳤을 때만 멈춰야 해요');
+  const v = levelVerdict(q, [true, true, true, true, true, false, false, false]);
+  if (v.rec !== 3 || v.stop !== 4) fail.push('내 레벨 찾기: Lv4에서 둘 다 놓치면 Lv3을 권해야 해요');
+  if (levelVerdict(q, [false, false]).rec !== 1 || levelVerdict(q, Array(10).fill(true)).rec !== 5) fail.push('내 레벨 찾기: 끝 레벨 권하기가 이상해요');
+  let c = [];
+  for (let k = 0; k < LC_KEEP + 3; k++) c = addCheck(c, `2026-12-${String(k + 1).padStart(2, '0')}`, 2);
+  if (c.length !== LC_KEEP) fail.push('내 레벨 찾기: 기록이 너무 많이 남아요');
+  if (!offerCheck({ checks: [], finished: 1 }) || offerCheck({ checks: [], finished: 0 }) || offerCheck({ checks: c, finished: 3 }) || offerCheck({ checks: [], finished: 2, dismissed: true })) fail.push('내 레벨 찾기: 홈에서 권하는 때가 이상해요');
+  if (checkTrend([]) || checkTrend([{ day: '2026-12-01', rec: 2 }]).before) fail.push('내 레벨 찾기: 기록 한 줄이 이상해요');
+}
 if (splitKey('첵꾸인데스까?', '첵꾸잉')[1] !== '첵꾸인') fail.push('splitKey: 받침만 다른 핵심 단어');
 if (listenQueue([talkById('shinmai'), talkById('plane')]).at(-1).talkNo !== 1) fail.push('listenQueue: 둘째 대화 번호');
 {

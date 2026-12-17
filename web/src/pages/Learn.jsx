@@ -20,6 +20,7 @@ import { markStep } from '../lib/steps.js';
 import { usePC } from '../lib/pc.js';
 import { SpotBoard } from '../components/PcBoard.jsx';
 import { PLACE_BOARDS, boardOf } from '../lib/place.js';
+import { lastCheck, daysSinceCheck, LC_AGAIN_DAYS } from '../lib/levelcheck.js';
 
 const LV_TONE = ['#29B6A5', '#FF7967', '#FFC857', '#6BB8E8', '#A792E0'];
 
@@ -162,6 +163,12 @@ export default function Learn() {
           <p className={'note' + (hard ? ' warn' : '')} style={{ marginTop: 6 }}>
             {hard ? '최근 튕겨 나간 브릭이 많아요. 한 단계 내려가서 탑을 다시 단단하게 쌓아 볼까요?' : `Lv${level}에서 비뚤어진 브릭 없이 탑을 3개 쌓으면 다음 레벨(Lv${level + 1})을 추천해 드려요.`}
           </p>
+          <button className="lv-row lv-find" onClick={() => nav('/levelcheck')}>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <b>2분 듣고 찾기</b>
+              <span className="small muted" style={{ display: 'block' }}>{lvFindNote(st.levelChecks)}</span>
+            </span>
+          </button>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
             {ALL_LEVELS.map((n) => {
               const ready = READY_LEVELS.includes(n);
@@ -199,4 +206,13 @@ export default function Learn() {
       {help && <Guide slides={TALK_SLIDES} label="사용 방법" doneLabel="알겠어요" skipLabel="닫기" onDone={closeHelp} />}
     </div>
   );
+}
+
+/** 레벨 고르기 창 "2분 듣고 찾기" 아래 한 줄 (concept 11-137) */
+function lvFindNote(checks) {
+  const last = lastCheck(checks);
+  if (!last) return '열 줄 듣고 뜻 고르기. 내 귀에 맞는 레벨을 알려 줘요';
+  const days = daysSinceCheck(checks, localDay());
+  const [, m, d] = last.day.split('-').map(Number);
+  return `지난번 ${m}월 ${d}일 Lv${last.rec}` + (days >= LC_AGAIN_DAYS ? ' · 한 달이 지났어요. 다시 재 볼까요?' : ' · 다시 재 보기');
 }
