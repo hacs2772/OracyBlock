@@ -53,6 +53,7 @@ export const CORE = [
   'lib/warm.js', // 들어가기 전 1분
   'lib/levelcheck.js', // 2분 듣고 내 레벨 찾기
   'lib/catch.js', // 들리면 탁
+  'lib/soundalike.js', // 닮은 소리 귀
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -171,6 +172,41 @@ const { beats, wordSpan, catchWords, catchRound, catchJudge, caught, catchWordsO
   if (J.join() !== 'ok,early,late,miss,miss,wrong,quiet') fail.push(`들리면 탁: 판정이 이상해요 (${J.join()})`);
   if (!caught('late') || !caught('quiet') || caught('early') || caught('wrong')) fail.push('들리면 탁: 잡은 걸로 치는 판정이 이상해요');
   if (catchWordsOut(w0, ['ok', 'quiet']).length || catchWordsOut(w0, ['ok', 'wrong'])[0]?.key !== 'tak:' + w0.kana) fail.push('들리면 탁: 복습 단어가 이상해요');
+}
+const { SND, SND_KINDS, SND_N, sndRound, sndByKind, sndWeak, sndWords, maskLine } = await import('../src/lib/soundalike.js');
+{
+  const KANA = /^[ぁ-んァ-ヶー]{1,16}$/;
+  for (const p of SND) {
+    if (!SND_KINDS.some(([k]) => k === p.kind) || !p.mask.includes('?')) fail.push(`닮은 소리 ${p.a.ko}: 종류나 가린 자리가 이상해요`);
+    if (p.a.mean === p.b.mean || p.a.ko === p.b.ko) fail.push(`닮은 소리 ${p.a.ko}: 짝이 같아요`);
+    for (const s of [p.a, p.b]) {
+      if (!KANA.test(s.kana)) fail.push(`닮은 소리 ${s.ko}: 가나가 아니에요 (${s.kana})`);
+      if (!s.lineKo.includes(s.ko)) fail.push(`닮은 소리 ${s.ko}: 말 "${s.lineKo}" 안에 단어가 없어요`);
+      if (!s.say.includes(s.kana) && !s.say.includes(s.kana.replace(/ー/g, ''))) fail.push(`닮은 소리 ${s.ko}: 말 읽기에 단어가 없어요`);
+      if (maskLine(s.lineKo, s.ko, p.mask).includes(s.ko)) fail.push(`닮은 소리 ${s.ko}: 가렸는데 단어가 보여요`);
+    }
+  }
+  if (new Set(SND.flatMap((p) => [p.a.mean, p.b.mean])).size !== SND.length * 2) fail.push('닮은 소리: 뜻이 겹치는 단어가 있어요 (보기가 둘이 될 수 있어요)');
+  for (let n = 0; n < 30; n++) {
+    const kind = [null, 'long', 'tsu', 'dak'][n % 4];
+    const q = sndRound('2026-12-17', n, { kind });
+    if (q.length !== SND_N) { fail.push(`닮은 소리: ${SND_N}문제가 아니에요`); break; }
+    if (q.slice(0, 5).some((x) => x.form !== 'word') || q.slice(5).some((x) => x.form !== 'line')) fail.push('닮은 소리: 단어 다섯 다음 말 다섯이 아니에요');
+    if (!kind && new Set(q.map((x) => x.kind)).size !== SND_KINDS.length) fail.push('닮은 소리: 섞어서 한 판에 세 종류가 다 안 나와요');
+    if (kind && q.some((x) => x.kind !== kind)) fail.push(`닮은 소리: ${kind}만 한 판에 다른 종류가 섞였어요`);
+    for (const x of q) {
+      const p = SND[x.pairNo];
+      const other = p[x.side === 'a' ? 'b' : 'a'].mean;
+      if (x.options.length !== 5 || new Set(x.options).size !== 5 || !x.options.includes(x.answer) || !x.options.includes(other)) fail.push(`닮은 소리 ${p.a.ko}: 보기 5개에 답과 짝이 없어요`);
+      if (x.shown.includes(p[x.side].ko)) fail.push(`닮은 소리 ${p.a.ko}: 듣기 전에 답이 글자로 보여요`);
+    }
+  }
+  if (JSON.stringify(sndRound('2026-12-17', 2)) !== JSON.stringify(sndRound('2026-12-17', 2))) fail.push('닮은 소리: 같은 날 같은 판이 달라요');
+  const q = sndRound('2026-12-17', 0, { kind: 'long' });
+  const marks = q.map((_, i) => (i < 4 ? 'miss' : 'ok'));
+  if (sndByKind(q, marks).long.join() !== '6,10' || sndWeak(q, marks) !== 'long') fail.push('닮은 소리: 종류마다 센 수가 이상해요');
+  if (sndWeak(q, q.map(() => 'ok')) !== null) fail.push('닮은 소리: 다 맞혔는데 약한 쪽이 있어요');
+  if (sndWords(q, marks).some((w) => !w.key.startsWith('snd:')) || !sndWords(q, marks).length) fail.push('닮은 소리: 복습 단어가 이상해요');
 }
 if (splitKey('첵꾸인데스까?', '첵꾸잉')[1] !== '첵꾸인') fail.push('splitKey: 받침만 다른 핵심 단어');
 if (listenQueue([talkById('shinmai'), talkById('plane')]).at(-1).talkNo !== 1) fail.push('listenQueue: 둘째 대화 번호');
