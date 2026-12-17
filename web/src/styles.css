@@ -1945,3 +1945,5 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .tlog-miss { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; }
 .tlog-miss b { font-size: 13px; }
 .tlog-miss span { font-family: var(--display); font-size: 15px; word-break: keep-all; }
+/* 대화 끝 "n번 주고받았어요" = 대화 다시 보기 (concept 11-138) */
+.tk-end-sum .tk-end-log { display: inline; min-height: 0; padding: 0; margin: 0; font: inherit; line-height: inherit; vertical-align: baseline; color: var(--text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

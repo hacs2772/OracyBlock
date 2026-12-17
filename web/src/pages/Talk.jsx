@@ -879,7 +879,7 @@ export default function Talk() {
           <div style={{ textAlign: 'center' }}>
             <h1 style={{ fontSize: 30 }}>대화 하나 완성!</h1>
             <p className="muted tk-end-sum">
-              {both}{josa(both, '과', '와')} {(stats.current.path || []).filter((i) => steps[i]?.type === 'me').length}번 주고받았어요 · 튕김 {stats.current.bounces}번
+              {both}{josa(both, '과', '와')} {/* 누르면 대화 다시 보기 (concept 11-138): 방금 한 판을 그대로 */}<button className="link-btn tk-end-log" onClick={() => nav('/log/' + talk.id, { state: { talkId: talk.id, day: new Date().toLocaleDateString('sv-SE'), bricks: (bricks.length > talk.steps.length ? bricks : [...bricks, { tone: 'yellow' }]).map((b) => ({ tone: b.tone, shine: !!b.shine, tilt: !!b.tilt, missing: b.missing || '', gone: !!b.gone, path: !!b.path })) } })}>{(stats.current.path || []).filter((i) => steps[i]?.type === 'me').length}번 주고받았어요</button> · 튕김 {stats.current.bounces}번
               {fixN > 0 && <><br />{[artTally.empty > 0 && `빈 칸 ${artTally.empty}개`, artTally.tilt > 0 && `비뚤어진 칸 ${artTally.tilt}개`, artTally.miss > 0 && `구멍 난 돌기 ${artTally.miss}개`].filter(Boolean).join(' · ')}는 고치기에서 다시 끼워요</>}
               {mode === 'hear' && talkModeFor(store.s.settings.talkMode, 1) === 'reply' ? ` 다시 만나면 이번엔 내가 ${both}에게 대답해요.` : ''}
             </p>
@@ -933,11 +933,12 @@ export default function Talk() {
               {(allW ? endWords : endWords.slice(0, END_WORDS)).map((w) => <WordChip key={w.key} w={w} missed={stats.current.missed.has(w.key)} />)}
             </div>
           </div>
-          <div className="card tk-end-list">
-            <button className="tk-end-row" onClick={() => nav('/log/' + talk.id, { state: { talkId: talk.id, day: new Date().toLocaleDateString('sv-SE'), bricks: (bricks.length > talk.steps.length ? bricks : [...bricks, { tone: 'yellow' }]).map((b) => ({ tone: b.tone, shine: !!b.shine, tilt: !!b.tilt, missing: b.missing || '', gone: !!b.gone, path: !!b.path })) } })}><b>대화 다시 보기</b><span>주고받은 말 모두</span><Chevron /></button>
-            {useful.length > 0 && <button className="tk-end-row" onClick={() => setEndSheet('phr')}><b>써먹을 말</b><span>{useful[0].ko}{useful.length > 1 ? ` 외 ${useful.length - 1}개` : ''}</span><Chevron /></button>}
-            {canSend && <button className="tk-end-row" onClick={() => setEndSheet('send')}><b>친구에게 같은 대화 보내기</b><span /><Chevron /></button>}
-          </div>
+          {(useful.length > 0 || canSend) && (
+            <div className="card tk-end-list">
+              {useful.length > 0 && <button className="tk-end-row" onClick={() => setEndSheet('phr')}><b>써먹을 말</b><span>{useful[0].ko}{useful.length > 1 ? ` 외 ${useful.length - 1}개` : ''}</span><Chevron /></button>}
+              {canSend && <button className="tk-end-row" onClick={() => setEndSheet('send')}><b>친구에게 같은 대화 보내기</b><span /><Chevron /></button>}
+            </div>
+          )}
           {/* 바로 다음 대화 (시안 19 C, concept 11-130): 홈의 "다음 대화"와 같은 대화를 추천 방식으로 창 없이. 오늘 몫을 다 쌓았으면 홈으로만 */}
           {nx ? (
             <>

@@ -1,7 +1,7 @@
 // 시안 27 (concept 11-138)
 //  A: 그림으로 듣기. 복습 › 귀 열기 선반 → /pictures. 단어(한글 발음)를 듣고 브릭 그림 다섯 중 하나, 맞히면 뜻 · 일본어 · 대화 한 줄
 //  B: 닮은 소리 귀. 귀 열기 선반 → /soundalike. 한 박 차이 짝(비루 · 비-루) 뜻 고르기, 맞히면 짝 카드 둘, 끝에 종류마다 막대
-//  C: 내 대화 다시 보기. 내 탑 › 작품을 누르면 /log/대화id 메신저 기록, 놓친 차례 표시 · 길게 눌러 바로 쓰기 · 놓친 차례만 다시. 대화 끝 화면에도 한 줄
+//  C: 내 대화 다시 보기. 내 탑 › 작품을 누르면 /log/대화id 메신저 기록, 놓친 차례 표시 · 길게 눌러 바로 쓰기 · 놓친 차례만 다시. 대화 끝 화면 "n번 주고받았어요"를 눌러도
 // 로컬: BASE=http://localhost:8090 PW=/opt/node-tools/node_modules/playwright/index.js node e2e/next27.mjs
 // SHOT=폴더 를 주면 화면을 찍어 둬요
 import { picRound, picByKana } from '../src/lib/picword.js';
@@ -158,7 +158,7 @@ async function page(extra, w = 375, h = 700) {
   await ctx.close();
 }
 
-// C: 대화 끝 화면의 "대화 다시 보기"
+// C: 대화 끝 화면 "야마모토 씨와 5번 주고받았어요"를 누르면 대화 다시 보기
 {
   const [ctx, p] = await page({ settings: { autoNext: false, askMode: false } });
   const id = 'konbini';
@@ -191,8 +191,8 @@ async function page(extra, w = 375, h = 700) {
     }
   }
   ok(await p.getByRole('heading', { name: '대화 하나 완성!' }).count(), 'C 끝: 대화를 끝내지 못했어요');
-  const row = p.locator('.tk-end-row', { hasText: '대화 다시 보기' });
-  ok(await row.count(), 'C 끝: 대화 끝 화면에 "대화 다시 보기"가 없어요');
+  const row = p.locator('.tk-end-sum .tk-end-log');
+  ok(await row.count() && (await row.innerText()).endsWith('번 주고받았어요'), 'C 끝: 대화 끝 화면 "n번 주고받았어요"가 누를 수 있게 안 돼 있어요');
   await row.click();
   await p.waitForURL(new RegExp('/log/' + id), { timeout: 5000 }).catch(() => fail.push('C 끝: /log로 안 가요'));
   await p.locator('.tlog-b').first().waitFor({ timeout: 5000 }).catch(() => {});
