@@ -22,9 +22,9 @@ import java.util.regex.Pattern;
 @RequestMapping("/api/v1/drill")
 public class DrillController {
 
-    static final Set<String> GAMES = Set.of("intro", "aiz", "road", "cas", "bye", "mix", "clk", "menu", "fol", "ann", "prs", "plc", "sty", "loan", "where", "one", "fast", "gap", "name", "myn", "tak", "snd");
+    static final Set<String> GAMES = Set.of("intro", "aiz", "road", "cas", "bye", "mix", "clk", "menu", "fol", "ann", "prs", "plc", "sty", "loan", "where", "one", "fast", "gap", "name", "myn", "tak", "snd", "pic");
     /** 단어 키 = 연습이름:가나 (섞어서 한 판은 숫자 귀 num · 되묻기 rep 단어도 와요) */
-    static final Pattern KEY = Pattern.compile("^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|tak|snd):[ぁ-んァ-ヶー]{1,16}$");
+    static final Pattern KEY = Pattern.compile("^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|tak|snd|pic):[ぁ-んァ-ヶー]{1,16}$");
 
     @Mapper
     public interface DrillMapper {

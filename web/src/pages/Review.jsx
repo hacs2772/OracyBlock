@@ -110,6 +110,7 @@ export default function Review() {
     myn: ['내 이름 귀', '호텔 · 가게에서 부르는 내 이름', '/myname'],
     tak: ['들리면 탁', '긴 말 속에서 단어 하나 잡기', '/catch'],
     snd: ['닮은 소리 귀', '비루 · 비-루처럼 한 박 차이 가려 듣기', '/soundalike'],
+    pic: ['그림으로 듣기', '단어를 듣고 브릭 그림 다섯 중 고르기', '/pictures'],
     loan: ['외래어 귀', '영어에서 온 말 알아듣기', '/loan'],
     fast: ['빠른 말 귀', '친구끼리 줄여 하는 말', '/fast'],
     listen: ['소리로 듣기', listenLines > 0 ? `끝낸 대화 ${doneTalks.length}개를 이어 듣기` : '대화를 끝내면 열려요', '/listen', listenLines > 0 ? `${listenMinutes(listenLines)}분` : ''],

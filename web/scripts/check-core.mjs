@@ -54,6 +54,7 @@ export const CORE = [
   'lib/levelcheck.js', // 2분 듣고 내 레벨 찾기
   'lib/catch.js', // 들리면 탁
   'lib/soundalike.js', // 닮은 소리 귀
+  'lib/picword.js', // 그림으로 듣기
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -207,6 +208,39 @@ const { SND, SND_KINDS, SND_N, sndRound, sndByKind, sndWeak, sndWords, maskLine 
   if (sndByKind(q, marks).long.join() !== '6,10' || sndWeak(q, marks) !== 'long') fail.push('닮은 소리: 종류마다 센 수가 이상해요');
   if (sndWeak(q, q.map(() => 'ok')) !== null) fail.push('닮은 소리: 다 맞혔는데 약한 쪽이 있어요');
   if (sndWords(q, marks).some((w) => !w.key.startsWith('snd:')) || !sndWords(q, marks).length) fail.push('닮은 소리: 복습 단어가 이상해요');
+}
+const { PICS, PIC_GROUPS, PIC_N, PIC_OPTS, picRound, picByGroup, picWords, picMissingArt } = await import('../src/lib/picword.js');
+{
+  const KANA = /^[ぁ-んァ-ヶー]{1,16}$/;
+  if (PICS.length < 50) fail.push(`그림으로 듣기: 단어가 ${PICS.length}개뿐이에요`);
+  if (picMissingArt().length) fail.push(`그림으로 듣기: 없는 브릭 그림 ${picMissingArt().join(', ')}`);
+  const seen = (f) => new Set(PICS.map(f)).size === PICS.length;
+  if (!seen((p) => p.kana) || !seen((p) => p.pic) || !seen((p) => p.mean) || !seen((p) => p.ko)) fail.push('그림으로 듣기: 가나 · 그림 · 뜻 · 발음이 겹쳐요');
+  for (const p of PICS) {
+    if (!KANA.test(p.kana) || !/[가-힣]/.test(p.ko) || !p.mean || !PIC_GROUPS.some(([g]) => g === p.group)) fail.push(`그림으로 듣기 ${p.ko}: 단어가 이상해요`);
+    if (p.line && (!p.line.ja || !p.line.ko || !p.line.mean || !p.line.place)) fail.push(`그림으로 듣기 ${p.ko}: 대화 한 줄이 이상해요`);
+  }
+  for (const [g] of PIC_GROUPS) if (PICS.filter((p) => p.group === g).length < PIC_OPTS + 1) fail.push(`그림으로 듣기: ${g} 묶음 단어가 모자라요`);
+  if (PICS.filter((p) => p.line).length < 30) fail.push('그림으로 듣기: 대화 한 줄이 있는 단어가 너무 적어요');
+  for (let n = 0; n < 30; n++) {
+    const q = picRound('2026-12-' + String((n % 28) + 1).padStart(2, '0'), n, n % 5 === 0 ? { prefer: ['でんしゃ', 'ビール'] } : {});
+    if (q.length !== PIC_N || new Set(q.map((x) => x.kana)).size !== PIC_N) { fail.push('그림으로 듣기: 한 판이 10개가 아니거나 겹쳐요'); break; }
+    const per = {};
+    q.forEach((x) => (per[x.group] = (per[x.group] || 0) + 1));
+    if (Math.max(...Object.values(per)) > 3) { fail.push('그림으로 듣기: 한 묶음이 너무 많아요'); break; }
+    if (n % 5 === 0 && !(q.some((x) => x.kana === 'でんしゃ') && q.some((x) => x.kana === 'ビール'))) { fail.push('그림으로 듣기: 놓친 단어가 먼저 안 나와요'); break; }
+    const bad = q.find((x) => x.options.length !== PIC_OPTS || new Set(x.options).size !== PIC_OPTS || !x.options.includes(x.answer) || x.options.some((o) => PICS.find((p) => p.kana === o).group !== x.group));
+    if (bad) { fail.push(`그림으로 듣기 ${bad.ko}: 보기가 이상해요`); break; }
+  }
+  if (JSON.stringify(picRound('2026-12-17', 1)) !== JSON.stringify(picRound('2026-12-17', 1))) fail.push('그림으로 듣기: 같은 날 같은 판이 달라요');
+  const g = picRound('2026-12-17', 0, { group: 'food' });
+  if (g.some((x) => x.group !== 'food')) fail.push('그림으로 듣기: 묶음만 한 판이 섞여요');
+  const q = picRound('2026-12-17', 0);
+  const marks = q.map((_, i) => (i % 3 ? 'ok' : 'miss'));
+  const by = picByGroup(q, marks);
+  if (Object.values(by).reduce((a, [, t]) => a + t, 0) !== PIC_N) fail.push('그림으로 듣기: 묶음별 셈이 이상해요');
+  const w = picWords(q, marks);
+  if (w.length !== 4 || w.some((x) => !x.key.startsWith('pic:') || !KANA.test(x.say))) fail.push('그림으로 듣기: 복습 단어가 이상해요');
 }
 if (splitKey('첵꾸인데스까?', '첵꾸잉')[1] !== '첵꾸인') fail.push('splitKey: 받침만 다른 핵심 단어');
 if (listenQueue([talkById('shinmai'), talkById('plane')]).at(-1).talkNo !== 1) fail.push('listenQueue: 둘째 대화 번호');
