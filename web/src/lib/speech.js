@@ -131,6 +131,9 @@ const READ_KEYS = Object.keys(READ_AS).sort((a, b) => b.length - a.length);
 export const toReading = (text) => READ_KEYS.reduce((t, k) => (t.includes(k) ? t.split(k).join(READ_AS[k]) : t), String(text || ''));
 
 let seq = 0;
+let startedAt = 0;
+/** 마지막으로 읽기 시작한 때 (performance.now, 들리면 탁이 누른 때를 셈해요) */
+export const speechStartedAt = () => startedAt;
 /** 일본어를 읽어요. rate는 1이 보통 (설정의 빠르기를 곱해요). pitch는 목소리 높이 (얼굴마다 목소리) */
 export function speak(text, rate = 1, voice = null, retried = false, pitch = 1) {
   if (!canSpeak || !text) return Promise.resolve(false);
@@ -150,6 +153,7 @@ export function speak(text, rate = 1, voice = null, retried = false, pitch = 1) 
       clearTimeout(guard);
       resolve(ok && my === seq);
     };
+    u.onstart = () => { if (my === seq) startedAt = performance.now(); };
     u.onend = () => fin(true);
     u.onerror = (e) => {
       // 인터넷이 필요한 목소리(구글 등)가 실패하면 기기 안 목소리로 한 번 더

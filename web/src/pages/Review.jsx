@@ -108,6 +108,7 @@ export default function Review() {
     gap: ['빈칸 귀', '모르는 말이 섞여도 뜻 잡기', '/gap'],
     name: ['이름 귀', '처음 듣는 이름이 무슨 이름인지', '/names'],
     myn: ['내 이름 귀', '호텔 · 가게에서 부르는 내 이름', '/myname'],
+    tak: ['들리면 탁', '긴 말 속에서 단어 하나 잡기', '/catch'],
     loan: ['외래어 귀', '영어에서 온 말 알아듣기', '/loan'],
     fast: ['빠른 말 귀', '친구끼리 줄여 하는 말', '/fast'],
     listen: ['소리로 듣기', listenLines > 0 ? `끝낸 대화 ${doneTalks.length}개를 이어 듣기` : '대화를 끝내면 열려요', '/listen', listenLines > 0 ? `${listenMinutes(listenLines)}분` : ''],

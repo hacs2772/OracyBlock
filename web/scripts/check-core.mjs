@@ -52,6 +52,7 @@ export const CORE = [
   'lib/earSpeed.js', // 내 귀에 맞춘 말 빠르기
   'lib/warm.js', // 들어가기 전 1분
   'lib/levelcheck.js', // 2분 듣고 내 레벨 찾기
+  'lib/catch.js', // 들리면 탁
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -144,6 +145,32 @@ const { levelCheckRound, levelCheckStop, levelVerdict, addCheck, offerCheck, che
   if (c.length !== LC_KEEP) fail.push('내 레벨 찾기: 기록이 너무 많이 남아요');
   if (!offerCheck({ checks: [], finished: 1 }) || offerCheck({ checks: [], finished: 0 }) || offerCheck({ checks: c, finished: 3 }) || offerCheck({ checks: [], finished: 2, dismissed: true })) fail.push('내 레벨 찾기: 홈에서 권하는 때가 이상해요');
   if (checkTrend([]) || checkTrend([{ day: '2026-12-01', rec: 2 }]).before) fail.push('내 레벨 찾기: 기록 한 줄이 이상해요');
+}
+const { beats, wordSpan, catchWords, catchRound, catchJudge, caught, catchWordsOut, CATCH_N, CATCH_ABSENT } = await import('../src/lib/catch.js');
+{
+  if (beats('에끼') !== 2 || beats('캉코꾸') !== 4 || beats('료꼬-') !== 3 || beats('하이, 도-조.') !== 7) fail.push('들리면 탁: 박 세기가 이상해요');
+  const sp = wordSpan('코꼬까라 에끼마데', '에끼');
+  if (!sp || Math.abs(sp.from - 4 / 8) > 1e-9 || Math.abs(sp.to - 6 / 8) > 1e-9 || wordSpan('하이', '에끼')) fail.push('들리면 탁: 단어 자리가 이상해요');
+  const W = catchWords();
+  if (W.length < 10) fail.push(`들리면 탁: 잡을 단어가 너무 적어요 (${W.length})`);
+  for (let n = 0; n < 40; n++) {
+    const r = catchRound('2026-12-17', n, { maxLevel: 2 });
+    const yes = r.qs.filter((q) => q.has);
+    if (r.qs.length !== CATCH_N || yes.length !== CATCH_N - CATCH_ABSENT) { fail.push(`들리면 탁 ${r.word.ko}: 10줄 · 단어 줄 7이 아니에요`); continue; }
+    if (new Set(r.qs.map((q) => q.ja)).size !== CATCH_N) fail.push(`들리면 탁 ${r.word.ko}: 같은 줄이 두 번 나와요`);
+    for (const q of r.qs) {
+      if (q.has && (!q.ko.includes(r.word.ko) || !q.span || q.span.from < 0 || q.span.to > 1 || q.span.to <= q.span.from)) fail.push(`들리면 탁 ${r.word.ko}: "${q.ko}" 단어 자리가 이상해요`);
+      if (!q.has && (q.ko.includes(r.word.ko) || r.word.forms.some((f) => q.ja.includes(f)))) fail.push(`들리면 탁 ${r.word.ko}: 안 나온 줄 "${q.ko}"에 단어가 있어요`);
+    }
+  }
+  if (JSON.stringify(catchRound('2026-12-17', 3)) !== JSON.stringify(catchRound('2026-12-17', 3))) fail.push('들리면 탁: 같은 날 같은 판이 달라요');
+  const w0 = W[0];
+  if (catchRound('2026-12-17', 9, { word: w0.kana }).word.kana !== w0.kana) fail.push('들리면 탁: 한 판 더가 같은 단어가 아니에요');
+  const q = { has: true, span: { from: 0.5, to: 0.6 } };
+  const J = [catchJudge(q, 0, 2, 1.2), catchJudge(q, 0, 2, 0.3), catchJudge(q, 0, 2, 3), catchJudge(q, 0, 2, 5), catchJudge(q, 0, 2, null), catchJudge({ has: false }, 0, 2, 1), catchJudge({ has: false }, 0, 2, null)];
+  if (J.join() !== 'ok,early,late,miss,miss,wrong,quiet') fail.push(`들리면 탁: 판정이 이상해요 (${J.join()})`);
+  if (!caught('late') || !caught('quiet') || caught('early') || caught('wrong')) fail.push('들리면 탁: 잡은 걸로 치는 판정이 이상해요');
+  if (catchWordsOut(w0, ['ok', 'quiet']).length || catchWordsOut(w0, ['ok', 'wrong'])[0]?.key !== 'tak:' + w0.kana) fail.push('들리면 탁: 복습 단어가 이상해요');
 }
 if (splitKey('첵꾸인데스까?', '첵꾸잉')[1] !== '첵꾸인') fail.push('splitKey: 받침만 다른 핵심 단어');
 if (listenQueue([talkById('shinmai'), talkById('plane')]).at(-1).talkNo !== 1) fail.push('listenQueue: 둘째 대화 번호');
