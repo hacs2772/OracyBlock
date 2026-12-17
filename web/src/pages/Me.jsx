@@ -1,5 +1,6 @@
 // 내 정보: 계정 · 설정 · 도움말 · 의견 보내기
 // 시안 14 C (concept 11-125): 한 화면 목록(이름 + 지금 값 + ›), 누르면 그 묶음 창이 떠요
+import { DIALECTS } from '../content/dialect.js';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, quiet } from '../lib/api.js';
@@ -207,10 +208,12 @@ export default function Me() {
               <span className="set-name" id="set-noise">주변 소리<small>{noiseLevel(s.noise) ? '대화하는 동안 그 장소 소리(가게 웅성거림, 역 소리)를 깔아 줘요' : '조용한 곳에서 대화해요. 다시 만난 사람부터 켜 보면 좋아요'}</small></span>
               <Segs labelId="set-noise" value={noiseLevel(s.noise)} options={NOISE_LEVELS} onPick={(v) => store.setSettings({ noise: v })} />
             </div>
-            <div className="set-col">
-              <span className="set-name" id="set-kansai">오사카 말<small>{{ trip: '여행지가 오사카 · 교토 · 나라면 몇몇 대화를 오사카 말로 들려줘요', on: '몇몇 대화를 늘 오사카 말로 들려줘요', off: '모든 대화를 도쿄 말로 들어요 (오사카 시장 · 쿠시카쓰는 그대로)' }[s.kansai || 'trip']}</small></span>
-              <Segs labelId="set-kansai" value={s.kansai || 'trip'} options={[['trip', '여행 따라'], ['on', '늘'], ['off', '끄기']]} onPick={(v) => store.setSettings({ kansai: v })} />
-            </div>
+            {DIALECTS.map(([k, name, , when]) => (
+              <div className="set-col" key={k}>
+                <span className="set-name" id={'set-' + k}>{name}<small>{{ trip: `${when} 몇몇 대화를 ${name}로 들려줘요`, on: `몇몇 대화를 늘 ${name}로 들려줘요`, off: k === 'kansai' ? '모든 대화를 도쿄 말로 들어요 (오사카 시장 · 쿠시카쓰는 그대로)' : '이 말투는 듣지 않아요' }[s[k] || 'trip']}</small></span>
+                <Segs labelId={'set-' + k} value={s[k] || 'trip'} options={[['trip', '여행 따라'], ['on', '늘'], ['off', '끄기']]} onPick={(v) => store.setSettings({ [k]: v })} />
+              </div>
+            ))}
           </div>
 
         </Sheet>

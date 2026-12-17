@@ -230,6 +230,9 @@ jobs:
       - name: 그림으로 듣기 · 닮은 소리 귀 · 내 대화 다시 보기 (시안 27)
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next27.mjs
+      - name: 곤란할 때 대화 · 하카타 말 · 홋카이도 말 · 옆 테이블 엿듣기 (시안 28)
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/next28.mjs
       - name: SE 한 화면 (글자 크게)
         working-directory: web
         run: TEXT=big BASE=http://localhost:4173 node e2e/se-fit.mjs

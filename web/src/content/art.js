@@ -26,6 +26,7 @@ const PLACE = {
   planework: { d: 'plane', swap: { c: 's' } }, yuushoku: { d: 'bowl', swap: { c: 'd' } }, sento: { d: 'onsen', swap: { c: 's' } }, kakueki: { d: 'train', swap: { s: 'd' } }, ramenfufu: { d: 'bowl', swap: { y: 'r' } }, ryokanfufu: { d: 'ryokan', swap: { c: 'g' } }, izakayaduo: { d: 'beer', swap: { c: 'y' } }, shinkansenfufu: { d: 'train', swap: { s: 'g' } }, takoline: { d: 'teppan', swap: { c: 'y' } },
   minato: { d: 'boat', swap: { c: 'n' } },
   kankoku: { d: 'beer', swap: { y: 'r' } }, kdrama: { d: 'coach', swap: { c: 'p' } }, kpop: { d: 'star', swap: { y: 'p' } }, hanguru: { d: 'cake', swap: { p: 'd', w: 'y' } }, yakiniku: { d: 'teppan', swap: { c: 'r' } },
+  koban: { d: 'house', swap: { r: 's', c: 'n' } }, madoguchi: { d: 'train', swap: { s: 'c' } }, kusuri: { d: 'jar', swap: { r: 'm', d: 'w' } }, hotelkey: { d: 'hotel', swap: { r: 'v' } }, michi: { d: 'signpost', swap: { s: 'c', m: 'g' } }, // 곤란할 때
   kasa: { d: 'umbrella', swap: { c: 's' } }, sakuranbo: { d: 'fruit', swap: { c: 'r' } }, taifu: { d: 'train', swap: { s: 'n' } }, nashi: { d: 'fruit', swap: { c: 'y' } }, hiyaoroshi: { d: 'cup', swap: { c: 't' } },
   festival: 'lantern', dashi: 'lantern', illumi: { d: 'star', swap: { y: 'm' } }, hanabi: 'firework', tsukimi: 'moon', tenbo: 'tower', hotaru: { d: 'firework', swap: { y: 'm' } },
   konbini: { d: 'bag', swap: { c: 'm' } }, drugstore: { d: 'bag', swap: { c: 's' } }, omiyage: 'bag', flea: { d: 'bag', swap: { c: 'd' } }, osaka: { d: 'bag', swap: { c: 'y' } },

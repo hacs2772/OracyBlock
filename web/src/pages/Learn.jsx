@@ -137,6 +137,7 @@ export default function Learn() {
                 <span className="spot-name">{t.place}</span>
                 {status && <span className="spot-st" style={{ color, fontWeight: 700 }}>{status}</span>}
                 {t.day === 1 && <span className="lr-arc">사흘 이야기</span>}
+                {t.trouble && <span className="lr-arc">곤란할 때</span>}
                 {fixCount.get(t.id) > 0 && <span className="chip" style={{ fontSize: 11, padding: '0 6px', background: 'var(--pink-bg)', borderColor: 'var(--coral)' }}>고칠 곳 {fixCount.get(t.id)}</span>}
               </button>
             );

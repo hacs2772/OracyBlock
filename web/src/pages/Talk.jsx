@@ -21,7 +21,7 @@ import Face, { FACE_OF, faceFor } from '../components/Face.jsx';
 import { PhraseRow, PhraseBig, usePhraseStars, pickUseful } from '../components/Phrases.jsx';
 import { NOISE_KIND, noiseKind, noiseLevel } from '../lib/noise.js';
 import { startNoise, stopNoise } from '../lib/noiseAudio.js';
-import { kansaiOn } from '../content/kansai.js';
+import { dialectList, DIALECT_NAME } from '../content/dialect.js';
 import { tripState } from '../lib/trip.js';
 import { upNext } from '../lib/upNext.js';
 import { useStartTalk } from '../lib/useStartTalk.jsx';
@@ -269,10 +269,12 @@ export default function Talk() {
       }
       // 오사카 말 (concept 11-94): 켜져 있으면 보통 대화도 오사카 말 버전으로. 뜻 · 뜻 보기는 원래 줄 그대로
       if (s0.type === 'them') {
-        if (stats.current.kansai == null) stats.current.kansai = kansaiOn(store.s.settings.kansai, tripState(store.s.trip)?.area);
-        const k = stats.current.kansai && s0.kansai;
-        if (k) s1 = { ...s0, line: { ...s0.line, ja: k.ja, ko: k.ko }, keys: k.keys, casual: isCasual(k.ja), std: { ja: s0.line.ja, ko: s0.line.ko }, dialect: true };
-        else if (s1.std) s1 = { ...s1, dialect: true };
+        // 하카타 말 · 홋카이도 말도 같은 방식 (concept 11-139). 여행지 말을 먼저 골라요
+        if (!Array.isArray(stats.current.dia)) stats.current.dia = dialectList(store.s.settings, tripState(store.s.trip)?.area);
+        const dk = stats.current.dia.find((d) => s0[d]);
+        const k = dk && s0[dk];
+        if (k) s1 = { ...s0, line: { ...s0.line, ja: k.ja, ko: k.ko }, keys: k.keys, casual: isCasual(k.ja), std: { ja: s0.line.ja, ko: s0.line.ko }, dialect: DIALECT_NAME[dk] };
+        else if (s1.std) s1 = { ...s1, dialect: DIALECT_NAME.kansai };
         // 내 이름 (concept 11-133): 예약한 곳 · 친해진 사람은 "손님" 대신 내 이름을 불러요. 뜻 · 뜻 보기는 그대로
         const nm = nameLine(talk.id, s0.idx, myCall(store.s.myName));
         if (nm) s1 = { ...s1, line: { ...s1.line, ja: nm.ja + s1.line.ja, ko: nm.ko + s1.line.ko }, named: true };
@@ -826,7 +828,7 @@ export default function Talk() {
                   </>
                 ) : (
                   <>
-                    {st.settings.kana && <div className="tk-main">{m.line.ko}{m.dialect && <span className="tag-casual ks-tag">오사카 말</span>}{m.casual && !m.dialect && <span className="tag-casual">반말</span>}</div>}
+                    {st.settings.kana && <div className="tk-main">{m.line.ko}{m.dialect && <span className="tag-casual ks-tag">{m.dialect}</span>}{m.casual && !m.dialect && <span className="tag-casual">반말</span>}</div>}
                     <Ja>{m.line.ja}</Ja>
                     {!m.guess && <div className="tk-mean fade-up">{m.line.mean}</div>}
                     {!m.guess && m.std && (

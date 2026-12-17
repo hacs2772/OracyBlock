@@ -10,7 +10,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { usePhraseStars } from '../components/Phrases.jsx';
 import { finishedTalks } from './Phrases.jsx';
 import { listenQueue, listenMinutes } from '../lib/listen.js';
-import { KANSAI_WORDS, kansaiOn } from '../content/kansai.js';
+import { DIALECT_NAME, DIALECT_WORDS, dialectList } from '../content/dialect.js';
 import { tripState } from '../lib/trip.js';
 import { SHELVES, todayPick } from '../lib/shelf.js';
 import { PLACE_NAME } from '../lib/place.js';
@@ -44,12 +44,14 @@ function WordTower({ bricks, total }) {
   );
 }
 
-function KansaiSheet({ onClose }) {
+// 동네 말 카드 (오사카 말 concept 11-94 · 하카타 말 · 홋카이도 말 11-139)
+const DIALECT_WHERE = { kansai: '오사카 · 교토에서', hakata: '후쿠오카 · 하카타에서', hokkaido: '홋카이도에서' };
+function KansaiSheet({ k = 'kansai', onClose }) {
   return (
-    <Sheet title="오사카 말" onClose={onClose} labelId="ks-title">
-      <p className="small" style={{ margin: '6px 0 8px' }}>오사카 · 교토에서 자주 듣는 말이에요. 눌러서 들어 보세요.</p>
+    <Sheet title={DIALECT_NAME[k]} onClose={onClose} labelId="ks-title">
+      <p className="small" style={{ margin: '6px 0 8px' }}>{DIALECT_WHERE[k]} 자주 듣는 말이에요. 눌러서 들어 보세요.</p>
       <div className="ks-words">
-        {KANSAI_WORDS.map((w) => (
+        {DIALECT_WORDS[k].map((w) => (
           <button key={w.ja} className="ks-word" onClick={() => { unlock(); speak(w.ja.replace('～', ''), 0.85); }} aria-label={`${w.ko}, ${w.mean}, 들어 보기`}>
             <b>{w.ko}</b>
             <small>{w.mean}</small>
@@ -99,9 +101,10 @@ export default function Review() {
   const starred = stars.keys.map(phraseByKey).filter(Boolean);
   const listenLines = listenQueue(doneTalks).length;
   const trip = tripState(st.trip);
-  const kansai = kansaiOn(st.settings.kansai, trip?.area);
+  const dias = dialectList(st.settings, trip?.area); // 켜진 동네 말 (여행지 말 먼저)
   // 연습장: [이름, 무엇을 하는지 한 줄, 갈 곳, 오른쪽 작은 글씨(없으면 지난번 점수)] (갈 곳이 없으면 오사카 말 창)
   const TILE = {
+    ovh: ['옆 테이블 엿듣기', '두 사람끼리 하는 말, 무슨 얘기일까', '/overhear'],
     plc: ['장소 한 판', '그 장소 상대 말 10개', '/place'],
     where: ['어디서 들었을까', '들은 말로 장소 맞히기', '/where'],
     sty: ['이야기 귀', '긴 이야기 듣고 묻는 말에', '/story'],
@@ -130,6 +133,8 @@ export default function Review() {
     warm: ['들어가기 전 1분', '가게 문 앞에서 그곳 말 6개 듣기', '/warm', '6곳'],
     phrases: ['바로 쓰기', '내 대답 문장 모음', '/phrases', starred.length ? `남긴 ${starred.length}` : `${phraseTotal}문장`],
     kansai: ['오사카 말', st.settings.kansai === 'on' ? '늘 켜 둠 · 자주 듣는 말' : '여행지가 오사카라서', null, ''],
+    hakata: ['하카타 말', st.settings.hakata === 'on' ? '늘 켜 둠 · 자주 듣는 말' : '여행지가 후쿠오카라서', null, ''],
+    hokkaido: ['홋카이도 말', st.settings.hokkaido === 'on' ? '늘 켜 둠 · 자주 듣는 말' : '여행지가 홋카이도라서', null, ''],
   };
   const score = (k) => {
     if (TILE[k][3] != null) return [TILE[k][3], ''];
@@ -137,9 +142,9 @@ export default function Review() {
     if (!l || !l.total) return ['', 'no']; // 안 해 본 건 비워 둬요 (해 본 것만 점수, concept 11-128)
     return [`${l.ok}/${l.total}`, l.ok / l.total >= 0.8 ? 'ok' : 'lo'];
   };
-  const shelves = SHELVES.map(([k, name, keys]) => [k, name, k === 'style' && kansai ? [...keys, 'kansai'] : keys]);
+  const shelves = SHELVES.map(([k, name, keys]) => [k, name, k === 'style' ? [...keys, ...dias] : keys]);
   const pick = todayPick(last, { today, trip, listenOpen: listenLines > 0 });
-  const go = (k) => { unlock(); if (TILE[k][2]) nav(TILE[k][2]); else setKsOpen(true); };
+  const go = (k) => { unlock(); if (TILE[k][2]) nav(TILE[k][2]); else setKsOpen(k); };
   const [params, setParams] = useSearchParams();
   const openShelf = shelves.find(([k]) => k === params.get('shelf'));
   const drillCount = shelves.reduce((n, [, , keys]) => n + keys.length, 0);
@@ -178,7 +183,7 @@ export default function Review() {
           {keys.map((k) => {
             const [sc, tone] = score(k);
             return (
-              <button key={k} className={'rv-li' + (k === 'kansai' ? ' ks' : '')} onClick={() => go(k)}>
+              <button key={k} className={'rv-li' + (DIALECT_NAME[k] ? ' ks' : '')} onClick={() => go(k)}>
                 <span className="rv-li-t"><b>{TILE[k][0]}</b><small>{TILE[k][1]}</small></span>
                 {sc && <span className={'rv-sc ' + tone}>{sc}</span>}
               </button>
@@ -186,7 +191,7 @@ export default function Review() {
           })}
         </div>
         <Tabs />
-        {ksOpen && <KansaiSheet onClose={() => setKsOpen(false)} />}
+        {ksOpen && <KansaiSheet k={ksOpen} onClose={() => setKsOpen(false)} />}
       </div>
     );
   }
@@ -242,7 +247,7 @@ export default function Review() {
       </button>
 
       <Tabs />
-      {ksOpen && <KansaiSheet onClose={() => setKsOpen(false)} />}
+      {ksOpen && <KansaiSheet k={ksOpen} onClose={() => setKsOpen(false)} />}
       {list && (
         <Sheet title={`내 단어 ${(words || []).length}개`} onClose={() => setList(false)} labelId="words-title">
           <button className="rv-cog" onClick={() => { unlock(); speak(cog.say, 0.85); }}>

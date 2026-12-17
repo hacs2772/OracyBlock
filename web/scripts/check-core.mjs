@@ -56,6 +56,8 @@ export const CORE = [
   'lib/soundalike.js', // 닮은 소리 귀
   'lib/picword.js', // 그림으로 듣기
   'lib/talklog.js', // 내 대화 다시 보기
+  'content/dialect.js', // 하카타 말 · 홋카이도 말
+  'lib/overhear.js', // 옆 테이블 엿듣기
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -243,6 +245,48 @@ const { PICS, PIC_GROUPS, PIC_N, PIC_OPTS, picRound, picByGroup, picWords, picMi
   const w = picWords(q, marks);
   if (w.length !== 4 || w.some((x) => !x.key.startsWith('pic:') || !KANA.test(x.say))) fail.push('그림으로 듣기: 복습 단어가 이상해요');
 }
+// 옆 테이블 엿듣기 (concept 11-139): 장면 12개(장소 여섯 × 둘) · 4줄 두 사람 · 답 1 + 틀린 답 4(겹치지 않게) · 단어 셋이 줄 안에 · 한 판 장소가 겹치지 않게
+{
+  const { OVH_SCENES, OVH_PLACES, OVH_N, OVH_OPTS, ovhRound, ovhWords } = await import('../src/lib/overhear.js');
+  const { FACE_VOICE } = await import('../src/lib/voices.js');
+  const KANA = /^[ぁ-んァ-ヶー]{1,16}$/;
+  const kflat2 = (x) => String(x || '').replace(/[\s,.!?~\-、。]/g, '');
+  if (OVH_SCENES.length < 12) fail.push('옆 테이블 엿듣기: 장면이 12개보다 적어요');
+  for (const [k] of OVH_PLACES) if (OVH_SCENES.filter((x) => x.place === k).length < 2) fail.push(`옆 테이블 엿듣기: ${k} 장면이 둘보다 적어요`);
+  if (new Set(OVH_SCENES.map((x) => x.id)).size !== OVH_SCENES.length) fail.push('옆 테이블 엿듣기: 장면 id가 겹쳐요');
+  const gists = OVH_SCENES.map((x) => x.gist);
+  if (new Set(gists).size !== gists.length) fail.push('옆 테이블 엿듣기: 답이 겹쳐요');
+  for (const x of OVH_SCENES) {
+    const n = `옆 테이블 엿듣기 ${x.id}`;
+    if (x.lines.length < 4 || x.lines.length > 6) fail.push(`${n}: 줄이 4~6개가 아니에요`);
+    if (!x.lines.some((l) => l.who === 1) || !x.lines.some((l) => l.who === 2)) fail.push(`${n}: 두 사람이 다 말하지 않아요`);
+    if (x.faces.length !== 2 || x.faces[0] === x.faces[1] || x.faces.some((f) => !FACE_VOICE[f])) fail.push(`${n}: 두 얼굴이 이상해요`);
+    for (const l of x.lines) {
+      if (!/^[\u3040-\u30ff\u4e00-\u9fff、。！？ー・]+$/.test(l.ja)) fail.push(`${n}: 일본어에 이상한 글자 ${l.ja}`);
+      if (/[a-zA-Z\u3040-\u30ff]/.test(l.ko) || !l.mean) fail.push(`${n}: 한글 발음 · 뜻이 이상해요 ${l.ko}`);
+    }
+    if (x.wrong.length !== OVH_OPTS - 1 || new Set([x.gist, ...x.wrong]).size !== OVH_OPTS) fail.push(`${n}: 보기가 5개가 아니에요`);
+    if (x.wrong.some((w) => gists.includes(w))) fail.push(`${n}: 틀린 답이 다른 장면의 답과 같아요`);
+    if (x.keys.length !== 3) fail.push(`${n}: 단어가 셋이 아니에요`);
+    const all = kflat2(x.lines.map((l) => l.ko).join(''));
+    for (const k of x.keys) {
+      if (!KANA.test(k.kana)) fail.push(`${n}: 단어 가나가 복습 규칙에 안 맞아요 ${k.kana}`);
+      if (!all.includes(kflat2(k.ko))) fail.push(`${n}: 단어 "${k.ko}"가 줄 안에 없어요`);
+    }
+    if (!x.join.ja || !x.join.ko || !x.join.mean) fail.push(`${n}: 끼어들 한마디가 비었어요`);
+  }
+  for (let n = 0; n < 30; n++) {
+    const q = ovhRound('2026-12-' + String((n % 28) + 1).padStart(2, '0'), n, n % 4 === 0 ? { prefer: ['parkdog'] } : {});
+    if (q.length !== OVH_N) { fail.push('옆 테이블 엿듣기: 한 판이 세 장면이 아니에요'); break; }
+    if (new Set(q.map((x) => x.place)).size !== OVH_N) { fail.push('옆 테이블 엿듣기: 한 판에 같은 장소가 둘'); break; }
+    if (q.some((x) => x.options.length !== OVH_OPTS || !x.options.includes(x.answer))) { fail.push('옆 테이블 엿듣기: 보기에 답이 없어요'); break; }
+    if (n % 4 === 0 && q[0].id !== 'parkdog') { fail.push('옆 테이블 엿듣기: 놓친 장면이 먼저 나오지 않아요'); break; }
+  }
+  if (JSON.stringify(ovhRound('2026-12-17', 1)) !== JSON.stringify(ovhRound('2026-12-17', 1))) fail.push('옆 테이블 엿듣기: 같은 날 같은 판이 달라요');
+  const q = ovhRound('2026-12-17', 0);
+  const w = ovhWords(q, ['ok', 'miss', 'ok']);
+  if (w.length !== 3 || w.some((x) => !x.key.startsWith('ovh:') || !KANA.test(x.say))) fail.push('옆 테이블 엿듣기: 복습 단어가 이상해요');
+}
 const { talkLog } = await import('../src/lib/talklog.js');
 {
   // 모든 대화: 다 맞힌 기록이면 상대 말 · 내 대답이 번갈아, 놓친 차례 없음
@@ -350,6 +394,30 @@ for (const key of Object.keys(KANSAI_STD)) {
 }
 if (KANSAI_WORDS.some((w) => !w.ko || !w.mean || !w.stdKo)) fail.push('오사카 말 단어에 빈 칸이 있어요');
 if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', 'osaka') || !kansaiOn('on', '')) fail.push('kansaiOn이 이상해요');
+
+// 하카타 말 · 홋카이도 말 (concept 11-139): 오사카 말과 같은 검사 + 켜는 차례
+{
+  const { HAKATA_LINES, HOKKAIDO_LINES, HAKATA_WORDS, HOKKAIDO_WORDS, dialectList, dialectOn, dialectTalks } = await import('../src/content/dialect.js');
+  for (const [dk, name, lines] of [['hakata', '하카타 말', HAKATA_LINES], ['hokkaido', '홋카이도 말', HOKKAIDO_LINES]]) {
+    for (const [key, l] of Object.entries(lines)) {
+      const [id, idx] = key.split(':');
+      const st = GT.find((t) => t.id === id)?.steps.find((x) => x.idx === Number(idx));
+      if (!st || st.type !== 'them') fail.push(`${name} ${key}: 그런 상대 차례가 없어요`);
+      else if (st[dk] !== l) fail.push(`${name} ${key}: 대화에 안 붙었어요`);
+      if (!/^[\u3040-\u30ff\u4e00-\u9fff、。！？ー・]+$/.test(l.ja)) fail.push(`${name} ${key}: 일본어에 이상한 글자 ${l.ja}`);
+      if (/[a-zA-Z\u3040-\u30ff]/.test(l.ko)) fail.push(`${name} ${key}: 한글 발음에 다른 글자 ${l.ko}`);
+      if (!l.keys.length) fail.push(`${name} ${key}: 핵심 단어가 없어요`);
+      for (const k of l.keys) if (!khas(l.ko, k.ko)) fail.push(`${name} ${key}: 핵심 단어 "${k.ko}"가 "${l.ko}" 안에 없어요`);
+      if (st && st.line.ko === l.ko) fail.push(`${name} ${key}: 도쿄 말과 똑같아요`);
+    }
+    if (dialectTalks(dk).length < 5) fail.push(`${name} 대화가 5개보다 적어요`);
+  }
+  if ([...HAKATA_WORDS, ...HOKKAIDO_WORDS].some((w) => !w.ko || !w.mean || !w.stdKo)) fail.push('하카타 · 홋카이도 말 단어에 빈 칸이 있어요');
+  if (!dialectOn('hakata', 'trip', 'fukuoka') || dialectOn('hakata', 'trip', 'osaka') || dialectOn('hokkaido', 'off', 'hokkaido') || !dialectOn('hokkaido', 'on', '')) fail.push('dialectOn이 이상해요');
+  if (dialectList({}, 'tokyo').length) fail.push('도쿄 여행인데 동네 말이 켜져요');
+  if (dialectList({ kansai: 'on' }, 'fukuoka').join() !== 'hakata,kansai') fail.push('여행지 말(하카타)을 먼저 고르지 않아요');
+  if (dialectList({ hokkaido: 'off' }, 'hokkaido').length) fail.push('끈 홋카이도 말이 켜져요');
+}
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
 const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn):[ぁ-んァ-ヶー]{1,16}$/;
