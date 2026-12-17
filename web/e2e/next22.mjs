@@ -8,6 +8,8 @@
 import { localDay } from '../src/lib/day.js';
 import { mynameRound, myCall } from '../src/lib/myname.js';
 
+// data-k 선택자 안의 따옴표 (뜻에 "맛있어요"처럼 따옴표가 있어요)
+const cssq = (s) => String(s).replace(/["\\]/g, "\\$&");
 const pw = await import(process.env.PW || 'playwright');
 const lib = pw.default || pw;
 const BASE = process.env.BASE || 'http://localhost:4173';
@@ -88,11 +90,11 @@ const settings = { autoNext: false, preWords: 0, askMode: false, talkMode: 'hear
     }
     if (i === 2) {
       const bad = shown.filter((t) => t !== q.answer);
-      await p.locator(`.dr-opt[data-k="${bad[0]}"]`).click(); await p.waitForTimeout(500);
-      await p.locator(`.dr-opt[data-k="${bad[1]}"]`).click(); await p.waitForTimeout(600);
+      await p.locator(`.dr-opt[data-k="${cssq(bad[0])}"]`).click(); await p.waitForTimeout(500);
+      await p.locator(`.dr-opt[data-k="${cssq(bad[1])}"]`).click(); await p.waitForTimeout(600);
       missed++;
     } else {
-      await p.locator(`.dr-opt[data-k="${q.answer}"]`).click(); await p.waitForTimeout(600);
+      await p.locator(`.dr-opt[data-k="${cssq(q.answer)}"]`).click(); await p.waitForTimeout(600);
       ok(await p.getByRole('heading', { name: '딸깍! 알아들었어요' }).count(), `내 이름 귀 ${i + 1}번: 맞혔는데 결과가 없어요`);
       if (i === 0) {
         ok((await p.locator('.mn-key b').innerText()) === q.nameKo, '맞힌 뒤 이름 소리가 크게 안 보여요');

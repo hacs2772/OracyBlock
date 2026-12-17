@@ -19,7 +19,7 @@ const b = await lib.chromium.launch();
 const today = new Date().toLocaleDateString('sv-SE');
 const seen = { seenTour: true, seenGame: true, seenCheck: true, seenIntro: true, introDay: today, seenHelp: { learn: true, review: true, tower: true, shop: true, me: true } };
 const wide = (p) => p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-const shot = async (p, name) => { if (SHOT) await p.screenshot({ path: `${SHOT}/${name}.png` }); };
+const shot = async (p, name) => { if (SHOT) { await p.waitForTimeout(450); await p.screenshot({ path: `${SHOT}/${name}.png` }); } };
 
 async function page(extra, w = 375, h = 700) {
   const ctx = await b.newContext({ viewport: { width: w, height: h } });

@@ -9,6 +9,8 @@ import { introRound } from '../src/lib/intro.js';
 import { aizRound } from '../src/lib/aizuchi.js';
 import { roadRound } from '../src/lib/road.js';
 
+// data-k 선택자 안의 따옴표 (뜻에 "맛있어요"처럼 따옴표가 있어요)
+const cssq = (s) => String(s).replace(/["\\]/g, "\\$&");
 const pw = await import(process.env.PW || 'playwright');
 const lib = pw.default || pw;
 const BASE = process.env.BASE || 'http://localhost:4173';
@@ -41,13 +43,13 @@ async function play(name, qs, nextLabel) {
     }
     if (i === 2) {
       const bad = shown.filter((t) => t !== q.answer);
-      await p.locator(`.dr-opt[data-k="${bad[0]}"]`).click(); await p.waitForTimeout(500);
+      await p.locator(`.dr-opt[data-k="${cssq(bad[0])}"]`).click(); await p.waitForTimeout(500);
       ok(await p.getByText('퉁! 한 번 더 들어 보세요.').count(), `${name}: 틀렸는데 안내가 없어요`);
-      await p.locator(`.dr-opt[data-k="${bad[1]}"]`).click(); await p.waitForTimeout(600);
+      await p.locator(`.dr-opt[data-k="${cssq(bad[1])}"]`).click(); await p.waitForTimeout(600);
       ok(await p.getByRole('heading', { name: '퉁. 이번에는 놓쳤어요' }).count(), `${name}: 두 번 틀렸는데 답을 안 보여 줘요`);
       missed++;
     } else {
-      await p.locator(`.dr-opt[data-k="${q.answer}"]`).click(); await p.waitForTimeout(600);
+      await p.locator(`.dr-opt[data-k="${cssq(q.answer)}"]`).click(); await p.waitForTimeout(600);
       ok(await p.getByRole('heading', { name: '딸깍! 알아들었어요' }).count(), `${name} ${i + 1}번: 맞혔는데 결과가 없어요`);
     }
     if (i === 0) {

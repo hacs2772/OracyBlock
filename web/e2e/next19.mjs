@@ -6,6 +6,8 @@
 import { talkById } from '../src/content/build.js';
 import { aizRound } from '../src/lib/aizuchi.js';
 
+// data-k 선택자 안의 따옴표 (뜻에 "맛있어요"처럼 따옴표가 있어요)
+const cssq = (s) => String(s).replace(/["\\]/g, "\\$&");
 const pw = await import(process.env.PW || 'playwright');
 const lib = pw.default || pw;
 const BASE = process.env.BASE || 'http://localhost:4173';
@@ -67,13 +69,13 @@ for (let i = 0; i < qs.length; i++) {
   if (!shown.includes(q.answer)) { fail.push(`맞장구 ${i + 1}번: 문제가 달라요 (${shown.join('/')})`); break; }
   if (i === 2) {
     const bad = shown.filter((t) => t !== q.answer);
-    await p.locator(`.dr-opt[data-k="${bad[0]}"]`).click(); await p.waitForTimeout(500);
-    await p.locator(`.dr-opt[data-k="${bad[1]}"]`).click(); await p.waitForTimeout(700); taps += 2;
+    await p.locator(`.dr-opt[data-k="${cssq(bad[0])}"]`).click(); await p.waitForTimeout(500);
+    await p.locator(`.dr-opt[data-k="${cssq(bad[1])}"]`).click(); await p.waitForTimeout(700); taps += 2;
     ok(await p.locator('.result .ob-btn.coral').count(), '맞장구: 두 번 튕긴 문제에 다음 버튼이 없어요');
     await p.waitForTimeout(400);
     await p.locator('.result .ob-btn.coral').click(); taps++;
   } else {
-    await p.locator(`.dr-opt[data-k="${q.answer}"]`).click(); taps++;
+    await p.locator(`.dr-opt[data-k="${cssq(q.answer)}"]`).click(); taps++;
     await p.waitForTimeout(600);
     ok(!(await p.locator('.result .ob-btn.coral').count()), `맞장구 ${i + 1}번: 맞혔는데 다음 버튼이 보여요`);
   }

@@ -8,6 +8,8 @@ import { rvTile } from './rv.mjs';
 import { onewordRound } from '../src/lib/oneword.js';
 import { fastRound, FAST_RULE } from '../src/lib/fast.js';
 
+// data-k 선택자 안의 따옴표 (뜻에 "맛있어요"처럼 따옴표가 있어요)
+const cssq = (s) => String(s).replace(/["\\]/g, "\\$&");
 const pw = await import(process.env.PW || 'playwright');
 const lib = pw.default || pw;
 const BASE = process.env.BASE || 'http://localhost:4173';
@@ -38,12 +40,12 @@ async function play(name, qs, each) {
     if (each) await each(q, i, 'q');
     if (i === 2) {
       const bad = shown.filter((t) => t !== q.answer);
-      await p.locator(`.dr-opt[data-k="${bad[0]}"]`).click(); await p.waitForTimeout(500);
-      await p.locator(`.dr-opt[data-k="${bad[1]}"]`).click(); await p.waitForTimeout(600);
+      await p.locator(`.dr-opt[data-k="${cssq(bad[0])}"]`).click(); await p.waitForTimeout(500);
+      await p.locator(`.dr-opt[data-k="${cssq(bad[1])}"]`).click(); await p.waitForTimeout(600);
       ok(await p.getByRole('heading', { name: '퉁. 이번에는 놓쳤어요' }).count(), `${name}: 두 번 틀렸는데 답을 안 보여 줘요`);
       missed++;
     } else {
-      await p.locator(`.dr-opt[data-k="${q.answer}"]`).click(); await p.waitForTimeout(600);
+      await p.locator(`.dr-opt[data-k="${cssq(q.answer)}"]`).click(); await p.waitForTimeout(600);
       ok(await p.getByRole('heading', { name: '딸깍! 알아들었어요' }).count(), `${name} ${i + 1}번: 맞혔는데 결과가 없어요`);
     }
     const nb = await bottom('.result .ob-btn.coral');
