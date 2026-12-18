@@ -6,14 +6,14 @@ import { dayNum } from './tower.js';
 import { localDay } from './day.js';
 
 /** 가는 곳 [열쇠, 이름]. ''은 아직 몰라요 */
-export const TRIP_AREAS = [['tokyo', '도쿄'], ['osaka', '오사카'], ['kansai', '교토 · 나라'], ['fukuoka', '후쿠오카'], ['hokkaido', '홋카이도'], ['', '아직 몰라요']];
+export const TRIP_AREAS = [['tokyo', '도쿄'], ['osaka', '오사카'], ['kansai', '교토 · 나라'], ['fukuoka', '후쿠오카'], ['hokkaido', '홋카이도'], ['okinawa', '오키나와'], ['', '아직 몰라요']];
 export const AREA_NAME = Object.fromEntries(TRIP_AREAS.filter(([k]) => k));
 export const TRIP_AFTER = 7; // 출발하고 7일 동안은 "여행 중", 그 뒤에는 저절로 사라져요
 export const TRIP_AHEAD = 366; // 1년 안 날짜만
 
 // 여행에서 꼭 만날 곳: 칸마다 후보 대화 (레벨 낮은 것부터). 내 레벨에 가장 가까운 것을 골라요
 const MUST = [
-  ['비행기 · 공항', ['plane', 'gate']],
+  ['비행기 · 공항', ['plane', 'gate', 'nyukoku', 'baggage', 'zeikan', 'charge', 'airbus']],
   ['이동', ['taxi', 'train', 'shinkansen', 'platform', 'busstop', 'shinkansen2', 'highway']],
   ['숙소', ['elevator', 'guesthouse', 'hotel', 'guesthouse2', 'kotatsu', 'kitchen', 'ryokan', 'guesthouse3']],
   ['가게', ['konbini', 'drugstore', 'omiyage', 'flea']],
@@ -27,6 +27,7 @@ const AREA_MUST = {
   kansai: ['nara', 'photo', 'sado', 'shukubo'],
   fukuoka: ['ramen', 'yatai'],
   hokkaido: ['snowbus', 'skirental', 'skilift', 'yuki'],
+  okinawa: ['okisoba', 'makishi', 'snorkel', 'shisa', 'minyo'], // concept 11-140
 };
 // 여행 달에 따라 바뀌는 지역 (concept 11-133): 홋카이도는 4~11월이면 여름 칸
 const AREA_SUMMER = { hokkaido: ['lavender', 'otaru', 'jingisukan'] };

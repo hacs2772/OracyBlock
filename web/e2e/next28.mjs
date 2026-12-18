@@ -32,7 +32,7 @@ const done = () => p.getByRole('heading', { name: '대화 하나 완성!' }).cou
 // 들린 한글 발음 → 뜻 (원래 줄 · 다른 말투 · 동네 말)
 const meanOf = (talk, ko) => {
   for (const s of talk.steps) if (s.type === 'them') {
-    if (s.line.ko === ko || s.kansai?.ko === ko || s.hakata?.ko === ko || s.hokkaido?.ko === ko) return s.line.mean;
+    if (s.line.ko === ko || s.kansai?.ko === ko || s.hakata?.ko === ko || s.hokkaido?.ko === ko || s.okinawa?.ko === ko) return s.line.mean;
     const a = s.alts.find((x) => x.ko === ko);
     if (a) return a.mean || s.line.mean;
   }

@@ -17,7 +17,7 @@ const b = await lib.chromium.launch();
 const talk = talkById('izakaya');
 const meanOf = (ko) => {
   for (const s of talk.steps) if (s.type === 'them') {
-    if (s.line.ko === ko || s.kansai?.ko === ko || s.hakata?.ko === ko || s.hokkaido?.ko === ko) return s.line.mean;
+    if (s.line.ko === ko || s.kansai?.ko === ko || s.hakata?.ko === ko || s.hokkaido?.ko === ko || s.okinawa?.ko === ko) return s.line.mean;
     const a = s.alts.find((x) => x.ko === ko);
     if (a) return a.mean || s.line.mean;
   }

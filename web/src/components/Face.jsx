@@ -51,6 +51,8 @@ export const FACE_OF = {
   ramenfufu: 'chef', ryokanfufu: 'grandma', izakayaduo: 'office', shinkansenfufu: 'master', takoline: 'auntie2',
   kankoku: 'office2', kdrama: 'auntie3', kpop: 'student', hanguru: 'youngW', yakiniku: 'master',
   koban: 'office', madoguchi: 'clerk', kusuri: 'auntie2', hotelkey: 'youngM', michi: 'grandma', // 곤란할 때
+  nyukoku: 'office2', baggage: 'auntie', zeikan: 'staff', charge: 'host', airbus: 'youngW2', // 일본에 내리자마자
+  okisoba: 'auntie3', makishi: 'chef', snorkel: 'youngM', shisa: 'auntie2', minyo: 'master', // 오키나와
   sakura: 'grandma', kakigori: 'youngW2', yakiimo: 'driver', ichigo: 'youngW', tsukimi: 'auntie3', asaichi: 'auntie', seaside: 'grandpa', illumi: 'youngM', kotatsu: 'grandma', kushikatsu: 'office',
   snowbus: 'auntie2', skirental: 'clerk', sansou: 'office2', flea: 'grandpa', birthday: 'youngW', shukubo: 'host', pottery: 'master', kodo: 'auntie3',
   nemophila: 'auntie2', boat: 'driver', koinobori: 'grandpa', yozakura: 'office', fuji: 'grandma', shincha: 'auntie', takenoko: 'master', taue: 'host',

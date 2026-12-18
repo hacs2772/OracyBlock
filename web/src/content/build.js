@@ -6,7 +6,7 @@
 import { TALKS, word, COGNATES, ASK_AGAIN, REPAIR } from './talks.js';
 import { numWordChoices } from '../lib/numbers.js';
 import { KANSAI_STD, KANSAI_LINES } from './kansai.js';
-import { HAKATA_LINES, HOKKAIDO_LINES } from './dialect.js';
+import { HAKATA_LINES, HOKKAIDO_LINES, OKINAWA_LINES } from './dialect.js';
 
 export { COGNATES, ASK_AGAIN, REPAIR };
 
@@ -41,6 +41,8 @@ const LEVEL_OF = {
   ramenfufu: 2, ryokanfufu: 2, takoline: 2, izakayaduo: 3, shinkansenfufu: 3,
   kpop: 1, hanguru: 1, kankoku: 2, kdrama: 2, yakiniku: 3,
   koban: 2, madoguchi: 2, kusuri: 1, hotelkey: 1, michi: 1, // 곤란할 때 (concept 11-139)
+  nyukoku: 1, baggage: 2, zeikan: 1, charge: 1, airbus: 2, // 일본에 내리자마자 (concept 11-140)
+  okisoba: 1, makishi: 2, snorkel: 1, shisa: 1, minyo: 3, // 오키나와 (concept 11-140)
   // 내가 먼저 말 걸기 (concept 11-92)
   askphoto: 1, inu: 1, bento: 2, gyouretsu: 2, kissa: 2, tonari: 3,
   archaru1: 1, archaru2: 1, archaru3: 1, arckiyo1: 2, arckiyo2: 2, arckiyo3: 2, arcsato1: 3, arcsato2: 3, arcsato3: 3, // 사흘 동안 같은 사람
@@ -330,6 +332,10 @@ const jac = (a, b) => {
 };
 // 말 줄기 규칙으로 못 잡는 같은 뜻 (직접 적어 둬요)
 const ALSO_SIMILAR = [
+  // 오키나와 (concept 11-140)
+  ['내일은 어디 가?', '어디 가고 싶어?', '내일 계획은?'],
+  ['무슨 색으로 할래요?', '좋아하는 색 골라요', '지갑은 무슨 색이에요?'],
+  ['조심히 가요. 또 먹으러 와요!', '또 같이 먹자!'],
   // 곤란할 때 (concept 11-139)
   ['일본 전철 복잡하죠?', '일본 전철 헷갈리죠?', '전철 노선이 많아서 알기 어렵죠'],
   ['어디 가고 싶어?', '어디를 찾고 있어?', '어디까지 가?'],
@@ -441,17 +447,17 @@ function similarMeans(am, bm) {
  * 엘리베이터에서 하는 "몇 층이세요?"가 비행기 대화에 나오지 않게
  */
 const SCENES = {
-  ride: ['plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki', 'taifu', 'planework', 'kakueki', 'shinkansenfufu', 'kdrama', 'madoguchi'],
-  drink: ['izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu', 'yoiotoshi', 'hiyaoroshi', 'izakayaduo', 'kankoku'],
-  eat: ['ramen', 'sushi', 'okonomiyaki', 'udon', 'gyouretsu', 'somen', 'toshikoshi', 'jingisukan', 'motsunabe', 'ramenfufu', 'takoline', 'yakiniku'],
+  ride: ['plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki', 'taifu', 'planework', 'kakueki', 'shinkansenfufu', 'kdrama', 'madoguchi', 'nyukoku', 'baggage', 'zeikan', 'charge', 'airbus'],
+  drink: ['izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu', 'yoiotoshi', 'hiyaoroshi', 'izakayaduo', 'kankoku', 'minyo'],
+  eat: ['ramen', 'sushi', 'okonomiyaki', 'udon', 'gyouretsu', 'somen', 'toshikoshi', 'jingisukan', 'motsunabe', 'ramenfufu', 'takoline', 'yakiniku', 'okisoba', 'makishi'],
   cafe: ['cafe', 'kissa', 'catcafe', 'kakigori', 'tsukimi', 'arcsato1', 'arcsato2', 'arcsato3'],
   market: ['asaichi', 'shinmai', 'kuri', 'yakiimo', 'matsutake', 'osaka', 'flea', 'nashi', 'minato'],
   shop: ['konbini', 'drugstore', 'omiyage', 'yukata', 'fukubukuro', 'xmascake', 'valentine', 'whiteday', 'kashiwamochi', 'hahanohi', 'kpop', 'hanguru', 'kusuri'],
   stay: ['guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3', 'osechi', 'hinamatsuri', 'kasa', 'yuushoku', 'ryokanfufu', 'hotelkey'],
   bath: ['onsen', 'onsen2', 'ashiyu', 'sauna', 'sento'],
-  sights: ['photo', 'festival', 'baseball', 'arcade', 'aquarium', 'tenbo', 'hanabi', 'themepark', 'hatsumode', 'illumi', 'dashi', 'shichigosan', 'shrine', 'askphoto', 'sado', 'pottery', 'lost', 'nara', 'yozakura', 'rain', 'xmasmarket', 'joya', 'setsubun', 'sotsugyo', 'sanja', 'otaru', 'dazaifu', 'koban', 'michi'],
+  sights: ['photo', 'festival', 'baseball', 'arcade', 'aquarium', 'tenbo', 'hanabi', 'themepark', 'hatsumode', 'illumi', 'dashi', 'shichigosan', 'shrine', 'askphoto', 'sado', 'pottery', 'lost', 'nara', 'yozakura', 'rain', 'xmasmarket', 'joya', 'setsubun', 'sotsugyo', 'sanja', 'otaru', 'dazaifu', 'koban', 'michi', 'shisa'],
   snow: ['skilift', 'skirental', 'yuki', 'yukimatsuri'],
-  nature: ['park', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'beach', 'nemophila', 'boat', 'koinobori', 'fuji', 'cosmos', 'himawari', 'hotaru', 'kodo', 'inu', 'ajisai', 'ropeway', 'umemi', 'bashotori', 'shiohigari', 'lavender'],
+  nature: ['park', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'beach', 'nemophila', 'boat', 'koinobori', 'fuji', 'cosmos', 'himawari', 'hotaru', 'kodo', 'inu', 'ajisai', 'ropeway', 'umemi', 'bashotori', 'shiohigari', 'lavender', 'snorkel'],
   farm: ['ichigo', 'budou', 'shincha', 'takenoko', 'taue', 'umeshu', 'sakuranbo'],
   // 미용실 · 코인 세탁소는 따로 (거기서 하는 말이 다른 곳에선 어색해요)
 };
@@ -585,6 +591,8 @@ const meanStems = (mean) => words(mean).filter((w) => w.length >= 2).map((w) => 
 const NOT_WRONG = {
   // 곤란할 때 (concept 11-139)
   'koban:11': ['괜찮아요, 감사해요', '괜찮아요, 감사합니다'], 'michi:9': ['괜찮아요, 감사해요', '괜찮아요, 감사합니다'], 'michi:7': ['서울이에요'], 'kusuri:9': ['네, 조심할게요'], 'madoguchi:9': ['몰랐어요'],
+  'nyukoku:9': ['부산이에요!'], 'baggage:1': ['귀엽네요'], 'zeikan:5': ['초밥이요'], // 일본에 내리자마자 (concept 11-140)
+  'makishi:5': ['네, 부탁해요'], 'shisa:3': ['좀 무서워요'], // 오키나와 (concept 11-140)
   // 6월 · 9월 대화 (concept 11-135)
   'nashi:3': ['향이 엄청 좋네요', '해 볼게요'], 'nashi:7': ['해 볼게요'], 'hiyaoroshi:1': ['조금만 해요', '맛있어요?'],
   'ryokanfufu:7': ['잘 부탁드려요'], 'izakayaduo:1': ['초밥이요', '라멘이요'], 'izakayaduo:3': ['네, 부모님이랑요'], 'izakayaduo:5': ['닭꼬치예요'], 'planework:1': ['네, 관광이에요'], 'planework:7': ['없어요'], 'sento:1': ['네, 처음이에요'], 'sento:5': ['우유로 할게요'], 'kakueki:1': ['물어보길 잘했어요'], 'minato:3': ['먹어 보고 싶어요'], 'minato:9': ['이거 뭐예요?'],
@@ -803,6 +811,7 @@ function buildTalk(t) {
         kansai: KANSAI_LINES[t.id + ':' + idx] || null,
         hakata: HAKATA_LINES[t.id + ':' + idx] || null, // 하카타 말 · 홋카이도 말 (concept 11-139)
         hokkaido: HOKKAIDO_LINES[t.id + ':' + idx] || null,
+        okinawa: OKINAWA_LINES[t.id + ':' + idx] || null, // 오키나와 말 (concept 11-140)
       });
       // 다른 말투의 뜻("자, 카레예요" ↔ "자, 드세요")도 원래 말의 틀린 보기로 쓰지 않아요
       lazy(steps[steps.length - 1], ['meanings', 'spareMeanings'], () => meaningSets(t, idx, line, (line.alt || []).filter((a) => a.ownMean).map((a) => a.mean), false));

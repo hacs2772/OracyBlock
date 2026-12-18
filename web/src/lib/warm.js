@@ -6,6 +6,7 @@ import { CLERK_LINES } from './clerk.js';
 
 /** [키, 이름, 무대 그림 대화, 점원 목소리 얼굴] */
 export const WARM_PLACES = [
+  ['airport', '공항', 'nyukoku', 'office2'], // 일본에 내리자마자 (concept 11-140): 출발 날 · 다음 날에만 홈에 보여요
   ['konbini', '편의점', 'konbini', 'clerk'],
   ['food', '식당', 'ramen', 'staff'],
   ['station', '역', 'platform', 'office'],
@@ -19,6 +20,7 @@ export const WARM_PAUSE = 1500; // 발음을 본 뒤 뜻이 나오기까지 (ms)
 
 /** 그 장소 대화의 상대 말 (대화id:차례). 끝낸 대화면 맨 앞으로 */
 const TALK_LINES = {
+  airport: ['nyukoku:0', 'nyukoku:2', 'nyukoku:4', 'zeikan:0', 'baggage:0', 'charge:2', 'airbus:0'],
   konbini: ['konbini:0', 'konbini:2', 'drugstore:6'],
   food: ['ramenfufu:0', 'ramen:2', 'sushi:2'],
   station: ['taifu:4', 'shinkansenfufu:2'],
@@ -63,6 +65,10 @@ export function warmLines(place, done = new Set()) {
 
 /** 여행 중(출발한 날 ~ 7일 뒤)에만 홈 "오늘 더" 맨 위에 장소 고르기 줄. trip = tripState() 결과 */
 export const warmOpen = (trip) => !!trip && trip.days <= 0;
+/** 공항 칸은 출발 날과 다음 날에만 (내리자마자 듣는 말) */
+// 일본에 내리자마자 (concept 11-140): 공항은 칩이 아니라 출발 날 · 다음 날 "오늘 더" 맨 위 한 줄로
+export const warmArrive = (trip) => !!trip && trip.days <= 0 && trip.days >= -1;
+export const warmPlaces = () => WARM_PLACES.filter(([k]) => k !== 'airport');
 
 /** 한글 발음 줄을 핵심 단어 앞 · 단어 · 뒤로 나눠요 (단어를 크게 보여 주려고). 못 찾으면 [줄, '', ''] */
 export function splitKey(ko, word) {

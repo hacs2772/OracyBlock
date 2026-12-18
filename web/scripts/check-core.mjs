@@ -126,13 +126,14 @@ for (const t of GAME_TALKS) {
   for (const x of t.steps) if (x.type === 'me') for (const o of x.options) if (o.react2 && !o.react) fail.push(`${t.id}:${x.idx} react2는 react 다음에 와요`);
 }
 // 들어가기 전 1분 (concept 11-136): 여섯 곳 × 6마디, 끝낸 대화 먼저, 핵심 단어가 발음 줄 안에
-const { warmLines, WARM_PLACES, warmOpen, splitKey } = await import('../src/lib/warm.js');
+const { warmLines, WARM_PLACES, warmOpen, warmPlaces, warmArrive, splitKey } = await import('../src/lib/warm.js');
 for (const [k] of WARM_PLACES) {
   const L = warmLines(k);
   if (L.length !== 6 || new Set(L.map((l) => l.key.ko)).size !== 6) fail.push(`warmLines ${k}: 핵심 단어가 다른 6마디`);
   for (const l of L) if (!splitKey(l.ko, l.key.ko)[1]) fail.push(`warmLines ${k}: "${l.ko}"에서 핵심 단어 ${l.key.ko}를 못 찾아요`);
 }
 if (warmLines('konbini', new Set(['drugstore']))[0]?.talk !== 'drugstore') fail.push('warmLines: 끝낸 대화의 말이 먼저');
+if (!warmArrive({ days: 0 }) || !warmArrive({ days: -1 }) || warmArrive({ days: -2 }) || warmArrive({ days: 1 }) || warmArrive(null) || warmPlaces().some(([k]) => k === 'airport') || warmPlaces().length !== 6) fail.push('warmArrive: 공항은 출발 날 · 다음 날에만, 칩은 장소 여섯');
 if (!warmOpen({ days: 0 }) || !warmOpen({ days: -7 }) || warmOpen({ days: 1 }) || warmOpen(null)) fail.push('warmOpen: 출발한 날부터 여행 중에만');
 const { levelCheckRound, levelCheckStop, levelVerdict, addCheck, offerCheck, checkTrend, LC_PER, LC_KEEP } = await import('../src/lib/levelcheck.js');
 {
@@ -397,8 +398,8 @@ if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', '
 
 // 하카타 말 · 홋카이도 말 (concept 11-139): 오사카 말과 같은 검사 + 켜는 차례
 {
-  const { HAKATA_LINES, HOKKAIDO_LINES, HAKATA_WORDS, HOKKAIDO_WORDS, dialectList, dialectOn, dialectTalks } = await import('../src/content/dialect.js');
-  for (const [dk, name, lines] of [['hakata', '하카타 말', HAKATA_LINES], ['hokkaido', '홋카이도 말', HOKKAIDO_LINES]]) {
+  const { HAKATA_LINES, HOKKAIDO_LINES, OKINAWA_LINES, HAKATA_WORDS, HOKKAIDO_WORDS, OKINAWA_WORDS, dialectList, dialectOn, dialectTalks } = await import('../src/content/dialect.js');
+  for (const [dk, name, lines] of [['hakata', '하카타 말', HAKATA_LINES], ['hokkaido', '홋카이도 말', HOKKAIDO_LINES], ['okinawa', '오키나와 말', OKINAWA_LINES]]) {
     for (const [key, l] of Object.entries(lines)) {
       const [id, idx] = key.split(':');
       const st = GT.find((t) => t.id === id)?.steps.find((x) => x.idx === Number(idx));
@@ -412,11 +413,12 @@ if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', '
     }
     if (dialectTalks(dk).length < 5) fail.push(`${name} 대화가 5개보다 적어요`);
   }
-  if ([...HAKATA_WORDS, ...HOKKAIDO_WORDS].some((w) => !w.ko || !w.mean || !w.stdKo)) fail.push('하카타 · 홋카이도 말 단어에 빈 칸이 있어요');
+  if ([...HAKATA_WORDS, ...HOKKAIDO_WORDS, ...OKINAWA_WORDS].some((w) => !w.ko || !w.mean || !w.stdKo)) fail.push('하카타 · 홋카이도 말 단어에 빈 칸이 있어요');
   if (!dialectOn('hakata', 'trip', 'fukuoka') || dialectOn('hakata', 'trip', 'osaka') || dialectOn('hokkaido', 'off', 'hokkaido') || !dialectOn('hokkaido', 'on', '')) fail.push('dialectOn이 이상해요');
   if (dialectList({}, 'tokyo').length) fail.push('도쿄 여행인데 동네 말이 켜져요');
   if (dialectList({ kansai: 'on' }, 'fukuoka').join() !== 'hakata,kansai') fail.push('여행지 말(하카타)을 먼저 고르지 않아요');
   if (dialectList({ hokkaido: 'off' }, 'hokkaido').length) fail.push('끈 홋카이도 말이 켜져요');
+  if (dialectList({}, 'okinawa').join() !== 'okinawa' || dialectOn('okinawa', 'trip', 'fukuoka')) fail.push('오키나와 말은 여행지가 오키나와일 때');
 }
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요

@@ -22,7 +22,7 @@ import { localDay } from '../lib/day.js';
 import { usePC } from '../lib/pc.js';
 import { HomeBoard } from '../components/PcBoard.jsx';
 import { tripState, mustPlaces, AREA_NAME, dayLabel, areaSlot } from '../lib/trip.js';
-import { WARM_PLACES, warmOpen } from '../lib/warm.js';
+import { warmPlaces, warmOpen, warmArrive } from '../lib/warm.js';
 import { offerCheck } from '../lib/levelcheck.js';
 import { TripMemoAsk, TripMemoDone } from '../components/TripMemo.jsx';
 import TripSheet from '../components/TripSheet.jsx';
@@ -221,12 +221,17 @@ export default function Home() {
               ? <button className="link-btn small" onClick={() => setAllMore(!allMore)} aria-expanded={allMore}>{allMore ? '접기' : `모두 보기 ${rows.length}`}</button>
               : rows.length > 0 && <span className="small muted">{rows.length}개</span>}
           </div>
+          {warmArrive(trip) && (
+            // 일본에 내리자마자 (concept 11-140): 출발 날 · 다음 날 맨 위 한 줄
+            <MoreRow key="arrive" cls="hm-arrive" face="office2" title="도착하면 듣는 말"
+              sub="입국 심사 · 짐 · 세관 · 교통카드 말 6개, 1분" go="듣기" onClick={() => { unlock(); nav('/warm?p=airport&go=home'); }} />
+          )}
           {warmOpen(trip) && (
             // 들어가기 전 1분 (concept 11-136): 여행 중에만 맨 위에 장소 고르기 한 줄
             <div className="hm-warm">
               <div className="hm-warm-h"><b>지금 어디 들어가요?</b><span className="small muted">들어가기 전 1분, 그곳 말 6개</span></div>
               <div className="hm-warm-chips">
-                {WARM_PLACES.map(([k, name]) => (
+                {warmPlaces().map(([k, name]) => (
                   <button key={k} className="pill hm-warm-chip" onClick={() => { unlock(); nav(`/warm?p=${k}&go=home`); }}>{name}</button>
                 ))}
               </div>

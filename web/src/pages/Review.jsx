@@ -45,7 +45,7 @@ function WordTower({ bricks, total }) {
 }
 
 // 동네 말 카드 (오사카 말 concept 11-94 · 하카타 말 · 홋카이도 말 11-139)
-const DIALECT_WHERE = { kansai: '오사카 · 교토에서', hakata: '후쿠오카 · 하카타에서', hokkaido: '홋카이도에서' };
+const DIALECT_WHERE = { kansai: '오사카 · 교토에서', hakata: '후쿠오카 · 하카타에서', hokkaido: '홋카이도에서', okinawa: '오키나와에서' };
 function KansaiSheet({ k = 'kansai', onClose }) {
   return (
     <Sheet title={DIALECT_NAME[k]} onClose={onClose} labelId="ks-title">
@@ -135,6 +135,7 @@ export default function Review() {
     kansai: ['오사카 말', st.settings.kansai === 'on' ? '늘 켜 둠 · 자주 듣는 말' : '여행지가 오사카라서', null, ''],
     hakata: ['하카타 말', st.settings.hakata === 'on' ? '늘 켜 둠 · 자주 듣는 말' : '여행지가 후쿠오카라서', null, ''],
     hokkaido: ['홋카이도 말', st.settings.hokkaido === 'on' ? '늘 켜 둠 · 자주 듣는 말' : '여행지가 홋카이도라서', null, ''],
+    okinawa: ['오키나와 말', st.settings.okinawa === 'on' ? '늘 켜 둠 · 자주 듣는 말' : '여행지가 오키나와라서', null, ''],
   };
   const score = (k) => {
     if (TILE[k][3] != null) return [TILE[k][3], ''];
