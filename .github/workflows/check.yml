@@ -236,6 +236,9 @@ jobs:
       - name: 시안 29 (오늘 10분 · 도착 날 대화 · 오키나와)
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next29.mjs
+      - name: 시안 30 (여행지 두 곳 · 좋아하는 것 · 전화)
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/next30.mjs
       - name: SE 한 화면 (글자 크게)
         working-directory: web
         run: TEXT=big BASE=http://localhost:4173 node e2e/se-fit.mjs

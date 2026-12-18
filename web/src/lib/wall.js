@@ -1,7 +1,7 @@
 // 잠금 화면 단어 카드 (concept 11-132 C): 어떤 단어 6개를 넣을지 · 칸 자리
 // 놓친 단어 먼저(많이 놓친 것부터), 모자라면 꼭 만날 곳 대화의 핵심 단어, 그다음 내 단어
 // 웹과 앱(Expo)이 같이 써요 (브라우저 기능 없이, scripts/check-core.mjs). 그리기는 pages/Wallpaper.jsx
-import { mustPlaces } from './trip.js';
+import { mustPlaces, tripMust } from './trip.js';
 
 export const WALL_CELLS = 6;
 
@@ -40,7 +40,7 @@ export function wallPool(words, trip, level, plays) {
   };
   const mine = (words || []).map((w) => ({ ko: w.ko, mean: w.mean, ja: w.say || '', missed: w.missed || 0, from: 'mine' }));
   for (const w of [...mine].filter((w) => w.missed > 0).sort((a, b) => b.missed - a.missed)) add({ ...w, from: 'missed' });
-  for (const p of mustPlaces(trip?.area, level || 1, plays, trip?.month)) for (const w of talkWords(p.talk)) add(w);
+  for (const p of (trip?.areas ? tripMust(trip, level || 1, plays) : mustPlaces(trip?.area, level || 1, plays, trip?.month))) for (const w of talkWords(p.talk)) add(w);
   for (const w of mine) add(w);
   return out;
 }

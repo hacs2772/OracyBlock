@@ -1106,6 +1106,24 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
   const st = talkById('ramenfufu').steps.find((x) => x.type === 'me' && x.options.some((o) => o.react2));
   for (let i = 0; i < 20; i++) if (!trimOk(st, 2).choose.some((c) => c.kind === 'ok' && st.options[c.option].react2)) { fail.push('trimOk: 두 사람이 맞받는 대답이 보기에서 빠져요'); break; }
 }
+{
+  // 여행지 두 곳 이상 (concept 11-141)
+  const { tripState, tripLegs, legOn, tripMust, dialectAreas, routeName } = await import('../src/lib/trip.js');
+  const { dialectList } = await import('../src/content/dialect.js');
+  const trip = { date: '2027-03-10', area: 'osaka', legs: [{ area: 'osaka', days: 3 }, { area: 'kansai', days: 2 }] };
+  const L = tripLegs(trip);
+  if (!L || L[1].from !== 3 || legOn(L, 1).area !== 'osaka' || legOn(L, 4).area !== 'kansai' || legOn(L, 9).area !== 'kansai' || legOn(L, 0).area !== 'osaka') fail.push('tripLegs/legOn: 날짜별 도시가 이상해요');
+  if (tripLegs({ ...trip, legs: [{ area: 'osaka', days: 3 }] }) || tripLegs({ ...trip, legs: [{ area: 'osaka', days: 3 }, { area: 'xx', days: 2 }] })) fail.push('tripLegs: 한 곳이면 null');
+  const before = tripState(trip, '2027-03-01');
+  const d4 = tripState(trip, '2027-03-13');
+  if (before.area !== 'osaka' || before.areas.join() !== 'osaka,kansai' || d4.area !== 'kansai' || !d4.during) fail.push('tripState: 오늘 있는 곳이 이상해요');
+  if (!tripState(trip, '2027-03-20') || tripState(trip, '2027-03-22')) fail.push('tripState: 여러 곳이면 다 돈 날부터 7일까지');
+  const must = tripMust(before, 2, []);
+  if (must.length !== 6 || must.filter((m) => m.area).map((m) => m.area).join() !== 'osaka,kansai' || new Set(must.map((m) => m.talk.id)).size !== 6) fail.push('tripMust: 도시마다 지역 칸이 하나씩, 6곳 ' + must.map((m) => m.name).join('/'));
+  if (routeName(before) !== '오사카 → 교토 · 나라') fail.push('routeName: ' + routeName(before));
+  const hk = { date: '2027-01-10', area: 'hokkaido', legs: [{ area: 'hokkaido', days: 2 }, { area: 'tokyo', days: 2 }] };
+  if (!dialectList({}, dialectAreas(tripState(hk, '2027-01-01'))).includes('hokkaido') || !dialectList({}, dialectAreas(tripState(hk, '2027-01-11'))).includes('hokkaido') || dialectList({}, dialectAreas(tripState(hk, '2027-01-12'))).includes('hokkaido')) fail.push('dialectAreas: 셋째 날부터 홋카이도 말이 꺼져야 해요');
+}
 if (fail.length) {
   console.log(`✗ 나눠 쓰는 규칙 묶음 ${fail.length}곳\n` + fail.map((x) => '  ' + x).join('\n'));
   process.exit(1);

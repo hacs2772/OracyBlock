@@ -22,7 +22,7 @@ import { PhraseRow, PhraseBig, usePhraseStars, pickUseful } from '../components/
 import { NOISE_KIND, noiseKind, noiseLevel } from '../lib/noise.js';
 import { startNoise, stopNoise } from '../lib/noiseAudio.js';
 import { dialectList, DIALECT_NAME } from '../content/dialect.js';
-import { tripState } from '../lib/trip.js';
+import { tripState, dialectAreas } from '../lib/trip.js';
 import { upNext } from '../lib/upNext.js';
 import { useStartTalk } from '../lib/useStartTalk.jsx';
 import { ChallengeSend, ChallengeVs } from '../components/Challenge.jsx';
@@ -274,7 +274,7 @@ export default function Talk() {
       // 오사카 말 (concept 11-94): 켜져 있으면 보통 대화도 오사카 말 버전으로. 뜻 · 뜻 보기는 원래 줄 그대로
       if (s0.type === 'them') {
         // 하카타 말 · 홋카이도 말도 같은 방식 (concept 11-139). 여행지 말을 먼저 골라요
-        if (!Array.isArray(stats.current.dia)) stats.current.dia = dialectList(store.s.settings, tripState(store.s.trip)?.area);
+        if (!Array.isArray(stats.current.dia)) stats.current.dia = dialectList(store.s.settings, dialectAreas(tripState(store.s.trip)));
         const dk = stats.current.dia.find((d) => s0[d]);
         const k = dk && s0[dk];
         if (k) s1 = { ...s0, line: { ...s0.line, ja: k.ja, ko: k.ko }, keys: k.keys, casual: isCasual(k.ja), std: { ja: s0.line.ja, ko: s0.line.ko }, dialect: DIALECT_NAME[dk] };
@@ -744,7 +744,7 @@ export default function Talk() {
   const canSend = done && (!chCode || chVs?.data.mine);
 
   // 위쪽 대화창: 상대(왼쪽 얼굴 + 말풍선) · 나(오른쪽). 가장 최근 두 마디만 (낮은 화면에서는 상대 말 차례에 내 지난 대답은 빼요)
-  const face = talk.face || FACE_OF[talk.id];
+  const face = talk.phone ? 'phone' : talk.face || FACE_OF[talk.id]; // 전화로 듣기는 얼굴 대신 전화기 (concept 11-141)
   const chat = [];
   if (!done && step && !resumeAsk) {
     const said = stats.current.answers || {};
@@ -784,7 +784,7 @@ export default function Talk() {
         <Link className="icon-btn" to="/" aria-label="나가기"><Close /></Link>
         <div className="ttl">
           {talk.place}
-          <div className="small muted" style={{ fontFamily: 'var(--body)' }}>{talk.partnerDesc} · Lv{level} · {MODE_NAME[mode]}</div>
+          <div className="small muted" style={{ fontFamily: 'var(--body)' }}>{talk.phone && !done ? <CallBar talking={talking} /> : talk.partnerDesc} · Lv{level} · {MODE_NAME[mode]}</div>
         </div>
         <button className="icon-btn" onClick={() => setHelp(true)} aria-label="게임 방법 보기"><Question /></button>
       </div>
@@ -910,7 +910,7 @@ export default function Talk() {
           )}
           {meetN > 0 && (
             <div className="card tk-meet">
-              <Face kind={FACE_OF[talk.id]} size={44} />
+              <Face kind={talk.phone ? 'phone' : FACE_OF[talk.id]} size={44} />
               <div style={{ minWidth: 0 }}>
                 <b>{correctNow ? '다시 만나서 통했어요' : '이번엔 조금 놓쳤어요'}</b>
                 <Meets n={correctNow ? meetN : meetN - 1} />
@@ -921,7 +921,7 @@ export default function Talk() {
             </div>
           )}
           {talk.arc && <ArcEnd talk={talk} plays={arcPlays} cells={artNow.cells} />}
-          {askPush && <PushAsk reply={talkModeFor(store.s.settings.talkMode, 1) === 'reply'} partner={partner} face={FACE_OF[talk.id]} gap={!correctNow ? 1 : meetN >= MEET_GAP.length ? 0 : meetN ? MEET_GAP[meetN] : MEET_GAP[0]} onClose={() => setAskPush(false)} />}
+          {askPush && <PushAsk reply={talkModeFor(store.s.settings.talkMode, 1) === 'reply'} partner={partner} face={talk.phone ? 'phone' : FACE_OF[talk.id]} gap={!correctNow ? 1 : meetN >= MEET_GAP.length ? 0 : meetN ? MEET_GAP[meetN] : MEET_GAP[0]} onClose={() => setAskPush(false)} />}
           {capNote && (
             <div className="note">
               오늘 브릭은 다 쌓았어요 (하루 {capNote.cap}개). 대화 연습과 단어는 그대로 남아요.
@@ -1194,6 +1194,22 @@ void RESCUE_LINES;
 void ASK_AGAIN;
 
 /** 대화를 끝낸 화면의 "알림 받기" 카드 (시안 B, concept 11-32): 다시 만날 날을 이유로 묻고, 하루 한 번 저녁 9시 */
+/** 전화로 듣기 (concept 11-141): 머리줄에 "통화 중 0:08". 상대가 말하는 동안 소리 막대가 움직여요 */
+function CallBar({ talking }) {
+  const [sec, setSec] = useState(0);
+  useEffect(() => {
+    const t0 = Date.now();
+    const id = setInterval(() => setSec(Math.floor((Date.now() - t0) / 1000)), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <span className={'tk-call' + (talking ? ' on' : '')}>
+      <span className="tk-call-w" aria-hidden="true"><i /><i /><i /><i /></span>
+      통화 중 {Math.floor(sec / 60)}:{String(sec % 60).padStart(2, '0')}
+    </span>
+  );
+}
+
 function PushAsk({ reply, partner, face, gap, onClose }) {
   const [busy, setBusy] = useState(false);
   const ios = pushState() === 'ios-home';

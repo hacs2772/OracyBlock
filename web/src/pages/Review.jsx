@@ -11,7 +11,7 @@ import { usePhraseStars } from '../components/Phrases.jsx';
 import { finishedTalks } from './Phrases.jsx';
 import { listenQueue, listenMinutes } from '../lib/listen.js';
 import { DIALECT_NAME, DIALECT_WORDS, dialectList } from '../content/dialect.js';
-import { tripState } from '../lib/trip.js';
+import { tripState, dialectAreas } from '../lib/trip.js';
 import { SHELVES, todayPick } from '../lib/shelf.js';
 import { courseOf, courseWords, afterWords, stepPath } from '../lib/today10.js';
 import { CourseNext } from '../components/CourseLine.jsx';
@@ -103,7 +103,7 @@ export default function Review() {
   const starred = stars.keys.map(phraseByKey).filter(Boolean);
   const listenLines = listenQueue(doneTalks).length;
   const trip = tripState(st.trip);
-  const dias = dialectList(st.settings, trip?.area); // 켜진 동네 말 (여행지 말 먼저)
+  const dias = dialectList(st.settings, dialectAreas(trip)); // 켜진 동네 말 (여행지 말 먼저)
   // 연습장: [이름, 무엇을 하는지 한 줄, 갈 곳, 오른쪽 작은 글씨(없으면 지난번 점수)] (갈 곳이 없으면 오사카 말 창)
   const TILE = {
     ovh: ['옆 테이블 엿듣기', '두 사람끼리 하는 말, 무슨 얘기일까', '/overhear'],

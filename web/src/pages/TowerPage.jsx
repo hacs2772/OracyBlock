@@ -28,7 +28,7 @@ import { weekSummary } from '../lib/week.js';
 import { localDay } from '../lib/day.js';
 import { checkTrend } from '../lib/levelcheck.js';
 import { PalBoard, usePal } from '../components/Pal.jsx';
-import { tripState, mustPlaces } from '../lib/trip.js';
+import { tripState, tripMust } from '../lib/trip.js';
 
 // 배경 꾸미기 위 높이 표시 글자색 (밤은 밝게, 노을·꽃잎은 어두운 화면에서도 진하게)
 const BG_INK = { night: 'var(--star)', sunset: 'var(--on-bright)', petals: 'var(--on-bright)' };
@@ -81,7 +81,7 @@ export default function TowerPage() {
     : `하루 최대 ${sp.bricks}개 (${sp.label})`;
   const [pal] = usePal(); // 여행 짝 (concept 11-131)
   const trip = tripState(st.trip);
-  const must = trip && prog ? mustPlaces(trip.area, st.level || 1, prog.plays, trip.month) : [];
+  const must = trip && prog ? tripMust(trip, st.level || 1, prog.plays) : [];
   const myArts = prog ? new Set(prog.plays.map((p) => p.talkId)).size : 0;
   const weekPeek = week && WEEK_PEEK_DAYS.includes(new Date(localDay() + 'T00:00:00').getDay());
 

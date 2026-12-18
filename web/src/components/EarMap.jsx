@@ -2,7 +2,7 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { earMap, weakBoard, nextBoard, EAR_CELLS } from '../lib/ears.js';
-import { tripState, mustPlaces } from '../lib/trip.js';
+import { tripState, tripMust } from '../lib/trip.js';
 import { boardOf, PLACE_NAME } from '../lib/place.js';
 import { useStore } from '../lib/store.js';
 import { unlock } from '../lib/speech.js';
@@ -22,7 +22,7 @@ export default function EarMap({ plays }) {
   const today = new Date().toLocaleDateString('sv-SE');
   const map = useMemo(() => earMap(plays, today), [plays, today]);
   const trip = tripState(st.trip);
-  const must = useMemo(() => (trip ? mustPlaces(trip.area, st.level, plays, trip.month) : []), [trip?.area, trip?.month, st.level, plays]); // eslint-disable-line react-hooks/exhaustive-deps
+  const must = useMemo(() => (trip ? tripMust(trip, st.level, plays) : []), [trip?.areas?.join(), trip?.month, st.level, plays]); // eslint-disable-line react-hooks/exhaustive-deps
   const mustB = new Set(must.map((m) => boardOf(m.talk.id)));
   const rows = trip ? [...map].sort((a, b) => Number(mustB.has(b.board)) - Number(mustB.has(a.board))) : map;
   const weak = weakBoard(map);

@@ -124,17 +124,20 @@ export const DIALECT_WORDS = { kansai: KANSAI_WORDS, hakata: HAKATA_WORDS, hokka
 /** 그 동네 말 버전이 있는 대화 */
 export const dialectTalks = (key) => [...new Set(Object.keys(DIALECT_LINES[key] || {}).map((k) => k.split(':')[0]))];
 
+// 여행지는 하나('osaka') 또는 여럿(['hokkaido', 'tokyo'], 출발 전 도시가 여럿일 때, concept 11-141)
+const inArea = (d, tripArea) => [].concat(tripArea || []).some((a) => d[2].includes(a));
+
 /** 이 동네 말을 들려줄지: 'on' 늘 · 'off' 안 함 · 'trip'(기본) 여행지가 그 지역일 때만 */
 export function dialectOn(key, setting, tripArea) {
   if (setting === 'on') return true;
   if (setting === 'off') return false;
   const d = DIALECTS.find(([k]) => k === key);
-  return !!d && d[2].includes(tripArea);
+  return !!d && inArea(d, tripArea);
 }
 
 /** 켜진 동네 말 열쇠 목록. 여행지 말이 맨 앞 (한 줄에 여러 버전이 있으면 앞의 것을 들려줘요) */
 export function dialectList(settings, tripArea) {
   const s = settings || {};
   const on = DIALECTS.filter(([k]) => dialectOn(k, s[k], tripArea));
-  return [...on.filter((d) => d[2].includes(tripArea)), ...on.filter((d) => !d[2].includes(tripArea))].map(([k]) => k);
+  return [...on.filter((d) => inArea(d, tripArea)), ...on.filter((d) => !inArea(d, tripArea))].map(([k]) => k);
 }

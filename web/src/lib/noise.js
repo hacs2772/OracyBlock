@@ -11,15 +11,17 @@ export const NOISE_KIND = {
   outdoor: { name: '바깥', sounds: '바람 · 새소리' },
   water: { name: '물가', sounds: '물소리 · 파도' },
   room: { name: '실내', sounds: '조용한 방 · 멀리 사람 소리' },
+  phone: { name: '전화', sounds: '전화선 지직거림' }, // concept 11-141
 };
 
 const OF = {
-  shop: ['ramenfufu', 'izakayaduo', 'kankoku', 'yakiniku', 'hiyaoroshi', 'yoiotoshi', 'toshikoshi', 'izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'ramen', 'nomikai', 'sushi', 'okonomiyaki', 'kushikatsu', 'yatai', 'birthday', 'cafe', 'udon', 'karaoke', 'sakagura', 'konbini', 'drugstore', 'omiyage', 'yukata', 'umeshu', 'shinmai', 'tonari', 'kashiwamochi', 'hahanohi', 'jingisukan', 'motsunabe', 'okisoba', 'minyo'],
-  crowd: ['takoline', 'kpop', 'nashi', 'xmasmarket', 'xmascake', 'joya', 'festival', 'hanabi', 'baseball', 'themepark', 'hatsumode', 'osaka', 'flea', 'asaichi', 'yuki', 'illumi', 'dashi', 'fukubukuro', 'kakigori', 'arcade', 'photo', 'shrine', 'nara', 'aquarium', 'ekiben', 'kuri', 'yakiimo', 'tsukimi', 'shichigosan', 'matsutake', 'ropeway', 'yozakura', 'lost', 'gyouretsu', 'yukimatsuri', 'setsubun', 'valentine', 'whiteday', 'sotsugyo', 'sanja', 'otaru', 'dazaifu', 'michi', 'makishi'],
+  shop: ['ramenfufu', 'izakayaduo', 'kankoku', 'yakiniku', 'hiyaoroshi', 'yoiotoshi', 'toshikoshi', 'izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'ramen', 'nomikai', 'sushi', 'okonomiyaki', 'kushikatsu', 'yatai', 'birthday', 'cafe', 'udon', 'karaoke', 'sakagura', 'konbini', 'drugstore', 'omiyage', 'yukata', 'umeshu', 'shinmai', 'tonari', 'kashiwamochi', 'hahanohi', 'jingisukan', 'motsunabe', 'okisoba', 'minyo', 'karaoke2'],
+  crowd: ['takoline', 'kpop', 'nashi', 'xmasmarket', 'xmascake', 'joya', 'festival', 'hanabi', 'baseball', 'themepark', 'hatsumode', 'osaka', 'flea', 'asaichi', 'yuki', 'illumi', 'dashi', 'fukubukuro', 'kakigori', 'arcade', 'photo', 'shrine', 'nara', 'aquarium', 'ekiben', 'kuri', 'yakiimo', 'tsukimi', 'shichigosan', 'matsutake', 'ropeway', 'yozakura', 'lost', 'gyouretsu', 'yukimatsuri', 'setsubun', 'valentine', 'whiteday', 'sotsugyo', 'sanja', 'otaru', 'dazaifu', 'michi', 'makishi', 'panda'],
   station: ['shinkansenfufu', 'taifu', 'platform', 'train', 'shinkansen', 'shinkansen2', 'seaside', 'gate', 'busstop', 'snowbus', 'elevator', 'bento', 'kafun', 'gwjiyuseki', 'madoguchi', 'koban', 'nyukoku', 'baggage', 'zeikan', 'charge', 'airbus'],
   engine: ['kdrama', 'plane', 'taxi', 'highway', 'ferry', 'skilift', 'planework', 'kakueki'],
   rain: ['kasa', 'rain', 'ajisai', 'taue'],
-  outdoor: ['sakuranbo', 'park', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'cosmos', 'himawari', 'nemophila', 'kodo', 'takenoko', 'shincha', 'budou', 'ichigo', 'tenbo', 'guesthouse3', 'koinobori', 'fuji', 'skirental', 'askphoto', 'inu', 'bashotori', 'lavender'],
+  outdoor: ['sakuranbo', 'park', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'cosmos', 'himawari', 'nemophila', 'kodo', 'takenoko', 'shincha', 'budou', 'ichigo', 'tenbo', 'guesthouse3', 'koinobori', 'fuji', 'skirental', 'askphoto', 'inu', 'bashotori', 'lavender', 'seichi'],
+  phone: ['telgh', 'telfront', 'telyoyaku', 'telwasure', 'teltaxi'],
   water: ['onsen', 'onsen2', 'ashiyu', 'beach', 'sauna', 'hotaru', 'somen', 'boat', 'shiohigari', 'sento', 'minato', 'snorkel'],
 };
 const KIND_OF = {};

@@ -53,6 +53,8 @@ export const FACE_OF = {
   koban: 'office', madoguchi: 'clerk', kusuri: 'auntie2', hotelkey: 'youngM', michi: 'grandma', // 곤란할 때
   nyukoku: 'office2', baggage: 'auntie', zeikan: 'staff', charge: 'host', airbus: 'youngW2', // 일본에 내리자마자
   okisoba: 'auntie3', makishi: 'chef', snorkel: 'youngM', shisa: 'auntie2', minyo: 'master', // 오키나와
+  karaoke2: 'student', panda: 'youngW', seichi: 'youngM', bijutsu: 'auntie2', record: 'master', // 좋아하는 것 이야기
+  telgh: 'host', telfront: 'staff', telyoyaku: 'clerk', telwasure: 'office', teltaxi: 'office2', // 전화로 듣기 (얼굴 대신 전화 화면, 목소리는 이 얼굴로)
   sakura: 'grandma', kakigori: 'youngW2', yakiimo: 'driver', ichigo: 'youngW', tsukimi: 'auntie3', asaichi: 'auntie', seaside: 'grandpa', illumi: 'youngM', kotatsu: 'grandma', kushikatsu: 'office',
   snowbus: 'auntie2', skirental: 'clerk', sansou: 'office2', flea: 'grandpa', birthday: 'youngW', shukubo: 'host', pottery: 'master', kodo: 'auntie3',
   nemophila: 'auntie2', boat: 'driver', koinobori: 'grandpa', yozakura: 'office', fuji: 'grandma', shincha: 'auntie', takenoko: 'master', taue: 'host',
@@ -130,7 +132,20 @@ export const FACE2_OF = { ramenfufu: 'auntie', ryokanfufu: 'grandpa', izakayaduo
 /** 이 대화에서 who(1 | 2)의 얼굴 */
 export const faceFor = (talk, who = 1) => (who === 2 && FACE2_OF[talk.id]) || talk.face || FACE_OF[talk.id];
 
+/** 전화기 (concept 11-141): 전화로 듣기 대화는 얼굴 대신. 말하는 동안 소리 줄이 움직여요 */
+export function PhoneFace({ size = 40, talking = false }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 44 44" aria-hidden="true" className={'face ph-face' + (talking ? ' on' : '')} style={{ flexShrink: 0 }}>
+      <circle cx="22" cy="22" r="21" fill="#DDF3EF" stroke={N} strokeWidth="2" />
+      <path d="M14.5 12.5c1.6-1 3.4-.6 4.3 1l1.6 3c.7 1.4.3 3-1 3.8l-1.4.9c1 2.6 3 4.9 5.6 6.2l1-1.3c.9-1.2 2.6-1.5 3.9-.7l2.9 1.8c1.5.9 1.8 2.8.8 4.3l-.8 1.1c-1.3 1.8-3.7 2.4-5.8 1.5C20 31.6 14.6 26 12.6 19.3c-.6-2.1.1-4.4 1.9-5.7z" fill="#fff" stroke={N} strokeWidth="1.8" strokeLinejoin="round" />
+      <path className="ph-w1" d="M26 12.5a7 7 0 0 1 5.5 5.5" fill="none" stroke={N} strokeWidth="1.8" strokeLinecap="round" />
+      <path className="ph-w2" d="M26.5 8a11.5 11.5 0 0 1 9.5 9.5" fill="none" stroke={N} strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export default function Face({ kind = 'auntie', size = 40, talking = false, wear = null }) {
+  if (kind === 'phone') return <PhoneFace size={size} talking={talking} />;
   const f = FACES[kind] || FACES.auntie;
   return (
     <svg width={size} height={size} viewBox="0 0 44 44" aria-hidden="true" className="face" style={{ flexShrink: 0 }}>

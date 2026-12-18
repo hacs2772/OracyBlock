@@ -21,7 +21,7 @@ import { seasonPick } from '../lib/season.js';
 import { localDay } from '../lib/day.js';
 import { usePC } from '../lib/pc.js';
 import { HomeBoard } from '../components/PcBoard.jsx';
-import { tripState, mustPlaces, AREA_NAME, dayLabel, areaSlot } from '../lib/trip.js';
+import { tripState, tripMust, AREA_NAME, areaShort, dayLabel, areaSlot } from '../lib/trip.js';
 import { warmPlaces, warmOpen, warmArrive } from '../lib/warm.js';
 import { offerCheck } from '../lib/levelcheck.js';
 import { TripMemoAsk, TripMemoDone } from '../components/TripMemo.jsx';
@@ -90,7 +90,7 @@ export default function Home() {
   const trip = tripState(st.trip);
   const [pal] = usePal(); // 여행 짝 (concept 11-131)
   const pack = usePackState(!!trip && trip.days <= 3); // 비행기 모드 준비 (concept 11-132)
-  const must = trip && prog ? mustPlaces(trip.area, level, prog.plays, trip.month) : [];
+  const must = trip && prog ? tripMust(trip, level, prog.plays) : [];
   const mustDone = must.filter((m) => m.done).length;
   const next = prog ? upNext(level, prog.plays, st.trip) : nextTalk(level, undefined, resumeIds()); // 기록을 받기 전엔 꼭 만날 곳을 고르지 않아요 (깜박임)
   const mustNext = !!next && !loadResume(next.id) && must.some((m) => !m.done && m.talk.id === next.id);
@@ -130,7 +130,8 @@ export default function Home() {
   };
 
   // 상태 한 줄: 왼쪽 굵은 글씨 = 여행까지 n일 또는 오늘 탑, 오른쪽 = 지금 가장 중요한 것 하나
-  const tripHead = trip && (trip.during ? `${areaName}여행 ${1 - trip.days}일째` : trip.days === 0 ? '오늘 출발' : trip.days === 1 ? '내일 출발' : `여행까지 ${trip.days}일`);
+  // 도시가 여럿이면 여행 중엔 "4일째 · 오늘은 교토" (concept 11-141, 320 폭에 한 줄로)
+  const tripHead = trip && (trip.during ? (trip.legs && 1 - trip.days <= trip.legs.reduce((a, l) => a + l.days, 0) ? `${1 - trip.days}일째 · 오늘은 ${areaShort(trip.area)}` : `${areaName}여행 ${1 - trip.days}일째`) : trip.days === 0 ? '오늘 출발' : trip.days === 1 ? '내일 출발' : `여행까지 ${trip.days}일`);
   let stat;
   if (warn && (warn.kind === 'crack' || warn.kind === 'fall')) stat = { to: '/review', text: warn.text, tone: warn.kind === 'fall' ? 'red' : '' };
   else if (trip && must.length) stat = { open: true, text: mustDone === must.length ? '꼭 만날 곳 다 했어요' : `꼭 만날 곳 ${mustDone}/${must.length}` };
@@ -272,9 +273,9 @@ export default function Home() {
       <Tabs />
       {overlays}
       {mustOpen && trip && (
-        <Sheet title={`${trip.area ? areaSlot(trip.area, trip.month).name + ' ' : ''}여행에서 꼭 만날 곳`} onClose={() => setMustOpen(false)} labelId="hm-must-t">
+        <Sheet title={`${trip.area && !trip.legs ? areaSlot(trip.area, trip.month).name + ' ' : ''}여행에서 꼭 만날 곳`} onClose={() => setMustOpen(false)} labelId="hm-must-t">
           <p className="small muted" style={{ margin: '4px 0 0' }}>
-            {dayLabel(trip.date)} 출발 · {mustDone}/{must.length} 했어요 · {trip.days <= 1 ? <Link to="/phrases">써먹을 말 모아 보기</Link> : '다음 대화가 이 중에서 나와요'}
+            {dayLabel(trip.date)} 출발{trip.legs ? ` · ${trip.legs.map((l) => `${AREA_NAME[l.area]} ${l.days}일`).join(' → ')}` : ''} · {mustDone}/{must.length} 했어요 · {trip.days <= 1 ? <Link to="/phrases">써먹을 말 모아 보기</Link> : '다음 대화가 이 중에서 나와요'}
           </p>
           <div className="hm-must">
             {must.map((m) => {
@@ -284,7 +285,7 @@ export default function Home() {
                 <button key={m.talk.id} className={'hm-must-c' + (m.done ? ' done' : '')} onClick={() => { setMustOpen(false); start(m.talk.id, m.done ? playsOf(m.talk.id) : 0); }}>
                   <span className="hm-must-art"><ArtPic art={artFor(m.talk)} cells={ac.cells} height="100%" width="100%" label={`${m.talk.place} 그림`} /></span>
                   <span className="hm-must-n">{m.talk.place}</span>
-                  <span className="hm-must-s">{m.done ? '했어요' : `Lv${m.talk.level} · 아직`}</span>
+                  <span className="hm-must-s">{trip.legs && m.area ? AREA_NAME[m.area] + ' · ' : ''}{m.done ? '했어요' : `Lv${m.talk.level} · 아직`}</span>
                 </button>
               );
             })}

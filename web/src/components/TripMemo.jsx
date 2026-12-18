@@ -40,14 +40,14 @@ export function TripMemoAsk({ plays }) {
   const [openMissed, setOpenMissed] = useState(false);
   const [busy, setBusy] = useState(false);
   if (!ask || !plays) return null;
-  const choices = memoChoices(ask.area, st.level, plays, ask.month);
+  const choices = memoChoices(ask.areas.length ? ask.areas : ask.area, st.level, plays, ask.month);
   const flip = (list, set, k) => set(list.includes(k) ? list.filter((x) => x !== k) : [...list, k]);
-  const area = ask.area ? AREA_NAME[ask.area] + ' ' : '';
+  const area = ask.areas.length ? ask.areas.map((a) => AREA_NAME[a]).join(' · ') + ' ' : ''; // 여러 곳이면 '오사카 · 교토 · 나라 ' (concept 11-141)
 
   const save = async (skip) => {
     if (busy) return;
     setBusy(true);
-    const memo = { date: ask.date, area: ask.area, used: skip ? [] : used, missed: skip ? [] : missed, places: choices.map((c) => c.talk.id), skip: !!skip, at: Date.now() };
+    const memo = { date: ask.date, area: ask.area, ...(ask.areas.length > 1 ? { areas: ask.areas } : {}), used: skip ? [] : used, missed: skip ? [] : missed, places: choices.map((c) => c.talk.id), skip: !!skip, at: Date.now() };
     if (!skip) {
       const heard = choices.flatMap((c) => c.heard).filter((h) => missed.includes(h.key));
       const words = [...new Map(heard.flatMap((h) => h.words).map((w) => [w.key, { key: w.key, ko: w.ko, mean: w.mean, say: w.say }])).values()];
@@ -98,7 +98,7 @@ export function TripBoard({ plays }) {
   const board = memoBoard(memo);
   const latest = latestByTalk(plays || []);
   const said = (memo.used || []).map(phraseByKey).filter(Boolean);
-  const area = memo.area ? AREA_NAME[memo.area] + ' ' : '';
+  const area = (memo.areas || (memo.area ? [memo.area] : [])).map((a) => AREA_NAME[a]).filter(Boolean).join(' · ') + ((memo.areas || memo.area) ? ' ' : '');
   const title = `${area}여행 기념판`;
   const share = async () => {
     const text = `${area}여행에서 일본어로 써 본 말 ${said.length}개\n${said.map((p) => `${p.ko} (${p.mean})`).join('\n')}\n\nOracyBlock에서 연습했어요`;

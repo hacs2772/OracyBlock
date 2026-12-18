@@ -144,6 +144,16 @@ const KINDS = {
       if (Math.random() < 0.08) ping(a, out, { f1: R(700, 1400), f2: R(1600, 2600), dur: 0.05, g: 0.07 }); // 물 튀는 소리
     },
   },
+  // 전화 (concept 11-141): 좁은 대역의 선 지직거림 + 가끔 딸깍
+  phone: {
+    beds: (w) => [
+      { buf: w, type: 'bandpass', freq: 1700, q: 1.4, g: 0.32, lfo: 0.5, depth: 0.3 },
+      { buf: w, type: 'highpass', freq: 3200, g: 0.06, lfo: 2.3, depth: 0.6 },
+    ],
+    tick: (a, out) => {
+      if (Math.random() < 0.02) ping(a, out, { f1: R(1800, 2600), f2: R(900, 1300), dur: 0.03, g: 0.1, type: 'square' });
+    },
+  },
   room: {
     beds: (w, b) => [
       { buf: b, type: 'lowpass', freq: 220, g: 0.45 },

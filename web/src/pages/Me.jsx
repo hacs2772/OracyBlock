@@ -21,7 +21,7 @@ import { nameFont } from '../lib/font.js';
 import TripSheet from '../components/TripSheet.jsx';
 import MyNameSheet from '../components/MyNameSheet.jsx';
 import { myCall } from '../lib/myname.js';
-import { tripState, dayLabel, AREA_NAME } from '../lib/trip.js';
+import { tripState, dayLabel, routeName } from '../lib/trip.js';
 import { NOISE_LEVELS, noiseLevel } from '../lib/noise.js';
 import { textIsBig } from '../lib/theme.js';
 
@@ -162,7 +162,7 @@ export default function Me() {
 
       <div className="set-card me-list">
         <MeRow name="레벨" value={`Lv${st.level}`} onClick={() => nav('/learn')} />
-        <MeRow name="여행 날짜" value={trip ? `${dayLabel(trip.date)} 출발${trip.area ? ' · ' + AREA_NAME[trip.area] : ''}` : '넣기'} onClick={() => setTripOpen(true)} />
+        <MeRow name="여행 날짜" value={trip ? `${dayLabel(trip.date)} 출발${routeName(trip) ? ' · ' + routeName(trip) : ''}` : '넣기'} onClick={() => setTripOpen(true)} />
         <MeRow name="내 이름" value={myCall(st.myName) ? `${myCall(st.myName).f.ko} 사마` : '넣기'} onClick={() => setOpen('name')} />
         <MeRow name="대화 방식" value={{ auto: '자동', hear: '듣기만', reply: '대답만', both: '둘 다' }[s.talkMode || 'auto'] + (s.askMode !== false ? ' · 시작할 때 묻기' : '') + (s.autoNext === false ? ' · 버튼으로 넘기기' : '')} onClick={() => setOpen('mode')} />
         <MeRow name="쌓는 속도" value={SPEEDS[pref?.speed || 'normal'].label} onClick={() => setOpen('speed')} />

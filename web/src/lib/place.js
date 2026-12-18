@@ -8,7 +8,7 @@ export const PLACE_BOARDS = [
   ['ride', '탈것', ['ride'], []],
   ['food', '먹고 마시는 곳', ['drink', 'eat', 'cafe'], []],
   ['shop', '가게 · 시장', ['shop', 'market'], ['hairsalon', 'laundry']],
-  ['stay', '숙소 · 온천', ['stay', 'bath'], []],
+  ['stay', '숙소 · 온천', ['stay', 'bath', 'phone'], []], // 전화로 듣기는 숙소 판에 (concept 11-141)
   ['sights', '관광지', ['sights'], []],
   ['nature', '자연 · 체험', ['nature', 'farm', 'snow'], []],
 ];

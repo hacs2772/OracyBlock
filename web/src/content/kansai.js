@@ -93,5 +93,5 @@ export const KANSAI_AREAS = ['osaka', 'kansai'];
 export function kansaiOn(setting, tripArea) {
   if (setting === 'on') return true;
   if (setting === 'off') return false;
-  return KANSAI_AREAS.includes(tripArea);
+  return [].concat(tripArea || []).some((a) => KANSAI_AREAS.includes(a));
 }

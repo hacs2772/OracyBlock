@@ -176,6 +176,7 @@ export const NAME_IN_TALKS = {
   ryokan: [0, 'f', 'sama'],
   arckiyo2: [0, 'f', 'san'],
   archaru2: [0, 'g', 'san'],
+  telgh: [2, 'f', 'sama'], telyoyaku: [2, 'f', 'sama'], telwasure: [2, 'f', 'sama'], // 전화로 듣기 (concept 11-141)
 };
 const HONOR = { sama: ['様', ' 사마'], san: ['さん', ' 상'] };
 /** 상대 말 앞에 내 이름 붙이기 { ja, ko } (없으면 null). 뜻은 그대로 (뜻 보기 맞히기가 흔들리지 않게) */
