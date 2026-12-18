@@ -27,6 +27,9 @@ import { upNext } from '../lib/upNext.js';
 import { useStartTalk } from '../lib/useStartTalk.jsx';
 import { ChallengeSend, ChallengeVs } from '../components/Challenge.jsx';
 import ArcEnd from '../components/ArcEnd.jsx';
+import { localDay } from '../lib/day.js';
+import { courseOf, courseWords, afterTalk } from '../lib/today10.js';
+import { CourseNext } from '../components/CourseLine.jsx';
 
 /** 대화 끝 화면에 처음 보여 주는 단어 수 */
 const END_WORDS = 4;
@@ -127,6 +130,7 @@ export default function Talk() {
   const [capNote, setCapNote] = useState(null);
   const [endProg, setEndProg] = useState(null); // 끝낸 뒤 받은 기록: 다음 대화 카드 (concept 11-130)
   const [nxMode, setNxMode] = useState(null);
+  const [t10, setT10] = useState(null); // 오늘 10분 다음 칸 카드 { c, words } (concept 11-140)
   const { startNow, overlays: startOverlays } = useStartTalk(endProg);
   const [arcPlays, setArcPlays] = useState(null); // 사흘 이야기 셋째 날 끝: 앞날 작품 (concept 11-117)
   const [askPush, setAskPush] = useState(() => shouldAskPush()); // 대화 끝 "알림 받기" (시안 B, concept 11-32)
@@ -677,6 +681,14 @@ export default function Talk() {
         if (!body.crooked && level === lv && c >= 3 && lv < Math.max(...READY_LEVELS)) setLevelUp(lv + 1);
       }
     }
+    // 오늘 10분 (concept 11-140): 이 대화가 오늘 10분의 대화면 다음 칸(놓친 단어 · 연습)으로
+    const c10 = courseOf(store.s.today10, localDay());
+    if (c10 && c10.step === 'talk' && c10.talk === talk.id) {
+      const cw = courseWords(await quiet('/words'), localDay());
+      const nc = afterTalk(c10, cw.length);
+      store.set({ today10: nc });
+      setT10({ c: nc, words: cw.slice(0, 4).map((w) => w.ko) });
+    }
     // 도전장으로 온 대화면 끝낸 기록을 보내고 보낸 사람 작품을 받아 나란히 (concept 11-95). 처음 온 사람인지 세려고 내 기록을 보낸 다음에
     if (chCode) {
       const mineCells = artCells(talk, finalBricks, s.tags).cells;
@@ -780,7 +792,7 @@ export default function Talk() {
 
       {/* 대화 끝에 다음 대화 카드가 있으면 무대를 낮춰 한 화면에 (concept 11-130).
           둘 다 판에서 맞힌 카드가 남은 대답 차례도 무대를 낮춰 보기 5개가 한 화면에 (시안 24 A) */}
-      <div className={'stage plate' + (small ? '' : ' tk-tall')} style={{ boxShadow: 'none', padding: 0, height: done && nx ? Math.min(stageH, 108) : hbOn ? Math.min(stageH, 96) : stageH }}>
+      <div className={'stage plate' + (small ? '' : ' tk-tall')} style={{ boxShadow: 'none', padding: 0, height: done && t10 ? Math.min(stageH, 92) : done && nx ? Math.min(stageH, 108) : hbOn ? Math.min(stageH, 96) : stageH }}>
         {!done && step?.type === 'them' && !ph.solved && !rep && (
           <div className="tk-tools">
             <button className="pill tk-rp" onClick={() => doRepair('again')} aria-label={`${nameOf(step.who)}에게 한 번 더 말해 달라고 하기 (${REPAIR.again.ko})`}><span className="play-dot sm"><Play size={10} /></span>{REPAIR.again.short}</button>
@@ -942,7 +954,9 @@ export default function Talk() {
             </div>
           )}
           {/* 바로 다음 대화 (시안 19 C, concept 11-130): 홈의 "다음 대화"와 같은 대화를 추천 방식으로 창 없이. 오늘 몫을 다 쌓았으면 홈으로만 */}
-          {nx ? (
+          {t10 ? (
+            <CourseNext c={t10.c} words={t10.words} line={false} extra={fixN > 0 ? <button className="ob-btn" onClick={() => nav('/fix')}><span className="t">고치기</span></button> : null} />
+          ) : nx ? (
             <>
               <div className="tk-nx">
                 <span className="tk-nx-art"><ArtPic art={artFor(nx)} cells={artFor(nx).pieces.map(() => 'ok')} height="100%" width="100%" label={`${nx.place} 그림`} /></span>

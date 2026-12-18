@@ -1996,3 +1996,38 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .oh-page:has(.oh-two.ask) .oh-scene { display: none; }
 .oh-two.ask ~ .oh-ctl { margin-top: -2px; }
 .oh-two.ask ~ .oh-opts .oh-opt { min-height: 38px; padding: 4px 12px; }
+
+/* 오늘 10분 (concept 11-140): 순서 한 줄 · 대화 끝 다음 칸 카드 · 끝 화면 */
+.t10-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 2px; margin: 12px 0 0; font-size: 12px; font-weight: 700; color: var(--ink2); }
+.t10-line-i { display: inline-flex; align-items: center; gap: 2px; }
+.t10-line em { font-style: normal; padding: 0 2px; }
+.t10-step { padding: 2px 9px; border: 1.5px solid var(--navy); border-radius: 999px; background: var(--surface); color: var(--text); white-space: nowrap; }
+.t10-step.done { background: var(--cream); color: var(--ink2); border-style: dashed; border-color: var(--ink2); opacity: .75; }
+.t10-step.now { background: var(--yellow); color: var(--navy); }
+.hm-next .hm-t10.ob-btn { margin-top: 10px; }
+.hm-t10-only { display: block; margin: 8px auto 0; min-height: 32px; font-size: 13px; }
+.t10-next { width: 100%; padding: 8px 12px 8px; border: 2px solid var(--navy); border-radius: 14px; background: var(--yellow-bg); box-shadow: 0 4px 0 var(--navy); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.t10-next b { display: block; font-family: var(--display); font-size: 20px; font-weight: 400; line-height: 1.15; }
+.t10-next .t10-next-w { display: block; margin-top: 2px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t10-run { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.t10-next .t10-next-s { flex: none; font-size: 12px; color: var(--ink2); }
+.t10-bar { display: block; flex: 1; height: 6px; border-radius: 3px; background: var(--surface); border: 1.5px solid var(--navy); overflow: hidden; }
+.t10-bar i { display: block; height: 100%; width: 0; background: var(--coral); }
+.t10-bar.run i { animation: t10-fill var(--t10-ms, 3500ms) linear forwards; }
+@keyframes t10-fill { to { width: 100%; } }
+.t10-stop { display: block; margin: 0 auto; min-height: 32px; font-size: 13px; }
+.t10-end { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; }
+.t10-floor { text-align: center; }
+.t10-floor b { display: block; font-family: var(--display); font-size: 34px; font-weight: 400; line-height: 1.1; }
+.t10-floor span { font-size: 13px; color: var(--ink2); }
+.t10-bricks { display: flex; flex-direction: column-reverse; align-items: center; gap: 0; margin: 4px auto 0; }
+.t10-sum { padding: 4px 14px; }
+.t10-sum div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.t10-sum div:last-child { border-bottom: 0; }
+.t10-sum b { font-family: var(--display); font-size: 18px; font-weight: 400; white-space: nowrap; }
+.t10-tmr { margin: 0; text-align: center; font-size: 13px; color: var(--ink2); }
+.t10-done { position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 60; max-width: 420px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 2px solid var(--navy); border-radius: 12px; background: var(--yellow-bg); box-shadow: 0 4px 0 var(--navy); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.t10-done b { flex: 1; font-family: var(--display); font-size: 18px; font-weight: 400; }
+.t10-done span { font-size: 13px; font-weight: 700; white-space: nowrap; }
+.rv-t10 { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.t10-stack { margin: 0 auto 4px; }

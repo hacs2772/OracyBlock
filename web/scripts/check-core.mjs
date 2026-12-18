@@ -58,6 +58,7 @@ export const CORE = [
   'lib/talklog.js', // 내 대화 다시 보기
   'content/dialect.js', // 하카타 말 · 홋카이도 말
   'lib/overhear.js', // 옆 테이블 엿듣기
+  'lib/today10.js', // 오늘 10분
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -716,6 +717,29 @@ const allDone = Object.fromEntries(shelfKeys.map((k) => [k, { ok: 10, total: 10,
 if (tp(allDone) !== null) fail.push('연습장: 오늘 다 했는데 또 권해요');
 const allOld = Object.fromEntries(shelfKeys.map((k) => [k, { ok: 9, total: 10, day: '2026-11-20' }]));
 if (!tp(allOld) || tp(allOld).key === 'listen' || tp(allOld).key === 'phrases') fail.push('연습장: 오래된 연습을 권하지 않아요');
+
+// 오늘 10분 (concept 11-140)
+{
+  const { DRILL_PAGE } = await import('../src/lib/shelf.js');
+  const T = await import('../src/lib/today10.js');
+  for (const k of shelfKeys) if (!DRILL_PAGE[k]) fail.push(`오늘 10분: 연습 ${k}의 이름 · 주소가 없어요`);
+  if (T.courseDrill({}, { today: DAY }) !== 'plc') fail.push('오늘 10분: 연습은 오늘은 이거와 같아야 해요');
+  if (T.courseDrill(allDone, { today: DAY }) !== T.T10_FALLBACK) fail.push('오늘 10분: 오늘 다 했으면 숫자 귀');
+  const ws = [{ dueDay: DAY, missed: 1 }, { dueDay: '2026-12-09', missed: 5 }, ...Array.from({ length: 7 }, () => ({ dueDay: '2026-12-01', missed: 2 }))];
+  if (T.courseWords(ws, DAY).length !== T.T10_WORDS || T.courseWords(ws, DAY).some((w) => w.dueDay > DAY)) fail.push('오늘 10분: 놓친 단어는 오늘 볼 것만 5개까지');
+  let c = T.planCourse({ day: DAY, talk: 'ramen', words: 4, drill: 'numbers', last: { numbers: { ok: 5, total: 10, day: '2026-12-01' } } });
+  if (c.step !== 'talk' || T.courseLine(c, '라멘집').map((x) => x.state).join() !== 'now,,') fail.push('오늘 10분: 처음은 대화부터');
+  if (T.afterTalk(c, 0).step !== 'drill' || T.courseLine(T.afterTalk(c, 0)).length !== 2) fail.push('오늘 10분: 놓친 단어가 없으면 그 칸은 빠져요');
+  c = T.afterTalk(c, 9);
+  if (c.step !== 'words' || c.words !== T.T10_WORDS || T.stepPath(c) !== '/review?course=1') fail.push('오늘 10분: 대화 뒤엔 놓친 단어');
+  c = T.afterWords(c, 3, 5);
+  if (c.step !== 'drill' || T.stepPath(c) !== '/numbers?course=1' || T.nextLabel(c) !== '숫자 귀') fail.push('오늘 10분: 단어 뒤엔 연습');
+  if (T.drillFinished(c, { numbers: { ok: 5, total: 10, day: '2026-12-01' } }, DAY)) fail.push('오늘 10분: 예전 기록을 끝낸 것으로 봐요');
+  if (!T.drillFinished(c, { numbers: { ok: 8, total: 10, day: DAY } }, DAY)) fail.push('오늘 10분: 연습을 끝냈는데 못 알아채요');
+  c = T.afterDrill(c, { ok: 8, total: 10 });
+  if (!T.courseDone(c, DAY) || T.courseDone(c, '2026-12-09') || T.courseOf(c, '2026-12-09') !== null) fail.push('오늘 10분: 끝 · 날 바뀜');
+  if (T.courseLine(c).some((x) => x.state !== 'done') || T.stepPath(c) !== '/today') fail.push('오늘 10분: 끝나면 모두 지남');
+}
 
 // 내 귀 지도 (concept 11-113)
 const { earMap, weakBoard, nextBoard, talkEar, boardMissed } = await import('../src/lib/ears.js');

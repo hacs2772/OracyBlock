@@ -7,6 +7,16 @@ export const SHELVES = [
   ['reply', '대답하기', ['aiz', 'prs', 'fol', 'one', 'bye', 'intro']],
   ['style', '말투 · 길', ['cas', 'road', 'mix', 'phrases']],
 ];
+/** 연습마다 [짧은 이름, 화면 주소] (오늘 10분이 순서 줄 · 이어 가기에 써요, concept 11-140) */
+export const DRILL_PAGE = {
+  ovh: ['옆 테이블 엿듣기', '/overhear'], plc: ['장소 한 판', '/place'], where: ['어디서 들었을까', '/where'], sty: ['이야기 귀', '/story'],
+  gap: ['빈칸 귀', '/gap'], name: ['이름 귀', '/names'], myn: ['내 이름 귀', '/myname'], tak: ['들리면 탁', '/catch'],
+  snd: ['닮은 소리 귀', '/soundalike'], pic: ['그림으로 듣기', '/pictures'], loan: ['외래어 귀', '/loan'], fast: ['빠른 말 귀', '/fast'],
+  listen: ['소리로 듣기', '/listen'], warm: ['들어가기 전 1분', '/warm'], ann: ['안내 방송 귀', '/announce'], numbers: ['숫자 귀', '/numbers'],
+  menu: ['메뉴 귀', '/menu'], clk: ['점원 말 귀', '/clerk'], aiz: ['맞장구', '/aizuchi'], prs: ['받아넘기기', '/praise'],
+  fol: ['이어 묻기', '/follow'], one: ['단어 하나로 다시', '/oneword'], bye: ['헤어질 때', '/bye'], intro: ['내 소개', '/intro'],
+  cas: ['반말 귀', '/casual'], road: ['길 귀', '/road'], mix: ['섞어서', '/mix'], phrases: ['바로 쓰기', '/phrases'],
+};
 /** 점수가 이보다 낮으면 "많이 놓친 것"으로 권해요 */
 export const WEAK = 0.8;
 const NO_SCORE = new Set(['listen', 'phrases', 'warm']);

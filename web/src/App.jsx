@@ -47,9 +47,11 @@ const Auth = lazy(() => import('./pages/Auth.jsx'));
 const Reset = lazy(() => import('./pages/Reset.jsx'));
 const Admin = lazy(() => import('./pages/Admin.jsx'));
 const Legal = lazy(() => import('./pages/Legal.jsx'));
+const Today10 = lazy(() => import('./pages/Today10.jsx'));
 import Landing from './pages/Landing.jsx';
 import { Guide, INTRO } from './components/Guides.jsx';
 import { Toaster, toast } from './components/ui.jsx';
+import CourseWatch from './components/CourseWatch.jsx';
 import Contact from './components/Contact.jsx';
 import InAppBanner from './components/InAppBanner.jsx';
 import OfflineBar from './components/OfflineBar.jsx';
@@ -69,7 +71,7 @@ function TalkById() {
 
 const BASE_TITLE = 'OracyBlock · 일본 여행 스몰토크, 듣고 말하며 브릭 쌓기';
 let tokenFresh = false;
-const TITLES = [['/learn', '학습'], ['/review', '복습'], ['/phrases', '바로 쓰기'], ['/listen', '소리로 듣기'], ['/warm', '들어가기 전 1분'], ['/levelcheck', '내 레벨 찾기'], ['/numbers', '숫자 귀'], ['/intro', '내 소개'], ['/aizuchi', '맞장구'], ['/road', '길 귀'], ['/casual', '반말 귀'], ['/bye', '헤어질 때'], ['/mix', '섞어서 한 판'], ['/clerk', '점원 말 귀'], ['/announce', '안내 방송 귀'], ['/praise', '받아넘기기'], ['/place', '장소 한 판'], ['/ear', '내 귀 지도'], ['/story', '이야기 귀'], ['/loan', '외래어 귀'], ['/oneword', '단어 하나로 다시'], ['/fast', '빠른 말 귀'], ['/gap', '빈칸 귀'], ['/names', '이름 귀'], ['/myname', '내 이름 귀'], ['/catch', '들리면 탁'], ['/soundalike', '닮은 소리 귀'], ['/pictures', '그림으로 듣기'], ['/overhear', '옆 테이블 엿듣기'], ['/log/', '대화 다시 보기'], ['/where', '어디서 들었을까'], ['/menu', '메뉴 귀'], ['/follow', '이어 묻기'], ['/tower', '내 탑'], ['/shop', '상점·미션'], ['/me', '내 정보'], ['/fix', '고치기'], ['/login', '로그인'], ['/reset', '비밀번호 다시 정하기'], ['/terms', '이용약관'], ['/privacy', '개인정보 처리방침'], ['/admin', '관리자']];
+const TITLES = [['/learn', '학습'], ['/review', '복습'], ['/today', '오늘 10분'], ['/phrases', '바로 쓰기'], ['/listen', '소리로 듣기'], ['/warm', '들어가기 전 1분'], ['/levelcheck', '내 레벨 찾기'], ['/numbers', '숫자 귀'], ['/intro', '내 소개'], ['/aizuchi', '맞장구'], ['/road', '길 귀'], ['/casual', '반말 귀'], ['/bye', '헤어질 때'], ['/mix', '섞어서 한 판'], ['/clerk', '점원 말 귀'], ['/announce', '안내 방송 귀'], ['/praise', '받아넘기기'], ['/place', '장소 한 판'], ['/ear', '내 귀 지도'], ['/story', '이야기 귀'], ['/loan', '외래어 귀'], ['/oneword', '단어 하나로 다시'], ['/fast', '빠른 말 귀'], ['/gap', '빈칸 귀'], ['/names', '이름 귀'], ['/myname', '내 이름 귀'], ['/catch', '들리면 탁'], ['/soundalike', '닮은 소리 귀'], ['/pictures', '그림으로 듣기'], ['/overhear', '옆 테이블 엿듣기'], ['/log/', '대화 다시 보기'], ['/where', '어디서 들었을까'], ['/menu', '메뉴 귀'], ['/follow', '이어 묻기'], ['/tower', '내 탑'], ['/shop', '상점·미션'], ['/me', '내 정보'], ['/fix', '고치기'], ['/login', '로그인'], ['/reset', '비밀번호 다시 정하기'], ['/terms', '이용약관'], ['/privacy', '개인정보 처리방침'], ['/admin', '관리자']];
 
 export default function App() {
   const st = useStore();
@@ -165,6 +167,7 @@ export default function App() {
         <Route path="/c/:code" element={<ChallengeIn />} />
         <Route path="/p/:code" element={<PalIn />} />
         <Route path="/review" element={<Review />} />
+        <Route path="/today" element={<Today10 />} />
         <Route path="/tower" element={<TowerPage />} />
         <Route path="/me" element={<Me />} />
         <Route path="/login" element={<Auth />} />
@@ -176,6 +179,7 @@ export default function App() {
       </Routes>
       </Suspense>
       {showTour && <Guide slides={INTRO} label="처음 오셨나요" doneLabel="시작하기" onDone={() => store.set({ seenTour: true })} />}
+      <CourseWatch />
       <Contact />
       <Toaster />
     </div>

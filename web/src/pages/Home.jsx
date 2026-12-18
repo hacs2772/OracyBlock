@@ -33,6 +33,8 @@ import ArtPic, { artFor } from '../components/Art.jsx';
 import { artCells } from '../content/art.js';
 import { arcRows, DAY_NAME } from '../lib/arcs.js';
 import { PalLine, usePal } from '../components/Pal.jsx';
+import { courseOf, courseDone, planCourse, courseDrill, courseWords, stepPath, nextLabel } from '../lib/today10.js';
+import CourseLine from '../components/CourseLine.jsx';
 
 /** "오늘 더"에 처음 보이는 줄 수 (나머지는 "모두 보기") */
 const MORE_PEEK = 3;
@@ -113,6 +115,19 @@ export default function Home() {
   const season = prog ? seasonPick(level, prog.plays, tripMonth ? trip.date : undefined, [next?.id, ...meets.slice(0, MORE_PEEK).map((m) => m.talk.id), ...arcs.map((a) => a.talk.id), ...must.map((m) => m.talk.id)].filter(Boolean)) : null;
   const areaName = trip?.area ? AREA_NAME[trip.area] + ' ' : '';
   const warn = towerWarn(tower, prog?.speed);
+  // 오늘 10분 (concept 11-140): 대화 → 놓친 단어 → 연습 하나. 끝내면 홈은 평소처럼, 중간에 나가면 이어서
+  const today = localDay();
+  const course = courseOf(st.today10, today);
+  const showCourse = !!next && !!prog && words !== null && !courseDone(st.today10, today);
+  const coursePlan = () => planCourse({ day: today, talk: next.id, words: courseWords(words, today).length, drill: courseDrill(st.lastDrill, { today, trip }), floor0: tower ? floors : null, last: st.lastDrill || {} });
+  const courseNow = showCourse ? course || coursePlan() : null;
+  const goCourse = () => {
+    unlock();
+    if (!course || course.step === 'talk') {
+      store.set({ today10: { ...(course || coursePlan()), talk: next.id } });
+      start(next.id, 0);
+    } else nav(stepPath(course));
+  };
 
   // 상태 한 줄: 왼쪽 굵은 글씨 = 여행까지 n일 또는 오늘 탑, 오른쪽 = 지금 가장 중요한 것 하나
   const tripHead = trip && (trip.during ? `${areaName}여행 ${1 - trip.days}일째` : trip.days === 0 ? '오늘 출발' : trip.days === 1 ? '내일 출발' : `여행까지 ${trip.days}일`);
@@ -206,9 +221,19 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            <button className="ob-btn coral wide hm-go-big" onClick={() => start(next.id, 0)}>
-              <span className="t">{resuming ? '이어서 하기' : '대화 시작'}</span>
-            </button>
+            {courseNow ? (
+              <>
+                <CourseLine c={courseNow} cls="hm-course" />
+                <button className="ob-btn coral wide hm-go-big hm-t10" onClick={goCourse}>
+                  <span className="t">{!course ? '오늘 10분 시작' : course.step === 'talk' ? '오늘 10분 이어서' : `이어서 · ${nextLabel(course)}`}</span>
+                </button>
+                {(!course || course.step !== 'talk') && <button className="link-btn hm-t10-only" onClick={() => start(next.id, 0)}>{resuming ? '하던 대화만 하기' : '대화만 하기'}</button>}
+              </>
+            ) : (
+              <button className="ob-btn coral wide hm-go-big" onClick={() => start(next.id, 0)}>
+                <span className="t">{resuming ? '이어서 하기' : '대화 시작'}</span>
+              </button>
+            )}
           </div>
         );
       })()}

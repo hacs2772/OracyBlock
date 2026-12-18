@@ -13,6 +13,8 @@ import { listenQueue, listenMinutes } from '../lib/listen.js';
 import { DIALECT_NAME, DIALECT_WORDS, dialectList } from '../content/dialect.js';
 import { tripState } from '../lib/trip.js';
 import { SHELVES, todayPick } from '../lib/shelf.js';
+import { courseOf, courseWords, afterWords, stepPath } from '../lib/today10.js';
+import { CourseNext } from '../components/CourseLine.jsx';
 import { PLACE_NAME } from '../lib/place.js';
 import { speak, unlock, stopSpeaking } from '../lib/speech.js';
 import Brick, { brickBox } from '../components/Brick.jsx';
@@ -149,23 +151,43 @@ export default function Review() {
   const [params, setParams] = useSearchParams();
   const openShelf = shelves.find(([k]) => k === params.get('shelf'));
   const drillCount = shelves.reduce((n, [, , keys]) => n + keys.length, 0);
+  // 오늘 10분 (concept 11-140): ?course=1 이면 놓친 단어를 바로 시작, 끝나면 다음 칸 카드
+  const c10 = params.get('course') ? courseOf(st.today10, today) : null;
+  useEffect(() => {
+    if (!c10 || c10.step !== 'words' || words === null || quiz) return;
+    const cw = courseWords(words, today);
+    if (cw.length) setQuiz(cw);
+    else { const nc = { ...c10, step: 'drill' }; store.set({ today10: nc }); nav(stepPath(nc), { replace: true }); }
+  }, [c10?.step, words]); // eslint-disable-line react-hooks/exhaustive-deps
+  const quizDone = (d) => {
+    setDone(d);
+    if (c10 && c10.step === 'words') store.set({ today10: afterWords(c10, d.ok.length, d.ok.length + d.wrong.length) });
+  };
 
   if (quiz) {
     return (
       <div className="page">
         <div className="talk-top">
-          <button className="icon-btn" onClick={() => { setQuiz(null); load(); }} aria-label="복습 그만하기"><Back /></button>
+          <button className="icon-btn" onClick={() => { if (c10) { nav('/'); return; } setQuiz(null); load(); }} aria-label="복습 그만하기"><Back /></button>
           <div className="ttl">단어 복습</div>
           <AskBtn />
         </div>
-        {done ? (
+        {done && c10 && c10.step !== 'words' ? (
+          <div className="rv-t10">
+            <div className="result">
+              <h3>놓친 단어 {done.ok.length + done.wrong.length}개 중 {done.ok.length}개</h3>
+              <p className="small muted">{done.wrong.length ? '틀린 단어는 내일 다시 나와요.' : '복습 탑에 다 쌓였어요.'}</p>
+            </div>
+            <CourseNext c={c10} />
+          </div>
+        ) : done ? (
           <div className="result" style={{ marginTop: 20 }}>
             <h3>복습 끝!</h3>
             <p className="small muted">{done.ok.length + done.wrong.length}개 중 {done.ok.length}개를 맞혀서 복습 탑에 {done.ok.length}층이 쌓였어요.{done.wrong.length ? ' 틀린 단어는 내일 다시 나와요.' : ''}</p>
             <button className="ob-btn coral" onClick={() => { setQuiz(null); setDone(null); load(); }}><span className="t">복습 탑 보기</span></button>
           </div>
         ) : (
-          <WordQuiz words={quiz} onDone={setDone} shadow />
+          <WordQuiz words={quiz} onDone={quizDone} shadow />
         )}
       </div>
     );
