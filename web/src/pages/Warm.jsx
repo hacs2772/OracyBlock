@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { quiet } from '../lib/api.js';
 import { speak, speakAs, unlock, stopSpeaking, canSpeak } from '../lib/speech.js';
-import { WARM_PLACES, WARM_NAME, WARM_PAUSE, warmLines, splitKey } from '../lib/warm.js';
+import { WARM_PLACES, warmPlaces, WARM_NAME, WARM_PAUSE, warmLines, splitKey } from '../lib/warm.js';
 import { talkById } from '../content/build.js';
 import { finishedTalks } from './Phrases.jsx';
 import Face, { faceFor } from '../components/Face.jsx';
@@ -98,7 +98,7 @@ export default function Warm() {
         {top}
         <h2 className="wm-q">지금 어디 들어가요?</h2>
         <div className="wm-places">
-          {WARM_PLACES.map(([k, name]) => (
+          {warmPlaces().map(([k, name]) => (
             <button key={k} className="wm-place" onClick={() => { unlock(); go(k); }}>
               <b>{name}</b>
               <span>{warmLines(k, done).slice(0, 2).map((l) => l.key.ko).join(' · ')} …</span>
@@ -129,7 +129,7 @@ export default function Warm() {
         <div className="wm-other">
           <span className="small muted">1분 다른 곳</span>
           <div className="wm-chips">
-            {WARM_PLACES.filter(([k]) => k !== place).map(([k, name]) => (
+            {warmPlaces().filter(([k]) => k !== place).map(([k, name]) => (
               <button key={k} className="pill wm-chip" onClick={() => { unlock(); go(k); }}>{name}</button>
             ))}
           </div>

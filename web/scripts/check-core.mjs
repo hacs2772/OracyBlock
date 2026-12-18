@@ -1101,6 +1101,11 @@ const saved = JSON.parse(rf(new URL('../src/lib/place-boards.json', import.meta.
 if (JSON.stringify(saved) !== JSON.stringify(placeBoards())) fail.push('src/lib/place-boards.json이 대사와 달라요 → node scripts/gen-places.mjs');
 if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) fail.push('소개 화면 장소 묶음: 묶음마다 곳 수를 더하면 전체와 달라요 (한 장소가 두 묶음에?)');
 
+{
+  const { talkById, trimOk } = await import('../src/content/build.js');
+  const st = talkById('ramenfufu').steps.find((x) => x.type === 'me' && x.options.some((o) => o.react2));
+  for (let i = 0; i < 20; i++) if (!trimOk(st, 2).choose.some((c) => c.kind === 'ok' && st.options[c.option].react2)) { fail.push('trimOk: 두 사람이 맞받는 대답이 보기에서 빠져요'); break; }
+}
 if (fail.length) {
   console.log(`✗ 나눠 쓰는 규칙 묶음 ${fail.length}곳\n` + fail.map((x) => '  ' + x).join('\n'));
   process.exit(1);

@@ -1237,6 +1237,7 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .by-cell.on { border-color: var(--mint); background: var(--mint-bg); }
 .by-cell b { font-family: var(--display); font-size: 16px; font-weight: 400; word-break: keep-all; }
 .by-cell small { font-size: 11px; color: var(--ink2); }
+@media (max-height: 600px) { .by-pair > div { padding: 4px 10px; } .by-pair b { font-size: 17px; } } /* SE: 말풍선이 두 줄이고 칸 이름이 두 줄이어도 다음 버튼까지 한 화면에 */
 .mx-rep .dr-opt { font-size: 17px; }
 .mx-card { display: flex; flex-direction: column; gap: 8px; }
 .mx-chips { display: flex; flex-wrap: wrap; gap: 4px; }

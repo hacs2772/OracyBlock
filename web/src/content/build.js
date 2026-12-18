@@ -928,7 +928,9 @@ export function trimOk(step, level, rnd = Math.random) {
   const oks = step.choose.filter((c) => c.kind === 'ok');
   if (oks.length <= keep) return step;
   const spares = (step.spares || []).filter((x) => !step.choose.some((c) => c.ko === x.ko));
-  const drop = shuffle(oks, rnd).slice(keep).slice(0, spares.length);
+  // 두 사람이 차례로 맞받는 대답(react2, concept 11-136)은 늘 남겨요
+  const two = (c) => (step.options?.[c.option]?.react2 ? 0 : 1);
+  const drop = shuffle(oks, rnd).sort((a, b) => two(a) - two(b)).slice(keep).slice(0, spares.length);
   if (!drop.length) return step;
   let k = 0;
   const out = step.choose.map((c) => (drop.includes(c) ? spares[k++] : c));

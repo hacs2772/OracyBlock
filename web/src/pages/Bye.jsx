@@ -47,7 +47,7 @@ export default function Bye() {
         onAgain={() => setRound((r) => r + 1)}
         result={(q) => (
           <>
-            <div className="dr-pair">
+            <div className="dr-pair by-pair">
               <div className="t"><b>{q.key.ko}</b>{q.mean}</div>
               <div className="me"><b>{plain(BYE_REPLY[q.reply].ko)}</b>{plain(BYE_REPLY[q.reply].mean)}</div>
             </div>

@@ -44,7 +44,7 @@ async function page(req) {
 }
 
 async function asset(req) {
-  const hit = await caches.match(req); // 받아 둔 상자(oracy-pack-)까지 같이 찾아요
+  const hit = await caches.match(req, { ignoreVary: true }); // 받아 둔 상자(oracy-pack-)까지 같이 찾아요. 이름에 판 번호가 있어서 Vary는 안 봐요
   if (hit) return hit;
   const cache = await caches.open(CACHE);
   const res = await fetch(req);
