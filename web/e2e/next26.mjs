@@ -96,6 +96,7 @@ for (const id of ['kankoku', 'kdrama', 'kpop', 'hanguru', 'yakiniku']) {
   await p.waitForURL(/\/catch/, { timeout: 5000 }).catch(() => fail.push('C: /catch로 안 가요'));
   ok((await p.locator('.ct-word b').innerText().catch(() => '')) === r.word.ko, `C: 오늘 잡을 단어가 ${r.word.ko}가 아니에요`);
   await shot(p, 'c-intro');
+  const missAt = r.qs.findIndex((q) => q.has); // 날마다 첫 줄이 단어 없는 줄일 수도 있어요
   await p.getByRole('button', { name: '한 판 시작' }).click();
   for (let k = 0; k < r.qs.length; k++) {
     const q = r.qs[k];
@@ -107,8 +108,8 @@ for (const id of ['kankoku', 'kdrama', 'kpop', 'hanguru', 'yakiniku']) {
       ok(!(await p.locator('.ct-mean').count()), 'C: 말이 흐를 때 뜻이 보여요');
       await shot(p, 'c-play');
     }
-    // 단어 줄은 단어 자리쯤에서, 안 나온 줄은 안 눌러요 (첫 줄만 일부러 놓쳐 봐요)
-    if (q.has && k > 0) {
+    // 단어 줄은 단어 자리쯤에서, 안 나온 줄은 안 눌러요 (단어가 나오는 첫 줄만 일부러 놓쳐 봐요)
+    if (q.has && k !== missAt) {
       await p.waitForTimeout(Math.round(((q.span.from + q.span.to) / 2) * guessDur(q) * 1000)); // 줄 길이 어림의 단어 자리쯤
       await p.locator('.ct-tap').dispatchEvent('pointerdown');
       ok(await p.locator('.ct-tap.on').count(), 'C: 누른 브릭이 "탁!"으로 안 바뀌어요');
@@ -116,11 +117,11 @@ for (const id of ['kankoku', 'kdrama', 'kpop', 'hanguru', 'yakiniku']) {
     await p.locator('.ct-res').waitFor({ timeout: 12000 }).catch(() => fail.push(`C: ${k + 1}번째 줄 결과가 안 나와요`));
     const h = await p.locator('.ct-res h3').innerText().catch(() => '');
     if (!q.has) ok(h === '안 나온 줄 맞아요', `C: 안 나온 줄 판정이 "${h}"`);
-    else if (k === 0) ok(h === '놓쳤어요', `C: 안 누른 단어 줄 판정이 "${h}"`);
+    else if (k === missAt) ok(h === '놓쳤어요', `C: 안 누른 단어 줄 판정이 "${h}"`);
     else ok(/잡았어요|빨랐어요/.test(h), `C: 누른 단어 줄 판정이 "${h}"`);
     ok(await p.locator('.ct-mean').count(), 'C: 결과에 뜻이 없어요');
     if (q.has) ok(await p.locator('.ct-tl.done .w').count() && await p.locator('.ct-ko mark').count(), 'C: 단어 자리(노랑)가 없어요');
-    if (q.has && k > 0) ok(await p.locator('.ct-tl.done .t').count(), 'C: 누른 자리(빨강)가 없어요');
+    if (q.has && k !== missAt) ok(await p.locator('.ct-tl.done .t').count(), 'C: 누른 자리(빨강)가 없어요');
     if (k < 3) await shot(p, `c-res${k}`);
     ok(!(await wide(p)), `C: ${k + 1}번째 결과가 옆으로 넘쳐요`);
     const nb = await p.locator('.ct-res .ob-btn').evaluate((e) => e.getBoundingClientRect().bottom).catch(() => 999);

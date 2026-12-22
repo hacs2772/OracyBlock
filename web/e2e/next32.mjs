@@ -95,7 +95,8 @@ async function people() {
   const rows = await p.locator('.pp-row').allInnerTexts();
   ok(rows.length === 4, `만난 사람이 ${rows.length}줄이에요 (같은 사람은 한 줄이라 4)`);
   ok((await p.locator('.pp-sum').innerText()).includes('4명'), '머리줄 사람 수가 달라요');
-  ok(rows[0].includes('오늘') && !rows[rows.length - 1].includes('오늘'), '오늘 다시 만날 사람이 맨 앞이 아니에요');
+  const chips = await p.locator('.pp-row').evaluateAll((a) => a.map((r) => !!r.querySelector('.chip')));
+  ok(chips[0] && !chips[chips.length - 1] && chips.every((c, i) => !i || !c || chips[i - 1]), '오늘 다시 만날 사람이 맨 앞이 아니에요');
   ok(rows.some((r) => r.includes('치히로') && r.includes('사흘 이야기') && r.includes('오늘')), '사흘 이야기 사람 줄이 이상해요');
   ok(rows.some((r) => r.includes(SAID.guesthouse)), '들려준 얘기 한 줄이 안 보여요');
   ok(!(await wide()), '만난 사람 목록이 320 폭을 넘쳐요');
