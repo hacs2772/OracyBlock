@@ -106,7 +106,7 @@ async function toPng(node, name) {
   if (!blob) throw new Error('사진을 만들지 못했어요');
   return new File([blob], name, { type: 'image/png' });
 }
-function save(file) {
+export function saveFile(file) {
   const url = URL.createObjectURL(file);
   const a = document.createElement('a');
   a.href = url;
@@ -134,7 +134,7 @@ export default function ShareSheet({ onClose, works = [], week = null, start = '
           if (e?.name !== 'AbortError') throw e;
         });
       } else {
-        save(file);
+        saveFile(file);
         if (how === 'share') toast('이 브라우저는 바로 보내기가 안 돼서 사진으로 저장했어요');
       }
     } catch (e) {

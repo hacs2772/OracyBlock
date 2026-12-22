@@ -9,7 +9,7 @@ import { countCorrect, tooHard, latestByTalk, parseBricks, freshFixes, nextTalk 
 import { arcLocked } from '../lib/arcs.js';
 import { localDay } from '../lib/day.js';
 import Brick from '../components/Brick.jsx';
-import { TopBar, Question, Sheet, Tabs } from '../components/ui.jsx';
+import { TopBar, Question, Sheet, Tabs, Chevron } from '../components/ui.jsx';
 import ArtPic, { artFor } from '../components/Art.jsx';
 import { artCells } from '../content/art.js';
 import { loadResume, resumeIds } from '../lib/resume.js';
@@ -20,6 +20,7 @@ import { markStep } from '../lib/steps.js';
 import { usePC } from '../lib/pc.js';
 import { SpotBoard } from '../components/PcBoard.jsx';
 import { PLACE_BOARDS, boardOf } from '../lib/place.js';
+import { dayOf, dayTitle, dayLine, DAY_SLOTS } from '../lib/daytrip.js';
 import { lastCheck, daysSinceCheck, LC_AGAIN_DAYS } from '../lib/levelcheck.js';
 
 const LV_TONE = ['#29B6A5', '#FF7967', '#FFC857', '#6BB8E8', '#A792E0'];
@@ -34,6 +35,7 @@ export default function Learn() {
   const [fixes, setFixes] = useState([]);
   const [spotSheet, setSpotSheet] = useState(null); // 고칠 곳이 있는 장소를 눌렀을 때
   const level = st.level;
+  const day = dayOf(st.dayTrip);
 
   useEffect(() => {
     quiet('/progress').then((p) => p && setProg(p));
@@ -110,6 +112,13 @@ export default function Learn() {
         <span className="small muted">완성 {doneCount}/{talks.length}곳</span>
       </div>
 
+      {/* 하루 여행 (시안 33 A, concept 11-144) */}
+      <button className="dt-door" onClick={() => nav('/day')}>
+        <span className="dt-mini" aria-hidden="true">{DAY_SLOTS.map(([k], n) => <i key={k} className={k + (day?.done.includes(n) ? ' on' : '')} />)}</span>
+        <span className="dt-door-t"><b>{day ? dayTitle(day.area) : '하루 여행'}</b><small>{day ? dayLine(day) : '아침부터 밤까지 네 사람'}</small></span>
+        <Chevron />
+      </button>
+
       <div className="card strong lv-card">
         <b className="lv-now">Lv{level}</b>
         <span className="lv-prog small">{progressText}</span>
@@ -143,6 +152,7 @@ export default function Learn() {
                 {t.phone && <span className="lr-arc">전화</span>}
                 {t.kid && <span className="lr-arc">아이</span>}
                 {t.invite && <span className="lr-arc">같이 가요</span>}
+                {t.favor && <span className="lr-arc">부탁</span>}
                 {fixCount.get(t.id) > 0 && <span className="chip" style={{ fontSize: 11, padding: '0 6px', background: 'var(--pink-bg)', borderColor: 'var(--coral)' }}>고칠 곳 {fixCount.get(t.id)}</span>}
               </button>
             );

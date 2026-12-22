@@ -19,7 +19,7 @@ const fresh = { wrong: 0, shake: -1, n: 0, fb: '', solved: false, skipped: false
  * ask: 문제 위 큰 글씨, stage: 장소 그림을 보일지, optsClass · renderOpt: 보기 모양 (ask · stage · optsClass · nextLabel은 문제마다 다르게 함수로 줘도 돼요)
  * result(q, ph): 맞힌 다음 카드 안쪽, words(missedQs): 복습에 넣을 단어
  * tag(q): 문제 위 작은 꼬리표, fold: 맞힌 뒤 그림을 접어요 (결과 카드가 길 때), endExtra(marks): 끝 화면 점 아래
- * q.scene · q.place · q.me {ko, ja}: 상대 말 위에 장면 상자와 내 말풍선 (단어 하나로 다시)
+ * q.scene · q.place · q.me {ko, ja, mean}: 상대 말 위에 장면 상자와 내 말풍선 (단어 하나로 다시 · 속뜻 귀는 내 말 뜻도)
  * play(q, rate, solved): 상대 말을 들려주는 방법을 바꿔요 (빈칸 귀의 삐-), line(q, solved): 말풍선 글자를 바꿔요 { ko, ja }
  * speaker: 사람 얼굴 대신 스피커 (안내 방송 귀), q.face: 대화와 다른 얼굴 (어디서 들었을까: 얼굴로 장소가 드러나지 않게)
  */
@@ -140,6 +140,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
           <div className="tk-b me">
             {st.settings.kana && <div className="tk-main">{q.me.ko}</div>}
             <Ja>{q.me.ja}</Ja>
+            {q.me.mean && <div className="tk-mean">{q.me.mean}</div>}
           </div>
           <Face kind="me" />
         </div>

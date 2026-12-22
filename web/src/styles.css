@@ -1,7 +1,7 @@
 /* OracyBlock 화면 공통 모양. 색은 여기 :root에만 */
 /* 도현체에 없는 한글(춋 · 쥽 · 슙 …)을 도현체 조각으로 만든 글꼴. scripts/fill-font.py가 만들어요 (concept 11-69) */
 @font-face { font-family: 'OracyBlock Fill'; src: url('./fonts/oracy-fill.woff2') format('woff2'); font-display: swap; }
-:root, .sc-card {
+:root, .sc-card, .dt-post {
   /* --navy는 선·테두리·그림자(잉크), 글자는 --text, 흰 바탕은 --surface. 어두운 화면에서 둘이 갈라져요 */
   --navy: #24324a;
   --text: #24324a;
@@ -72,6 +72,12 @@
   --trip-bg: #24324a;
   --trip-fg: #ffffff;
   --trip-num: #ffc857;
+  /* 하루 여행 하늘 (concept 11-144): 그림 색이라 어두운 화면에서도 그대로 */
+  --sky-m1: #ffe3c4; --sky-m2: #fff3dc;
+  --sky-d1: #a9dcf5; --sky-d2: #def2fb;
+  --sky-e1: #f59f7c; --sky-e2: #ffd9a8;
+  --sky-n1: #1f2b47; --sky-n2: #3d5178;
+  --sky-ink: #24324a; --sky-moon: #fff3d6;
   /* 잠금 화면 단어 카드 (concept 11-132): 그림 색이라 어두운 화면에서도 그대로 */
   --wp-dark-bg: #24324a;
   --wp-dark-cell: #2f3d57;
@@ -2172,3 +2178,81 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .msk-last small { font-size: 12px; color: var(--ink2); }
 .msk-last b { font-size: 15px; line-height: 1.35; word-break: keep-all; }
 .hm-met { display: block; padding: 10px 2px 4px; border-top: 1.5px solid var(--line); font-size: 13px; color: var(--ink2); text-align: center; }
+
+/* 하루 여행 (시안 33 A, concept 11-144) */
+.dt-page { gap: 10px; }
+.dt-street { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: 100%; }
+.dt-sky { appearance: none; position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; height: 100%; margin: 0; padding: 0 3px; border: 0; overflow: hidden; font: inherit; color: var(--sky-ink); }
+button.dt-sky { cursor: pointer; }
+.dt-sky.m { background: linear-gradient(var(--sky-m1), var(--sky-m2)); }
+.dt-sky.d { background: linear-gradient(var(--sky-d1), var(--sky-d2)); }
+.dt-sky.e { background: linear-gradient(var(--sky-e1), var(--sky-e2)); }
+.dt-sky.n { background: linear-gradient(var(--sky-n1), var(--sky-n2)); }
+.dt-when { position: absolute; top: 7px; left: 0; right: 0; text-align: center; font-family: var(--display); font-size: 16px; }
+.dt-sky.n .dt-when { color: var(--sky-moon); }
+.dt-sun { position: absolute; left: calc(50% - 12px); width: 24px; height: 24px; border: 2px solid var(--sky-ink); border-radius: 50%; background: var(--yellow); }
+.dt-sky.m .dt-sun { top: 27%; }
+.dt-sky.d .dt-sun { top: 20%; }
+.dt-sky.e .dt-sun { top: 31%; background: var(--coral); }
+.dt-sky.n .dt-sun { top: 21%; background: var(--sky-moon); }
+.dt-art { position: relative; display: block; height: 52%; }
+.dt-sky.yet .dt-art { opacity: 0.3; filter: grayscale(1); }
+.dt-sky.n.yet .dt-art { opacity: 0.45; }
+.dt-sky.at::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--sky-ink); pointer-events: none; }
+.dt-sky.n.at::after { border-color: var(--sky-moon); }
+.dt-stage { height: 170px; flex: none; border: 2px solid var(--navy); border-radius: 14px; overflow: hidden; background: var(--plate); }
+.dt-cities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.dt-cities button { position: relative; min-height: 44px; padding: 0 2px; border: 2px solid var(--navy); border-radius: 11px; background: var(--surface); color: var(--text); font-family: var(--display); font-size: 17px; line-height: 1.1; cursor: pointer; }
+.dt-cities button small { display: block; font-family: var(--body); font-size: 11px; color: var(--mint-ink); }
+.dt-cities button[aria-pressed='true'] { background: var(--yellow); color: var(--on-bright); }
+.dt-cities button[aria-pressed='true'] small { color: var(--on-bright); }
+.dt-list { list-style: none; margin: 0; padding: 0 2px; }
+.dt-list li { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; border-top: 1.5px solid var(--line); font-size: 14.5px; line-height: 1.3; }
+.dt-list li:first-child { border-top: 0; }
+.dt-list b { flex: none; width: 36px; font-family: var(--display); font-size: 16px; font-weight: 400; }
+.dt-list span { flex: 1; min-width: 0; word-break: keep-all; }
+.dt-list small { flex: none; font-size: 12px; color: var(--ink2); }
+.dt-note { margin: 0; text-align: center; word-break: keep-all; }
+.dt-next { display: flex; flex-direction: row; align-items: center; gap: 12px; }
+.dt-next > div { display: flex; flex-direction: column; min-width: 0; }
+.dt-next b { font-family: var(--display); font-size: 21px; font-weight: 400; line-height: 1.15; word-break: keep-all; }
+.dt-next small { font-size: 13px; }
+.dt-change { align-self: center; }
+.dt-post { border: 3px solid var(--navy); border-radius: 14px; overflow: hidden; background: var(--surface); color: var(--text); }
+.dt-post-t { display: block; padding: 8px 0 6px; font-family: var(--display); font-size: 24px; font-weight: 400; text-align: center; }
+.dt-post .dt-street { height: 156px; border-top: 3px solid var(--navy); border-bottom: 3px solid var(--navy); }
+.dt-post ul { list-style: none; margin: 0; padding: 6px 12px 0; }
+.dt-post li { display: flex; align-items: center; gap: 9px; padding: 3px 0; font-size: 14px; line-height: 1.3; word-break: keep-all; }
+.dt-post-f { display: block; padding: 2px 12px 7px; font-size: 11px; color: var(--ink2); text-align: right; }
+.dt-door { appearance: none; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 7px 12px 7px 8px; border: 2px solid var(--navy); border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: 0 3px 0 var(--navy); font: inherit; text-align: left; cursor: pointer; }
+.dt-mini { flex: none; display: grid; grid-template-columns: repeat(4, 14px); height: 36px; border: 2px solid var(--navy); border-radius: 7px; overflow: hidden; }
+.dt-mini i { position: relative; }
+.dt-mini .m { background: var(--sky-m1); }
+.dt-mini .d { background: var(--sky-d1); }
+.dt-mini .e { background: var(--sky-e1); }
+.dt-mini .n { background: var(--sky-n1); }
+.dt-mini i.on::after { content: ''; position: absolute; left: 2px; right: 2px; bottom: 0; height: 13px; background: var(--yellow); border: 1.5px solid var(--sky-ink); border-bottom: 0; border-radius: 2px 2px 0 0; }
+.dt-door-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dt-door-t b { font-family: var(--display); font-size: 18px; font-weight: 400; line-height: 1.15; }
+.dt-door-t small { font-size: 12.5px; color: var(--ink2); }
+.dt-tk-sky { height: 68px; border-radius: 10px; }
+.dt-tk-sky .dt-art { height: 88%; }
+@media (max-height: 600px) { .dt-stage { height: 146px; } .dt-page { gap: 8px; } .dt-list li { padding: 4px 0; } .dt-post .dt-street { height: 138px; } }
+.dt-two { display: flex; flex-direction: column; gap: 10px; }
+@media (max-height: 600px) { .dt-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } }
+/* 속뜻 귀 (시안 33 C, concept 11-144) */
+.hn-two { border: 2px solid var(--card-line); border-radius: 12px; overflow: hidden; background: var(--surface); text-align: left; }
+.hn-two p { margin: 0; padding: 6px 11px; font-size: 14.5px; line-height: 1.3; }
+.hn-two small { display: block; font-family: var(--body); font-size: 11.5px; color: var(--ink2); }
+.hn-two .in { background: var(--mint-bg); font-family: var(--display); font-size: 21px; line-height: 1.15; }
+.hn-sig { display: flex; align-items: center; gap: 10px; text-align: left; }
+.hn-sig .dr-piece { flex: none; max-width: 52%; padding: 6px 11px; }
+.hn-sig .dr-piece b { font-size: 24px; }
+.hn-sig .small { min-width: 0; line-height: 1.35; word-break: keep-all; }
+@media (max-height: 600px) { .hn-two p { padding: 3px 11px; } .hn-two .in { font-size: 19px; } .hn-sig .dr-piece { padding: 3px 10px; } .hn-sig .dr-piece b { font-size: 21px; } }
+.hn-signs { width: 100%; text-align: left; }
+.hn-signs h3 { margin: 8px 0 0; font-size: 16px; }
+.hn-sign { appearance: none; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 42px; padding: 4px 0; border: 0; border-top: 1.5px solid var(--line); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.hn-signs h3 + .hn-sign { border-top: 0; }
+.hn-sign b { flex: 1; font-family: var(--display); font-size: 18px; font-weight: 400; }
+.hn-sign > span { font-size: 13.5px; color: var(--ink2); }

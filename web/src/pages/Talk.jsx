@@ -30,6 +30,7 @@ import { ChallengeSend, ChallengeVs } from '../components/Challenge.jsx';
 import ArcEnd from '../components/ArcEnd.jsx';
 import { localDay } from '../lib/day.js';
 import { courseOf, courseWords, afterTalk } from '../lib/today10.js';
+import { fillDay, dayFull, daySlot, dayTitle, DAY_SLOTS } from '../lib/daytrip.js';
 import { CourseNext } from '../components/CourseLine.jsx';
 
 /** 대화 끝 화면에 처음 보여 주는 단어 수 */
@@ -131,6 +132,7 @@ export default function Talk() {
   const [capNote, setCapNote] = useState(null);
   const [endProg, setEndProg] = useState(null); // 끝낸 뒤 받은 기록: 다음 대화 카드 (concept 11-130)
   const [nxMode, setNxMode] = useState(null);
+  const [dayEnd, setDayEnd] = useState(null); // 하루 여행: 방금 채운 하루 (concept 11-144)
   const [t10, setT10] = useState(null); // 오늘 10분 다음 칸 카드 { c, words } (concept 11-140)
   const { startNow, overlays: startOverlays } = useStartTalk(endProg);
   const [arcPlays, setArcPlays] = useState(null); // 사흘 이야기 셋째 날 끝: 앞날 작품 (concept 11-117)
@@ -711,6 +713,12 @@ export default function Talk() {
       store.set({ today10: nc });
       setT10({ c: nc, words: cw.slice(0, 4).map((w) => w.ko) });
     }
+    // 하루 여행 (concept 11-144): 오늘 하루에 있는 대화면 그 자리를 채워요
+    const nd = fillDay(store.s.dayTrip, talk.id);
+    if (nd) {
+      store.set({ dayTrip: nd, ...(dayFull(nd) ? { dayDone: { ...(store.s.dayDone || {}), [nd.area]: localDay() } } : {}) });
+      setDayEnd(nd);
+    }
     // 도전장으로 온 대화면 끝낸 기록을 보내고 보낸 사람 작품을 받아 나란히 (concept 11-95). 처음 온 사람인지 세려고 내 기록을 보낸 다음에
     if (chCode) {
       const mineCells = artCells(talk, finalBricks, s.tags).cells;
@@ -814,7 +822,7 @@ export default function Talk() {
 
       {/* 대화 끝에 다음 대화 카드가 있으면 무대를 낮춰 한 화면에 (concept 11-130).
           둘 다 판에서 맞힌 카드가 남은 대답 차례도 무대를 낮춰 보기 5개가 한 화면에 (시안 24 A) */}
-      <div className={'stage plate' + (small ? '' : ' tk-tall')} style={{ boxShadow: 'none', padding: 0, height: done && t10 ? Math.min(stageH, 92) : done && nx ? Math.min(stageH, 108) : hbOn ? Math.min(stageH, 96) : stageH }}>
+      <div className={'stage plate' + (small ? '' : ' tk-tall')} style={{ boxShadow: 'none', padding: 0, height: done && t10 ? Math.min(stageH, 92) : done && (nx || dayEnd) ? Math.min(stageH, 108) : hbOn ? Math.min(stageH, 96) : stageH }}>
         {!done && step?.type === 'them' && !ph.solved && !rep && (
           <div className="tk-tools">
             <button className="pill tk-rp" onClick={() => doRepair('again')} aria-label={`${nameOf(step.who)}에게 한 번 더 말해 달라고 하기 (${REPAIR.again.ko})`}><span className="play-dot sm"><Play size={10} /></span>{REPAIR.again.short}</button>
@@ -997,6 +1005,15 @@ export default function Talk() {
           {/* 바로 다음 대화 (시안 19 C, concept 11-130): 홈의 "다음 대화"와 같은 대화를 추천 방식으로 창 없이. 오늘 몫을 다 쌓았으면 홈으로만 */}
           {t10 ? (
             <CourseNext c={t10.c} words={t10.words} line={false} extra={fixN > 0 ? <button className="ob-btn" onClick={() => nav('/fix')}><span className="t">고치기</span></button> : null} />
+          ) : dayEnd ? (
+            <>
+              <DayNext d={dayEnd} />
+              <div className={'tk-end-btns' + (fixN > 0 ? '' : ' one')}>
+                {fixN > 0 && <button className="ob-btn" onClick={() => nav('/fix')}><span className="t">고치기</span></button>}
+                <button className="ob-btn coral" onClick={() => nav('/day')}><span className="t">{dayFull(dayEnd) ? '하루 그림 보기' : `${DAY_SLOTS[daySlot(dayEnd)][1]}으로 가기`}</span></button>
+              </div>
+              <button className="link-btn tk-nx-home" onClick={() => nav('/')}>오늘은 여기까지</button>
+            </>
           ) : nx ? (
             <>
               <div className="tk-nx">
@@ -1233,6 +1250,23 @@ export { WordChip, BigWord };
 // 쓰지 않는 값 경고 막기
 void RESCUE_LINES;
 void ASK_AGAIN;
+
+/** 대화 끝: 하루 여행의 다음 자리 (concept 11-144) */
+function DayNext({ d }) {
+  const full = dayFull(d);
+  const n = full ? d.done[d.done.length - 1] : daySlot(d);
+  const t = talkById(d.ids[n]);
+  return (
+    <div className="tk-nx dt-tk">
+      <span className={'dt-tk-sky dt-sky ' + DAY_SLOTS[n][0]}><span className="dt-art"><ArtPic art={artFor(t)} cells={artFor(t).pieces.map(() => 'ok')} height="100%" width="100%" label={`${t.place} 그림`} /></span></span>
+      <div className="tk-nx-txt">
+        <span className="small muted">{dayTitle(d.area)} · {d.done.length}/{DAY_SLOTS.length}</span>
+        <b>{full ? '하루를 다 보냈어요' : t.place}</b>
+        <span className="small muted">{full ? '네 사람을 만났어요' : `다음은 ${DAY_SLOTS[n][1]} · ${t.partner}`}</span>
+      </div>
+    </div>
+  );
+}
 
 /** 대화를 끝낸 화면의 "알림 받기" 카드 (시안 B, concept 11-32): 다시 만날 날을 이유로 묻고, 하루 한 번 저녁 9시 */
 /** 전화로 듣기 (concept 11-141): 머리줄에 "통화 중 0:08". 상대가 말하는 동안 소리 막대가 움직여요 */

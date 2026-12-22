@@ -40,6 +40,8 @@ export const CORE = [
   'lib/earonly.js', // 귀로만 판
   'lib/drawer.js', // 단어 서랍
   'lib/longline.js', // 긴 말 잡기
+  'lib/hint.js', // 속뜻 귀
+  'lib/daytrip.js', // 하루 여행
   'lib/people.js', // 만난 사람
   'content/said.js', // 만난 사람: 들려준 얘기 한 줄
   'lib/story.js', // 이야기 귀
@@ -428,7 +430,7 @@ if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', '
 }
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn):[ぁ-んァ-ヶー]{1,16}$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt):[ぁ-んァ-ヶー]{1,16}$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -662,6 +664,52 @@ for (const kind of ['mix', ...ANN_PLACES.map((p) => p[0])]) {
       }
     });
   }
+}
+
+// 속뜻 귀 (concept 11-144)
+{
+  const { HNT_LINES, HNT_KIND, HNT_SIGNS, hntRound, hntWords } = await import('../src/lib/hint.js');
+  if (HNT_LINES.length !== 30) fail.push(`속뜻 귀: 말이 ${HNT_LINES.length}개 (기대 30)`);
+  for (const [k, where, talk, me, them, real, wrong, sig, note] of HNT_LINES) {
+    if (!HNT_KIND[k] || !where || !note) fail.push(`속뜻 귀 "${them[1]}": 빈 칸`);
+    if (!GT.find((t) => t.id === talk)) fail.push(`속뜻 귀 "${them[1]}": 없는 대화 ${talk}`);
+    if (!khasN(them[1], sig[1])) fail.push(`속뜻 귀: "${sig[1]}"가 "${them[1]}" 안에 없어요`);
+    if (/[a-zA-Z\u3040-\u30ff]/.test(them[1] + me[1])) fail.push(`속뜻 귀 "${them[1]}": 한글 발음에 다른 글자`);
+    if (wrong.length !== 4 || new Set([real, ...wrong]).size !== 5) fail.push(`속뜻 귀 "${them[1]}": 보기가 겹치거나 모자라요`);
+    for (const o of [real, ...wrong]) if (o.length > 17) fail.push(`속뜻 귀 "${o}": 보기가 길어요`);
+  }
+  if (new Set(HNT_LINES.map((l) => l[4][0])).size !== 30) fail.push('속뜻 귀: 같은 말이 두 번');
+  for (const [ko] of HNT_SIGNS) if (!HNT_LINES.some((l) => ko.startsWith(l[7][1]))) fail.push(`속뜻 귀: 신호 ${ko}가 문제에 없어요`);
+  for (let n = 0; n < 5; n++) {
+    const qs = hntRound('2026-12-22', n);
+    checkRound('속뜻 귀', qs, hntWords, 10);
+    if (new Set(qs.map((q) => q.ja)).size !== 10) fail.push('속뜻 귀: 한 판에 같은 말이 두 번');
+    if (qs.filter((q) => q.kind === 'yes').length !== 3) fail.push('속뜻 귀: 그대로인 말이 3개가 아니에요');
+  }
+  if (new Set([0, 1, 2].flatMap((n) => hntRound('2026-12-22', n).filter((q) => q.kind !== 'yes').map((q) => q.ja))).size !== 21) fail.push('속뜻 귀: 한 판 더에 같은 말이 일찍 나와요');
+}
+// 하루 여행 (concept 11-144)
+{
+  const D = await import('../src/lib/daytrip.js');
+  const SAID_ALL = (await import('../src/content/said.js')).SAID;
+  const { SEASON_TALKS: SE } = await import('../src/content/build.js');
+  if (D.DAY_CITIES.length !== 6) fail.push('하루 여행: 도시가 여섯이 아니에요');
+  for (const [k] of D.DAY_CITIES) for (let lv = 1; lv <= 5; lv++) for (let m = 1; m <= 12; m++) {
+    const p = D.dayPlan(k, lv, [], m);
+    if (new Set(p.map((t) => t.id)).size !== 4) fail.push(`하루 여행 ${k} Lv${lv} ${m}월: 같은 사람이 두 번`);
+    if (p.some((t) => SE[t.id] && !SE[t.id].includes(m))) fail.push(`하루 여행 ${k} ${m}월: 철이 안 맞는 대화`);
+    if (p.some((t) => t.arc)) fail.push(`하루 여행 ${k}: 사흘 이야기가 들어갔어요`);
+    if (p.some((t) => !SAID_ALL[t.id])) fail.push(`하루 여행 ${k}: 들려준 얘기가 없는 대화`);
+    const q = D.dayPlan(k, lv, p.map((t) => ({ talkId: t.id })), m);
+    if (lv <= 3 && q.filter((t) => p.includes(t)).length > 2) fail.push(`하루 여행 ${k} Lv${lv} ${m}월: 해 본 대화가 또 나와요`);
+  }
+  let d = D.newDay('osaka', D.dayPlan('osaka', 1, [], 12), '2026-12-22');
+  const start = d;
+  d = D.fillDay(d, d.ids[1]);
+  if (d.done.join() !== '1' || D.daySlot(d) !== 0 || D.fillDay(d, d.ids[1]) !== null || D.fillDay(d, 'plane') !== null || start.done.length) fail.push('하루 여행: 자리 채우기');
+  for (const id of [d.ids[0], d.ids[3], d.ids[2]]) d = D.fillDay(d, id);
+  if (!D.dayFull(d) || D.daySlot(d) !== -1 || D.dayLine(d) !== '하루를 다 보냈어요') fail.push('하루 여행: 다 채운 하루');
+  if (D.dayOf({ area: 'osaka', ids: ['no', 'a', 'b', 'c'], done: [] }) || D.dayOf(null)) fail.push('하루 여행: 이상한 기록');
 }
 
 // 받아넘기기 (concept 11-110)

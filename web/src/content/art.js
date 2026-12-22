@@ -33,6 +33,7 @@ const PLACE = {
   telgh: { d: 'house', swap: { s: 'y' } }, telfront: { d: 'hotel', swap: { r: 's' } }, telyoyaku: { d: 'sushi', swap: { c: 'y' } }, telwasure: { d: 'bag', swap: { c: 'n' } }, teltaxi: { d: 'taxi', swap: { y: 'm' } }, // 전화로 듣기
   kidpark: { d: 'bench', swap: { d: 'c', n: 's' } }, kidtrain: { d: 'train', swap: { s: 'r' } }, kidaqua: { d: 'fish', swap: { s: 'v', n: 's' } }, kidinn: { d: 'ryokan', swap: { y: 'p' } }, kidfish: { d: 'fish', swap: { s: 'r', n: 'y' } }, // 아이가 말 걸 때
   goasa: { d: 'bowl', swap: { c: 'g', y: 'w' } }, gophoto: { d: 'camera', swap: { n: 'v' } }, gonijikai: { d: 'noren', swap: { r: 'm' } }, goshuden: { d: 'taxi', swap: { y: 'n' } }, gomatsuri: { d: 'lantern', swap: { r: 'y' } }, // 같이 가자고 할 때
+  fvseat: { d: 'train', swap: { s: 'v' } }, fvbag: { d: 'cup', swap: { c: 'm' } }, fvshelf: { d: 'jar', swap: { r: 'c', d: 'n' } }, fvroad: { d: 'signpost', swap: { s: 'y', m: 'r' } }, fvcar: { d: 'taxi', swap: { y: 'r' } }, // 부탁받을 때
   kasa: { d: 'umbrella', swap: { c: 's' } }, sakuranbo: { d: 'fruit', swap: { c: 'r' } }, taifu: { d: 'train', swap: { s: 'n' } }, nashi: { d: 'fruit', swap: { c: 'y' } }, hiyaoroshi: { d: 'cup', swap: { c: 't' } },
   festival: 'lantern', dashi: 'lantern', illumi: { d: 'star', swap: { y: 'm' } }, hanabi: 'firework', tsukimi: 'moon', tenbo: 'tower', hotaru: { d: 'firework', swap: { y: 'm' } },
   konbini: { d: 'bag', swap: { c: 'm' } }, drugstore: { d: 'bag', swap: { c: 's' } }, omiyage: 'bag', flea: { d: 'bag', swap: { c: 'd' } }, osaka: { d: 'bag', swap: { c: 'y' } },

@@ -54,4 +54,6 @@ export const SAID = {
   telyoyaku: '늦을 때는 전화 달라고 했어요', telwasure: '지갑을 찾았으니 여권을 가져오래요', teltaxi: '10분쯤 뒤에 도착한다고 했어요', kidpark: '미끄럼틀 빠른 걸 보여 줬어요',
   kidtrain: '전철을 엄청 좋아한대요', kidaqua: '상어를 보라고 불렀어요', kidinn: '할머니네 료칸 밥은 생선이랬어요', kidfish: '금붕어를 한 마리 준다고 했어요',
   goasa: '아침 시장에 같이 가자고 했어요', gophoto: '같이 찍은 사진을 보내 준다고 했어요', gonijikai: '한 집 더 가자고 했어요', goshuden: '택시를 같이 타자고 했어요', gomatsuri: '내일 축제에 또 오라고 했어요',
+  // 부탁받을 때 (concept 11-144)
+  fvseat: '자리를 바꿔 줄 수 있냐고 물었어요', fvbag: '다음 달에 친구랑 한국에 간대요', fvshelf: '오늘 밤은 스키야키를 먹는대요', fvroad: '오늘 손주가 결혼한대요', fvcar: '눈 때문에 차가 안 움직인대요',
 };
