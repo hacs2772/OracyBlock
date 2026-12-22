@@ -59,8 +59,13 @@ jobs:
   # 실제로 켜서 해 보기: DB · 서버 · 웹을 띄우고 브라우저로 대화 하나를 끝까지 (web/e2e/smoke.mjs)
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     needs: [web, backend]
+    # 한 줄로 돌리면 한 시간이 넘어서 나눠서 동시에 돌려요: a·b·c = 기능 시험, se = SE 화면(크롬), wk = SE 화면(WebKit)
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [a, b, c, se1, se2, se3, wk1, wk2, wk3]
     services:
       db:
         image: postgres:16-alpine
@@ -76,6 +81,7 @@ jobs:
       DB_USERNAME: oracyblock
       DB_PASSWORD: e2e-only-password
       JWT_SECRET: e2e-only-secret-not-used-anywhere-else-0123456789
+      MATRIX_PART: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -111,143 +117,189 @@ jobs:
         run: |
           npm i --no-save playwright@1.63.0
           timeout 360 npx playwright install --with-deps chromium webkit || timeout 360 npx playwright install --with-deps chromium webkit
+      - name: 아이폰 SE 화면에 뜻 보기 5개가 들어오는지 (크롬 엔진 · 글자 크게)
+        if: startsWith(matrix.part, 'se')
+        working-directory: web
+        run: |
+          export BASE=http://localhost:4173 SHARD=${MATRIX_PART#se}/3
+          node e2e/se-fit.mjs
+          TEXT=big node e2e/se-fit.mjs
+      - name: 아이폰 SE 화면 (아이폰 사파리 엔진 WebKit)
+        if: startsWith(matrix.part, 'wk')
+        working-directory: web
+        run: BASE=http://localhost:4173 BROWSER=webkit SHARD=${MATRIX_PART#wk}/3 node e2e/se-fit.mjs
       - name: 대화 하나 끝까지 해 보기 (크롬 엔진)
+        if: matrix.part == 'a'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/smoke.mjs
       - name: 대화 하나 끝까지 해 보기 (아이폰 사파리 엔진 WebKit)
+        if: matrix.part == 'a'
         working-directory: web
         run: BASE=http://localhost:4173 BROWSER=webkit node e2e/smoke.mjs
-      - name: 아이폰 SE 화면에 뜻 보기 5개가 들어오는지 (두 엔진)
-        working-directory: web
-        run: |
-          BASE=http://localhost:4173 node e2e/se-fit.mjs
-          BASE=http://localhost:4173 BROWSER=webkit node e2e/se-fit.mjs
       - name: 대화 방식 두 갈래 (알아듣기 · 대답하기)
+        if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/modes.mjs
       - name: 맞히면 저절로 다음으로 (고르는 것만 누르기)
+        if: matrix.part == 'a'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/auto.mjs
       - name: 빠르게 두 번 누르기 (브릭이 차례마다 하나)
+        if: matrix.part == 'a'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/doubletap.mjs
       - name: 대화 방식 고르기 · 미션 바로 가기
+        if: matrix.part == 'c'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/start-mission.mjs
       - name: PC 화면 (위 메뉴 · 두 칸 · 장소 고르고 시작)
+        if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/pc.mjs
       - name: 여행 날짜 (여행까지 n일 · 꼭 만날 곳 6곳 · 지우기)
+        if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/trip.mjs
       - name: 소리로 듣기 (상대 말 → 쉼 → 뜻 → 내 대답)
+        if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/listen.mjs
       - name: 주변 소리 (시끄러운 곳에서 알아듣기)
+        if: matrix.part == 'a'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/noise.mjs
       - name: 여행에서 써 본 말 · 기념판
+        if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/trip-memo.mjs
       - name: 먼저 말 걸기
+        if: matrix.part == 'a'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/opener.mjs
       - name: 숫자 귀
+        if: matrix.part == 'c'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/numbers.mjs
       - name: 오사카 말
+        if: matrix.part == 'c'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/kansai.mjs
       - name: 친구에게 도전장
+        if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/challenge.mjs
       - name: 짧은 연습 (내 소개 · 맞장구 · 길 귀)
+        if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/drills.mjs
       - name: 되묻기 (모- 이찌도 · 육꾸리)
+        if: matrix.part == 'c'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/repair.mjs
       - name: 반말 귀 · 헤어질 때 · 출발 전 한 판
+        if: matrix.part == 'a'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/drills2.mjs
       - name: 점원 말 귀 · 메뉴 귀 · 이어 묻기
+        if: matrix.part == 'a'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/drills3.mjs
       - name: 안내 방송 귀 · 받아넘기기 · 장소 한 판
+        if: matrix.part == 'c'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/drills4.mjs
       - name: 연습장 정리 · 내 귀 지도 · 이야기 귀
+        if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/drills5.mjs
       - name: 외래어 귀 · 어디서 들었을까
+        if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/drills6.mjs
       - name: 사흘 동안 같은 사람
+        if: matrix.part == 'c'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/arcs.mjs
       - name: 단어 하나로 다시 · 빠른 말 귀
+        if: matrix.part == 'a'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/drills7.mjs
       - name: 이번 주 내 귀
+        if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/week.mjs
       - name: 빈칸 귀 · 이름 귀
+        if: matrix.part == 'c'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/gap.mjs
       - name: 얼굴마다 목소리
+        if: matrix.part == 'c'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/voices.mjs
       - name: 화면 정리 (홈 · 복습 · 내 탑)
+        if: matrix.part == 'a'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/screens.mjs
       - name: 화면 정리 4 (소개 · 두 번 튕긴 뒤 · 고치기 · 단어 복습)
+        if: matrix.part == 'c'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/tidy4.mjs
       - name: 연습장 저절로 다음 · 다음 대화 카드
+        if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next19.mjs
       - name: 여행 짝 · 글자 크게 (concept 11-131)
+        if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/pal20.mjs
       - name: 비행기 모드 준비 · 잠금 화면 그림 (concept 11-132)
+        if: matrix.part == 'c'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next21.mjs
       - name: 내 이름 · 5월 대화 · 계절 맞춤 꼭 만날 곳 (시안 22)
+        if: matrix.part == 'a'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next22.mjs
       - name: 시안 23 (알아듣기 판 한 카드로 이어서)
+        if: matrix.part == 'a'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next23.mjs
       - name: 둘 다 판 한 카드 · 6월 · 9월 대화 · 내 귀 빠르기 (시안 24)
+        if: matrix.part == 'c'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next24.mjs
       - name: 들어가기 전 1분 · Lv4 · Lv5 대화 · 두 사람 대화 (시안 25)
+        if: matrix.part == 'a'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next25.mjs
       - name: 내 레벨 찾기 · 한국 얘기 대화 · 들리면 탁 (시안 26)
+        if: matrix.part == 'c'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next26.mjs
       - name: 그림으로 듣기 · 닮은 소리 귀 · 내 대화 다시 보기 (시안 27)
+        if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next27.mjs
       - name: 곤란할 때 대화 · 하카타 말 · 홋카이도 말 · 옆 테이블 엿듣기 (시안 28)
+        if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next28.mjs
       - name: 시안 29 (오늘 10분 · 도착 날 대화 · 오키나와)
+        if: matrix.part == 'a'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next29.mjs
       - name: 시안 30 (여행지 두 곳 · 좋아하는 것 · 전화)
+        if: matrix.part == 'c'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next30.mjs
       - name: 시안 31 (귀로만 판 · 아이가 말 걸 때 · 단어 서랍)
+        if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next31.mjs
       - name: 시안 32 (만난 사람 · 같이 가자고 할 때 · 긴 말 잡기)
+        if: matrix.part == 'c'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next32.mjs
-      - name: SE 한 화면 (글자 크게)
-        working-directory: web
-        run: TEXT=big BASE=http://localhost:4173 node e2e/se-fit.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log
