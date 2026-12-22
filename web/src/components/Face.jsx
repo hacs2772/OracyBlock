@@ -60,6 +60,7 @@ export const FACE_OF = {
   karaoke2: 'student', panda: 'youngW', seichi: 'youngM', bijutsu: 'auntie2', record: 'master', // 좋아하는 것 이야기
   telgh: 'host', telfront: 'staff', telyoyaku: 'clerk', telwasure: 'office', teltaxi: 'office2', // 전화로 듣기 (얼굴 대신 전화 화면, 목소리는 이 얼굴로)
   kidpark: 'kidG', kidtrain: 'kidB', kidaqua: 'kidG2', kidinn: 'kidG', kidfish: 'kidB', // 아이가 말 걸 때
+  goasa: 'youngW', gophoto: 'student', gonijikai: 'office', goshuden: 'auntie3', gomatsuri: 'master', // 같이 가자고 할 때
   sakura: 'grandma', kakigori: 'youngW2', yakiimo: 'driver', ichigo: 'youngW', tsukimi: 'auntie3', asaichi: 'auntie', seaside: 'grandpa', illumi: 'youngM', kotatsu: 'grandma', kushikatsu: 'office',
   snowbus: 'auntie2', skirental: 'clerk', sansou: 'office2', flea: 'grandpa', birthday: 'youngW', shukubo: 'host', pottery: 'master', kodo: 'auntie3',
   nemophila: 'auntie2', boat: 'driver', koinobori: 'grandpa', yozakura: 'office', fuji: 'grandma', shincha: 'auntie', takenoko: 'master', taue: 'host',
@@ -135,7 +136,7 @@ function Wear({ id }) {
 }
 
 /** 두 사람 대화의 두 번째 얼굴 (concept 11-136) */
-export const FACE2_OF = { ramenfufu: 'auntie', ryokanfufu: 'grandpa', izakayaduo: 'youngM', shinkansenfufu: 'grandma', takoline: 'student', kidfish: 'auntie3' };
+export const FACE2_OF = { ramenfufu: 'auntie', ryokanfufu: 'grandpa', izakayaduo: 'youngM', shinkansenfufu: 'grandma', takoline: 'student', kidfish: 'auntie3', gophoto: 'youngM' };
 /** 이 대화에서 who(1 | 2)의 얼굴 */
 export const faceFor = (talk, who = 1) => (who === 2 && FACE2_OF[talk.id]) || talk.face || FACE_OF[talk.id];
 

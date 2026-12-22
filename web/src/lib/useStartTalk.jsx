@@ -19,6 +19,7 @@ import SoundCheck from '../components/SoundCheck.jsx';
 import { Guide, GAME } from '../components/Guides.jsx';
 import { NOISE_KIND, NOISE_LEVELS, noiseKind, noiseLevel, noiseRec } from './noise.js';
 import { earRowShown } from './earonly.js';
+import { lastTime } from './people.js';
 
 /** 이 대화 상대의 첫 말 (시작 창에서 목소리 들어 보기) */
 const firstStep = (talk) => talk.steps.find((x) => x.type === 'them');
@@ -87,6 +88,7 @@ export function useStartTalk(prog) {
   };
 
   const askTalk = ask && talkById(ask.id);
+  const before = askTalk ? lastTime(askTalk.id, prog?.plays) : null; // 전에 만난 사람이면 "지난번에" (concept 11-143)
   const sndShown = sndOpen;
   const modeCard = (m, desc) => (
     <button className={'msk-card' + (ask.rec === m ? ' rec' : '')} onClick={() => pickMode(m)}>
@@ -101,8 +103,9 @@ export function useStartTalk(prog) {
           <div className="msk">
             <div className="msk-who">
               <Face kind={FACE_OF[askTalk.id]} size={34} />
-              <span className="small"><b>{askTalk.place}</b><br /><span className="muted">{askTalk.day > 1 ? `어제 만난 ${askTalk.partner} · ${DAY_NAME[askTalk.day]}` : againRef.current ? `${againRef.current + 1}번째 만남` : '처음 만나는 사람'}</span></span>
+              <span className="small"><b>{askTalk.place}</b><br /><span className="muted">{askTalk.day > 1 ? `어제 만난 ${askTalk.partner} · ${DAY_NAME[askTalk.day]}` : againRef.current ? `${againRef.current + 1}번째 만남` : before ? '다시 만나는 사람' : '처음 만나는 사람'}</span></span>
             </div>
+            {before && <p className="msk-last"><small>지난번에</small><b>{before.said}</b></p>}
             {askTalk.recall && (
               <div className="ar-recall">
                 <span className="small muted">어제 들은 말</span>

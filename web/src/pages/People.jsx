@@ -1,0 +1,100 @@
+// 만난 사람 (시안 32 A, concept 11-143): /people 목록, /people?who=대화id 한 사람. 내 탑 › 기록 칸과 홈 "다시 만날 사람" 아래에서 와요
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { metPeople, threeLines, saidOf } from '../lib/people.js';
+import { DAY_NAME } from '../lib/arcs.js';
+import { quiet } from '../lib/api.js';
+import { speakAs, unlock, stopSpeaking } from '../lib/speech.js';
+import { useStore } from '../lib/store.js';
+import { useStartTalk } from '../lib/useStartTalk.jsx';
+import Face, { FACE_OF, FACE2_OF, faceFor } from '../components/Face.jsx';
+import { Back, AskBtn, Ja, Play } from '../components/ui.jsx';
+
+export default function People() {
+  const nav = useNavigate();
+  const st = useStore();
+  const [sp] = useSearchParams();
+  const who = sp.get('who');
+  const [today] = useState(() => new Date().toLocaleDateString('sv-SE'));
+  const [prog, setProg] = useState(null);
+  const { start, overlays } = useStartTalk(prog);
+  useEffect(() => { quiet('/progress').then((p) => setProg(p || { plays: [] })); }, []);
+  useEffect(() => () => stopSpeaking(), []);
+  useEffect(() => { window.scrollTo(0, 0); }, [who]);
+  const list = useMemo(() => (prog ? metPeople(prog.plays, today) : null), [prog, today]);
+  const person = who && list ? list.find((p) => p.talks.some((t) => t.id === who)) : null;
+  const dueN = (list || []).filter((p) => p.due).length;
+
+  const top = (
+    <div className="talk-top">
+      <button className="icon-btn" onClick={() => (window.history.state?.idx > 0 ? nav(-1) : nav(person ? '/people' : '/tower?tab=rec'))} aria-label="뒤로"><Back /></button>
+      <div className="ttl">{person ? person.talk.partner : '만난 사람'}</div>
+      <AskBtn />
+    </div>
+  );
+  if (!list) return <div className="page pp-page">{top}</div>;
+
+  if (person) {
+    const t = person.talks.find((x) => x.id === who) || person.talk;
+    const again = person.next;
+    return (
+      <div className="page pp-page">
+        {top}
+        <div className="pp-head">
+          <span className="pp-faces">
+            <Face kind={FACE_OF[t.id]} size={76} />
+            {FACE2_OF[t.id] && <Face kind={FACE2_OF[t.id]} size={54} />}
+          </span>
+          <h1>{saidOf(t.id)}</h1>
+          <p className="small muted">{t.place} · {t.partnerDesc || t.partner}{t.polite === false ? ' · 반말' : ''}</p>
+        </div>
+        {person.talks.length > 1 && (
+          <div className="segs" role="group" aria-label="만난 날">
+            {person.talks.map((x, i) => <button key={x.id} className={'seg' + (x.id === t.id ? ' on' : '')} aria-pressed={x.id === t.id} onClick={() => nav('/people?who=' + x.id, { replace: true })}>{x.arc ? DAY_NAME[x.day] : `${i + 1}번째 이야기`}</button>)}
+          </div>
+        )}
+        <div className="card pp-lines">
+          <h2>이 사람이 한 말</h2>
+          {threeLines(t).map((l) => (
+            <button key={l.ja} className="pp-line" onClick={() => { unlock(); speakAs(l.ja, st.settings.listenSlow ? 0.75 : 0.9, faceFor(t, l.who)); }} aria-label={`${l.ko}, ${l.mean}, 듣기`}>
+              <span className="play-dot sm"><Play size={10} /></span>
+              <span className="pp-line-t"><b>{l.ko}</b><Ja>{l.ja}</Ja><span>{l.mean}</span></span>
+            </button>
+          ))}
+        </div>
+        <button className="ob-btn coral wide" onClick={() => start(again.talk.id, again.again)}>
+          <span className="t">{again.talk.arc && again.again === 0 ? `${DAY_NAME[again.talk.day]} 만나기` : '다시 만나기'}</span>
+        </button>
+        <Link className="ob-btn sm wide" to={'/log/' + t.id}><span className="t">대화 전체 다시 보기</span></Link>
+        {overlays}
+      </div>
+    );
+  }
+
+  return (
+    <div className="page pp-page">
+      {top}
+      {list.length ? (
+        <>
+          <p className="pp-sum"><b>{list.length}명</b>{dueN ? ` · 오늘 다시 만날 사람 ${dueN}` : ''}</p>
+          <div className="card pp-list">
+            {list.map((p) => (
+              <button key={p.key} className="mt-row pp-row" onClick={() => nav('/people?who=' + p.talk.id)}>
+                <Face kind={FACE_OF[p.talk.id]} size={42} />
+                <span className="mt-row-t">
+                  <span className="pp-row-h"><b>{p.talk.partner}</b><small>{p.talk.arc ? `${p.talk.place.replace(/ (첫날|둘째 날|셋째 날)$/, '')} · 사흘 이야기` : p.talk.place}</small>{p.due ? <span className="chip">오늘</span> : <span className="pp-day">{p.day === today ? '오늘 만남' : `${Number(p.day.slice(5, 7))}/${Number(p.day.slice(8))}`}</span>}</span>
+                  <span className="pp-row-s">{p.said}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <div className="card pp-none">
+          <p>대화를 하나 끝내면 그 사람이 여기 남아요.</p>
+          <Link className="ob-btn coral" to="/learn"><span className="t">만나러 가기</span></Link>
+        </div>
+      )}
+    </div>
+  );
+}

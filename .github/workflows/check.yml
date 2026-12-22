@@ -242,6 +242,9 @@ jobs:
       - name: 시안 31 (귀로만 판 · 아이가 말 걸 때 · 단어 서랍)
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next31.mjs
+      - name: 시안 32 (만난 사람 · 같이 가자고 할 때 · 긴 말 잡기)
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/next32.mjs
       - name: SE 한 화면 (글자 크게)
         working-directory: web
         run: TEXT=big BASE=http://localhost:4173 node e2e/se-fit.mjs

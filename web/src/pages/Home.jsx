@@ -264,6 +264,7 @@ export default function Home() {
             </div>
           )}
           {shown}
+          {meets.length > 0 && <Link className="hm-met" to="/people">만난 사람 모두 보기</Link>}
         </div>
       )}
       </div>

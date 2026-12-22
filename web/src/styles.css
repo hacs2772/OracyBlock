@@ -2109,3 +2109,66 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .tw-dw-bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
 .tw-dw-bars > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .tw-dw-bars small { font-size: 11.5px; color: var(--ink2); }
+
+/* 긴 말 잡기 (concept 11-143) */
+.ll-page { display: flex; flex-direction: column; gap: 10px; }
+.ll-b { min-height: 62px; }
+.ll-wait { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.ll-wave { display: inline-flex; align-items: center; gap: 3px; flex: 1; min-width: 0; height: 24px; }
+.ll-wave i { display: block; width: 4px; border-radius: 2px; background: var(--stone); }
+.ll-ko { line-height: 1.5; }
+.ll-ko mark { background: var(--yellow); color: var(--on-bright); border-radius: 4px; padding: 0 3px; }
+.ll-mean { margin-top: 4px; font-size: 14px; font-weight: 700; color: var(--text); }
+.ll-q { margin: 2px 0 0; }
+.ll-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px 10px; padding-top: 9px; }
+.ll-w { appearance: none; position: relative; grid-column: span 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 66px; padding: 6px 4px; border: 2.5px solid var(--navy); border-radius: 9px; background: var(--surface); color: var(--text); box-shadow: 0 4px 0 var(--navy); font: inherit; cursor: pointer; }
+.ll-w:nth-child(1), .ll-w:nth-child(2) { grid-column: span 3; }
+.ll-w::before, .ll-w::after { content: ''; position: absolute; top: -9px; width: 20px; height: 8px; border: 2.5px solid var(--navy); border-bottom: 0; border-radius: 4px 4px 0 0; background: inherit; }
+.ll-w::before { left: 20%; }
+.ll-w::after { right: 20%; }
+.ll-w:nth-child(n + 3)::before { left: 12%; }
+.ll-w:nth-child(n + 3)::after { right: 12%; }
+.ll-w b { font-family: var(--display); font-weight: 400; font-size: 19px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.ll-w small { font-size: 12px; line-height: 1.2; text-align: center; word-break: keep-all; }
+.ll-w.sel { background: var(--yellow); color: var(--on-bright); transform: translateY(3px); box-shadow: 0 1px 0 var(--navy); }
+.ll-w.got { background: var(--mint); color: var(--on-bright); }
+.ll-w.out { background: var(--surface); color: var(--faint); border-color: var(--faint-line); box-shadow: none; }
+.ll-w.out::before, .ll-w.out::after { border-color: var(--faint-line); }
+.ll-best { appearance: none; display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 10px 12px; border: 2px solid var(--card-line); border-radius: 10px; background: var(--cream); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ll-best small { font-size: 12px; color: var(--ink2); }
+.ll-best b { font-size: 15px; line-height: 1.4; }
+.ll-best span { font-size: 13.5px; }
+
+/* 만난 사람 (concept 11-143) */
+.pp-page { display: flex; flex-direction: column; gap: 10px; }
+.pp-sum { margin: 0; font-size: 15px; }
+.pp-sum b { font-family: var(--display); font-weight: 400; font-size: 21px; }
+.pp-list { padding: 2px 12px; }
+.pp-row { min-height: 62px; }
+.pp-row:first-child { border-top: 0; }
+.pp-row-h { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.pp-row-h b { flex: none; max-width: 60%; }
+.pp-row-h .chip, .pp-row-h .pp-day { flex: none; margin-left: auto; }
+.pp-line .play-dot { flex: none; }
+.pp-row-h small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--ink2); }
+.pp-row-s { font-size: 14px; line-height: 1.35; word-break: keep-all; }
+.pp-day { font-size: 12px; color: var(--ink2); }
+.pp-head { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0; text-align: center; }
+.pp-head h1 { font-size: 23px; line-height: 1.3; word-break: keep-all; }
+.pp-head p { margin: 0; }
+.pp-faces { display: inline-flex; align-items: flex-end; gap: 4px; }
+.pp-lines { display: flex; flex-direction: column; padding: 10px 12px 4px; }
+.pp-lines h2 { font-size: 17px; }
+.pp-line { appearance: none; display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 0; border: 0; border-top: 1.5px solid var(--line); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.pp-lines h2 + .pp-line { border-top: 0; }
+.pp-line-t { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.pp-line-t b { font-size: 15.5px; line-height: 1.35; }
+.pp-line-t > span:last-child { font-size: 13.5px; }
+.pp-none { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.tw-pp { display: flex; flex-direction: column; gap: 7px; width: 100%; text-align: left; cursor: pointer; font: inherit; color: var(--text); }
+.tw-pp-f { display: flex; gap: 6px; overflow: hidden; }
+.tw-pp-s { line-height: 1.35; }
+.msk-last { display: flex; flex-direction: column; gap: 1px; margin: 0; padding: 8px 11px; border: 2px solid var(--yellow-line); border-radius: 10px; background: var(--yellow-bg); }
+.msk-last small { font-size: 12px; color: var(--ink2); }
+.msk-last b { font-size: 15px; line-height: 1.35; word-break: keep-all; }
+.hm-met { display: block; padding: 10px 2px 4px; border-top: 1.5px solid var(--line); font-size: 13px; color: var(--ink2); text-align: center; }

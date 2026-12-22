@@ -46,6 +46,7 @@ const LEVEL_OF = {
   karaoke2: 1, panda: 1, seichi: 2, bijutsu: 2, record: 3, // 좋아하는 것 이야기 (concept 11-141)
   telgh: 1, telfront: 1, telyoyaku: 2, telwasure: 2, teltaxi: 3, // 전화로 듣기 (concept 11-141)
   kidpark: 1, kidtrain: 1, kidaqua: 1, kidinn: 2, kidfish: 2, // 아이가 말 걸 때 (concept 11-142)
+  goasa: 1, gophoto: 1, gonijikai: 2, goshuden: 2, gomatsuri: 3, // 같이 가자고 할 때 (concept 11-143)
   // 내가 먼저 말 걸기 (concept 11-92)
   askphoto: 1, inu: 1, bento: 2, gyouretsu: 2, kissa: 2, tonari: 3,
   archaru1: 1, archaru2: 1, archaru3: 1, arckiyo1: 2, arckiyo2: 2, arckiyo3: 2, arcsato1: 3, arcsato2: 3, arcsato3: 3, // 사흘 동안 같은 사람
@@ -460,15 +461,15 @@ function similarMeans(am, bm) {
  * 엘리베이터에서 하는 "몇 층이세요?"가 비행기 대화에 나오지 않게
  */
 const SCENES = {
-  ride: ['plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki', 'taifu', 'planework', 'kakueki', 'shinkansenfufu', 'kdrama', 'madoguchi', 'nyukoku', 'baggage', 'zeikan', 'charge', 'airbus', 'kidtrain'],
-  drink: ['izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu', 'yoiotoshi', 'karaoke2', 'hiyaoroshi', 'izakayaduo', 'kankoku', 'minyo'],
+  ride: ['plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki', 'taifu', 'planework', 'kakueki', 'shinkansenfufu', 'kdrama', 'madoguchi', 'nyukoku', 'baggage', 'zeikan', 'charge', 'airbus', 'kidtrain', 'goshuden'],
+  drink: ['izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu', 'yoiotoshi', 'karaoke2', 'hiyaoroshi', 'izakayaduo', 'kankoku', 'minyo', 'gonijikai'],
   eat: ['ramen', 'sushi', 'okonomiyaki', 'udon', 'gyouretsu', 'somen', 'toshikoshi', 'jingisukan', 'motsunabe', 'ramenfufu', 'takoline', 'yakiniku', 'okisoba', 'makishi'],
   cafe: ['cafe', 'kissa', 'catcafe', 'kakigori', 'tsukimi', 'arcsato1', 'arcsato2', 'arcsato3', 'bijutsu'],
   market: ['asaichi', 'shinmai', 'kuri', 'yakiimo', 'matsutake', 'osaka', 'flea', 'nashi', 'minato'],
   shop: ['konbini', 'drugstore', 'omiyage', 'yukata', 'fukubukuro', 'xmascake', 'valentine', 'whiteday', 'kashiwamochi', 'hahanohi', 'kpop', 'hanguru', 'kusuri', 'record'],
-  stay: ['guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3', 'osechi', 'hinamatsuri', 'kasa', 'yuushoku', 'ryokanfufu', 'hotelkey', 'kidinn'],
+  stay: ['guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3', 'osechi', 'hinamatsuri', 'kasa', 'yuushoku', 'ryokanfufu', 'hotelkey', 'kidinn', 'goasa'],
   bath: ['onsen', 'onsen2', 'ashiyu', 'sauna', 'sento'],
-  sights: ['photo', 'festival', 'baseball', 'arcade', 'aquarium', 'tenbo', 'hanabi', 'themepark', 'hatsumode', 'illumi', 'dashi', 'shichigosan', 'shrine', 'askphoto', 'sado', 'pottery', 'lost', 'nara', 'yozakura', 'rain', 'xmasmarket', 'joya', 'setsubun', 'sotsugyo', 'sanja', 'otaru', 'dazaifu', 'koban', 'michi', 'shisa', 'panda', 'seichi', 'kidaqua', 'kidfish'],
+  sights: ['photo', 'festival', 'baseball', 'arcade', 'aquarium', 'tenbo', 'hanabi', 'themepark', 'hatsumode', 'illumi', 'dashi', 'shichigosan', 'shrine', 'askphoto', 'sado', 'pottery', 'lost', 'nara', 'yozakura', 'rain', 'xmasmarket', 'joya', 'setsubun', 'sotsugyo', 'sanja', 'otaru', 'dazaifu', 'koban', 'michi', 'shisa', 'panda', 'seichi', 'kidaqua', 'kidfish', 'gophoto', 'gomatsuri'],
   snow: ['skilift', 'skirental', 'yuki', 'yukimatsuri'],
   nature: ['park', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'beach', 'nemophila', 'boat', 'koinobori', 'fuji', 'cosmos', 'himawari', 'hotaru', 'kodo', 'inu', 'ajisai', 'ropeway', 'umemi', 'bashotori', 'shiohigari', 'lavender', 'snorkel', 'kidpark'],
   // 전화 (concept 11-141): 전화로 듣는 말끼리
@@ -604,6 +605,16 @@ const STEM_FREE = new Set(['아뇨', '아니', '그래', '그러', '정말', '�
 const meanStems = (mean) => words(mean).filter((w) => w.length >= 2).map((w) => w.slice(0, 2)).filter((w) => !STEM_FREE.has(w));
 /** 사람이 읽어 보고 "이것도 맞는 대답"이라 본 것: 틀린 보기로 쓰지 않아요 (뜻으로 적어요) */
 const NOT_WRONG = {
+  // 같이 가자고 할 때 (concept 11-143): 가겠다 · 거절 모두 맞는 차례라 둘 중 하나로 들릴 말은 빼요
+  'goasa:1': ['응, 좀 잠이 안 와서'], 'goasa:3': ['내일 또 봐', '가 볼게!', '일어날 수 있을까…', '응, 기다릴게!', '아직 모르겠어', '부디 건강하세요', '7시지!', '건강하세요!', '잘 자!', '좋은 여행 되세요!', '응, 가자!', '물론이죠!', '응, 좀 잠이 안 와서', '오사카에 가', '나라에 가', '가 보고 싶어!', '나도!', '기대돼!', '또 만나자!', '아직 몰라', '안녕!'],
+  'goasa:5': ['기대돼!', '응, 내일 또 봐!', '안녕!'], 'goasa:7': ['갈래 갈래!', '아직 몰라'], 'goasa:9': ['응, 기다릴게!', '나도!', '응, 가자!', '가 보고 싶어!', '알겠어!', '기대돼!', '또 만나자!'],
+  'gophoto:1': ['사진 찍고 싶어요', '소중히 하고 싶네요'], 'gonijikai:1': ['소라도 조심히 가!'],
+  'gonijikai:3': ['또 연락할게', '와, 맛있겠다!', '할머니도 건강하세요', '부디 건강하세요', '좋은 여행 되세요!', '아냐 아냐, 전혀야', '좋은 새해 맞으세요!', '메리 크리스마스!', '조심히 가세요!', '조심히 들어가세요!', '건강하세요!', '안녕!', '맡길게요!', '맛있겠다!'], 'gonijikai:5': ['맛있겠다!'], 'gonijikai:7': ['네, 또 봐요!', '건강하세요!', '잘 부탁해!'],
+  'goshuden:1': ['엄청 피곤해요'], 'goshuden:3': ['가벼워서 괜찮아요', '아니에요, 아직 멀었어요', '괜찮아요, 시간 있어요', '도쿄역까지 가 주세요', '감사했습니다', '저도 오사카까지예요'],
+  'goshuden:9': ['역 앞 호텔이요', '쇼핑했어요', '우동 먹으러 왔어요', '엄청 피곤해요', '혼자 공부했어요', '여행 왔어요'],
+  'gomatsuri:1': ['네, 혼자 여행이에요', '서울에서요', '네, 처음이에요', '네, 서울에서 왔어요'], 'gomatsuri:3': ['해 보고 싶어요!'],
+  'gomatsuri:7': ['또 올게요!', '두근두근해요!', '부탁해요!', '가 볼게요!', '따라 할게요!', '기대돼요!'], 'gomatsuri:9': ['네, 또 올게요!', '네, 다녀올게요!', '먹어 볼게요!', '많이 먹을게요!', '또 올게요!', '보러 갈게요!', '최고예요!', '기대돼요!', '다녀올게요!', '부탁해요!'],
+  'gomatsuri:11': ['괜찮아요, 감사해요', '감사해요, 잘 먹을게요', '많이 먹을게요!', '괜찮아요, 감사합니다', '다녀올게요!', '감사합니다, 잘 먹겠습니다'],
   'kidpark:5': ['오늘은 무리일지도…'], 'kidaqua:1': ['대박!', '진짜다!', '와, 예쁘다!', '대단해!', '대단해요!'], 'kidinn:7': ['아직 몰라', '아직 모르겠어', '아직 몰라요'], // 아이가 말 걸 때 (concept 11-142)
   'seichi:3': ['네, 정말 좋아해요'], 'karaoke2:7': ['부끄러워요'], 'telfront:9': ['네, 잘 부탁해요'], 'telwasure:9': ['가지고 갈게요'], // 좋아하는 것 · 전화 (concept 11-141)
   // 곤란할 때 (concept 11-139)
@@ -943,7 +954,8 @@ export function dailyCognate(d = new Date()) {
  */
 export function trimOk(step, level, rnd = Math.random) {
   if (!step || step.type !== 'me' || step.opener) return step;
-  const keep = level >= 3 ? 1 : 2;
+  // 같이 가자고 할 때(concept 11-143)는 가겠다 · 거절이 늘 둘 다 보여요
+  const keep = level >= 3 && !step.options?.some((o) => o.go === 'no') ? 1 : 2;
   const oks = step.choose.filter((c) => c.kind === 'ok');
   if (oks.length <= keep) return step;
   const spares = (step.spares || []).filter((x) => !step.choose.some((c) => c.ko === x.ko));

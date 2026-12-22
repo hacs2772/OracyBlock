@@ -39,6 +39,9 @@ export const CORE = [
   'lib/ears.js', // 내 귀 지도
   'lib/earonly.js', // 귀로만 판
   'lib/drawer.js', // 단어 서랍
+  'lib/longline.js', // 긴 말 잡기
+  'lib/people.js', // 만난 사람
+  'content/said.js', // 만난 사람: 들려준 얘기 한 줄
   'lib/story.js', // 이야기 귀
   'lib/loan.js', // 외래어 귀
   'lib/oneword.js', // 단어 하나로 다시
@@ -783,6 +786,58 @@ const { placeMissRound } = await import('../src/lib/place.js');
   if (!s1.items.some((x) => x.talk?.id === 'kidaqua') || s1.items.some((x, i, a) => i && rk(x) < rk(a[i - 1]))) fail.push('단어 서랍: 빈 칸은 안 해 본 대화 먼저, 남은 단어는 해 본 대화로');
   const lv = (l) => D.drawers([], [], { level: l, month: 12 }).reduce((n, d) => n + d.total, 0);
   if (!(lv(1) < lv(2) && lv(2) < lv(5))) fail.push('단어 서랍: 레벨이 오르면 서랍이 커져야 해요');
+}
+
+// 긴 말 잡기 (concept 11-143)
+{
+  const L = await import('../src/lib/longline.js');
+  const kana = /^lng:[ぁ-んァ-ヶー]{1,16}$/; // 서버 DrillController.KEY 와 같아야 해요
+  const lines = L.longLines();
+  if (lines.length < 150) fail.push(`긴 말 잡기: 긴 말이 모자라요 (${lines.length}개)`);
+  for (const l of lines) for (const w of l.words) if (!kana.test('lng:' + w.kana) || !l.ko.includes(w.ko)) fail.push(`긴 말 잡기 "${l.ko}": ${w.ko}`);
+  for (const level of [1, 2, 3, 4, 5]) for (let n = 0; n < 12; n++) {
+    const qs = L.longRound('2026-12-22', n, { level });
+    if (qs.length !== L.LONG_N || new Set(qs.map((q) => q.ja)).size !== L.LONG_N) fail.push(`긴 말 잡기 Lv${level}: ${qs.length}문제`);
+    for (const q of qs) {
+      if (q.options.length !== L.LONG_OPTS || q.answer.length !== 2 || new Set(q.options.map((w) => w.mean)).size !== L.LONG_OPTS) fail.push(`긴 말 잡기 "${q.ko}": 보기가 이상해요`);
+      const wrong = q.options.filter((w) => !q.answer.includes(w));
+      if (wrong.some((w) => q.ja.includes(w.kana) || L.plainSound(q.ko).includes(L.plainSound(w.ko)))) fail.push(`긴 말 잡기 "${q.ko}": 틀린 단어가 말 속에 있어요`);
+      if (q.options.some((w, i) => q.options.some((x, j) => j > i && L.soundsNear(w.ko, x.ko)))) fail.push(`긴 말 잡기 "${q.ko}": 소리가 닮은 보기 ${q.options.map((w) => w.ko).join(' · ')}`);
+      if (L.markWords(q.ko, q.answer).filter((x) => x.on >= 0).length !== 2) fail.push(`긴 말 잡기 "${q.ko}": 노란 단어 둘이 안 보여요`);
+      if (q.answer.some((w) => !w.forms.some((f) => L.pieceWith(q.ja, w).includes(f)))) fail.push(`긴 말 잡기 "${q.ja}": 토막에 단어가 없어요`);
+    }
+  }
+  const q0 = L.longRound('2026-12-22', 0, { level: 1 });
+  if (JSON.stringify(q0) !== JSON.stringify(L.longRound('2026-12-22', 0, { level: 1 }))) fail.push('긴 말 잡기: 같은 날 같은 판이 달라요');
+  const [w1, w2] = q0[0].answer.map((w) => w.kana);
+  const bad = q0[0].options.find((w) => ![w1, w2].includes(w.kana)).kana;
+  const j = L.longJudge(q0[0], [w1, bad]);
+  if (j.got.join() !== w1 || j.bad.join() !== bad || j.left[0]?.kana !== w2) fail.push('긴 말 잡기: 판정');
+  const all = q0.map((q) => q.answer.map((w) => w.kana));
+  if (L.longMissed(q0, all).length || L.longMissed(q0, [[w1], ...all.slice(1)])[0]?.key !== 'lng:' + w2) fail.push('긴 말 잡기: 복습 단어');
+  if (L.longRound('2026-12-22', 1, { level: 1, prefer: [q0[3].ja] })[0].ja !== q0[3].ja) fail.push('긴 말 잡기: 놓친 말이 다음 판에 안 와요');
+}
+
+// 만난 사람 (concept 11-143)
+{
+  const P = await import('../src/lib/people.js');
+  const { SAID } = await import('../src/content/said.js');
+  const { GAME_TALKS: G } = await import('../src/content/build.js');
+  for (const t of G) {
+    const s = SAID[t.id];
+    if (!s) fail.push(`만난 사람: ${t.id} 들려준 얘기가 없어요 (content/said.js)`);
+    else if (s.length > 27 || !/요$/.test(s) || /[—✨]/.test(s)) fail.push(`만난 사람: ${t.id} "${s}"`);
+    if (P.threeLines(t).length !== 3) fail.push(`만난 사람: ${t.id} 말이 셋이 아니에요`);
+  }
+  for (const id of Object.keys(SAID)) if (!G.some((t) => t.id === id)) fail.push(`만난 사람: 없는 대화 ${id}`);
+  const br = '';
+  const plays = [{ talkId: 'park', day: '2026-12-22', bricks: br }, { talkId: 'archaru2', day: '2026-12-20', bricks: br }, { talkId: 'archaru1', day: '2026-12-19', bricks: br }, { talkId: 'guesthouse', day: '2026-12-18', bricks: br }, { talkId: 'izakaya2', day: '2026-12-22', bricks: br }, { talkId: 'izakaya', day: '2026-12-10', bricks: br }];
+  const m = P.metPeople(plays, '2026-12-22');
+  const by = (id) => m.find((x) => x.talks.some((t) => t.id === id));
+  if (m.length !== 4) fail.push(`만난 사람: ${m.length}명 (같은 사람은 한 줄)`);
+  if (by('archaru1') !== by('archaru2') || by('archaru1').next.talk.id !== 'archaru3' || by('archaru1').next.again !== 0) fail.push('만난 사람: 사흘 이야기는 한 줄, 다음 날로');
+  if (by('izakaya') !== by('izakaya2') || !by('guesthouse').due || by('park').due || !m[0].due) fail.push('만난 사람: 오늘 다시 만날 사람이 앞에');
+  if (P.metPeople([], '2026-12-22').length || P.lastTime('park', []) || P.lastTime('park', plays)?.said !== SAID.park) fail.push('만난 사람: 지난번에');
 }
 
 // 이야기 귀 (concept 11-114)

@@ -3,13 +3,13 @@
 
 /** [선반 키, 이름, 연습들]. 연습 키는 lastDrill · /drill game 이름과 같아요 (listen · phrases · warm은 점수 없는 연습) */
 export const SHELVES = [
-  ['ear', '귀 열기', ['plc', 'ovh', 'where', 'sty', 'gap', 'name', 'myn', 'tak', 'snd', 'pic', 'loan', 'fast', 'listen', 'warm', 'ann', 'numbers', 'menu', 'clk']],
+  ['ear', '귀 열기', ['plc', 'ovh', 'where', 'sty', 'gap', 'name', 'myn', 'lng', 'tak', 'snd', 'pic', 'loan', 'fast', 'listen', 'warm', 'ann', 'numbers', 'menu', 'clk']],
   ['reply', '대답하기', ['aiz', 'prs', 'fol', 'one', 'bye', 'intro']],
   ['style', '말투 · 길', ['cas', 'road', 'mix', 'phrases']],
 ];
 /** 연습마다 [짧은 이름, 화면 주소] (오늘 10분이 순서 줄 · 이어 가기에 써요, concept 11-140) */
 export const DRILL_PAGE = {
-  ovh: ['옆 테이블 엿듣기', '/overhear'], plc: ['장소 한 판', '/place'], where: ['어디서 들었을까', '/where'], sty: ['이야기 귀', '/story'],
+  ovh: ['옆 테이블 엿듣기', '/overhear'], lng: ['긴 말 잡기', '/long'], plc: ['장소 한 판', '/place'], where: ['어디서 들었을까', '/where'], sty: ['이야기 귀', '/story'],
   gap: ['빈칸 귀', '/gap'], name: ['이름 귀', '/names'], myn: ['내 이름 귀', '/myname'], tak: ['들리면 탁', '/catch'],
   snd: ['닮은 소리 귀', '/soundalike'], pic: ['그림으로 듣기', '/pictures'], loan: ['외래어 귀', '/loan'], fast: ['빠른 말 귀', '/fast'],
   listen: ['소리로 듣기', '/listen'], warm: ['들어가기 전 1분', '/warm'], ann: ['안내 방송 귀', '/announce'], numbers: ['숫자 귀', '/numbers'],
