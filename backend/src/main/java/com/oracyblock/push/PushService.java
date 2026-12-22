@@ -36,6 +36,9 @@ public class PushService {
     private static final Logger log = LoggerFactory.getLogger(PushService.class);
 
     static final int[] MEET_GAP = {1, 3, 7};
+    /** 또 만났네요 (concept 11-145): 첫 만남 → 두 번째 만남 대화. 웹 lib/arcs.js의 MEETS · MEET_AFTER와 같아야 해요 (rules-fixture.json이 지켜요) */
+    static final Map<String, String> SECOND = Map.of("kissa", "mtkissa", "park", "mtpark", "takoline", "mttako", "hairsalon", "mthair", "laundry", "mtlaundry");
+    static final int SECOND_AFTER = 3;
     static final int MAX_FAIL_DAYS = 7;
 
     private final PushMapper push;
@@ -113,7 +116,15 @@ public class PushService {
             days.merge(String.valueOf(p.get("day")), !Boolean.TRUE.equals(p.get("crooked")), Boolean::logicalOr);
         }
         int n = 0;
-        for (TreeMap<String, Boolean> days : byTalk.values()) {
+        for (Map.Entry<String, TreeMap<String, Boolean>> t : byTalk.entrySet()) {
+            TreeMap<String, Boolean> days = t.getValue();
+            // 두 번째 만남이 열렸으면 첫 만남 대신 그 사람을 한 명으로 세요
+            String second = SECOND.get(t.getKey());
+            if (second != null) {
+                boolean done = byTalk.containsKey(second);
+                if (done) continue;
+                if (!LocalDate.parse(days.firstKey()).plusDays(SECOND_AFTER).isAfter(today)) { n++; continue; }
+            }
             Iterator<Map.Entry<String, Boolean>> it = days.entrySet().iterator();
             LocalDate due = LocalDate.parse(it.next().getKey()).plusDays(MEET_GAP[0]);
             int meets = 0;

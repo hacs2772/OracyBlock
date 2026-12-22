@@ -77,6 +77,13 @@ class TowerRulesTest {
     }
 
     @Test
+    void 두_번째_만남_짝이_웹과_같아요() {
+        Map<String, String> web = new TreeMap<>();
+        fx.get("second").properties().forEach(e -> web.put(e.getKey(), e.getValue().asString()));
+        assertEquals(web, new TreeMap<>(PushService.SECOND), "웹 lib/arcs.js MEETS 와 서버 PushService.SECOND");
+    }
+
+    @Test
     void 남은_층이_없으면_떨어진다고_하지_않아요() {
         TowerCalc.Speed fast = TowerCalc.speedOf("fast");
         assertNull(TowerCalc.tonight(5, fast, 0));

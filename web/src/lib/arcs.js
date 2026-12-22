@@ -58,7 +58,7 @@ export function arcState(arc, plays, today) {
 
 // ---------- 또 만났네요 (시안 34 B, concept 11-145) ----------
 /** 첫 만남을 끝내고 며칠 뒤에 다시 만나는지 */
-export const MEET_AFTER = 3;
+export const MEET_AFTER = 3; // 서버 알림(PushService SECOND · SECOND_AFTER)도 같아야 해요. 대화를 더하면 npm run fixture
 /** 첫 만남 대화 id → 두 번째 만남 대화 */
 export const MEETS = new Map(GAME_TALKS.filter((t) => t.meet).map((t) => [t.meet, t]));
 const plusDays = (day, n) => new Date(Date.parse(day + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);

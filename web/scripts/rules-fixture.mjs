@@ -5,6 +5,7 @@ import { writeFileSync } from 'node:fs';
 import { SPEEDS, SPEED_KEYS, speedOf, restEffect, tonight } from '../src/lib/speed.js';
 import { buildTower } from '../src/lib/tower.js';
 import { dueMeets } from '../src/lib/progress.js';
+import { MEETS, meetRows } from '../src/lib/arcs.js';
 import { GAME_TALKS } from '../src/content/build.js';
 import { SLOT_OF } from '../src/lib/looks.js';
 
@@ -45,8 +46,8 @@ for (let i = 0; i < 250; i++) {
   towers.push({ bricks, activeDays, today, nowSpeed, guardDays: guardDays.map((g) => g.day), floors: t.stack.length, rest: t.rest, cracks: t.cracks, capped: t.capped, tonight: w ? w.kind : null });
 }
 
-// 대화가 늘어도 답 파일이 바뀌지 않게, 오래된 Lv1 대화 10개로만 만들어요
-const ids = ['plane', 'guesthouse', 'izakaya', 'onsen', 'park', 'taxi', 'konbini', 'photo', 'gate', 'cafe'].filter((id) => GAME_TALKS.some((t) => t.id === id));
+// 대화가 늘어도 답 파일이 바뀌지 않게, 오래된 Lv1 대화 10개로만 만들어요 (+ 또 만났네요 하나, concept 11-145)
+const ids = ['plane', 'guesthouse', 'izakaya', 'onsen', 'park', 'taxi', 'konbini', 'photo', 'gate', 'cafe', 'mtpark'].filter((id) => GAME_TALKS.some((t) => t.id === id));
 const meets = [];
 for (let i = 0; i < 250; i++) {
   const plays = [];
@@ -60,12 +61,12 @@ for (let i = 0; i < 250; i++) {
   }
   plays.sort((a, b) => (a.day < b.day ? 1 : -1)); // 서버 /progress처럼 새것부터
   const today = day(Math.floor(rnd() * 40));
-  meets.push({ plays, today, due: dueMeets(plays, today).length });
+  meets.push({ plays, today, due: dueMeets(plays, today).length + meetRows(plays, today).length });
 }
 
 const out = new URL('../../backend/src/test/resources/rules-fixture.json', import.meta.url);
 // 상점 꾸미기 자리 · 쌓는 속도별 하루 최대 층 (서버 ShopService.ITEMS · PrefController.DAY_CAP과 같아야 해요)
 const slots = SLOT_OF;
 const caps = Object.fromEntries(SPEED_KEYS.map((k) => [k, SPEEDS[k].bricks]));
-writeFileSync(out, JSON.stringify({ rest, towers, meets, slots, caps }, null, 0) + '\n');
+writeFileSync(out, JSON.stringify({ rest, towers, meets, slots, caps, second: Object.fromEntries([...MEETS].map(([first, t]) => [first, t.id])) }, null, 0) + '\n');
 console.log(`rest ${rest.length} · towers ${towers.length} (tonight: ${towers.filter((t) => t.tonight).length}) · meets ${meets.length}`);
