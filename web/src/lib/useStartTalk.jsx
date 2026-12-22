@@ -18,6 +18,7 @@ import WordQuiz, { BigWordRow } from '../components/WordQuiz.jsx';
 import SoundCheck from '../components/SoundCheck.jsx';
 import { Guide, GAME } from '../components/Guides.jsx';
 import { NOISE_KIND, NOISE_LEVELS, noiseKind, noiseLevel, noiseRec } from './noise.js';
+import { earRowShown } from './earonly.js';
 
 /** 이 대화 상대의 첫 말 (시작 창에서 목소리 들어 보기) */
 const firstStep = (talk) => talk.steps.find((x) => x.type === 'them');
@@ -151,6 +152,13 @@ export function useStartTalk(prog) {
                 </div>
               </div>
               </>
+            )}
+            {/* 귀로만 판 (시안 31 A, concept 11-142): 대화 10개를 끝낸 뒤부터 */}
+            {earRowShown(prog?.finishedTotal ?? (prog?.plays || []).length, st.settings.earOnly) && (
+              <div className="msk-ear">
+                <span className="msk-ear-t" id="msk-ear-h"><b>귀로만</b><small>상대 말 글자를 가리고 소리로만 들어요</small></span>
+                <button className={'switch' + (st.settings.earOnly ? ' on' : '')} role="switch" aria-checked={!!st.settings.earOnly} aria-labelledby="msk-ear-h" onClick={() => store.setSettings({ earOnly: !st.settings.earOnly })}><i /></button>
+              </div>
             )}
             <label className="msk-check">
               <input type="checkbox" checked={noAsk} onChange={(e) => setNoAsk(e.target.checked)} />

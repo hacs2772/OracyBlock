@@ -88,6 +88,10 @@ public interface ShopMapper {
     @Select("SELECT COUNT(DISTINCT talk_id) FROM play WHERE owner = #{owner} AND finished_at IS NOT NULL")
     int totalArts(@Param("owner") String owner);
 
+    /** 귀로만 판 (concept 11-142): 귀로만을 켜고 글자를 둘 넘게 열지 않고 끝낸 판 */
+    @Select("SELECT COUNT(*) FROM play WHERE owner = #{owner} AND finished_at IS NOT NULL AND ear > 0 AND COALESCE(ear_peek, 0) <= 2")
+    int totalEar(@Param("owner") String owner);
+
     @Select("""
         SELECT COUNT(*) FROM play p WHERE p.owner = #{owner} AND p.finished_at IS NOT NULL AND p.day = #{day}
           AND NOT EXISTS (SELECT 1 FROM play q WHERE q.owner = p.owner AND q.talk_id = p.talk_id AND q.finished_at IS NOT NULL AND q.day < #{day})

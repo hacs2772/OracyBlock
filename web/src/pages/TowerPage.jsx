@@ -23,6 +23,7 @@ import { nameFont } from '../lib/font.js';
 import ArtShelf, { artWorks } from '../components/ArtShelf.jsx';
 import { TripBoard } from '../components/TripMemo.jsx';
 import EarMap from '../components/EarMap.jsx';
+import DrawerCard from '../components/DrawerCard.jsx';
 import WeekEar from '../components/WeekEar.jsx';
 import { weekSummary } from '../lib/week.js';
 import { localDay } from '../lib/day.js';
@@ -148,6 +149,7 @@ export default function TowerPage() {
           </div>
           <WeekEar week={week} onShare={() => setSharing('week')} />
           {prog && <EarMap plays={prog.plays} />}
+          {prog && <DrawerCard plays={prog.plays} />}
 
           <div className="title-row tw-rank-h">
             <h2>순위</h2>

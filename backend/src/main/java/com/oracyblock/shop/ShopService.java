@@ -68,7 +68,9 @@ public class ShopService {
             new Challenge("c-fix", "곳", "고칠 곳 {n}곳 고치기", new int[]{5, 20, 50}, new int[]{30, 50, 100}),
             new Challenge("c-word", "번", "단어 {n}번 복습하기", new int[]{50, 200, 1000}, new int[]{30, 60, 150}),
             new Challenge("c-drill", "판", "연습장 {n}판 하기", new int[]{10, 30, 100}, new int[]{30, 60, 120}),
-            new Challenge("c-art", "개", "작품 {n}개 완성하기", new int[]{10, 30, 60}, new int[]{40, 80, 150}));
+            new Challenge("c-art", "개", "작품 {n}개 완성하기", new int[]{10, 30, 60}, new int[]{40, 80, 150}),
+            // 귀로만 판 (시안 31 A, concept 11-142): 글자를 둘 넘게 열지 않고 끝낸 판
+            new Challenge("c-ear", "판", "귀로만 {n}판 끝내기", new int[]{1, 10, 30}, new int[]{20, 50, 100}));
 
     /** 모든 미션 (관리자 통계용). 도전은 첫 단계 이름으로 */
     public static final List<Mission> ALL_MISSIONS = java.util.stream.Stream.of(
@@ -164,6 +166,7 @@ public class ShopService {
             case "c-word" -> shop.totalAnswered(owner);
             case "c-drill" -> shop.totalDrills(owner);
             case "c-art" -> shop.totalArts(owner);
+            case "c-ear" -> shop.totalEar(owner);
             default -> 0;
         };
     }

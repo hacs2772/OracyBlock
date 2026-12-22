@@ -8,6 +8,7 @@ import { useStore } from '../lib/store.js';
 import { pickLooks } from '../lib/looks.js';
 import ArtPic, { artFor } from './Art.jsx';
 import { noisyDone } from '../lib/noise.js';
+import { earDone } from '../lib/earonly.js';
 
 const FIRST = 9; // 하나씩 보기에서 처음 보여 줄 수
 
@@ -31,7 +32,13 @@ export default function ArtShelf({ plays }) {
   const frame = pickLooks(useStore().looks).frame; // 상점 작품 액자 (concept 11-129)
   const fr = frame ? 'art-fr fr-' + frame : '';
   const noisy = useMemo(() => noisyDone(plays), [plays]); // 시끄러운 곳에서 해낸 장소 (concept 11-90)
-  const nz = (id) => noisy.has(id) && <span className="ash-nz" title="시끄러운 곳에서 해냈어요"><i /><i /><i /></span>;
+  const eared = useMemo(() => earDone(plays), [plays]); // 귀로만 해낸 장소 (concept 11-142)
+  const nz = (id) => (
+    <>
+      {noisy.has(id) && <span className="ash-nz" title="시끄러운 곳에서 해냈어요"><i /><i /><i /></span>}
+      {eared.has(id) && <span className="ash-eo" title="귀로만 해냈어요">귀</span>}
+    </>
+  );
   const [view, setView] = useState('one');
   const [all, setAll] = useState(false);
   const whole = works.filter((w) => w.whole).length;
@@ -57,7 +64,7 @@ export default function ArtShelf({ plays }) {
                   const body = (
                     <>
                       {nz(w.talk.id)}
-                      <ArtPic className={fr} art={w.art} cells={w.cells} height={58} width="100%" label={`${w.talk.place} ${w.art.name}${noisy.has(w.talk.id) ? ', 시끄러운 곳에서 해냈어요' : ''}`} />
+                      <ArtPic className={fr} art={w.art} cells={w.cells} height={58} width="100%" label={`${w.talk.place} ${w.art.name}${noisy.has(w.talk.id) ? ', 시끄러운 곳에서 해냈어요' : ''}${eared.has(w.talk.id) ? ', 귀로만 해냈어요' : ''}`} />
                       <span className="ash-name">{w.talk.place}</span>
                       <span className={'ash-st' + (w.whole ? '' : ' fix')}>{w.whole ? '완성' : w.gaps ? `빈 칸 ${w.gaps}` : w.bent ? `비뚤 ${w.bent}` : `구멍 ${w.holes}`}</span>
                     </>
@@ -81,7 +88,7 @@ export default function ArtShelf({ plays }) {
                   </div>
                 ))}
               </div>
-              <p className="small muted">완성한 작품 {whole}개 · 고칠 작품 {works.length - whole}개{noisy.size ? ` · 시끄러운 곳에서 ${works.filter((w) => noisy.has(w.talk.id)).length}개` : ''}</p>
+              <p className="small muted">완성한 작품 {whole}개 · 고칠 작품 {works.length - whole}개{noisy.size ? ` · 시끄러운 곳에서 ${works.filter((w) => noisy.has(w.talk.id)).length}개` : ''}{eared.size ? ` · 귀로만 ${works.filter((w) => eared.has(w.talk.id)).length}개` : ''}</p>
             </>
           )}
         </>

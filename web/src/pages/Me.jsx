@@ -166,7 +166,7 @@ export default function Me() {
         <MeRow name="내 이름" value={myCall(st.myName) ? `${myCall(st.myName).f.ko} 사마` : '넣기'} onClick={() => setOpen('name')} />
         <MeRow name="대화 방식" value={{ auto: '자동', hear: '듣기만', reply: '대답만', both: '둘 다' }[s.talkMode || 'auto'] + (s.askMode !== false ? ' · 시작할 때 묻기' : '') + (s.autoNext === false ? ' · 버튼으로 넘기기' : '')} onClick={() => setOpen('mode')} />
         <MeRow name="쌓는 속도" value={SPEEDS[pref?.speed || 'normal'].label} onClick={() => setOpen('speed')} />
-        <MeRow name="듣기" value={{ slow: '느리게', normal: '보통', fast: '빠르게' }[s.speed] + ((s.faceVoice || 'face') === 'face' ? ' · 얼굴마다 목소리' : ' · 한 목소리')} onClick={() => setOpen('listen')} />
+        <MeRow name="듣기" value={{ slow: '느리게', normal: '보통', fast: '빠르게' }[s.speed] + ((s.faceVoice || 'face') === 'face' ? ' · 얼굴마다 목소리' : ' · 한 목소리') + (s.earOnly ? ' · 귀로만' : '')} onClick={() => setOpen('listen')} />
         <MeRow name="알림" value={s.push?.on ? `켬 · ${(s.push.hour || 21) - 12}시` : '끔'} onClick={() => setOpen('push')} />
         <MeRow name="소리 · 진동" value={[s.sfx && '효과음', s.vib && '진동'].filter(Boolean).join(' · ') || '끔'} onClick={() => setOpen('sound')} />
         <MeRow name="화면" value={{ auto: '휴대폰 따라', light: '밝게', dark: '어둡게' }[s.theme || 'auto'] + (textIsBig(s.textSize) ? ' · 글자 크게' : '')} onClick={() => setOpen('screen')} />
@@ -272,6 +272,10 @@ export default function Me() {
             <div className="set-row">
               <span className="set-name">한글 발음 보기<small>상대 말에 한글로 소리를 적어 줘요</small></span>
               <Switch on={s.kana} label="한글 발음 보기" onClick={() => store.setSettings({ kana: !s.kana })} />
+            </div>
+            <div className="set-row">
+              <span className="set-name">귀로만<small>{s.earOnly ? '알아듣기 · 둘 다 판에서 상대 말 글자를 가려요. 막히면 그 차례만 글자 보기' : '켜면 상대 말 글자를 가리고 소리로만 들어요'}</small></span>
+              <Switch on={!!s.earOnly} label="귀로만" onClick={() => store.setSettings({ earOnly: !s.earOnly })} />
             </div>
             <div className="set-col">
               <span className="set-name" id="set-ja">일본어 글자<small>한글 발음 아래에 작게 보여 줘요</small></span>

@@ -42,10 +42,19 @@ public class PlayController {
 
     public record FinishRequest(boolean crooked, int bounces, int hints, int speakN, int writeN, int chooseN,
                                 int okN, int nearN, int rescueN, String bricks, List<WordIn> words, List<FixIn> fixes,
-                                List<TurnIn> turns, Integer noise) {
+                                List<TurnIn> turns, Integer noise, Integer ear, Integer earPeek) {
         /** 주변 소리 세기 0~2 (concept 11-90). 보내지 않았으면 비워 둬요 */
         public Integer noiseLevel() {
             return noise == null ? null : Math.max(0, Math.min(2, noise));
+        }
+
+        /** 귀로만 판 (concept 11-142): 귀로 알아들은 차례 수. 귀로만을 켜지 않았으면 비워 둬요 */
+        public Integer earTurns() {
+            return ear == null ? null : Math.max(0, Math.min(60, ear));
+        }
+
+        public Integer earPeeks() {
+            return ear == null ? null : Math.max(0, Math.min(60, earPeek == null ? 0 : earPeek));
         }
     }
 
@@ -83,7 +92,7 @@ public class PlayController {
         LocalDate today = Who.today();
         String owner = who.owner();
         // 같은 대화를 두 번 보내도(기기에 둔 것 다시 보내기와 겹칠 때) 단어·고칠 곳이 두 번 들어가지 않게, 실제로 끝낸 쪽만 이어서 적어요
-        if (plays.finish(id, today, PrefController.DAY_CAP.get(PrefController.speedOf(prefs, owner)), body.noiseLevel(), body) == 0) return Map.of("ok", true);
+        if (plays.finish(id, today, PrefController.DAY_CAP.get(PrefController.speedOf(prefs, owner)), body.noiseLevel(), body.earTurns(), body.earPeeks(), body) == 0) return Map.of("ok", true);
         if (body.fixes() != null) {
             body.fixes().stream().limit(40)
                     .filter(f -> "hole".equals(f.kind()) || "tilt".equals(f.kind()) || "skip".equals(f.kind()))

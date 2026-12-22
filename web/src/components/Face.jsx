@@ -24,6 +24,10 @@ const FACES = {
   auntie3: { hair: 'bun', hc: '#4A3426', bg: '#DDF3EF', glasses: true },
   staff: { hair: 'pony', hc: '#2E2A33', bg: '#E4EEF8' },
   student: { hair: 'long', hc: '#5A3B2B', bg: '#FFE1DB' },
+  // 아이 (concept 11-142): 얼굴이 작고 볼이 발그레
+  kidG: { hair: 'twin', hc: '#2E2A33', bg: '#DDF3EF', kid: true },
+  kidB: { hair: 'short', hc: '#2E2A33', bg: '#FFF3D6', kid: true, cap: true },
+  kidG2: { hair: 'bob', hc: '#4A3426', bg: '#FFE1DB', kid: true },
   me: { hair: 'me', hc: N, bg: '#FFE1DB' },
 };
 
@@ -55,6 +59,7 @@ export const FACE_OF = {
   okisoba: 'auntie3', makishi: 'chef', snorkel: 'youngM', shisa: 'auntie2', minyo: 'master', // 오키나와
   karaoke2: 'student', panda: 'youngW', seichi: 'youngM', bijutsu: 'auntie2', record: 'master', // 좋아하는 것 이야기
   telgh: 'host', telfront: 'staff', telyoyaku: 'clerk', telwasure: 'office', teltaxi: 'office2', // 전화로 듣기 (얼굴 대신 전화 화면, 목소리는 이 얼굴로)
+  kidpark: 'kidG', kidtrain: 'kidB', kidaqua: 'kidG2', kidinn: 'kidG', kidfish: 'kidB', // 아이가 말 걸 때
   sakura: 'grandma', kakigori: 'youngW2', yakiimo: 'driver', ichigo: 'youngW', tsukimi: 'auntie3', asaichi: 'auntie', seaside: 'grandpa', illumi: 'youngM', kotatsu: 'grandma', kushikatsu: 'office',
   snowbus: 'auntie2', skirental: 'clerk', sansou: 'office2', flea: 'grandpa', birthday: 'youngW', shukubo: 'host', pottery: 'master', kodo: 'auntie3',
   nemophila: 'auntie2', boat: 'driver', koinobori: 'grandpa', yozakura: 'office', fuji: 'grandma', shincha: 'auntie', takenoko: 'master', taue: 'host',
@@ -68,6 +73,7 @@ function hairBack(f) {
   if (f.hair === 'long') return <path d="M9 22c0-10 6-15 13-15s13 5 13 15v14H9z" fill={f.hc} stroke={N} strokeWidth="1.8" strokeLinejoin="round" />;
   if (f.hair === 'bob') return <path d="M9 22c0-10 6-15 13-15s13 5 13 15v7H9z" fill={f.hc} stroke={N} strokeWidth="1.8" strokeLinejoin="round" />;
   if (f.hair === 'bun') return <circle cx="22" cy="6.5" r="5" fill={f.hc} stroke={N} strokeWidth="1.8" />;
+  if (f.hair === 'twin') return <><circle cx="8.5" cy="19" r="4.2" fill={f.hc} stroke={N} strokeWidth="1.6" /><circle cx="35.5" cy="19" r="4.2" fill={f.hc} stroke={N} strokeWidth="1.6" /></>;
   if (f.hair === 'pony') return <path d="M31 14c6 2 7 10 4 16" fill="none" stroke={f.hc} strokeWidth="5" strokeLinecap="round" />;
   return null;
 }
@@ -77,6 +83,7 @@ function hairFront(f) {
     case 'curly':
       return <path d="M10 20c-2-7 3-12 7-11c2-4 8-4 10 0c4-1 8 4 7 11c-3-2-5-4-6-6c-2 3-7 4-12 2c-2 2-4 3-6 4z" fill={f.hc} stroke={N} strokeWidth="1.8" strokeLinejoin="round" />;
     case 'long':
+    case 'twin':
     case 'bob':
     case 'pony':
       return <path d="M10 21c0-8 5-13 12-13s12 5 12 13c-5-1-9-4-11-8c-2 4-7 7-13 8z" fill={f.hc} stroke={N} strokeWidth="1.8" strokeLinejoin="round" />;
@@ -128,7 +135,7 @@ function Wear({ id }) {
 }
 
 /** 두 사람 대화의 두 번째 얼굴 (concept 11-136) */
-export const FACE2_OF = { ramenfufu: 'auntie', ryokanfufu: 'grandpa', izakayaduo: 'youngM', shinkansenfufu: 'grandma', takoline: 'student' };
+export const FACE2_OF = { ramenfufu: 'auntie', ryokanfufu: 'grandpa', izakayaduo: 'youngM', shinkansenfufu: 'grandma', takoline: 'student', kidfish: 'auntie3' };
 /** 이 대화에서 who(1 | 2)의 얼굴 */
 export const faceFor = (talk, who = 1) => (who === 2 && FACE2_OF[talk.id]) || talk.face || FACE_OF[talk.id];
 
@@ -161,8 +168,9 @@ export default function Face({ kind = 'auntie', size = 40, talking = false, wear
           <path d="M21 23h2" stroke={N} strokeWidth="1.5" />
         </>
       ) : null}
-      <circle cx="17.5" cy="23" r="1.3" fill={N} />
-      <circle cx="26.5" cy="23" r="1.3" fill={N} />
+      <circle cx="17.5" cy="23" r={f.kid ? 1.7 : 1.3} fill={N} />
+      <circle cx="26.5" cy="23" r={f.kid ? 1.7 : 1.3} fill={N} />
+      {f.kid && <><ellipse cx="14.5" cy="27.5" rx="2.2" ry="1.4" fill="#FF9C8C" opacity="0.7" /><ellipse cx="29.5" cy="27.5" rx="2.2" ry="1.4" fill="#FF9C8C" opacity="0.7" /></>}
       {f.beard && <path d="M17.5 28.5c2.5-1.6 6.5-1.6 9 0c-1.6 1.4-7.4 1.4-9 0z" fill={f.hair === 'bald' ? '#fff' : f.hc} stroke={N} strokeWidth="1.3" strokeLinejoin="round" />}
       {talking ? (
         <ellipse className="face-mouth" cx="22" cy="31" rx="2.4" ry="1.9" fill={N} />

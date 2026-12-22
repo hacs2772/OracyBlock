@@ -42,6 +42,7 @@ const DEFAULTS = {
     noise: 0, // 대화 중 주변 소리 0 끄기 | 1 조금 | 2 많이 (concept 11-90)
     faceVoice: 'face', // 상대 목소리 face(얼굴마다) | one(한 목소리) (concept 11-123)
     autoNext: true, // 맞히면 저절로 다음 차례로 (concept 11-129)
+    earOnly: false, // 귀로만 판: 상대 말 글자를 가리고 소리로만 (concept 11-142)
   },
 };
 

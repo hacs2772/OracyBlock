@@ -141,6 +141,7 @@ export default function Learn() {
                 {t.arrive && <span className="lr-arc">도착 날</span>}
                 {t.hobby && <span className="lr-arc">좋아하는 것</span>}
                 {t.phone && <span className="lr-arc">전화</span>}
+                {t.kid && <span className="lr-arc">아이</span>}
                 {fixCount.get(t.id) > 0 && <span className="chip" style={{ fontSize: 11, padding: '0 6px', background: 'var(--pink-bg)', borderColor: 'var(--coral)' }}>고칠 곳 {fixCount.get(t.id)}</span>}
               </button>
             );

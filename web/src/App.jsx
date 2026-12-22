@@ -9,6 +9,7 @@ const Fix = lazy(() => import('./pages/Fix.jsx'));
 const Review = lazy(() => import('./pages/Review.jsx'));
 const Phrases = lazy(() => import('./pages/Phrases.jsx'));
 const Wallpaper = lazy(() => import('./pages/Wallpaper.jsx'));
+const Drawer = lazy(() => import('./pages/Drawer.jsx'));
 const Listen = lazy(() => import('./pages/Listen.jsx'));
 const Warm = lazy(() => import('./pages/Warm.jsx'));
 const LevelCheck = lazy(() => import('./pages/LevelCheck.jsx'));
@@ -134,6 +135,7 @@ export default function App() {
         <Route path="/fix" element={<Fix />} />
         <Route path="/phrases" element={<Phrases />} />
         <Route path="/wallpaper" element={<Wallpaper />} />
+        <Route path="/drawer" element={<Drawer />} />
         <Route path="/listen" element={<Listen />} />
         <Route path="/warm" element={<Warm />} />
         <Route path="/levelcheck" element={<LevelCheck />} />

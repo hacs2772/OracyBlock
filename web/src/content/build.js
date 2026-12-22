@@ -45,6 +45,7 @@ const LEVEL_OF = {
   okisoba: 1, makishi: 2, snorkel: 1, shisa: 1, minyo: 3, // 오키나와 (concept 11-140)
   karaoke2: 1, panda: 1, seichi: 2, bijutsu: 2, record: 3, // 좋아하는 것 이야기 (concept 11-141)
   telgh: 1, telfront: 1, telyoyaku: 2, telwasure: 2, teltaxi: 3, // 전화로 듣기 (concept 11-141)
+  kidpark: 1, kidtrain: 1, kidaqua: 1, kidinn: 2, kidfish: 2, // 아이가 말 걸 때 (concept 11-142)
   // 내가 먼저 말 걸기 (concept 11-92)
   askphoto: 1, inu: 1, bento: 2, gyouretsu: 2, kissa: 2, tonari: 3,
   archaru1: 1, archaru2: 1, archaru3: 1, arckiyo1: 2, arckiyo2: 2, arckiyo3: 2, arcsato1: 3, arcsato2: 3, arcsato3: 3, // 사흘 동안 같은 사람
@@ -334,6 +335,12 @@ const jac = (a, b) => {
 };
 // 말 줄기 규칙으로 못 잡는 같은 뜻 (직접 적어 둬요)
 const ALSO_SIMILAR = [
+  // 아이가 말 걸 때 (concept 11-142)
+  ['아, 엄마가 불러. 안녕!', '이제 갈게. 또 봐!', '아, 다음에 내려! 안녕!', '여기서 내려. 안녕!', '엄마한테 갈게. 안녕!', '또 어디선가 봐!', '아, 할머니가 불러. 잘 자!', '이제 가야 해. 내일 또 봐!', '그럼 즐겁게 놀아요!', '오사카 즐겨! 또 와!', '조심히 가. 좋은 여행 해!', '즐겁게 다녀와!', '그럼 7시에 여기서 봐!', '다음엔 한국에서 만나자! 조심해서 가!', '그럼 나도 하고 올게! 또 봐!', '그럼 즐겁게 보내세요', '조심히 가!', '그럼 난 돌아갈게. 축제 즐기다 가!'],
+  ['저기, 어디서 왔어?', '어디서 올라왔어?', '어디서 왔어?', '손님, 어디서 왔어?', '한국 어디서 왔어?', '있잖아, 어느 나라 사람이야?', '손님, 외국 사람이야?'],
+  ['사탕 먹을래?', '이거 먹을래?', '이거 줄게!', '금붕어 한 마리 줄게!', '이 금붕어 가져갈래?', '그거 한국에 가져가?'],
+  ['어디 가?', '어디까지 가?', '어디서 내려?', '어디 가고 싶어?', '오늘은 어디 가?'],
+  ['며칠 묵어?', '언제 돌아가?', '오늘 벌써 가?'],
   // 좋아하는 것 · 전화 (concept 11-141)
   ['그럼 즐겁게 놀아요!', '또 만나요!', '그럼 좋은 여행 하세요!', '즐거웠다~! 또 오자!', '저는 이만 갈게요. 좋은 여행 되세요!', '그럼 여행 즐겁게 하세요'],
   ['그럼 기다릴게요. 끊을게요', '그럼 오늘 밤에 봬요', '그럼 저희는 슬슬 갈게요. 좋은 여행 되세요', '그럼 기다리겠습니다. 끊겠습니다', '그럼 끊겠습니다', '그럼 기다릴게요', '그럼 조심해서 오세요', '그럼 오늘 밤 기다리겠습니다', '그럼 기다리겠습니다'],
@@ -453,17 +460,17 @@ function similarMeans(am, bm) {
  * 엘리베이터에서 하는 "몇 층이세요?"가 비행기 대화에 나오지 않게
  */
 const SCENES = {
-  ride: ['plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki', 'taifu', 'planework', 'kakueki', 'shinkansenfufu', 'kdrama', 'madoguchi', 'nyukoku', 'baggage', 'zeikan', 'charge', 'airbus'],
+  ride: ['plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki', 'taifu', 'planework', 'kakueki', 'shinkansenfufu', 'kdrama', 'madoguchi', 'nyukoku', 'baggage', 'zeikan', 'charge', 'airbus', 'kidtrain'],
   drink: ['izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu', 'yoiotoshi', 'karaoke2', 'hiyaoroshi', 'izakayaduo', 'kankoku', 'minyo'],
   eat: ['ramen', 'sushi', 'okonomiyaki', 'udon', 'gyouretsu', 'somen', 'toshikoshi', 'jingisukan', 'motsunabe', 'ramenfufu', 'takoline', 'yakiniku', 'okisoba', 'makishi'],
   cafe: ['cafe', 'kissa', 'catcafe', 'kakigori', 'tsukimi', 'arcsato1', 'arcsato2', 'arcsato3', 'bijutsu'],
   market: ['asaichi', 'shinmai', 'kuri', 'yakiimo', 'matsutake', 'osaka', 'flea', 'nashi', 'minato'],
   shop: ['konbini', 'drugstore', 'omiyage', 'yukata', 'fukubukuro', 'xmascake', 'valentine', 'whiteday', 'kashiwamochi', 'hahanohi', 'kpop', 'hanguru', 'kusuri', 'record'],
-  stay: ['guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3', 'osechi', 'hinamatsuri', 'kasa', 'yuushoku', 'ryokanfufu', 'hotelkey'],
+  stay: ['guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3', 'osechi', 'hinamatsuri', 'kasa', 'yuushoku', 'ryokanfufu', 'hotelkey', 'kidinn'],
   bath: ['onsen', 'onsen2', 'ashiyu', 'sauna', 'sento'],
-  sights: ['photo', 'festival', 'baseball', 'arcade', 'aquarium', 'tenbo', 'hanabi', 'themepark', 'hatsumode', 'illumi', 'dashi', 'shichigosan', 'shrine', 'askphoto', 'sado', 'pottery', 'lost', 'nara', 'yozakura', 'rain', 'xmasmarket', 'joya', 'setsubun', 'sotsugyo', 'sanja', 'otaru', 'dazaifu', 'koban', 'michi', 'shisa', 'panda', 'seichi'],
+  sights: ['photo', 'festival', 'baseball', 'arcade', 'aquarium', 'tenbo', 'hanabi', 'themepark', 'hatsumode', 'illumi', 'dashi', 'shichigosan', 'shrine', 'askphoto', 'sado', 'pottery', 'lost', 'nara', 'yozakura', 'rain', 'xmasmarket', 'joya', 'setsubun', 'sotsugyo', 'sanja', 'otaru', 'dazaifu', 'koban', 'michi', 'shisa', 'panda', 'seichi', 'kidaqua', 'kidfish'],
   snow: ['skilift', 'skirental', 'yuki', 'yukimatsuri'],
-  nature: ['park', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'beach', 'nemophila', 'boat', 'koinobori', 'fuji', 'cosmos', 'himawari', 'hotaru', 'kodo', 'inu', 'ajisai', 'ropeway', 'umemi', 'bashotori', 'shiohigari', 'lavender', 'snorkel'],
+  nature: ['park', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'beach', 'nemophila', 'boat', 'koinobori', 'fuji', 'cosmos', 'himawari', 'hotaru', 'kodo', 'inu', 'ajisai', 'ropeway', 'umemi', 'bashotori', 'shiohigari', 'lavender', 'snorkel', 'kidpark'],
   // 전화 (concept 11-141): 전화로 듣는 말끼리
   phone: ['telgh', 'telfront', 'telyoyaku', 'telwasure', 'teltaxi'],
   farm: ['ichigo', 'budou', 'shincha', 'takenoko', 'taue', 'umeshu', 'sakuranbo'],
@@ -597,6 +604,7 @@ const STEM_FREE = new Set(['아뇨', '아니', '그래', '그러', '정말', '�
 const meanStems = (mean) => words(mean).filter((w) => w.length >= 2).map((w) => w.slice(0, 2)).filter((w) => !STEM_FREE.has(w));
 /** 사람이 읽어 보고 "이것도 맞는 대답"이라 본 것: 틀린 보기로 쓰지 않아요 (뜻으로 적어요) */
 const NOT_WRONG = {
+  'kidpark:5': ['오늘은 무리일지도…'], 'kidaqua:1': ['대박!', '진짜다!', '와, 예쁘다!', '대단해!', '대단해요!'], 'kidinn:7': ['아직 몰라', '아직 모르겠어', '아직 몰라요'], // 아이가 말 걸 때 (concept 11-142)
   'seichi:3': ['네, 정말 좋아해요'], 'karaoke2:7': ['부끄러워요'], 'telfront:9': ['네, 잘 부탁해요'], 'telwasure:9': ['가지고 갈게요'], // 좋아하는 것 · 전화 (concept 11-141)
   // 곤란할 때 (concept 11-139)
   'koban:11': ['괜찮아요, 감사해요', '괜찮아요, 감사합니다'], 'michi:9': ['괜찮아요, 감사해요', '괜찮아요, 감사합니다'], 'michi:7': ['서울이에요'], 'kusuri:9': ['네, 조심할게요'], 'madoguchi:9': ['몰랐어요'],
@@ -653,6 +661,7 @@ const NOT_WRONG = {
  * 브릭은 바로 서고, 더 자연스러운 대답을 한 줄 보여 줘요. 2026-12 틀린 보기 632곳을 사람이 다시 읽고 고름
  */
 const ALSO_OK = {
+  'kidpark:9': ['건강하세요!', '네, 또 봐요!'], 'kidtrain:9': ['건강하세요', '조심히 가세요'], 'kidaqua:9': ['네, 또 봐요!'], 'kidinn:9': ['안녕!', '또 만나자!'], // 아이가 말 걸 때 (concept 11-142)
   'karaoke2:5': ['좀 부끄러워…'], 'karaoke2:9': ['안녕!'], 'seichi:1': ['네, 정말 좋아해요'], 'bijutsu:1': ['즐거웠어요'], 'telwasure:9': ['바로 갈게요'], // 좋아하는 것 · 전화 (concept 11-141)
   'yoiotoshi:5': ['또 올게요'],
   'plane:1': ['네, 관광이에요'], 'plane:7': ['네, 관광이에요'], 'onsen:9': ['감사해요. 따뜻해요!'], 'bar:9': ['수고 많으세요'], 'farewell:3': ['네, 기분 좋았어요'],

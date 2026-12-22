@@ -607,6 +607,19 @@ textarea.input { height: 120px; padding: 10px 12px; resize: vertical; line-heigh
 @keyframes ph-wave { 50% { opacity: 0.2; } }
 @media (prefers-reduced-motion: reduce) { .tk-call.on .tk-call-w i, .ph-face.on .ph-w1, .ph-face.on .ph-w2 { animation: none; } }
 .tk-nz-done { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--ink2); }
+.tk-eo { display: flex; align-items: center; gap: 8px; min-height: 40px; flex-wrap: wrap; }
+.tk-eo-wave { display: inline-flex; align-items: center; gap: 3px; height: 22px; flex: 1; min-width: 60px; }
+.tk-eo-wave i { display: block; width: 4px; border-radius: 2px; background: var(--stone); }
+.tk-eo-peek { appearance: none; flex: none; min-height: 32px; padding: 0 9px; border: 2px solid var(--navy); border-radius: 9px; background: var(--surface); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.tk-eo-pill .tk-eo-ic, .tk-eo-stamp { display: inline-flex; align-items: center; justify-content: center; font-family: var(--display); border-radius: 50%; border: 2px solid var(--navy); background: var(--surface); color: var(--text); line-height: 1; }
+.tk-eo-pill { gap: 5px; }
+.tk-eo-pill .tk-eo-ic { width: 20px; height: 20px; font-size: 12px; }
+.tk-eo-done { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--ink2); }
+.tk-eo-stamp { flex: none; width: 28px; height: 28px; font-size: 15px; transform: rotate(-10deg); }
+.ash-eo { position: absolute; left: 4px; top: 4px; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--navy); background: var(--surface); color: var(--text); font-family: var(--display); font-size: 11px; line-height: 1; transform: rotate(-10deg); }
+.msk-ear { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px 0; border-bottom: 1.5px solid var(--divider); }
+.msk-ear-t { flex: 1; min-width: 0; font-size: 14px; }
+.msk-ear-t small { display: block; font-size: 12px; color: var(--ink2); }
 .tk-art { position: absolute; left: 92px; right: 92px; top: 6px; bottom: 6px; display: flex; align-items: flex-end; justify-content: center; }
 /* 높은 무대: 느리게 · 힌트는 위에 한 줄로, 작품은 그 아래 넓게 */
 .stage.tk-tall .tk-tools { flex-direction: row; }
@@ -2054,3 +2067,45 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .t10-done span { font-size: 13px; font-weight: 700; white-space: nowrap; }
 .rv-t10 { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
 .t10-stack { margin: 0 auto 4px; }
+
+/* 단어 서랍 (시안 31 C, concept 11-142) */
+.dw-page { gap: 10px; }
+.dw-list { display: flex; flex-direction: column; gap: 8px; }
+.dw-row { appearance: none; display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 9px 11px 10px; border: 2px solid var(--navy); border-radius: 10px; background: var(--surface); color: var(--text); box-shadow: 0 3px 0 var(--navy); text-align: left; cursor: pointer; font: inherit; }
+.dw-row-t { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.dw-row-t b { font-family: var(--display); font-weight: 400; font-size: 17px; }
+.dw-row-t span { font-size: 13px; color: var(--ink2); white-space: nowrap; }
+.dw-bar { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 2px; }
+.dw-bar i { display: block; height: 9px; border-radius: 2px; border: 1.5px solid var(--faint-line); }
+.dw-bar i.g { border-color: var(--navy); background: var(--dw-c, var(--mint)); }
+.dw-bar i.m { border-color: var(--coral); background: var(--pink-bg); }
+.dw-c-ride { --dw-c: var(--sky); }
+.dw-c-food { --dw-c: var(--sunset-1); }
+.dw-c-shop { --dw-c: var(--yellow); }
+.dw-c-stay { --dw-c: var(--mint); }
+.dw-c-sights { --dw-c: var(--sakura); }
+.dw-c-nature { --dw-c: var(--art-leaf); }
+.dw-note { margin: 2px 2px 0; }
+.dw-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.dw-w { appearance: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 52px; padding: 9px 3px 5px; border: 2px solid var(--navy); border-radius: 8px; background: var(--surface); color: var(--text); box-shadow: inset 0 5px 0 var(--dw-c, var(--mint)), 0 2px 0 var(--navy); cursor: pointer; font: inherit; min-width: 0; }
+.dw-w b { font-family: var(--display); font-weight: 400; font-size: 16px; line-height: 1.1; word-break: keep-all; overflow-wrap: anywhere; text-align: center; }
+.dw-w small { font-size: 11px; color: var(--ink2); line-height: 1.2; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
+.dw-w.miss { border-color: var(--coral); background: var(--pink-bg); box-shadow: inset 0 5px 0 var(--coral), 0 2px 0 var(--coral); }
+.dw-w.empty { padding: 5px 3px; border-style: dashed; border-color: var(--faint-line); box-shadow: none; background: transparent; color: var(--faint); }
+.dw-w.empty b { color: var(--faint); }
+.dw-w.empty:disabled { cursor: default; opacity: .6; }
+.dw-more { align-self: center; }
+.dw-pick { display: flex; align-items: center; gap: 10px; margin: 4px 0 8px; }
+.dw-pick span { display: flex; flex-direction: column; min-width: 0; }
+.dw-pick b { font-size: 16px; }
+.dw-pick small { font-size: 12.5px; color: var(--ink2); }
+.rv-dw { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 10px; padding: 8px 10px; border: 2px solid var(--navy); border-radius: 10px; background: var(--surface); color: var(--text); text-align: left; cursor: pointer; font: inherit; box-shadow: 0 3px 0 var(--navy); }
+.rv-dw > span:first-child { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.rv-dw b { font-size: 15px; }
+.rv-dw small { font-size: 12px; color: var(--ink2); }
+.tw-dw { display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: left; cursor: pointer; font: inherit; color: var(--text); }
+.tw-dw-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tw-dw-h h2 { font-size: 20px; }
+.tw-dw-bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+.tw-dw-bars > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tw-dw-bars small { font-size: 11.5px; color: var(--ink2); }

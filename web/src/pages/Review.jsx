@@ -19,7 +19,7 @@ import { PLACE_NAME } from '../lib/place.js';
 import { speak, unlock, stopSpeaking } from '../lib/speech.js';
 import Brick, { brickBox } from '../components/Brick.jsx';
 import WordQuiz, { WORD_BRICK } from '../components/WordQuiz.jsx';
-import { TopBar, Tabs, Play, Back, Sheet, Question, AskBtn } from '../components/ui.jsx';
+import { TopBar, Tabs, Play, Back, Sheet, Question, AskBtn, Chevron } from '../components/ui.jsx';
 import { Guide } from '../components/Guides.jsx';
 import { REVIEW_SLIDES } from '../components/LandingSlides.jsx';
 
@@ -273,6 +273,12 @@ export default function Review() {
       {ksOpen && <KansaiSheet k={ksOpen} onClose={() => setKsOpen(false)} />}
       {list && (
         <Sheet title={`내 단어 ${(words || []).length}개`} onClose={() => setList(false)} labelId="words-title">
+          {(words || []).length > 0 && (
+            <button className="rv-dw" onClick={() => nav('/drawer')}>
+              <span><b>단어 서랍</b><small>장소 여섯 서랍에 모은 단어 · 빈 칸은 아직 못 들어 본 단어</small></span>
+              <Chevron />
+            </button>
+          )}
           <button className="rv-cog" onClick={() => { unlock(); speak(cog.say, 0.85); }}>
             <span className="small muted">오늘의 닮은 단어</span>
             <b>{cog.ko}</b>

@@ -22,6 +22,10 @@ export const FACE_VOICE = {
   auntie: { pitch: 1.12, rate: 1.1, sex: 'f' },
   auntie2: { pitch: 1.08, rate: 1.04, sex: 'f' },
   auntie3: { pitch: 1.02, rate: 0.95, sex: 'f' },
+  // 아이 (concept 11-142): 아주 높고 조금 빠르게
+  kidG: { pitch: 1.5, rate: 1.12, sex: 'f' },
+  kidB: { pitch: 1.45, rate: 1.15, sex: 'f' },
+  kidG2: { pitch: 1.5, rate: 1.1, sex: 'f' },
 };
 const PLAIN = { pitch: 1, rate: 1, sex: '' };
 

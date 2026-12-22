@@ -21,6 +21,7 @@ import Face, { FACE_OF, faceFor } from '../components/Face.jsx';
 import { PhraseRow, PhraseBig, usePhraseStars, pickUseful } from '../components/Phrases.jsx';
 import { NOISE_KIND, noiseKind, noiseLevel } from '../lib/noise.js';
 import { startNoise, stopNoise } from '../lib/noiseAudio.js';
+import { earActive, earSummary } from '../lib/earonly.js';
 import { dialectList, DIALECT_NAME } from '../content/dialect.js';
 import { tripState, dialectAreas } from '../lib/trip.js';
 import { upNext } from '../lib/upNext.js';
@@ -141,6 +142,8 @@ export default function Talk() {
   const [mode, setMode] = useState(() => { const r = loadResume(id); return r ? r.stats.mode || 'both' : freshMode(); });
   // 주변 소리 (concept 11-90): 시작할 때 고른 세기. 이어 하기는 하던 그대로
   const [noise, setNoise] = useState(() => { const r = loadResume(id); return r ? noiseLevel(r.stats.noise) : noiseLevel(store.s.settings.noise); });
+  // 귀로만 판 (concept 11-142): 상대 말 글자를 가리고 소리로만. 이어 하기는 하던 그대로
+  const [ear, setEar] = useState(() => { const r = loadResume(id); return r ? !!r.stats.ear : earActive(store.s.settings.earOnly, freshMode()); });
   const [needTap, setNeedTap] = useState(false); // 아이폰처럼 소리가 저절로 안 나면 "눌러서 들어 보세요"
   const [help, setHelp] = useState(false); // ? → 게임 방법 다시 보기
   const [talking, setTalking] = useState(false); // 상대가 말하는 중 (얼굴 입이 움직여요)
@@ -218,6 +221,9 @@ export default function Talk() {
     stats.current.mode = m;
     stats.current.noise = noiseLevel(store.s.settings.noise);
     setNoise(stats.current.noise);
+    stats.current.ear = earActive(store.s.settings.earOnly, m);
+    stats.current.earN = 0; stats.current.earPeek = 0; stats.current.earAll = 0;
+    setEar(stats.current.ear);
     api('/plays', { method: 'POST', body: { talkId: talk.id, level, mode: m } })
       .then((r) => { playId.current = r?.id || null; })
       .catch(() => {});
@@ -231,6 +237,7 @@ export default function Talk() {
     setBricks(r.bricks.map((b, i) => ({ ...b, cls: '', key: i })));
     setMode(r.stats.mode || 'both');
     setNoise(noiseLevel(r.stats.noise));
+    setEar(!!r.stats.ear);
     setResumeAsk(null);
     setSi(r.si);
     if (!r.playId) newPlay();
@@ -303,6 +310,18 @@ export default function Talk() {
     document.addEventListener('visibilitychange', on);
     return () => { document.removeEventListener('visibilitychange', on); stopNoise(); };
   }, [talk, done, resumeAsk, noise]);
+  // 귀로만을 중간에 끄면 이 대화는 글자를 보여 주고, 귀 도장은 붙지 않아요
+  const earOff = () => {
+    stats.current.ear = false;
+    setEar(false);
+    toast('귀로만을 껐어요. 이 대화는 글자를 보여 줘요');
+  };
+  /** 귀로만 판에서 막히면 그 차례만 글자 보기 (튕김으로 세지 않아요) */
+  const peekText = () => {
+    if (!ready() || ph.peek || ph.solved) return;
+    stats.current.earPeek = (stats.current.earPeek || 0) + 1;
+    setPh({ ...ph, peek: true });
+  };
   const noiseOff = () => {
     stats.current.noise = 0; // 중간에 끄면 시끄러운 곳 표시는 붙지 않아요
     setNoise(0);
@@ -498,6 +517,7 @@ export default function Talk() {
       if (missed) stats.current.fixes.push({ turnIdx: step.idx, kind: 'hole', prev: '' });
       if (ph.hint) stats.current.hints++;
       mark(step.idx, { w: ph.wrong, h: ph.hint ? 1 : 0 });
+      if (stats.current.ear) { stats.current.earAll = (stats.current.earAll || 0) + 1; if (!ph.peek) stats.current.earN = (stats.current.earN || 0) + 1; }
       place({ tone: 'mint', tilt: ph.hint, missing: missed ? '1' : '' });
       setPh({ ...ph, solved: true, fb: '' });
       if (autoOn && step.keys[0]) later(450, () => speak(step.keys[0].say, 0.8)); // 저절로 넘길 땐 꼭 들어야 할 단어를 한 번 들려주고
@@ -517,6 +537,7 @@ export default function Talk() {
     step.keys.forEach((w) => stats.current.missed.set(w.key, w));
     stats.current.fixes.push({ turnIdx: step.idx, kind: 'skip', prev: '' });
     mark(step.idx, { w: ph.wrong + 1, s: 1, h: ph.hint ? 1 : 0 });
+    if (stats.current.ear) stats.current.earAll = (stats.current.earAll || 0) + 1;
     setBricks((b) => [...b, { tone: 'mint', gone: true, key: b.length }]);
     setPh({ ...ph, wrong: ph.wrong + 1, shake: i, n: ph.n + 1, fb: '', solved: true, skipped: true });
   };
@@ -668,6 +689,7 @@ export default function Talk() {
       fixes: s.fixes,
       turns: Object.entries(s.turns || {}).map(([i, v]) => ({ i: Number(i), w: v.w || 0, s: v.s || 0, h: v.h || 0, n: v.n || 0 })),
       noise: noiseLevel(s.noise),
+      ...(s.ear ? { ear: s.earN || 0, earPeek: s.earPeek || 0 } : {}), // 귀로만 판 (concept 11-142)
     };
     // 인터넷이 끊겨 못 보냈으면 기기에 두었다가 다시 이어지면 보내요 (lib/outbox.js)
     if (await finishPlay({ playId: playId.current, talkId: talk.id, level, mode: s.mode, body })) {
@@ -804,8 +826,13 @@ export default function Talk() {
             {rep.who === 'me' ? REPAIR[rep.kind].ko : <>{REPAIR[rep.kind].ack.ko}{rep.kind === 'slow' ? ' 천천히 다시 말해요' : ' 한 번 더 말해요'}</>}
           </div>
         )}
-        {!done && (noise > 0 || (step?.type === 'them' && !ph.solved && !rep)) && (
+        {!done && (noise > 0 || ear || (step?.type === 'them' && !ph.solved && !rep)) && (
           <div className="tk-rt">
+            {ear && (
+              <button className="pill tk-eo-pill" onClick={earOff} aria-label="귀로만 끄기 (상대 말 글자를 보여 줘요)">
+                <span className="tk-eo-ic" aria-hidden="true">귀</span>귀로만
+              </button>
+            )}
             {noise > 0 && (
               <button className="pill tk-nz" onClick={noiseOff} aria-label={`주변 소리 끄기 (지금 ${NOISE_KIND[noiseKind(talk.id)].sounds}, ${noise === 2 ? '많이' : '조금'})`}>
                 <span className="tk-nz-wave" aria-hidden="true"><i /><i /><i /><i /></span>{noise === 2 ? '많이' : '조금'}
@@ -838,6 +865,11 @@ export default function Talk() {
                     <div className="tk-main">{m.line.mean}</div>
                     {st.settings.kana && <div className="tk-sub">{m.line.ko}</div>}
                   </>
+                ) : m.guess && ear && !ph.peek ? (
+                  <div className="tk-eo">
+                    <span className="tk-eo-wave" role="img" aria-label="글자 없이 소리로만 들어요">{[7, 15, 10, 18, 8, 13, 17, 6, 12, 16].map((h, j) => <i key={j} style={{ height: h }} />)}</span>
+                    <button className="tk-eo-peek" onClick={peekText}>글자 보기</button>
+                  </div>
                 ) : (
                   <>
                     {st.settings.kana && <div className="tk-main">{m.line.ko}{m.dialect && <span className="tag-casual ks-tag">{m.dialect}</span>}{m.casual && !m.dialect && <span className="tag-casual">반말</span>}</div>}
@@ -905,6 +937,15 @@ export default function Talk() {
           {repN > 0 && (
             <div className="tk-rp-done small">써 본 되묻기 {repN}번 · {Object.keys(stats.current.repairs).map((k) => REPAIR[k].short).join(' · ')}</div>
           )}
+          {stats.current.ear && (() => {
+            const e = earSummary({ n: stats.current.earN, peek: stats.current.earPeek, all: stats.current.earAll }, !correctNow);
+            return (
+              <div className="tk-eo-done small">
+                <span className="tk-eo-stamp" aria-hidden="true">귀</span>
+                <span>귀로만 들었어요 · {e.total}차례 중 {e.n}{e.stamp ? ' · 작품에 귀 도장' : ''}</span>
+              </div>
+            );
+          })()}
           {stats.current.noise > 0 && correctNow && (
             <div className="tk-nz-done small"><span className="tk-nz-wave" aria-hidden="true"><i /><i /><i /><i /></span>시끄러운 곳에서도 알아들었어요. 작품에 표시가 붙어요</div>
           )}

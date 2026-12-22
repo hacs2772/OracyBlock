@@ -77,6 +77,9 @@ export function gapQuestion(item, seed) {
       // 긴 보기는 빼요: 정답보다 길거나 14자 넘으면 (두 줄짜리 보기가 쌓이면 SE 화면 밖으로, 길이로 찍기도 쉬워요)
       if (hangul(x.gap.mean) > Math.min(14, Math.max(12, hangul(gap.mean)))) continue;
       if (similar(x.line, line) || wrong.some((w) => similar(w.line, x.line))) continue;
+      // 가린 뒤 남은 뜻끼리도 비슷하면 빼요 ("○○ 불러 드릴까요?" · "○○ 빌려 드릴까요?")
+      const gm = (m) => ({ mean: m.replace(GAP_MARK, '') });
+      if (similar(gm(x.gap.mean), gm(gap.mean)) || wrong.some((w) => similar(gm(w.gap.mean), gm(x.gap.mean)))) continue;
       wrong.push(x);
     }
   }

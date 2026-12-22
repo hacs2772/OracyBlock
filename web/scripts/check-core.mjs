@@ -37,6 +37,8 @@ export const CORE = [
   'lib/place.js', // 장소 한 판
   'lib/shelf.js', // 연습장 정리
   'lib/ears.js', // 내 귀 지도
+  'lib/earonly.js', // 귀로만 판
+  'lib/drawer.js', // 단어 서랍
   'lib/story.js', // 이야기 귀
   'lib/loan.js', // 외래어 귀
   'lib/oneword.js', // 단어 하나로 다시
@@ -763,6 +765,26 @@ const { placeMissRound } = await import('../src/lib/place.js');
   if (!qs.slice(0, 2).every((q) => q.talk === 'onsen') || !qs.slice(0, 2).some((q) => q.ja === them[0].line.ja)) fail.push('놓친 말만 한 판: 놓친 말이 맨 앞에 안 나와요');
 }
 
+// 귀로만 판 · 단어 서랍 (concept 11-142)
+{
+  const E = await import('../src/lib/earonly.js');
+  if (E.earRowShown(9, false) || !E.earRowShown(10, false) || !E.earRowShown(0, true)) fail.push('귀로만: 시작 창 줄이 보이는 때가 이상해요');
+  if (E.earActive(true, 'reply') || !E.earActive(true, 'hear') || E.earActive(false, 'hear')) fail.push('귀로만: 대답하기 판은 가리지 않아야 해요');
+  if (!E.earStamp({ ear: 3, earPeek: 2 }) || E.earStamp({ ear: 3, earPeek: 3 }) || E.earStamp({ ear: 0, earPeek: 0 }) || E.earStamp({ ear: 5, earPeek: 0, crooked: true })) fail.push('귀로만: 귀 도장 규칙');
+  const D = await import('../src/lib/drawer.js');
+  const empty0 = D.drawers([], [], { level: 1, month: 7 });
+  if (empty0.length !== 6 || empty0.some((d) => !d.total || d.heard || d.cells.got || d.cells.miss)) fail.push('단어 서랍: 처음엔 여섯 서랍 모두 빈 칸이어야 해요');
+  for (const d of empty0) for (const x of d.items) if (x.talk && (x.talk.level > 1 || x.talk.day > 1)) { fail.push(`단어 서랍: 빈 칸 ${x.ko}가 아직 못 하는 대화 ${x.talk.id}로 가요`); break; }
+  const w1 = D.drawerWords('sights')[0].w.key;
+  const w2 = D.drawerWords('sights')[1].w.key;
+  const s1 = D.drawers([{ key: w1, stage: 2, missed: 1 }, { key: w2, stage: 0, missed: 2 }], ['kidaqua'], { level: 1, month: 12 }).find((d) => d.board === 'sights');
+  if (s1.heard !== 2 || s1.miss !== 1 || s1.items[0].state !== 'got' || s1.items[1].state !== 'miss') fail.push('단어 서랍: 모은 단어 → 놓친 단어 → 빈 칸 순서');
+  const rk = (x) => (x.state !== 'empty' ? 0 : !x.talk ? 3 : x.talk.id === 'kidaqua' ? 2 : 1);
+  if (!s1.items.some((x) => x.talk?.id === 'kidaqua') || s1.items.some((x, i, a) => i && rk(x) < rk(a[i - 1]))) fail.push('단어 서랍: 빈 칸은 안 해 본 대화 먼저, 남은 단어는 해 본 대화로');
+  const lv = (l) => D.drawers([], [], { level: l, month: 12 }).reduce((n, d) => n + d.total, 0);
+  if (!(lv(1) < lv(2) && lv(2) < lv(5))) fail.push('단어 서랍: 레벨이 오르면 서랍이 커져야 해요');
+}
+
 // 이야기 귀 (concept 11-114)
 const { STORIES, STY_TOPICS, STY_REPLY, storyRound, storyWords } = await import('../src/lib/story.js');
 {
@@ -985,7 +1007,7 @@ const { FACE_VOICE, VOICE_SAMPLES, faceVoice, voiceSex, voiceDesc } = await impo
   for (const f of faces) if (!FACE_VOICE[f]) fail.push(`얼굴마다 목소리: ${f} 얼굴의 목소리가 없어요`);
   for (const [f, v] of Object.entries(FACE_VOICE)) {
     if (!faces.includes(f)) fail.push(`얼굴마다 목소리: 없는 얼굴 ${f}`);
-    if (v.pitch < 0.7 || v.pitch > 1.3 || v.rate < 0.8 || v.rate > 1.15 || !['f', 'm'].includes(v.sex)) fail.push(`얼굴마다 목소리: ${f}의 높이 · 빠르기가 너무 커요`);
+    if (v.pitch < 0.7 || v.pitch > (f.startsWith('kid') ? 1.5 : 1.3) || v.rate < 0.8 || v.rate > 1.15 || !['f', 'm'].includes(v.sex)) fail.push(`얼굴마다 목소리: ${f}의 높이 · 빠르기가 너무 커요`);
   }
   if (faceVoice('grandma', 'one').pitch !== 1 || faceVoice('nobody').rate !== 1 || faceVoice('grandma').rate >= 1) fail.push('얼굴마다 목소리: faceVoice가 이상해요');
   if (voiceSex('Microsoft Ichiro') !== 'm' || voiceSex('Kyoko') !== 'f' || voiceSex('日本語 日本') !== '') fail.push('얼굴마다 목소리: 남녀 짐작이 이상해요');
