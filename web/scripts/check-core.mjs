@@ -41,6 +41,8 @@ export const CORE = [
   'lib/drawer.js', // 단어 서랍
   'lib/longline.js', // 긴 말 잡기
   'lib/hint.js', // 속뜻 귀
+  'lib/ending.js', // 말끝 귀
+  'lib/duo.js', // 둘이 한 휴대폰으로
   'lib/daytrip.js', // 하루 여행
   'lib/people.js', // 만난 사람
   'content/said.js', // 만난 사람: 들려준 얘기 한 줄
@@ -430,7 +432,7 @@ if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', '
 }
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt):[ぁ-んァ-ヶー]{1,16}$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end):[ぁ-んァ-ヶー]{1,16}$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -687,6 +689,73 @@ for (const kind of ['mix', ...ANN_PLACES.map((p) => p[0])]) {
     if (qs.filter((q) => q.kind === 'yes').length !== 3) fail.push('속뜻 귀: 그대로인 말이 3개가 아니에요');
   }
   if (new Set([0, 1, 2].flatMap((n) => hntRound('2026-12-22', n).filter((q) => q.kind !== 'yes').map((q) => q.ja))).size !== 21) fail.push('속뜻 귀: 한 판 더에 같은 말이 일찍 나와요');
+}
+// 둘이 한 휴대폰으로 (concept 11-145)
+{
+  const D = await import('../src/lib/duo.js');
+  const jo = (w, a, b) => ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? a : b);
+  let d = D.newDuo('  민지  ');
+  const t = [];
+  t.push(D.duoTurn(d)); d = D.duoPlace(d, 0); // 나
+  t.push(D.duoTurn(d), D.duoTurn(d, 1)); // 민지 → 튕김 → 나
+  if (D.duoIMissed(d, 1)) fail.push('둘이 하기: 옆 사람이 놓친 게 내 복습에 들어가요');
+  d = D.duoPlace(d, 2, 1); // 내가 구해 줌
+  t.push(D.duoTurn(d));
+  if (!D.duoIMissed(d, 1) || !D.duoIMissed(d, 2) || D.duoIMissed(d, 0)) fail.push('둘이 하기: 내가 놓친 것 세기');
+  d = D.duoSkip(d, 4); // 둘 다 튕김
+  t.push(D.duoTurn(d));
+  if (t.join('') !== '01001') fail.push('둘이 하기: 차례 ' + t.join(''));
+  if (D.duoCount(d).join() !== '2,0' || d.saves.join() !== '1,0' || D.duoLine(d, jo) !== '내가 한 번 구해 줬어요') fail.push('둘이 하기: 세기 ' + D.duoLine(d, jo));
+  if (D.duoTone(d, 1) !== 'coral' || D.duoTone(d, 5) !== null) fail.push('둘이 하기: 색');
+  if (D.duoLine({ ...d, saves: [0, 2] }, jo) !== '민지가 두 번 구해 줬어요' || D.duoNameOf('') !== '친구' || D.duoNameOf('가나다라마바사').length !== 6) fail.push('둘이 하기: 이름 · 한 줄');
+}
+// 또 만났네요 (concept 11-145)
+{
+  const A = await import('../src/lib/arcs.js');
+  const P = await import('../src/lib/people.js');
+  const { dueMeets, nextTalk } = await import('../src/lib/progress.js');
+  if (A.MEETS.size !== 5) fail.push(`또 만났네요: ${A.MEETS.size}개 (기대 5)`);
+  for (const [first, t] of A.MEETS) {
+    const f = GT.find((x) => x.id === first);
+    if (!f || f.partner !== t.partner || f.level !== t.level || t.place !== f.place + ', 두 번째' || !t.recall?.length) fail.push(`또 만났네요 ${t.id}: 첫 만남과 안 맞아요`);
+    const plays = [{ talkId: first, day: '2026-12-10' }];
+    if (A.arcLocked(t.id, [], '2026-12-30') !== true || !A.arcLocked(t.id, plays, '2026-12-12') || A.arcLocked(t.id, plays, '2026-12-13')) fail.push(`또 만났네요 ${t.id}: 열리는 날`);
+    if (A.meetRows(plays, '2026-12-13').map((m) => m.talk.id).join() !== t.id || dueMeets(plays, '2026-12-13').some((m) => m.talk.id === first)) fail.push(`또 만났네요 ${t.id}: 홈 줄`);
+    const two = P.metPeople([{ talkId: t.id, day: '2026-12-13' }, ...plays], '2026-12-13');
+    if (two.length !== 1 || two[0].talks.map((x) => x.id).join() !== first + ',' + t.id) fail.push(`또 만났네요 ${t.id}: 만난 사람 한 줄로`);
+    if (P.metPeople(plays, '2026-12-13')[0].next.talk.id !== t.id) fail.push(`또 만났네요 ${t.id}: 만난 사람 다음 만남`);
+    if (nextTalk(t.level, [])?.meet) fail.push('또 만났네요: 다음 대화로 바로 나와요');
+  }
+}
+// 말끝 귀 (concept 11-145)
+{
+  const E = await import('../src/lib/ending.js');
+  if (E.END_VERBS.length !== 12 || E.END_KINDS.length !== 5) fail.push('말끝 귀: 단어 열둘 · 끝소리 다섯이 아니에요');
+  for (const v of E.END_VERBS) {
+    if (!GT.find((t) => t.id === v.talk)) fail.push(`말끝 귀 ${v.id}: 없는 대화 ${v.talk}`);
+    if (v.forms.length !== 5 || new Set(v.forms.map((f) => f[5])).size !== 5) fail.push(`말끝 귀 ${v.id}: 뜻이 겹치거나 모자라요`);
+    v.forms.forEach(([jh, jt, kana, head, tail, mean], i) => {
+      if (!kana.endsWith(jt)) fail.push(`말끝 귀 ${v.id}: 가나 ${kana}의 끝이 ${jt}가 아니에요`);
+      if (/[a-zA-Z\u3040-\u30ff]/.test(head + tail) || !head || !tail || !jh) fail.push(`말끝 귀 ${v.id}: 한글 발음 ${head}${tail}`);
+      if (mean.length > 9) fail.push(`말끝 귀 "${mean}": 보기가 길어요`);
+      const want = [['た', 'だ'], ['ない'], ['たい'], ['て', 'で'], null][i];
+      if (want ? !want.includes(jt) : !/^[こよもおとろそ]う$/.test(jt)) fail.push(`말끝 귀 ${v.id}: ${i}번째 끝소리가 ${jt}`);
+    });
+  }
+  const all = new Set();
+  for (let n = 0; n < 6; n++) {
+    const qs = E.endRound('2026-12-22', n);
+    checkRound('말끝 귀', qs, E.endWords, 10);
+    if (new Set(qs.map((q) => q.verb)).size !== 10) fail.push('말끝 귀: 한 판에 같은 단어가 두 번');
+    for (const [k] of E.END_KINDS) if (qs.filter((q) => q.kind === k).length !== 2) fail.push(`말끝 귀: ${k}가 두 번이 아니에요`);
+    qs.forEach((q) => all.add(q.ja));
+    const f = E.endRound('2026-12-22', n, ['tai', 'you']);
+    checkRound('말끝 귀 놓친 끝소리만', f, E.endWords, 10);
+    if (f.filter((q) => q.kind === 'tai' || q.kind === 'you').length !== E.END_FOCUS) fail.push('말끝 귀: 놓친 끝소리만 문제 수');
+  }
+  if (all.size !== 60) fail.push(`말끝 귀: 여섯 판에 ${all.size}줄 (기대 60)`);
+  const q3 = E.endRound('2026-12-22', 0).slice(0, 3);
+  if (E.missedEnds(q3, ['ok', 'miss', 'ok']).join() !== q3[1].kind || E.addEnds({ [q3[1].kind]: [1, 2] }, q3.slice(1, 2), ['miss'])[q3[1].kind].join() !== '2,3') fail.push('말끝 귀: 놓친 끝소리 세기');
 }
 // 하루 여행 (concept 11-144)
 {

@@ -3,9 +3,12 @@
 import { talkById } from '../content/build.js';
 import { SAID } from '../content/said.js';
 import { latestByTalk, meetPlan, dueMeets } from './progress.js';
-import { arcState } from './arcs.js';
+import { arcState, MEETS, meetState } from './arcs.js';
 
-const keyOf = (t) => (t.arc ? 'arc:' + t.arc : t.place + '|' + t.partner);
+const keyOf = (t0) => {
+  const t = t0.meet ? talkById(t0.meet) || t0 : t0; // 두 번째 만남은 첫 만남과 한 줄로 (concept 11-145)
+  return t.arc ? 'arc:' + t.arc : t.place + '|' + t.partner;
+};
 export const saidOf = (talkId) => SAID[talkId] || '';
 
 /**
@@ -28,11 +31,16 @@ export function metPeople(plays, today) {
   }
   return [...map.values()].map((g) => {
     if (g.talk.arc) { g.talks.sort((a, b) => a.day - b.day); g.talk = g.talks[g.talks.length - 1]; }
+    // 또 만났네요: 첫 만남이 앞, 열렸고 아직 안 했으면 다음은 두 번째 만남
+    if (g.talks.some((t) => t.meet)) { g.talks.sort((a, b) => !!a.meet - !!b.meet); g.talk = g.talks[g.talks.length - 1]; }
+    const mt = g.talks.map((t) => MEETS.get(t.id)).find(Boolean);
+    const ms = mt ? meetState(mt, plays, today) : null;
+    const second = ms && ms.open && !ms.done ? mt : null;
     const arc = g.talk.arc ? arcState(g.talk.arc, plays, today) : null;
     const dueTalk = g.talks.filter((t) => dueIds.has(t.id)).sort((a, b) => dueIds.get(a.id) - dueIds.get(b.id))[0];
-    const go = arc?.next || dueTalk || g.talk;
-    const due = !!(dueTalk || arc?.next);
-    return { ...g, said: saidOf(g.talk.id), due, order: dueTalk ? dueIds.get(dueTalk.id) : -1, next: { talk: go, again: arc?.next ? 0 : (plan.get(go.id)?.meets || 0) + 1 } };
+    const go = arc?.next || second || dueTalk || g.talk;
+    const due = !!(dueTalk || arc?.next || second);
+    return { ...g, said: saidOf(g.talk.id), due, order: dueTalk ? dueIds.get(dueTalk.id) : -1, next: { talk: go, again: arc?.next || second ? 0 : (plan.get(go.id)?.meets || 0) + 1 } };
   }).sort((a, b) => b.due - a.due || (a.due ? a.order - b.order : 0) || (a.day < b.day ? 1 : a.day > b.day ? -1 : 0));
 }
 

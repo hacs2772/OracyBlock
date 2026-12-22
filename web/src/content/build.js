@@ -48,6 +48,7 @@ const LEVEL_OF = {
   kidpark: 1, kidtrain: 1, kidaqua: 1, kidinn: 2, kidfish: 2, // 아이가 말 걸 때 (concept 11-142)
   goasa: 1, gophoto: 1, gonijikai: 2, goshuden: 2, gomatsuri: 3, // 같이 가자고 할 때 (concept 11-143)
   fvseat: 1, fvbag: 1, fvshelf: 1, fvroad: 2, fvcar: 3, // 부탁받을 때 (concept 11-144)
+  mtpark: 1, mtkissa: 2, mttako: 2, mthair: 2, mtlaundry: 3, // 또 만났네요 (concept 11-145)
   // 내가 먼저 말 걸기 (concept 11-92)
   askphoto: 1, inu: 1, bento: 2, gyouretsu: 2, kissa: 2, tonari: 3,
   archaru1: 1, archaru2: 1, archaru3: 1, arckiyo1: 2, arckiyo2: 2, arckiyo3: 2, arcsato1: 3, arcsato2: 3, arcsato3: 3, // 사흘 동안 같은 사람
@@ -464,15 +465,15 @@ function similarMeans(am, bm) {
 const SCENES = {
   ride: ['plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki', 'taifu', 'planework', 'kakueki', 'shinkansenfufu', 'kdrama', 'madoguchi', 'nyukoku', 'baggage', 'zeikan', 'charge', 'airbus', 'kidtrain', 'goshuden', 'fvseat'],
   drink: ['izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu', 'yoiotoshi', 'karaoke2', 'hiyaoroshi', 'izakayaduo', 'kankoku', 'minyo', 'gonijikai'],
-  eat: ['ramen', 'sushi', 'okonomiyaki', 'udon', 'gyouretsu', 'somen', 'toshikoshi', 'jingisukan', 'motsunabe', 'ramenfufu', 'takoline', 'yakiniku', 'okisoba', 'makishi'],
-  cafe: ['cafe', 'kissa', 'catcafe', 'kakigori', 'tsukimi', 'arcsato1', 'arcsato2', 'arcsato3', 'bijutsu', 'fvbag'],
+  eat: ['mttako', 'ramen', 'sushi', 'okonomiyaki', 'udon', 'gyouretsu', 'somen', 'toshikoshi', 'jingisukan', 'motsunabe', 'ramenfufu', 'takoline', 'yakiniku', 'okisoba', 'makishi'],
+  cafe: ['cafe', 'kissa', 'mtkissa', 'catcafe', 'kakigori', 'tsukimi', 'arcsato1', 'arcsato2', 'arcsato3', 'bijutsu', 'fvbag'],
   market: ['asaichi', 'shinmai', 'kuri', 'yakiimo', 'matsutake', 'osaka', 'flea', 'nashi', 'minato'],
   shop: ['fvshelf', 'konbini', 'drugstore', 'omiyage', 'yukata', 'fukubukuro', 'xmascake', 'valentine', 'whiteday', 'kashiwamochi', 'hahanohi', 'kpop', 'hanguru', 'kusuri', 'record'],
   stay: ['guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3', 'osechi', 'hinamatsuri', 'kasa', 'yuushoku', 'ryokanfufu', 'hotelkey', 'kidinn', 'goasa'],
   bath: ['onsen', 'onsen2', 'ashiyu', 'sauna', 'sento'],
   sights: ['photo', 'festival', 'baseball', 'arcade', 'aquarium', 'tenbo', 'hanabi', 'themepark', 'hatsumode', 'illumi', 'dashi', 'shichigosan', 'shrine', 'askphoto', 'sado', 'pottery', 'lost', 'nara', 'yozakura', 'rain', 'xmasmarket', 'joya', 'setsubun', 'sotsugyo', 'sanja', 'otaru', 'dazaifu', 'koban', 'michi', 'shisa', 'panda', 'seichi', 'kidaqua', 'kidfish', 'gophoto', 'gomatsuri', 'fvroad'],
   snow: ['skilift', 'skirental', 'yuki', 'yukimatsuri', 'fvcar'],
-  nature: ['park', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'beach', 'nemophila', 'boat', 'koinobori', 'fuji', 'cosmos', 'himawari', 'hotaru', 'kodo', 'inu', 'ajisai', 'ropeway', 'umemi', 'bashotori', 'shiohigari', 'lavender', 'snorkel', 'kidpark'],
+  nature: ['park', 'mtpark', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'beach', 'nemophila', 'boat', 'koinobori', 'fuji', 'cosmos', 'himawari', 'hotaru', 'kodo', 'inu', 'ajisai', 'ropeway', 'umemi', 'bashotori', 'shiohigari', 'lavender', 'snorkel', 'kidpark'],
   // 전화 (concept 11-141): 전화로 듣는 말끼리
   phone: ['telgh', 'telfront', 'telyoyaku', 'telwasure', 'teltaxi'],
   farm: ['ichigo', 'budou', 'shincha', 'takenoko', 'taue', 'umeshu', 'sakuranbo'],
@@ -614,6 +615,13 @@ const NOT_WRONG = {
   'fvroad:1': ['네, 관광이에요', '서울에서요', '길을 잃었어요', '아뇨, 몰라요', '한국에서 여행 왔어요', '네, 여행이에요'], 'fvroad:3': ['알겠어요', '네, 있어요', '아뇨, 몰라요', '길을 잃었어요'], 'fvroad:7': ['괜찮아요', '알겠어요'], 'fvroad:9': ['즐겁겠네요', '건강하네요'], 'fvroad:11': ['괜찮아요, 고마워요', '감사했어요!'],
   'fvcar:1': ['혼자 해 볼게요', '잘 모르겠어요'], 'fvcar:3': ['네, 다녀올게요!', '부탁해요!', '가 볼게요!', '먼저 호텔에 가요', '혼자 해 볼게요'], 'fvcar:5': ['아니에요, 아직 멀었어요', '아뇨, 아직 멀었어요'], 'fvcar:7': ['네, 다녀올게요!', '가 볼게요!', '또 올게요', '잘 모르겠어요'],
   'fvcar:9': ['먼저 호텔에 가요', '또 올게요', '그럼 받아 볼게요', '가 볼게요!'], 'fvcar:11': ['먼저 호텔에 가요', '그럼 받아 볼게요', '가 볼게요!'],
+  // 또 만났네요 (concept 11-145)
+  'mtkissa:1': ['배고파요'], 'mtkissa:3': ['네, 정말 좋았어요', '괜찮아요'], 'mtkissa:5': ['고민 중이에요', '괜찮아요', '잘 먹겠습니다', '귀엽네요', '예쁘네요'], 'mtkissa:7': ['먹어 볼게요!', '최고였어요!', '또 올게요!', '꼭 올게요!', '기대돼요!', '사진 찍을래요!', '네, 또 올게요!'], 'mtkissa:11': ['내일 돌아가요', '네, 다녀올게요!', '사진 찍을래요!', '먹어 볼게요!'],
+  'mtpark:3': ['그게 뭐예요?', '몇 살이에요?'], 'mtpark:5': ['오늘은 신사까지요', '다음 숙소까지요', '이제 들어가요', '네, 알겠어요'], 'mtpark:7': ['귀엽네요!', '정말이다, 좋네요!', '재밌네요!'], 'mtpark:9': ['부탁해요!', '네, 다녀올게요!', '네, 같이 해요!', '감사해요!'],
+  'mttako:1': ['고마웠어요', '네, 그래서 왔어요', '여행 왔어요'], 'mttako:3': ['네, 정말 좋았어요', '몰랐어요!', '오늘 와서 다행이에요', '사흘 동안 즐거웠어요'], 'mttako:5': ['배불러요', '네, 먹고 싶어요', '고민 중이에요', '마셔 보고 싶어요'], 'mttako:7': ['그거 맛있어 보이네요', '보통으로 할게요', '배불러요'],
+  'mttako:9': ['즐거웠어요', '네, 기대돼요', '정말 맛있어요', '밥이 맛있어요', '혼자 여행 즐겁죠', '기대돼요', '좀 어려워요…', '정말 예뻤어요', '모르겠어요'], 'mttako:11': ['네, 있어요', '네, 사흘 있어요'],
+  'mthair:1': ['또 올게요', '고마웠어요', '네, 조심할게요'], 'mthair:9': ['감사해요!', '고마웠어요!'], 'mthair:11': ['네, 다녀올게요!', '일 힘내세요', '고마웠어요'],
+  'mtlaundry:1': ['고마웠어요', '여러 번 왔어요', '여행 왔어요'], 'mtlaundry:3': ['아사쿠사에 가요', '먼저 호텔에 가요', '고마웠어요'], 'mtlaundry:9': ['또 올게요'],
   // 같이 가자고 할 때 (concept 11-143): 가겠다 · 거절 모두 맞는 차례라 둘 중 하나로 들릴 말은 빼요
   'goasa:1': ['응, 좀 잠이 안 와서'], 'goasa:3': ['내일 또 봐', '가 볼게!', '일어날 수 있을까…', '응, 기다릴게!', '아직 모르겠어', '부디 건강하세요', '7시지!', '건강하세요!', '잘 자!', '좋은 여행 되세요!', '응, 가자!', '물론이죠!', '응, 좀 잠이 안 와서', '오사카에 가', '나라에 가', '가 보고 싶어!', '나도!', '기대돼!', '또 만나자!', '아직 몰라', '안녕!'],
   'goasa:5': ['기대돼!', '응, 내일 또 봐!', '안녕!'], 'goasa:7': ['갈래 갈래!', '아직 몰라'], 'goasa:9': ['응, 기다릴게!', '나도!', '응, 가자!', '가 보고 싶어!', '알겠어!', '기대돼!', '또 만나자!'],

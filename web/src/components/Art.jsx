@@ -275,7 +275,9 @@ function sideStuds(art, cells, filled, BH) {
  * focus: 고치기에서 고칠 칸 (깜박여요)
  * anims: 칸마다 움직임 (대화 중 브릭의 cls), bounce: 바뀌면 다음 칸이 튕겨요 (틀렸을 때)
  */
-export default function ArtPic({ art, cells, next = -1, focus = -1, anims = [], bounce = 0, height, width, label, className = '', look }) {
+export default function ArtPic({ art: art0, tones = null, cells, next = -1, focus = -1, anims = [], bounce = 0, height, width, label, className = '', look }) {
+  // tones: 부품마다 색을 바꿔요 (둘이 한 작품은 끼운 사람 색, concept 11-145). 덧붙인 무늬는 그대로
+  const art = tones ? { ...art0, pieces: art0.pieces.map((p, i) => (tones[i] ? { ...p, bricks: p.bricks.map((b) => (b.deco ? b : { ...b, tone: tones[i] })) } : p)) } : art0;
   const ctxLook = useContext(LookCtx);
   const lk = look || ctxLook;
   const BH = BH_OF[lk] || 13;

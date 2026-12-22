@@ -1621,11 +1621,11 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .tk-end-sheet { margin-top: 6px; }
 .chs-card.bare { margin-top: 6px; }
 /* 시작 창 소리 한 줄 (시안 15 C, concept 11-126) */
-.msk-snd { appearance: none; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 4px 0; border: 0; border-top: 1.5px solid var(--divider); border-bottom: 1.5px solid var(--divider); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.msk-snd b { flex: none; font-size: 14px; }
-.msk-snd span { flex: 1; min-width: 0; text-align: right; font-size: 12.5px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.msk-snd > svg { flex: none; }
-.msk-snd[aria-expanded="true"] > svg { transform: rotate(90deg); }
+.msk-snd, .du-row { appearance: none; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 4px 0; border: 0; border-top: 1.5px solid var(--divider); border-bottom: 1.5px solid var(--divider); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.msk-snd b, .du-row b { flex: none; font-size: 14px; }
+.msk-snd span, .du-row span { flex: 1; min-width: 0; text-align: right; font-size: 12.5px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msk-snd > svg, .du-row > svg { flex: none; }
+.msk-snd[aria-expanded="true"] > svg, .du-row[aria-expanded="true"] > svg { transform: rotate(90deg); }
 .tk-skip-more { align-self: flex-start; }
 
 /* 이것도 통해요 (시안 18 B, concept 11-129): 더 자연스러운 대답 한 줄 */
@@ -2256,3 +2256,51 @@ button.dt-sky { cursor: pointer; }
 .hn-signs h3 + .hn-sign { border-top: 0; }
 .hn-sign b { flex: 1; font-family: var(--display); font-size: 18px; font-weight: 400; }
 .hn-sign > span { font-size: 13.5px; color: var(--ink2); }
+
+/* 둘이 한 휴대폰으로 (시안 34 A) */
+button.du-row { border-bottom: 0; }
+.du-in { display: flex; flex-direction: column; gap: 4px; padding-bottom: 10px; }
+.du-in-r { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+.du-in-r .input { height: 44px; min-width: 0; }
+.du-in-r .ob-btn { min-height: 44px; }
+.du-band { display: flex; align-items: baseline; gap: 8px; margin: 0; padding: 6px 12px; border: 2px solid var(--navy); border-radius: 9px; color: var(--on-bright); font-size: 20px; line-height: 1.2; }
+.du-band.me { background: var(--coral); }
+.du-band.you { background: var(--sky); }
+.du-band b { flex: none; font-weight: 400; }
+.du-band small { flex: 1; min-width: 0; font-family: var(--body); font-size: 12.5px; font-weight: 700; text-align: right; word-break: keep-all; }
+.ob-btn.coral.du-sky { background: var(--sky); }
+.du-end { text-align: center; display: flex; flex-direction: column; gap: 6px; }
+.du-end p { margin: 0; }
+.du-bar { display: flex; border: 2px solid var(--navy); border-radius: 9px; overflow: hidden; }
+.du-bar span { flex: 1 1 0; min-width: 62px; padding: 6px 4px; font-family: var(--display); font-size: 17px; line-height: 1.1; color: var(--on-bright); white-space: nowrap; }
+.du-bar .me { background: var(--coral); }
+.du-bar .you { background: var(--sky); }
+.du-bar span + span { border-left: 2px solid var(--navy); }
+.du-line { font-family: var(--display); font-weight: 400; font-size: 22px; line-height: 1.2; }
+@media (max-height: 600px) { .du-band { padding: 3px 10px; font-size: 18px; } .du-band small { font-size: 11.5px; } }
+
+/* 말끝 귀 (시안 34 C) */
+.en-tail { font-weight: 400; padding: 0 4px; border-radius: 6px; background: var(--yellow); color: var(--on-bright); }
+.en-word { appearance: none; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; width: 100%; padding: 8px 10px; border: 2px solid var(--card-line); border-radius: 12px; background: var(--surface); color: var(--text); }
+.en-ko { display: inline-flex; align-items: center; gap: 3px; font-family: var(--display); font-size: 27px; line-height: 1.15; }
+.en-ko i { font-style: normal; color: var(--ink2); }
+.en-ko b { font-weight: 400; padding: 1px 8px 2px; border: 2px solid var(--navy); border-radius: 8px; background: var(--yellow); color: var(--on-bright); }
+.en-mean { font-family: var(--display); font-size: 21px; }
+.en-cap { margin: 6px 0 0; }
+.en-others { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
+.en-others button { appearance: none; min-height: 48px; padding: 4px 6px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font-family: var(--display); font-size: 17px; line-height: 1.2; }
+.en-others b { font-weight: 400; color: var(--coral-ink); }
+.en-others small { display: block; font-family: var(--body); font-size: 12.5px; color: var(--ink2); }
+.en-list { margin-top: 8px; }
+.en-list button { appearance: none; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 3px 0; border: 0; border-top: 1.5px solid var(--line); background: none; color: var(--text); text-align: left; }
+.en-list button:first-child { border-top: 0; }
+.en-list .en-ko { flex: 1; font-size: 21px; }
+.en-list .en-m { font-size: 14.5px; }
+.en-miss { width: 100%; }
+.en-miss h3 { margin: 6px 0; font-size: 16px; }
+.en-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.en-kind { min-width: 88px; padding: 5px 10px; border: 2px solid var(--navy); border-radius: 10px; background: var(--yellow); color: var(--on-bright); text-align: center; }
+.en-kind b { display: block; font-family: var(--display); font-weight: 400; font-size: 20px; line-height: 1.15; }
+.en-kind span { display: block; font-size: 13px; }
+.en-kind small { display: block; font-size: 11.5px; }
+@media (max-height: 600px) { .en-ko { font-size: 23px; } .en-mean { font-size: 18px; } .en-word { padding: 5px 8px; } .en-others button { min-height: 44px; } }

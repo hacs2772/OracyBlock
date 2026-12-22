@@ -40,7 +40,7 @@ export function dayPlan(area, level, plays = [], month = 0) {
   return DAY_SLOTS.map((_, n) => {
     const any = ANY[n].map((_x, i) => ANY[n][(i + turn) % ANY[n].length]); // 도시마다 다른 사람부터
     const best = [...new Set([...city[n], ...any])]
-      .filter((id) => !used.has(id) && (!month || !SEASON_TALKS[id] || SEASON_TALKS[id].includes(month)))
+      .filter((id) => !used.has(id) && !talkById(id).meet && (!month || !SEASON_TALKS[id] || SEASON_TALKS[id].includes(month)))
       .map((id, i) => {
         const t = talkById(id);
         const gap = t.level - level;

@@ -19,7 +19,8 @@ import SoundCheck from '../components/SoundCheck.jsx';
 import { Guide, GAME } from '../components/Guides.jsx';
 import { NOISE_KIND, NOISE_LEVELS, noiseKind, noiseLevel, noiseRec } from './noise.js';
 import { earRowShown } from './earonly.js';
-import { lastTime } from './people.js';
+import { DUO_NAME_MAX, duoNameOf } from './duo.js';
+import { lastTime, saidOf } from './people.js';
 
 /** 이 대화 상대의 첫 말 (시작 창에서 목소리 들어 보기) */
 const firstStep = (talk) => talk.steps.find((x) => x.type === 'them');
@@ -39,24 +40,27 @@ export function useStartTalk(prog) {
   const againRef = useRef(0);
   const preferRef = useRef(null); // 미션에서 바로 온 대화 (대답하기 미션이면 대답하기를 추천)
   const modeRef = useRef(null); // 고른 대화 방식
+  const duoRef = useRef(false); // 둘이 한 휴대폰으로 (concept 11-145)
+  const [duoOpen, setDuoOpen] = useState(false);
   const [ask, setAsk] = useState(null); // 대화 방식 고르기 { id, rec }
   const [noAsk, setNoAsk] = useState(false);
   const [sndOpen, setSndOpen] = useState(false); // 시작 창 소리 줄 펼침
   const go = (id) => {
     unlock();
-    const q = [againRef.current ? 'again=' + againRef.current : '', modeRef.current ? 'mode=' + modeRef.current : ''].filter(Boolean).join('&');
+    const q = [againRef.current ? 'again=' + againRef.current : '', modeRef.current ? 'mode=' + modeRef.current : '', duoRef.current ? 'duo=1' : ''].filter(Boolean).join('&');
     nav('/talk/' + id + (q ? '?' + q : ''));
   };
   /** again: 다시 만나기 몇 번째, prefer: 추천할 방식 (미션) */
   const start = async (id, again, prefer) => {
     unlock();
     if (again !== undefined) { againRef.current = again; preferRef.current = prefer || null; }
-    modeRef.current = null;
+    modeRef.current = null; duoRef.current = false;
     if (!store.s.seenGame) return setGuide({ next: id });
     if (!store.s.seenCheck) return setCheck({ next: id });
     if (loadResume(id)) return go(id);
     if (store.s.settings.askMode !== false) {
       setNoAsk(false);
+      setDuoOpen(false);
       setSndOpen(!!noiseRec(againRef.current) && !noiseLevel(store.s.settings.noise)); // 다시 만난 사람에게 주변 소리를 권할 때는 펼친 채로
       setAsk({ id, rec: preferRef.current || talkModeFor(store.s.settings.talkMode, againRef.current) });
       return null;
@@ -64,11 +68,20 @@ export function useStartTalk(prog) {
     return proceed(id, preferRef.current);
   };
   /** 방식을 이미 골랐을 때 창 없이 바로 (대화 끝 "다음 대화" 카드, concept 11-130). 단어 맞혀 보기를 켜 두었으면 그건 거쳐요 */
-  const startNow = (id, mode) => {
+  const startNow = (id, mode, duo = false) => {
     unlock();
+    duoRef.current = duo;
     againRef.current = 0; preferRef.current = null; modeRef.current = null;
     if (loadResume(id)) return go(id);
-    return proceed(id, mode);
+    return duo ? go(id) : proceed(id, mode);
+  };
+  /** 둘이 한 휴대폰으로: 늘 알아듣기 판이라 방식은 고르지 않아요 */
+  const startDuo = () => {
+    const id = ask.id;
+    store.set({ duoName: duoNameOf(st.duoName) });
+    duoRef.current = true;
+    setAsk(null);
+    go(id);
   };
   const pickMode = (mode) => {
     const id = ask.id;
@@ -88,7 +101,7 @@ export function useStartTalk(prog) {
   };
 
   const askTalk = ask && talkById(ask.id);
-  const before = askTalk ? lastTime(askTalk.id, prog?.plays) : null; // 전에 만난 사람이면 "지난번에" (concept 11-143)
+  const before = askTalk ? lastTime(askTalk.id, prog?.plays) || (askTalk.meet ? { said: saidOf(askTalk.meet) } : null) : null; // 전에 만난 사람이면 "지난번에" (concept 11-143)
   const sndShown = sndOpen;
   const modeCard = (m, desc) => (
     <button className={'msk-card' + (ask.rec === m ? ' rec' : '')} onClick={() => pickMode(m)}>
@@ -103,12 +116,12 @@ export function useStartTalk(prog) {
           <div className="msk">
             <div className="msk-who">
               <Face kind={FACE_OF[askTalk.id]} size={34} />
-              <span className="small"><b>{askTalk.place}</b><br /><span className="muted">{askTalk.day > 1 ? `어제 만난 ${askTalk.partner} · ${DAY_NAME[askTalk.day]}` : againRef.current ? `${againRef.current + 1}번째 만남` : before ? '다시 만나는 사람' : '처음 만나는 사람'}</span></span>
+              <span className="small"><b>{askTalk.place}</b><br /><span className="muted">{askTalk.meet ? `${askTalk.partner} · 두 번째 만남` : askTalk.day > 1 ? `어제 만난 ${askTalk.partner} · ${DAY_NAME[askTalk.day]}` : againRef.current ? `${againRef.current + 1}번째 만남` : before ? '다시 만나는 사람' : '처음 만나는 사람'}</span></span>
             </div>
             {before && <p className="msk-last"><small>지난번에</small><b>{before.said}</b></p>}
             {askTalk.recall && (
               <div className="ar-recall">
-                <span className="small muted">어제 들은 말</span>
+                <span className="small muted">{askTalk.meet ? '다시 만나면 듣는 말' : '어제 들은 말'}</span>
                 <div className="ar-recall-w">
                   {askTalk.recall.map(([k, ko, mean]) => (
                     <button key={k} className="ar-rw" onClick={() => { unlock(); speak(k); }} aria-label={`${ko} 듣기 (${mean})`}><b>{ko}</b><span>{mean}</span></button>
@@ -119,6 +132,21 @@ export function useStartTalk(prog) {
             {modeCard('hear', '상대 말의 뜻만 맞혀요. 내 대답은 저절로 나가요')}
             {modeCard('reply', '상대 말 뜻은 보여 줘요. 내 대답만 골라요')}
             <button className={'link-btn msk-both' + (ask.rec === 'both' ? ' rec' : '')} onClick={() => pickMode('both')}>둘 다 하기{ask.rec === 'both' ? ' (추천)' : ''}</button>
+            {/* 둘이 한 휴대폰으로 (시안 34 A, concept 11-145): 누르면 이름만 적고 시작 */}
+            <button className="du-row" onClick={() => setDuoOpen(!duoOpen)} aria-expanded={duoOpen}>
+              <b>둘이 번갈아</b>
+              <span>{duoOpen ? '접기' : '옆 사람과 휴대폰 하나로'}</span>
+              <Chevron />
+            </button>
+            {duoOpen && (
+              <div className="du-in">
+                <label htmlFor="du-name" className="small muted">상대가 말할 때마다 번갈아 뜻을 맞혀요. 틀리면 옆 사람이 구해 줘요.</label>
+                <div className="du-in-r">
+                  <input id="du-name" className="input" maxLength={DUO_NAME_MAX} value={st.duoName || ''} onChange={(e) => store.set({ duoName: e.target.value })} placeholder="옆 사람 이름" autoComplete="off" />
+                  <button className="ob-btn sm coral" onClick={startDuo}><span className="t">둘이 시작</span></button>
+                </div>
+              </div>
+            )}
             {/* 소리는 한 줄로 접어 두고, 누르면 그 자리에서 펼쳐요 (시안 15 C, concept 11-126). 다시 만난 사람에게 주변 소리를 권할 때는 펼친 채로 */}
             <button className="msk-snd" onClick={() => setSndOpen(!sndShown)} aria-expanded={sndShown}>
               <b>소리</b>

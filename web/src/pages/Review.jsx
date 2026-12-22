@@ -130,6 +130,7 @@ export default function Review() {
     one: ['단어 하나로 다시', '"에?" 하면 단어 하나만', '/oneword'],
     bye: ['헤어질 때', '헤어질 때 한마디', '/bye'],
     intro: ['내 소개', st.settings.intro || last.intro ? '내 소개 질문 알아듣기' : '먼저 나를 골라 두기', '/intro'],
+    end: ['말끝 귀', '먹었어 · 먹자 · 먹고 싶어 가르기', '/ending'],
     hnt: ['속뜻 귀', '돌려서 하는 말의 진짜 뜻', '/hint'],
     cas: ['반말 귀', '친구끼리 반말 알아듣기', '/casual'],
     road: ['길 귀', '길 안내 듣고 지도에서', '/road'],

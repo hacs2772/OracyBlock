@@ -31,7 +31,7 @@ import { MIX_KINDS, mixKinds } from '../lib/mix.js';
 import { unlock } from '../lib/speech.js';
 import ArtPic, { artFor } from '../components/Art.jsx';
 import { artCells } from '../content/art.js';
-import { arcRows, DAY_NAME } from '../lib/arcs.js';
+import { arcRows, meetRows, DAY_NAME } from '../lib/arcs.js';
 import { PalLine, usePal } from '../components/Pal.jsx';
 import { courseOf, courseDone, planCourse, courseDrill, courseWords, stepPath, nextLabel } from '../lib/today10.js';
 import CourseLine from '../components/CourseLine.jsx';
@@ -109,6 +109,7 @@ export default function Home() {
   const meets = prog ? dueMeets(prog.plays, undefined, next ? [next.id] : []) : [];
   // 사흘 동안 같은 사람 (concept 11-117): 이어지는 이야기는 "오늘 더" 맨 위에
   const arcs = prog ? arcRows(prog.plays, localDay()) : [];
+  const seconds = prog ? meetRows(prog.plays, localDay()) : []; // 또 만났네요 (concept 11-145)
   const ready = (shop?.missions || []).filter((m) => !m.claimed && m.n >= m.target).length;
   // 지금 계절 대화 (concept 11-62): 다음 대화 · 다시 만날 사람과 겹치지 않게. 여행 전이면 여행 달의 계절 대화
   const tripMonth = trip && !trip.during && trip.date.slice(0, 7) !== localDay().slice(0, 7);
@@ -168,6 +169,9 @@ export default function Home() {
   }
   arcs.filter((a) => !a.wait).forEach((a) => rows.push(
     <MoreRow key={a.arc} cls="ar-row" face={FACE_OF[a.talk.id]} title={a.talk.partner} hidden="사흘 이야기" sub={`${a.talk.partnerDesc} · ${DAY_NAME[a.day]} 열렸어요`} go="만나기" onClick={() => start(a.talk.id, 0)} />,
+  ));
+  seconds.forEach((m) => rows.push(
+    <MoreRow key={m.talk.id} cls="mt2-row" face={FACE_OF[m.talk.id]} title={m.talk.partner} hidden="두 번째 만남" sub={`${m.talk.place.split(',')[0]} · 나를 알아봐요`} go="만나기" onClick={() => start(m.talk.id, 0)} />,
   ));
   meets.forEach((m) => {
     const mw = missedWord(m.talk, words);
@@ -264,7 +268,7 @@ export default function Home() {
             </div>
           )}
           {shown}
-          {meets.length > 0 && <Link className="hm-met" to="/people">만난 사람 모두 보기</Link>}
+          {(meets.length > 0 || seconds.length > 0) && <Link className="hm-met" to="/people">만난 사람 모두 보기</Link>}
         </div>
       )}
       </div>

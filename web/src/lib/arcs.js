@@ -56,8 +56,33 @@ export function arcState(arc, plays, today) {
   return { arc, talks, done, open, next, wait, finished };
 }
 
+// ---------- 또 만났네요 (시안 34 B, concept 11-145) ----------
+/** 첫 만남을 끝내고 며칠 뒤에 다시 만나는지 */
+export const MEET_AFTER = 3;
+/** 첫 만남 대화 id → 두 번째 만남 대화 */
+export const MEETS = new Map(GAME_TALKS.filter((t) => t.meet).map((t) => [t.meet, t]));
+const plusDays = (day, n) => new Date(Date.parse(day + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+
+/** 두 번째 만남의 지금 상태 { talk, first: 첫 만남 끝낸 날 또는 '', open: 열렸는지, done: 했는지 } */
+export function meetState(talk, plays, today) {
+  const days = firstDays(plays);
+  const first = days.get(talk.meet) || '';
+  const done = days.has(talk.id);
+  return { talk, first, done, open: done || (!!first && plusDays(first, MEET_AFTER) <= today) };
+}
+
+/** 홈 "다시 만날 사람": 열렸고 아직 안 한 두 번째 만남, 오래 기다린 순서로 */
+export function meetRows(plays, today) {
+  return [...MEETS.values()].map((t) => meetState(t, plays, today)).filter((m) => m.open && !m.done).sort((a, b) => (a.first < b.first ? -1 : 1));
+}
+
+/** 두 번째 만남이 열렸으면 첫 만남은 1·3·7일 다시 만나기에서 빼요 (같은 사람이 두 줄로 나오지 않게) */
+const meetBusyIds = (plays, today) => [...MEETS.values()].filter((t) => meetState(t, plays, today).open).map((t) => t.meet);
+
 /** 아직 열리지 않은 날의 대화인지 (학습 판 · 장소 한 판에서 숨겨요) */
 export function arcLocked(talkId, plays, today) {
+  const m = GAME_TALKS.find((t) => t.id === talkId && t.meet);
+  if (m) return !meetState(m, plays, today).open;
   const a = arcOf(talkId);
   if (!a || a.day === 1) return false;
   return arcState(a.arc, plays, today).open < a.day;
@@ -85,5 +110,6 @@ export function arcBusyIds(plays, today) {
     const s = arcState(arc, plays, today);
     if (!s.finished) ids.push(...s.talks.map((t) => t.id));
   }
+  ids.push(...meetBusyIds(plays, today));
   return ids;
 }

@@ -197,7 +197,7 @@ export default function Me() {
               <Segs labelId="set-mode" value={s.talkMode || 'auto'} options={[['auto', '자동'], ['hear', '듣기만'], ['reply', '대답만'], ['both', '둘 다']]} onPick={(v) => store.setSettings({ talkMode: v })} />
             </div>
             <div className="set-row">
-              <span className="set-name">대화 시작할 때 묻기<small>{s.askMode !== false ? '시작할 때마다 고르고, 위 설정은 추천으로 보여 줘요' : '묻지 않고 위 설정대로 바로 시작해요'}</small></span>
+              <span className="set-name">대화 시작할 때 묻기<small>{s.askMode !== false ? '시작할 때마다 고르고, 위 설정은 추천으로 보여 줘요' : '묻지 않고 위 설정대로 바로 시작해요. 켜면 둘이 번갈아 하기도 고를 수 있어요'}</small></span>
               <Switch on={s.askMode !== false} label="대화 시작할 때 묻기" onClick={() => store.setSettings({ askMode: s.askMode === false })} />
             </div>
             <div className="set-row">

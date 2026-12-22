@@ -115,7 +115,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
           ) : <p className="small muted">{endNote || '하나도 안 놓쳤어요.'}</p>}
           <button className="ob-btn coral" onClick={onAgain}><span className="t">한 판 더</span></button>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            {again2 || <button className="ob-btn sm" onClick={onBack}><span className="t">처음으로</span></button>}
+            {(typeof again2 === 'function' ? again2(marks) : again2) || <button className="ob-btn sm" onClick={onBack}><span className="t">처음으로</span></button>}
             <Link className="ob-btn sm" to="/review"><span className="t">복습으로</span></Link>
           </div>
         </div>
