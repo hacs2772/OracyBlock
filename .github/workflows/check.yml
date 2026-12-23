@@ -308,6 +308,10 @@ jobs:
         if: matrix.part == 'a'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next34.mjs
+      - name: 시안 35 (방금 들은 말 찾기 · 살짝 알려 줄 때 · 언제 귀)
+        if: matrix.part == 'c'
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/next35.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log

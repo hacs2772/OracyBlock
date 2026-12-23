@@ -22,9 +22,9 @@ import java.util.regex.Pattern;
 @RequestMapping("/api/v1/drill")
 public class DrillController {
 
-    static final Set<String> GAMES = Set.of("intro", "aiz", "road", "cas", "bye", "mix", "clk", "menu", "fol", "ann", "prs", "plc", "sty", "loan", "where", "one", "fast", "gap", "name", "myn", "tak", "snd", "pic", "ovh", "lng", "hnt", "end");
+    static final Set<String> GAMES = Set.of("intro", "aiz", "road", "cas", "bye", "mix", "clk", "menu", "fol", "ann", "prs", "plc", "sty", "loan", "where", "one", "fast", "gap", "name", "myn", "tak", "snd", "pic", "ovh", "lng", "hnt", "end", "whn", "hrd");
     /** 단어 키 = 연습이름:가나 (섞어서 한 판은 숫자 귀 num · 되묻기 rep 단어도 와요) */
-    static final Pattern KEY = Pattern.compile("^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|tak|snd|pic|ovh|lng|hnt|end):[ぁ-んァ-ヶー]{1,16}$");
+    static final Pattern KEY = Pattern.compile("^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|tak|snd|pic|ovh|lng|hnt|end|whn|hrd):[ぁ-んァ-ヶー]{1,16}$");
 
     @Mapper
     public interface DrillMapper {
@@ -75,6 +75,15 @@ public class DrillController {
                 plays.upsertWord(who.owner(), new PlayController.WordIn(w.key(), cut(w.ko(), 40), cut(w.mean(), 40), cut(w.say(), 40), true), 0, today, 1);
             }
         }
+        return Map.of("ok", true);
+    }
+
+    /** 방금 들은 말 찾기 (concept 11-146): 찾은 말의 핵심 단어 하나를 오늘 복습에 */
+    @PostMapping("/word")
+    public Map<String, Object> word(@AuthenticationPrincipal Long userId, @RequestBody DrillWord w, HttpServletRequest req) {
+        if (w.key() == null || !w.key().startsWith("hrd:") || !KEY.matcher(w.key()).matches() || w.ko() == null || w.ko().isBlank() || w.mean() == null || w.mean().isBlank())
+            throw new ApiException(HttpStatus.BAD_REQUEST, "복습에 넣을 수 없는 말이에요.");
+        plays.upsertWord(Who.of(userId, req).owner(), new PlayController.WordIn(w.key(), cut(w.ko(), 40), cut(w.mean(), 40), cut(w.say(), 40), true), 0, Who.today(), 1);
         return Map.of("ok", true);
     }
 

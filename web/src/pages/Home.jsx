@@ -257,6 +257,11 @@ export default function Home() {
               sub="입국 심사 · 짐 · 세관 · 교통카드 말 6개, 1분" go="듣기" onClick={() => { unlock(); nav('/warm?p=airport&go=home'); }} />
           )}
           {warmOpen(trip) && (
+            // 방금 들은 말 찾기 (concept 11-146): 여행 중에만 홈에
+            <MoreRow key="heard" cls="hm-heard" icon={<Brick tone="yellow" studs={2} pitch={9} h={12} depth={5} studH={3} />} title="방금 뭐라고 했지?"
+              sub="들린 대로 적으면 찾아요" go="찾기" onClick={() => nav('/heard')} />
+          )}
+          {warmOpen(trip) && (
             // 들어가기 전 1분 (concept 11-136): 여행 중에만 맨 위에 장소 고르기 한 줄
             <div className="hm-warm">
               <div className="hm-warm-h"><b>지금 어디 들어가요?</b><span className="small muted">들어가기 전 1분, 그곳 말 6개</span></div>

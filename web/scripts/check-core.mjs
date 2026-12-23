@@ -42,6 +42,9 @@ export const CORE = [
   'lib/longline.js', // 긴 말 잡기
   'lib/hint.js', // 속뜻 귀
   'lib/ending.js', // 말끝 귀
+  'lib/when.js', // 언제 귀
+  'lib/heard.js', // 방금 들은 말 찾기
+  'content/common.js', // 여행에서 흔히 듣는 짧은 말
   'lib/duo.js', // 둘이 한 휴대폰으로
   'lib/daytrip.js', // 하루 여행
   'lib/people.js', // 만난 사람
@@ -432,7 +435,7 @@ if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', '
 }
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end):[ぁ-んァ-ヶー]{1,16}$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd):[ぁ-んァ-ヶー]{1,16}$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -756,6 +759,80 @@ for (const kind of ['mix', ...ANN_PLACES.map((p) => p[0])]) {
   if (all.size !== 60) fail.push(`말끝 귀: 여섯 판에 ${all.size}줄 (기대 60)`);
   const q3 = E.endRound('2026-12-22', 0).slice(0, 3);
   if (E.missedEnds(q3, ['ok', 'miss', 'ok']).join() !== q3[1].kind || E.addEnds({ [q3[1].kind]: [1, 2] }, q3.slice(1, 2), ['miss'])[q3[1].kind].join() !== '2,3') fail.push('말끝 귀: 놓친 끝소리 세기');
+}
+// 언제 귀 (concept 11-146)
+{
+  const W = await import('../src/lib/when.js');
+  if (W.WHEN_WORDS.length !== 24) fail.push(`언제 귀: 때를 나타내는 말이 ${W.WHEN_WORDS.length}개 (기대 24)`);
+  if (new Set(W.WHEN_WORDS.map((w) => w.mean)).size !== 24 || new Set(W.WHEN_WORDS.map((w) => w.ko)).size !== 24) fail.push('언제 귀: 뜻이나 발음이 겹쳐요');
+  if (W.WHEN_ROWS.flatMap((r) => r[1]).join() !== W.WHEN_WORDS.map((w) => w.id).join()) fail.push('언제 귀: 내 시간 줄 순서가 말 순서와 달라요');
+  const order = W.WHEN_WORDS.map((w) => w.mean);
+  for (const w of W.WHEN_WORDS) {
+    if (!W.whenWord(w.pair) || w.pair === w.id || w.not.some((x) => !W.whenWord(x))) fail.push(`언제 귀 ${w.id}: 짝이나 겹치는 말 이름`);
+    if (w.lines.length !== 2) fail.push(`언제 귀 ${w.id}: 줄이 두 개가 아니에요`);
+    w.lines.forEach(([talk, ja, ko, mean], i) => {
+      if (!GT.find((t) => t.id === talk)) fail.push(`언제 귀 ${w.id}: 없는 대화 ${talk}`);
+      if (!ja.includes(w.ja) || ko.split('{}').length !== 2 || !mean.includes(w.mean.replace(/에$/, ''))) fail.push(`언제 귀 ${w.id}: "${mean}"에 그 말이 없어요`);
+      if (/[0-9一二三四五六七八九十]/.test(ja.replace(/一緒/g, ''))) fail.push(`언제 귀 ${w.id}: 숫자가 들어 있어요 (숫자 귀에서 해요)`);
+      for (let k = 0; k < 60; k++) {
+        const q = W.whenQuestion(w, i, k);
+        const at = q.options.map((o) => order.indexOf(o));
+        if (at.some((x, j) => j && x <= at[j - 1])) fail.push(`언제 귀 ${w.id}: 시간 줄 순서가 뒤집혔어요`);
+        const ids = at.map((x) => W.WHEN_WORDS[x]);
+        if (ids.some((a) => ids.some((b) => a.not.includes(b.id)))) fail.push(`언제 귀 ${w.id}: 뜻이 겹치는 보기 ${q.options.join('/')}`);
+        if (!ids.some((x) => x.side < 0) || !ids.some((x) => x.side > 0)) fail.push(`언제 귀 ${w.id}: 한쪽만 있는 시간 줄`);
+      }
+    });
+  }
+  const met = new Set();
+  for (let n = 0; n < 5; n++) {
+    const qs = W.whenRound('2026-12-23', n);
+    checkRound('언제 귀', qs, W.whenWords, 10);
+    if (new Set(qs.map((q) => q.id)).size !== 10) fail.push('언제 귀: 한 판에 같은 말이 두 번');
+    qs.forEach((q) => met.add(q.ja));
+    if (n === 2 && new Set([...met].map((ja) => W.WHEN_WORDS.find((w) => w.lines.some((l) => l[1] === ja)).id)).size !== 24) fail.push('언제 귀: 세 판에 스물네 개를 다 못 만나요');
+    checkRound('언제 귀 놓친 말만', W.whenRound('2026-12-23', n, ['ima']), W.whenWords, W.WHEN_MIN);
+    const f = W.whenRound('2026-12-23', n, ['kino', 'asatte', 'atode']);
+    checkRound('언제 귀 놓친 말만', f, W.whenWords, 6);
+  }
+  if (met.size !== 48) fail.push(`언제 귀: 다섯 판에 ${met.size}줄 (기대 48)`);
+  const q2 = W.whenRound('2026-12-23', 0).slice(0, 2);
+  const log = W.addWhen({ [q2[0].id]: 0 }, q2, ['ok', 'miss']);
+  if (log[q2[0].id] !== 1 || log[q2[1].id] !== 0 || W.missedWhen(q2, ['ok', 'miss']).join() !== q2[1].id) fail.push('언제 귀: 내 시간 줄 세기');
+}
+// 방금 들은 말 찾기 (concept 11-146)
+{
+  const H = await import('../src/lib/heard.js');
+  const rows = H.heardRows();
+  if (rows.length < 2000) fail.push(`들은 말 찾기: 찾을 말이 ${rows.length}줄뿐이에요`);
+  for (const r of rows) {
+    if (!r.word || !DRILL_KEY.test(r.word.key)) fail.push(`들은 말 찾기 "${r.ko}": 복습 단어가 서버 규칙과 안 맞아요`);
+    if (!r.answers.length && !r.todo) fail.push(`들은 말 찾기 "${r.ko}": 대답이 없어요`);
+  }
+  const M = await import('../src/content/common.js');
+  if (new Set(M.COMMON_LINES.map((l) => l[1])).size !== M.COMMON_LINES.length || new Set(M.COMMON_LINES.map((l) => l[2])).size !== M.COMMON_LINES.length) fail.push('흔히 듣는 말: 발음이나 뜻이 겹쳐요');
+  for (const l of M.COMMON_LINES) {
+    if (!M.COMMON_PLACES[l[3]] || !GT.find((t) => t.id === M.COMMON_PLACES[l[3]][1])) fail.push(`흔히 듣는 말 "${l[1]}": 곳`);
+    if (rows.find((r) => r.ko === l[1])?.mean !== l[2]) fail.push(`흔히 듣는 말 "${l[1]}": 이미 다른 데 있는 말이에요`);
+    for (let k = 0; k < 20; k++) { const o = M.commonOptions(l, k); if (o.length !== 5 || new Set(o).size !== 5 || o[0] !== l[2]) fail.push(`흔히 듣는 말 "${l[1]}": 보기 ${o.join('/')}`); }
+  }
+  // 된소리를 거센소리로, 긴소리 없이 적어도 그 말이 나와야 해요
+  for (const [q, want] of [['후쿠로', '후꾸로'], ['아타타메마스카', '아따따메마스까'], ['도코카라', '도꼬까라'], ['레시토', '레시-또'], ['마모나쿠', '마모나꾸'], ['콘센토', '콘센또'], ['하지메떼', '하지메떼'], ['타바코', '따바꼬'], ['타오루와 오유니', '타오루와, 오유니'], ['히토리데 키탄', '히또리데 키땅'], ['쇼쇼 오마치쿠다사이', '쇼-쇼- 오마찌 쿠다사이'], ['오사게시테모', '오사게시떼모'], ['나나메', '나나메'], ['고치라데 메시아가리마스카', '메시아가리마스까'], ['에이고 데키마스카', '에-고, 데끼마스까']]) {
+    const f = H.findHeard(q)[0];
+    if (!f || !f.row.ko.slice(f.a, f.b + 1).includes(want)) fail.push(`들은 말 찾기: "${q}"로 "${want}"를 못 찾아요 (${f?.row.ko})`);
+  }
+  for (const t of H.HEARD_TRY) if (H.findHeard(t).length < 2) fail.push(`들은 말 찾기: 보기 "${t}"의 결과가 적어요`);
+  for (const q of ['비빔밥 주세요', '사진 찍어 주세요', '아', '', 'ㅋㅋ', '123']) if (H.findHeard(q).length) fail.push(`들은 말 찾기: "${q}"에 엉뚱한 말이 나와요`);
+  const kos = ['후꾸로, 고리요-데스까?', '마모나꾸 리리꾸 이따시마스', '타오루와, 오유니 쯔께나이데네'];
+  let list = H.addHeard([], H.rawItem('  후쿠로  고리요 ', '2026-12-22'));
+  if (list[0].raw !== '후쿠로 고리요') fail.push('들은 말 찾기: 적어 두기');
+  list = H.addHeard(list, { ko: kos[0], mean: '-', day: '2026-12-22' }, '후쿠로 고리요');
+  if (list.length !== 1) fail.push('들은 말 찾기: 찾은 말은 적어 둔 글자를 대신해요');
+  list = H.markRv(list, kos[0], 'ok');
+  for (const ko of [kos[1], kos[2], kos[0]]) list = H.addHeard(list, { ko, mean: '-', day: '2026-12-23' });
+  if (list.length !== 3 || list[0].ko !== kos[0] || list[0].rv !== 'ok') fail.push('들은 말 찾기: 같은 말은 한 줄, 맨 위로');
+  checkRound('들은 말로 한 판', H.heardRound(list, '2026-12-23'), H.heardWords, 3);
+  if (H.dropHeard(list, { ko: kos[0] }).length !== 2) fail.push('들은 말 찾기: 모음에서 빼기');
 }
 // 하루 여행 (concept 11-144)
 {

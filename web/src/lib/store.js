@@ -13,6 +13,8 @@ const DEFAULTS = {
   introDay: '', // 소개 탭을 마지막으로 본 날 (그날 처음 들어오면 소개 탭부터)
   today10: null, // 오늘 10분 진행 { day, talk, words, drill, step, res } (concept 11-140, lib/today10.js)
   endEar: null, // 말끝 귀: 끝소리마다 [놓친 수, 들은 수] (이 기기에만, concept 11-145)
+  whenEar: null, // 언제 귀: 내 시간 줄 { 말 id: 1 알아들음 | 0 놓침 } (이 기기에만, concept 11-146)
+  heard: [], // 들은 말 모음 [{ ko, mean, day, area, rv: 'ok' | 'wait' } | { raw, day, area }] (이 기기에만, concept 11-146, lib/heard.js)
   duoName: '', // 둘이 한 휴대폰으로: 옆 사람 이름 (이 기기에만, concept 11-145)
   dayTrip: null, // 하루 여행 진행 { area, ids, done, day } (concept 11-144, lib/daytrip.js)
   dayDone: {}, // 하루를 다 보낸 도시 { osaka: '2026-12-22' }

@@ -2304,3 +2304,85 @@ button.du-row { border-bottom: 0; }
 .en-kind span { display: block; font-size: 13px; }
 .en-kind small { display: block; font-size: 11.5px; }
 @media (max-height: 600px) { .en-ko { font-size: 23px; } .en-mean { font-size: 18px; } .en-word { padding: 5px 8px; } .en-others button { min-height: 44px; } }
+
+/* 언제 귀 (concept 11-146) */
+.wn-ax { position: relative; display: flex; justify-content: space-between; margin-top: 8px; padding-bottom: 5px; font-family: var(--body); font-size: 12.5px; font-weight: 400; color: var(--ink2); }
+.wn-ax i { position: absolute; bottom: 5px; transform: translateX(-50%); font-style: normal; color: var(--text); font-weight: 700; }
+.wn-ax i::after { content: ''; position: absolute; left: 50%; bottom: -9px; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--text); border-bottom: 0; }
+.wn-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 4px; padding-top: 8px; border-bottom: 5px solid var(--navy); }
+.wn-slots .dr-opt { position: relative; justify-content: center; min-height: 66px; padding: 4px 1px; border-bottom: 0; border-radius: 9px 9px 0 0; box-shadow: none; font-family: var(--display); font-size: 17px; font-weight: 400; line-height: 1.12; text-align: center; word-break: keep-all; }
+.wn-slots .dr-opt::before, .wn-slots .dr-opt::after { content: ''; position: absolute; top: -8px; width: 13px; height: 8px; border: 2px solid var(--navy); border-bottom: 0; border-radius: 3px 3px 0 0; background: inherit; }
+.wn-slots .dr-opt::before { left: 14%; }
+.wn-slots .dr-opt::after { left: auto; right: 14%; }
+.wn-all { margin: 0; font-size: 16px; font-weight: 700; word-break: keep-all; }
+.hr-say { margin: 0; font-size: 14px; word-break: keep-all; }
+.wn-two { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; width: 100%; }
+.wn-two button { appearance: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 76px; padding: 7px 6px; border: 2px solid var(--navy); border-radius: 12px; cursor: pointer; }
+.wn-two b { font-family: var(--display); font-weight: 400; line-height: 1.1; }
+.wn-big { background: var(--yellow); color: var(--on-bright); }
+.wn-big b { font-size: 31px; }
+.wn-big span { font-family: var(--display); font-size: 18px; }
+.wn-pair { background: var(--surface); color: var(--text); }
+.wn-pair small { font-size: 12px; color: var(--ink2); }
+.wn-pair b { font-size: 21px; }
+.wn-pair span { font-size: 14px; }
+.wn-mine { width: 100%; margin-top: 10px; text-align: left; }
+.wn-mine h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 0 0 6px; font-size: 17px; }
+.wn-mine h3 small { font-family: var(--body); font-size: 13px; font-weight: 400; color: var(--ink2); }
+.wn-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 8px; align-items: center; padding: 3px 0; }
+.wn-row > span { font-size: 13px; color: var(--ink2); text-align: right; }
+.wn-row > div { display: flex; flex-wrap: wrap; gap: 5px; }
+.wn-row button { appearance: none; min-height: 34px; padding: 3px 9px; border: 2px solid var(--navy); border-radius: 8px; color: var(--text); font-family: var(--display); font-size: 16.5px; line-height: 1.1; cursor: pointer; }
+.wn-row .ok { background: var(--mint-bg); }
+.wn-row .miss { background: var(--pink-bg); }
+.wn-try { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.wn-try button { appearance: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 6px; min-height: 58px; padding: 6px 10px; border: 2px solid var(--navy); border-radius: 11px; background: var(--surface); color: var(--text); text-align: left; cursor: pointer; }
+.wn-try b { font-family: var(--display); font-weight: 400; font-size: 20px; line-height: 1.15; }
+.wn-try button > span:nth-child(2) { grid-column: 1; font-size: 13.5px; color: var(--ink2); }
+.wn-try .play-dot { grid-column: 2; grid-row: 1 / 3; }
+@media (max-height: 600px) { .wn-two button { min-height: 62px; padding: 4px 6px; } .wn-big b { font-size: 27px; } }
+
+/* 방금 들은 말 찾기 (concept 11-146) */
+.hr-page { display: flex; flex-direction: column; gap: 10px; }
+.hr-lead { margin: 0; font-size: 15px; color: var(--ink2); }
+.hr-box { display: flex; align-items: center; gap: 6px; padding: 0 6px 0 12px; border: 2px solid var(--navy); border-radius: 12px; background: var(--surface); }
+.hr-box:focus-within { outline: 3px solid var(--sky); outline-offset: 1px; }
+.hr-box input { flex: 1; min-width: 0; height: 50px; border: 0; background: none; color: var(--text); font-size: 19px; outline: 0; }
+.hr-box input::placeholder { color: var(--faint); }
+.hr-box button { flex: none; min-height: 44px; padding: 0 8px; }
+.hr-try { display: flex; flex-wrap: wrap; gap: 6px; }
+.hr-try .pill { min-height: 40px; padding: 0 12px; }
+.hr-hits { display: flex; flex-direction: column; gap: 8px; }
+.hr-hit { appearance: none; display: block; width: 100%; padding: 8px 12px; border: 2px solid var(--navy); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; text-align: left; box-shadow: 0 3px 0 var(--navy); cursor: pointer; }
+.hr-hit b { display: block; font-family: var(--display); font-weight: 400; font-size: 19px; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
+.hr-hit mark { padding: 0 2px; border-radius: 5px; background: var(--yellow); color: var(--on-bright); }
+.hr-hit span { display: block; margin-top: 2px; font-size: 15px; font-weight: 700; line-height: 1.3; }
+.hr-hit small { font-size: 12.5px; color: var(--ink2); }
+.hr-none { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink2); }
+.hr-list { padding: 4px 12px; }
+.hr-li { display: flex; align-items: center; gap: 8px; border-top: 1.5px solid var(--line); }
+.hr-li:first-child { border-top: 0; }
+.hr-li-t { appearance: none; flex: 1; min-width: 0; padding: 9px 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.hr-li-t b { display: block; font-family: var(--display); font-weight: 400; font-size: 18px; line-height: 1.2; overflow-wrap: anywhere; }
+.hr-li-t span { display: block; font-size: 14.5px; line-height: 1.3; word-break: keep-all; }
+.hr-li-t small { font-size: 12.5px; color: var(--ink2); }
+.hr-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.hr-h h2 { font-size: 20px; }
+.hr-line { display: flex; align-items: center; gap: 10px; }
+.hr-line > div { flex: 1; min-width: 0; }
+.hr-line b { display: block; font-family: var(--display); font-weight: 400; font-size: 21px; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
+.hr-line p { margin: 4px 0 0; font-size: 16px; font-weight: 700; line-height: 1.35; word-break: keep-all; }
+.hr-big { appearance: none; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 12px; width: 100%; padding: 10px 12px; border: 2px solid var(--navy); border-radius: 12px; background: var(--yellow); color: var(--on-bright); cursor: pointer; }
+.hr-big b { font-family: var(--display); font-weight: 400; font-size: 33px; line-height: 1.1; overflow-wrap: anywhere; }
+.hr-big span { font-family: var(--display); font-size: 19px; }
+.hr-ans { padding: 8px 12px; border: 2px solid var(--navy); border-radius: 12px; background: var(--mint-bg); }
+.hr-ans > small { font-size: 13px; color: var(--ink2); }
+.hr-ans > p { margin: 2px 0 0; font-size: 15.5px; line-height: 1.4; }
+.hr-ans button { appearance: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; padding: 4px 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.hr-ans button + button { border-top: 1.5px solid var(--line); }
+.hr-ans b { font-family: var(--display); font-weight: 400; font-size: 19px; line-height: 1.2; }
+.hr-ans button > span { flex: none; max-width: 45%; font-size: 14.5px; text-align: right; }
+.rv-heard { appearance: none; display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 12px; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.rv-heard > span:first-child { flex: 1; min-width: 0; }
+.rv-heard b { display: block; font-family: var(--display); font-weight: 400; font-size: 18px; }
+.rv-heard small { display: block; font-size: 12.5px; color: var(--ink2); }

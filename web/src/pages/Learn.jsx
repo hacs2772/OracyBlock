@@ -154,6 +154,7 @@ export default function Learn() {
                 {t.invite && <span className="lr-arc">같이 가요</span>}
                 {t.favor && <span className="lr-arc">부탁</span>}
                 {t.meet && <span className="lr-arc">또 만남</span>}
+                {t.rule && <span className="lr-arc">살짝 알려 줌</span>}
                 {fixCount.get(t.id) > 0 && <span className="chip" style={{ fontSize: 11, padding: '0 6px', background: 'var(--pink-bg)', borderColor: 'var(--coral)' }}>고칠 곳 {fixCount.get(t.id)}</span>}
               </button>
             );

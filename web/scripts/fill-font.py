@@ -93,7 +93,13 @@ def myan():  # 먄 = 만의 ㅁ + 얀의 ㅑ·ㄴ 받침 (둘 다 ㄴ 받침이�
     ya = [c for bb, c in contours('얀') if bb[1] < 0]
     return pathops.op(path_of(m), path_of(ya), pathops.PathOp.UNION)
 
-RECIPES = {'귯': gyut, '챳': chyat, '먄': myan}
+def kyap():  # 캽 = 캅의 ㅋ + 얍의 ㅑ·ㅂ 받침
+    import pathops
+    k = [c for bb, c in contours('캅') if bb[1] > 300]
+    ya = [c for bb, c in contours('얍') if bb[1] < 100]
+    return pathops.op(path_of(k), path_of(ya), pathops.PathOp.UNION)
+
+RECIPES = {'귯': gyut, '챳': chyat, '먄': myan, '캽': kyap}
 
 # 앱에서 쓰는 한글 중 도현체에 없는 글자
 used = set()

@@ -21,7 +21,7 @@ const fresh = { wrong: 0, shake: -1, n: 0, fb: '', solved: false, skipped: false
  * tag(q): 문제 위 작은 꼬리표, fold: 맞힌 뒤 그림을 접어요 (결과 카드가 길 때), endExtra(marks): 끝 화면 점 아래
  * q.scene · q.place · q.me {ko, ja, mean}: 상대 말 위에 장면 상자와 내 말풍선 (단어 하나로 다시 · 속뜻 귀는 내 말 뜻도)
  * play(q, rate, solved): 상대 말을 들려주는 방법을 바꿔요 (빈칸 귀의 삐-), line(q, solved): 말풍선 글자를 바꿔요 { ko, ja }
- * speaker: 사람 얼굴 대신 스피커 (안내 방송 귀), q.face: 대화와 다른 얼굴 (어디서 들었을까: 얼굴로 장소가 드러나지 않게)
+ * speaker: 사람 얼굴 대신 스피커 (안내 방송 귀. 들은 말 한 판은 방송 문제만이라 함수로), q.face: 대화와 다른 얼굴 (어디서 들었을까: 얼굴로 장소가 드러나지 않게)
  */
 export default function Drill({ game, title, qs, ask, stage = true, optsClass = 'dr-opts', renderOpt, optLabel, result, words, nextLabel, endNote, onBack, onAgain, again2, tag, fold, endExtra, speaker, play, line }) {
   const st = useStore();
@@ -37,7 +37,8 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
   const per = (v) => (typeof v === 'function' ? v(q) : v);
   const sayRate = (r) => r || rate; // 되묻기 문제는 일부러 빠르게 · 느리게
   // 상대 말은 그 얼굴의 목소리로 (concept 11-123). 안내 방송은 보통 목소리
-  const voiceOf = () => (speaker || !q ? null : q.face || FACE_OF[q.talk]);
+  const spk = typeof speaker === 'function' ? !!q && speaker(q) : speaker;
+  const voiceOf = () => (spk || !q ? null : q.face || FACE_OF[q.talk]);
   const say = (r, solved = false) => (play ? play(q, r, solved, voiceOf()) : speakAs(q.say, r, voiceOf()));
 
   useEffect(() => {
@@ -146,11 +147,11 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
         </div>
       )}
       <div className="tk-row them">
-        {speaker ? <SpeakerIcon /> : <Face kind={q.face || FACE_OF[talk.id]} />}
-        <div className={'tk-b them' + (speaker ? ' dr-ann' : '') + (ph.solved ? '' : ' guess')}>
+        {spk ? <SpeakerIcon /> : <Face kind={q.face || FACE_OF[talk.id]} />}
+        <div className={'tk-b them' + (spk ? ' dr-ann' : '') + (ph.solved ? '' : ' guess')}>
           {st.settings.kana && <div className="tk-main">{line ? line(q, ph.solved).ko : q.ko}{q.casual && <span className="tag-casual">반말</span>}</div>}
           <Ja>{line ? line(q, ph.solved).ja : q.ja}</Ja>
-          <button className="icon-btn tk-play" onClick={() => { unlock(); say(sayRate(q.rate), ph.solved); }} aria-label={speaker ? '방송 다시 듣기' : `${talk.partner} 말 다시 듣기`}>
+          <button className="icon-btn tk-play" onClick={() => { unlock(); say(sayRate(q.rate), ph.solved); }} aria-label={spk ? '방송 다시 듣기' : `${talk.partner} 말 다시 듣기`}>
             <span className="play-dot sm"><Play size={10} /></span>
           </button>
         </div>

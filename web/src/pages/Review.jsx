@@ -131,6 +131,7 @@ export default function Review() {
     bye: ['헤어질 때', '헤어질 때 한마디', '/bye'],
     intro: ['내 소개', st.settings.intro || last.intro ? '내 소개 질문 알아듣기' : '먼저 나를 골라 두기', '/intro'],
     end: ['말끝 귀', '먹었어 · 먹자 · 먹고 싶어 가르기', '/ending'],
+    whn: ['언제 귀', '어제야, 내일이야? 시간 줄에서 고르기', '/when'],
     hnt: ['속뜻 귀', '돌려서 하는 말의 진짜 뜻', '/hint'],
     cas: ['반말 귀', '친구끼리 반말 알아듣기', '/casual'],
     road: ['길 귀', '길 안내 듣고 지도에서', '/road'],
@@ -266,6 +267,13 @@ export default function Review() {
           <small>{keys.slice(0, 3).map((k) => TILE[k][0]).join(', ')}{keys.length > 3 ? ' …' : ''}</small>
         </button>
       ))}
+
+      {/* 방금 들은 말 찾기 (concept 11-146): 여행 중에는 홈에도 있어요 */}
+      <button className="card rv-heard" onClick={() => nav('/heard')}>
+        <span><b>방금 뭐라고 했지?</b><small>들린 대로 적으면 찾아 줘요</small></span>
+        {(st.heard || []).length > 0 && <span className="small muted">모은 말 {st.heard.length}개</span>}
+        <Chevron />
+      </button>
 
       <button className="card rv-words" onClick={() => setList(true)}>
         <b>내 단어 {(words || []).length}개</b>
