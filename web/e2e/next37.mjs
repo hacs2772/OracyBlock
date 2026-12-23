@@ -125,9 +125,10 @@ async function shelfMix(k) {
 
 // ---------- B 휴대폰 사진 보여 줄 때 ----------
 const PHOTO = ['phinu', 'phmago', 'phsakana', 'phyuki', 'phshinkon'];
-async function photoTalk(id) {
-  const { ctx, p, wide, bottom } = await open(id);
+async function photoTalk(id, busy = false) {
+  const { ctx, p, wide, bottom, api } = await open(id + (busy ? '-busy' : ''));
   const talk = talkById(id);
+  if (busy) await ctx.route('**/finish', (r) => r.fulfill({ status: 429, contentType: 'application/json', body: '{"message":"요청이 너무 많아요."}' }));
   await p.goto(`${BASE}/talk/${id}?mode=both`); await p.waitForTimeout(1300);
   let last = -1;
   const done = () => p.getByRole('heading', { name: '대화 하나 완성!' }).count();
@@ -156,6 +157,15 @@ async function photoTalk(id) {
   ok(!(await wide()), `${id}: 320 폭을 넘쳐요`);
   ok(await p.locator('.tk-ph').count(), `${id}: 끝 화면에 사진이 없어요`);
   await shot(p, `b-${id}-end`);
+  if (busy) { // 서버가 "요청이 너무 많아요"(429)라고 해도 끝낸 대화를 버리지 않고, 다음에 열 때 보내요
+    await p.waitForTimeout(800);
+    ok((await api('/progress')).finishedToday === 0, '막았는데 저장됐어요 (시험이 이상해요)');
+    ok((await p.evaluate(() => JSON.parse(localStorage.getItem('oracy.outbox') || '[]').length)) === 1, '서버가 바쁠 때 끝낸 대화를 버렸어요');
+    await ctx.unroute('**/finish');
+    await p.goto(BASE + '/'); await p.waitForTimeout(1500);
+    ok((await api('/progress')).finishedToday === 1, '서버가 바빴던 대화를 다시 안 보내요');
+    ok(!(await p.evaluate(() => localStorage.getItem('oracy.outbox'))), '보낸 대화가 휴대폰에 남아 있어요');
+  }
   await ctx.close();
 }
 async function photoBoard() {
@@ -234,6 +244,8 @@ async function voiceHome() {
 /** 30개 모두 SE에서 끝까지. k: 네 줄로 나눈 몫 */
 async function voiceAll(k) {
   const { ctx, p, wide, bottom } = await open('voices' + k);
+  // 여기서는 들은 기록을 메시지마다 지우고 새로 넣어요. 앞 메시지를 저장하는 답이 늦으면 지운 기록이 합쳐져 되살아나서, 서버와 맞추기는 막아 둬요
+  await p.route('**/api/v1/keep', (r) => r.abort());
   let rows = [];
   await p.route('**/api/v1/progress', async (route) => { await route.fulfill({ json: { plays: rows, speed: 'normal' } }); });
   const month = Number(today.slice(5, 7));
@@ -248,7 +260,7 @@ async function voiceAll(k) {
   await ctx.close();
 }
 
-const jobs = [shelves, voiceHome, ...[0, 1, 2].map((k) => Object.defineProperty(() => voiceAll(k), 'name', { value: 'voices' })), photoBoard, ...PHOTO.map((id) => Object.defineProperty(() => photoTalk(id), 'name', { value: 'photo' })), ...SHELVES.map(([k]) => Object.defineProperty(() => shelfMix(k), 'name', { value: 'mix' }))].filter((f) => !process.env.ONLY || process.env.ONLY.split(',').includes(f.name || 'x'));
+const jobs = [shelves, voiceHome, ...[0, 1, 2].map((k) => Object.defineProperty(() => voiceAll(k), 'name', { value: 'voices' })), photoBoard, Object.defineProperty(() => photoTalk('phinu', true), 'name', { value: 'busy' }), ...PHOTO.map((id) => Object.defineProperty(() => photoTalk(id), 'name', { value: 'photo' })), ...SHELVES.map(([k]) => Object.defineProperty(() => shelfMix(k), 'name', { value: 'mix' }))].filter((f) => !process.env.ONLY || process.env.ONLY.split(',').includes(f.name || 'x'));
 await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) { const j = jobs.shift(); try { await j(); } catch (e) { fail.push(`${j.name || '섞어서'}: ${String(e.message).split('\n').slice(0, 3).join(' ')}`); } } }));
 await b.close();
 console.log(fail.length ? '✗ ' + fail.join('\n✗ ') : '시안 37: 연습장 여섯 칸 · 사진 보여 줄 때 · 음성 메시지 문제 없음');

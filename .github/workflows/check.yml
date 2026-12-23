@@ -81,6 +81,7 @@ jobs:
       DB_USERNAME: oracyblock
       DB_PASSWORD: e2e-only-password
       JWT_SECRET: e2e-only-secret-not-used-anywhere-else-0123456789
+      WRITE_LIMIT: 100000
       MATRIX_PART: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v7

@@ -22,8 +22,8 @@ function write(a) {
   }
 }
 
-/** 인터넷 문제(연결 안 됨·서버가 잠깐 꺼짐)면 true: 나중에 다시 보낼 만해요 */
-const retryable = (e) => e instanceof ApiError && (e.status === 0 || e.status >= 500);
+/** 인터넷 문제(연결 안 됨·서버가 잠깐 꺼짐)나 한 주소에서 요청이 몰렸을 때(429, 통신사는 여럿이 주소 하나를 써요)면 true: 나중에 다시 보낼 만해요 */
+const retryable = (e) => e instanceof ApiError && (e.status === 0 || e.status === 429 || e.status >= 500);
 
 async function send(item) {
   let id = item.playId;
@@ -56,7 +56,9 @@ export async function flushOutbox() {
   let sent = false;
   try {
     const keep = [];
-    for (const item of read()) {
+    const list = read();
+    const had = new Set(list.map((x) => JSON.stringify(x)));
+    for (const item of list) {
       if (item.day !== today()) continue; // 지난날 것은 버려요
       try {
         await send(item);
@@ -65,7 +67,7 @@ export async function flushOutbox() {
         if (retryable(e)) keep.push(item);
       }
     }
-    write(keep);
+    write([...keep, ...read().filter((x) => !had.has(JSON.stringify(x)))]); // 보내는 사이에 새로 둔 것은 그대로
   } finally {
     flushing = false;
   }

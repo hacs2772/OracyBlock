@@ -72,7 +72,7 @@ import { quiet } from './lib/api.js';
 import { ready } from './lib/boot.js';
 import { startKeep } from './lib/keepSync.js';
 import { standalone } from './lib/push.js';
-import { flushOutbox } from './lib/outbox.js';
+import { flushOutbox, outboxCount } from './lib/outbox.js';
 import { sendSource } from './lib/source.js';
 import { unlock } from './lib/speech.js';
 import { applyTheme, applyText } from './lib/theme.js';
@@ -150,7 +150,8 @@ export default function App() {
     };
     go();
     window.addEventListener('online', go);
-    return () => window.removeEventListener('online', go);
+    const again = setInterval(() => outboxCount() && navigator.onLine !== false && go(), 60_000); // 서버가 바빠서 못 보낸 것은 1분마다 다시
+    return () => { window.removeEventListener('online', go); clearInterval(again); };
   }, []);
 
   return (
