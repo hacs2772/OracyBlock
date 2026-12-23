@@ -10,6 +10,7 @@ import { Play, Ja } from './ui.jsx';
 import Shadow from './Shadow.jsx';
 import { useStore } from '../lib/store.js';
 import useAutoNext from '../lib/useAutoNext.js';
+import { twoScene } from '../lib/twomean.js';
 
 const STEPS_DAYS = [1, 3, 7, 14, 30];
 export const WORD_BRICK = { studs: 4, pitch: 22, h: 22, depth: 10, studH: 5 };
@@ -38,9 +39,11 @@ export default function WordQuiz({ words, onDone, lastLabel = '복습 마치기'
   const [result, setResult] = useState({ ok: [], wrong: [] });
   const w = words[i];
   const choices = useMemo(() => (w ? wordChoices({ ...w, variants: [w.say] }, ':' + i) : []), [w, i]);
+  const sc = w ? twoScene(w.key) : null; // 한 말 두 뜻에서 놓친 말은 장면과 함께 (concept 11-147)
+  const heard = sc ? sc.say : w?.say;
   useEffect(() => {
     if (!w) return undefined;
-    const t = setTimeout(() => speak(w.say, 0.85), 250);
+    const t = setTimeout(() => speak(heard, 0.85), 250);
     return () => clearTimeout(t);
   }, [w]);
   // 고른 뒤: 결과가 보기 아래에 붙어서 "다음 단어" 버튼이 화면 밖일 수 있어요 (아이폰 SE). 버튼이 보일 만큼 살살 내려가요
@@ -88,7 +91,7 @@ export default function WordQuiz({ words, onDone, lastLabel = '복습 마치기'
     quiet('/words/result', { method: 'POST', body: { key: w.key, ok } });
     setSt({ picked: m, ok, n: st.n + 1 });
     setResult((r) => ({ ok: ok ? [...r.ok, w] : r.ok, wrong: ok ? r.wrong : [...r.wrong, w] }));
-    speak(w.say, 0.85);
+    speak(heard, 0.85);
   };
   const next = () => {
     if (movedFrom.current === i) return;
@@ -108,16 +111,17 @@ export default function WordQuiz({ words, onDone, lastLabel = '복습 마치기'
   return (
     <div ref={topRef} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div className="small muted" style={{ textAlign: 'right', fontWeight: 700 }}>{i + 1}/{words.length}</div>
+      {sc && <div className="ow-scene"><b>{sc.place}</b><span>{sc.scene}</span></div>}
       <div className="card strong" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 14 }}>
-        <button className="icon-btn" style={{ width: 56, height: 56 }} onClick={() => speak(w.say, 0.85)} aria-label="다시 듣기">
+        <button className="icon-btn" style={{ width: 56, height: 56 }} onClick={() => speak(heard, 0.85)} aria-label="다시 듣기">
           <span className="play-dot" style={{ width: 50, height: 50 }}><Play size={18} /></span>
         </button>
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontFamily: 'var(--display)', fontSize: 32, lineHeight: 1.05 }}>{w.ko}</div>
-          <Ja>{w.say}</Ja>
+          <div style={{ fontFamily: 'var(--display)', fontSize: sc && sc.ko.length > 8 ? 23 : 32, lineHeight: 1.05 }}>{sc ? sc.ko : w.ko}</div>
+          <Ja>{sc ? (st.picked ? sc.full : sc.ja) : w.say}</Ja>
         </div>
       </div>
-      <h2 style={{ fontSize: 21 }}>무슨 뜻일까요?</h2>
+      <h2 style={{ fontSize: 21 }}>{sc ? '이 장면에서는 무슨 뜻일까요?' : '무슨 뜻일까요?'}</h2>
       <div className="opts">
         {choices.map((m) => {
           const mark = st.picked && (m === w.mean ? { background: 'var(--mint-bg)' } : m === st.picked ? { background: 'var(--pink-bg)' } : null);

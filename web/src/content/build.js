@@ -5,6 +5,7 @@
 // - 골라서 대답하기: 5개 이상 (맞는 대답 모두)
 import { TALKS, word, COGNATES, ASK_AGAIN, REPAIR } from './talks.js';
 import { numWordChoices } from '../lib/numbers.js';
+import { twoWordChoices, twoScene } from '../lib/twomean.js';
 import { KANSAI_STD, KANSAI_LINES } from './kansai.js';
 import { HAKATA_LINES, HOKKAIDO_LINES, OKINAWA_LINES } from './dialect.js';
 
@@ -50,6 +51,7 @@ const LEVEL_OF = {
   fvseat: 1, fvbag: 1, fvshelf: 1, fvroad: 2, fvcar: 3, // 부탁받을 때 (concept 11-144)
   mtpark: 1, mtkissa: 2, mttako: 2, mthair: 2, mtlaundry: 3, // 또 만났네요 (concept 11-145)
   rltatami: 1, rltemple: 1, rltrash: 1, rlsento: 2, rltrain: 3, // 살짝 알려 줄 때 (concept 11-146)
+  sqcafe: 1, sqlift: 2, sqtrain: 2, sqpub: 2, sqryokan: 3, // 깜짝 놀랐을 때 (concept 11-147)
   // 내가 먼저 말 걸기 (concept 11-92)
   askphoto: 1, inu: 1, bento: 2, gyouretsu: 2, kissa: 2, tonari: 3,
   archaru1: 1, archaru2: 1, archaru3: 1, arckiyo1: 2, arckiyo2: 2, arckiyo3: 2, arcsato1: 3, arcsato2: 3, arcsato3: 3, // 사흘 동안 같은 사람
@@ -339,6 +341,12 @@ const jac = (a, b) => {
 };
 // 말 줄기 규칙으로 못 잡는 같은 뜻 (직접 적어 둬요)
 const ALSO_SIMILAR = [
+  // 깜짝 놀랐을 때 (concept 11-147)
+  ['급정거인가 봐요', '갑자기 멈췄네요', '전철이 늦나 봐요', '전철, 늦고 있네요'],
+  ['어디서 내려요?', '내릴 역이 어디예요?', '어디 가세요?', '어디까지 가세요?', '어디까지 가요?', '어디로 가세요?'],
+  ['오늘은 어디까지 가요?', '오늘 어디 가요?', '어디 가세요?', '어디까지 가세요?'],
+  ['잠이 다 깨 버렸네요', '이제 잠이 안 올 것 같네요', '잠이 안 와?'],
+  ['어, 멈춰 버렸네요', '어, 안 움직이네요', '갑자기 멈췄네요'],
   // 살짝 알려 줄 때 (concept 11-146)
   ['몇 박 해?', '며칠쯤 있어?', '며칠 묵어?', '며칠 있어?'],
   ['오늘 밤 다 같이 전골 할 건데, 먹을래?', '전골을 너무 많이 만들었어. 같이 먹을래?', '저녁에 같이 밥 먹을래?', '내일은 같이 밥 먹자'],
@@ -470,13 +478,13 @@ function similarMeans(am, bm) {
  * 엘리베이터에서 하는 "몇 층이세요?"가 비행기 대화에 나오지 않게
  */
 const SCENES = {
-  ride: ['rltrain', 'plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki', 'taifu', 'planework', 'kakueki', 'shinkansenfufu', 'kdrama', 'madoguchi', 'nyukoku', 'baggage', 'zeikan', 'charge', 'airbus', 'kidtrain', 'goshuden', 'fvseat'],
-  drink: ['izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu', 'yoiotoshi', 'karaoke2', 'hiyaoroshi', 'izakayaduo', 'kankoku', 'minyo', 'gonijikai'],
+  ride: ['sqtrain', 'rltrain', 'plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki', 'taifu', 'planework', 'kakueki', 'shinkansenfufu', 'kdrama', 'madoguchi', 'nyukoku', 'baggage', 'zeikan', 'charge', 'airbus', 'kidtrain', 'goshuden', 'fvseat'],
+  drink: ['sqpub', 'izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu', 'yoiotoshi', 'karaoke2', 'hiyaoroshi', 'izakayaduo', 'kankoku', 'minyo', 'gonijikai'],
   eat: ['mttako', 'ramen', 'sushi', 'okonomiyaki', 'udon', 'gyouretsu', 'somen', 'toshikoshi', 'jingisukan', 'motsunabe', 'ramenfufu', 'takoline', 'yakiniku', 'okisoba', 'makishi'],
-  cafe: ['cafe', 'kissa', 'mtkissa', 'catcafe', 'kakigori', 'tsukimi', 'arcsato1', 'arcsato2', 'arcsato3', 'bijutsu', 'fvbag'],
+  cafe: ['sqcafe', 'cafe', 'kissa', 'mtkissa', 'catcafe', 'kakigori', 'tsukimi', 'arcsato1', 'arcsato2', 'arcsato3', 'bijutsu', 'fvbag'],
   market: ['asaichi', 'shinmai', 'kuri', 'yakiimo', 'matsutake', 'osaka', 'flea', 'nashi', 'minato'],
   shop: ['fvshelf', 'konbini', 'drugstore', 'omiyage', 'yukata', 'fukubukuro', 'xmascake', 'valentine', 'whiteday', 'kashiwamochi', 'hahanohi', 'kpop', 'hanguru', 'kusuri', 'record'],
-  stay: ['rltatami', 'rltrash', 'guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3', 'osechi', 'hinamatsuri', 'kasa', 'yuushoku', 'ryokanfufu', 'hotelkey', 'kidinn', 'goasa'],
+  stay: ['sqlift', 'sqryokan', 'rltatami', 'rltrash', 'guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3', 'osechi', 'hinamatsuri', 'kasa', 'yuushoku', 'ryokanfufu', 'hotelkey', 'kidinn', 'goasa'],
   bath: ['rlsento', 'onsen', 'onsen2', 'ashiyu', 'sauna', 'sento'],
   sights: ['rltemple', 'photo', 'festival', 'baseball', 'arcade', 'aquarium', 'tenbo', 'hanabi', 'themepark', 'hatsumode', 'illumi', 'dashi', 'shichigosan', 'shrine', 'askphoto', 'sado', 'pottery', 'lost', 'nara', 'yozakura', 'rain', 'xmasmarket', 'joya', 'setsubun', 'sotsugyo', 'sanja', 'otaru', 'dazaifu', 'koban', 'michi', 'shisa', 'panda', 'seichi', 'kidaqua', 'kidfish', 'gophoto', 'gomatsuri', 'fvroad'],
   snow: ['skilift', 'skirental', 'yuki', 'yukimatsuri', 'fvcar'],
@@ -614,6 +622,23 @@ const STEM_FREE = new Set(['아뇨', '아니', '그래', '그러', '정말', '�
 const meanStems = (mean) => words(mean).filter((w) => w.length >= 2).map((w) => w.slice(0, 2)).filter((w) => !STEM_FREE.has(w));
 /** 사람이 읽어 보고 "이것도 맞는 대답"이라 본 것: 틀린 보기로 쓰지 않아요 (뜻으로 적어요) */
 const NOT_WRONG = {
+  // 깜짝 놀랐을 때 (concept 11-147)
+  'sqcafe:1': ['괜찮아요', '모르겠어요'], 'sqcafe:3': ['기뻐요', '몰랐어요'], 'sqcafe:5': ['오늘이 처음이에요', '네, 처음이에요', '네, 관광이에요', '네, 여행이에요', '여행 왔어요', '한국에서 여행 왔어요', '두 명이에요', '일 때문이에요', '네, 혼자예요', '서울에서 왔어요', '부산에서 왔어요', '친구랑 왔어요'],
+  'sqcafe:7': ['네, 많아요', '모르겠어요', '네, 있어요', '없어요'], 'sqcafe:9': ['몰랐어요', '조금만이요'], 'sqcafe:11': ['어느 케이크요?', '앗, 기뻐요!', '맛있어요!', '마실게요!', '둘 다요!', '먹고 싶어요!', '배불러요', '괜찮아요', '잘 먹겠습니다'],
+  'sqcafe:13': ['기뻐요', '무서웠어요'],
+  'sqlift:1': ['네, 알겠어요', '마음이 놓였어요', '걱정했어요', '부탁해요', '몰랐어요'], 'sqlift:3': ['걱정했어요', '네, 알겠어요', '덕분에 살았어요', '감사해요'], 'sqlift:5': ['몰랐어요', '걱정했어요', '덕분에 살았어요', '네, 알겠어요', '부탁해요', '마음이 놓였어요'],
+  'sqlift:7': ['네, 부탁해요', '네, 가요', '정말 기분 좋네요', '괜찮아요'], 'sqlift:9': ['사진 찍고 싶어요', '걸어갈게요', '교토에 가요', '저녁에 돌아올게요', '관광이에요', '쇼핑이요', '한국이요'], 'sqlift:11': ['덕분에 괜찮았어요', '마음이 놓였어요', '걱정했어요', '기뻐요'],
+  'sqlift:13': ['즐거웠어요!', '즐거웠어요', '가 볼게요', '몰랐어요!', '걱정했어요'],
+  'sqtrain:1': ['곤란하네요', '다행이네요', '큰일이네요…', '몇 분쯤이요?', '괜찮아요', '모르겠어요'], 'sqtrain:3': ['네, 그래요', '네, 괜찮아요', '다행이에요', '없어요', '네, 있어요'], 'sqtrain:5': ['드디어네요', '괜찮아요', '큰일이네요…', '다행이에요', '몰랐어요'],
+  'sqtrain:7': ['네, 조심할게요', '괜찮아요', '네, 그래요', '네, 즐길게요', '모르겠어요'],
+  'sqtrain:9': ['도쿄역까지요', '시부야까지요', '종점이요', '하카타까지요', '공항까지요', '나고야까지요', '교토까지요', '오사카까지요', '아사쿠사요', '우에노요', '다음 역이요', '기요미즈데라까지요', '여기까지 부탁해요', '아직 안 정했어요', '아사쿠사까지요', '도쿄역이요', '한국이요', '저쪽이요', '3번이요', '서울까지요'],
+  'sqtrain:11': ['그렇죠', '기뻐요', '다행이네요'], 'sqtrain:13': ['몰랐어요', '다행이에요', '네, 즐길게요', '저도 즐거웠어요', '드디어네요', '그렇죠'],
+  'sqpub:1': ['모르겠어요', '분위기 좋네요', '이렇게요?'], 'sqpub:3': ['뭐가 추천이에요?', '물이라도 괜찮아요?', '맛있어요!', '잘 먹겠습니다!', '추천은 뭐예요?', '조금만이요', '마셔 볼게요!', '또 올게요!'], 'sqpub:5': ['분위기 좋네요', '밝네요'],
+  'sqpub:7': ['서울에서요', '부산에서요', '한국이요', '네, 처음이에요'], 'sqpub:9': ['즐거웠어요', '기뻐요', '네, 기대돼요', '분위기 좋네요', '마시기 편하네요'], 'sqpub:11': ['즐거워요!', '괜찮아요', '다행이에요', '기뻐요'],
+  'sqpub:13': ['또 올게요!', '네, 또 올게요!', '불러 줘서 감사해요', '조금만 부탁해요', '오늘 고마웠어요', '가 볼게요!', '기뻐요!', '맛있어요!', '괜찮아요'],
+  'sqryokan:1': ['어디예요?', '좋은 걸 알았네요', '모르겠어요', '이거요?'], 'sqryokan:3': ['네, 알겠어요', '네, 같이 먹어요', '걸어갈게요', '네, 부탁해요'], 'sqryokan:5': ['깜짝 놀랐어요', '알겠어요', '다행이에요', '부탁해요', '편히 쉴게요'],
+  'sqryokan:7': ['좋은 날이네요', '큰일이네요…'], 'sqryokan:9': ['최고예요!', '정말 기분 좋네요', '대단하시네요!', '예쁘네요', '기뻐요'], 'sqryokan:11': ['11시군요', '아침은 7시요', '없어요', '아직 안 정했어요'],
+  'sqryokan:13': ['응, 잘 자!', '또 만나자!', '응, 고마워!', '네, 편히 쉴게요', '아직 좀 졸려', '고마웠어요', '즐거웠어요', '편히 쉴게요'],
   // 부탁받을 때 (concept 11-144): 도와주기 · 못 한다 모두 맞는 차례라 둘 중 하나로 들릴 말은 빼요
   'fvseat:1': ['3번이요', '여기요'], 'fvseat:3': ['괜찮아요', '없어요', '아뇨, 괜찮아요'], 'fvseat:5': ['그렇네요, 봐 볼게요', '여기요'], 'fvseat:7': ['그렇죠', '괜찮아요'], 'fvseat:9': ['괜찮아요', '아뇨, 괜찮아요', '그럼 받아 볼게요'],
   'fvbag:1': ['네, 부탁해요', '네, 혼자예요', '기다릴게요', '네, 괜찮아요'], 'fvbag:3': ['네, 괜찮아요', '괜찮아요', '기다릴게요', '모르겠어요'], 'fvbag:5': ['네, 괜찮아요'], 'fvbag:7': ['고민 중이에요', '말차로 할게요', '그럼 먹어 볼게요', '처음 먹어 봐요', '그럼 그걸로 할게요'],
@@ -943,6 +968,8 @@ export function wordChoices(w, salt = '') {
   const rnd = seeded('w:' + w.key + salt);
   // 숫자 귀에서 놓친 숫자 단어는 같은 종류 숫자끼리 (concept 11-93)
   if (String(w.key).startsWith('num:')) return numWordChoices(w, rnd);
+  // 한 말 두 뜻에서 놓친 말은 다른 뜻을 꼭 섞어요 (concept 11-147)
+  if (String(w.key).startsWith('two:') && twoScene(w.key)) return twoWordChoices(w, rnd);
   // 소리가 비슷한 단어(첫 글자·두 글자 겹침)부터 틀린 보기로. 뜻이 같은 단어는 빼요
   const g = bigrams(w.ko);
   // 한쪽 뜻이 다른 쪽을 품으면("돌아가다" ⊂ "돌아가 버리다", "좋았다" ⊂ "기분 좋았다") 문법 차이라 빼요. 있다/없다처럼 뜻이 뒤집히는 건 남겨요

@@ -7,6 +7,7 @@ import App from './App.jsx';
 import Crash from './components/Crash.jsx';
 import { watchErrors } from './lib/errors.js';
 import { catchSource } from './lib/source.js';
+import { ready } from './lib/boot.js';
 
 watchErrors();
 catchSource();
@@ -16,7 +17,7 @@ if (window.location.pathname !== '/about') {
   import('./pages/Talk.jsx').catch(() => {});
 }
 
-createRoot(document.getElementById('root')).render(
+const show = () => createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <Crash>
       <BrowserRouter>
@@ -25,6 +26,21 @@ createRoot(document.getElementById('root')).render(
     </Crash>
   </React.StrictMode>,
 );
+// 번호를 잊은 브라우저가 첫 화면을 열면: 전에 쓰던 번호인지 물어본 답을 기다려요 (보통 0.2초, 길어도 2초, concept 11-147).
+// 쌓던 사람에게 소개 페이지부터 다시 보여 주지 않게. 다른 화면은 바로 떠요
+if (ready && window.location.pathname === '/') {
+  let shown = false;
+  const go = () => {
+    if (shown) return;
+    shown = true;
+    show();
+  };
+  setTimeout(go, 2000);
+  ready.then((found) => {
+    if (shown && found && window.location.pathname === '/about') window.location.replace('/'); // 답이 늦었으면 홈으로
+    go();
+  });
+} else show();
 
 // 휴대폰 홈 화면에 추가하면 앱처럼 + 인터넷이 약해도 열리게 (public/sw.js, concept 11-27)
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

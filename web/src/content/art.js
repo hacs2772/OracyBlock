@@ -36,6 +36,7 @@ const PLACE = {
   fvseat: { d: 'train', swap: { s: 'v' } }, fvbag: { d: 'cup', swap: { c: 'm' } }, fvshelf: { d: 'jar', swap: { r: 'c', d: 'n' } }, fvroad: { d: 'signpost', swap: { s: 'y', m: 'r' } }, fvcar: { d: 'taxi', swap: { y: 'r' } }, // 부탁받을 때
   mttako: { d: 'teppan', swap: { c: 'm' } }, mtkissa: { d: 'creamsoda', swap: { g: 'p', r: 'y' } }, mtpark: { d: 'bench', swap: { p: 'y', d: 'c' } }, mthair: { d: 'scissors', swap: { c: 'm' } }, mtlaundry: { d: 'laundry', swap: { r: 'y', y: 'c', s: 'p' } }, // 또 만났네요
   rltatami: { d: 'ryokan', swap: { y: 'g' } }, rltemple: { d: 'lantern', swap: { r: 'g' } }, rltrash: { d: 'kitchen', swap: { s: 'g' } }, rlsento: { d: 'onsen', swap: { c: 'v' } }, rltrain: { d: 'train', swap: { s: 'w' } }, // 살짝 알려 줄 때
+  sqcafe: { d: 'cup', swap: { c: 'p' } }, sqlift: { d: 'elevator', swap: { r: 'y' } }, sqtrain: { d: 'train', swap: { s: 'y', y: 's' } }, sqpub: { d: 'lantern', swap: { r: 'n' } }, sqryokan: { d: 'ryokan', swap: { c: 'y' } }, // 깜짝 놀랐을 때
   kasa: { d: 'umbrella', swap: { c: 's' } }, sakuranbo: { d: 'fruit', swap: { c: 'r' } }, taifu: { d: 'train', swap: { s: 'n' } }, nashi: { d: 'fruit', swap: { c: 'y' } }, hiyaoroshi: { d: 'cup', swap: { c: 't' } },
   festival: 'lantern', dashi: 'lantern', illumi: { d: 'star', swap: { y: 'm' } }, hanabi: 'firework', tsukimi: 'moon', tenbo: 'tower', hotaru: { d: 'firework', swap: { y: 'm' } },
   konbini: { d: 'bag', swap: { c: 'm' } }, drugstore: { d: 'bag', swap: { c: 's' } }, omiyage: 'bag', flea: { d: 'bag', swap: { c: 'd' } }, osaka: { d: 'bag', swap: { c: 'y' } },

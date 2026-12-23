@@ -796,6 +796,9 @@ export default function Talk() {
   })();
   const nxM = nxMode || talkModeFor(st.settings.talkMode, 0);
   const canSend = done && (!chCode || chVs?.data.mine);
+  // 불이 꺼진 이자카야 (concept 11-147): 꺼진 차례 동안 무대가 어둡고, 촛불이 온 다음에는 가운데가 조금 밝아요
+  const darkNow = !done && talk.dark && step && step.idx >= talk.dark[0] && step.idx < talk.dark[1];
+  const candleNow = darkNow && (step.idx > talk.candle || (step.idx === talk.candle && !!ph.solved));
 
   // 위쪽 대화창: 상대(왼쪽 얼굴 + 말풍선) · 나(오른쪽). 가장 최근 두 마디만 (낮은 화면에서는 상대 말 차례에 내 지난 대답은 빼요)
   const face = talk.phone ? 'phone' : talk.face || FACE_OF[talk.id]; // 전화로 듣기는 얼굴 대신 전화기 (concept 11-141)
@@ -883,6 +886,7 @@ export default function Talk() {
         <div className="tk-art">
           <ArtPic art={art} cells={artNow.cells} tones={artTones} next={!done && !skipsBrick ? artNow.next : -1} anims={artNow.src.map((i) => bricks[i]?.cls)} bounce={mover?.n || 0} height="100%" width="100%" label={`${talk.place} 작품, 브릭 ${bricks.filter((b) => !b.gone).length}개`} />
         </div>
+        {darkNow && <div className={'tk-out' + (candleNow ? ' candle' : '')} aria-hidden="true" />}
       </div>
 
       {!done && chat.length > 0 && (
@@ -963,6 +967,7 @@ export default function Talk() {
             </p>
             {earChange && <p className="tk-ear-note">{earNote(earChange)}</p>}
           </div>
+          {talk.tip && <p className="tk-tip"><b>진짜 이럴 땐</b><span>{talk.tip}</span></p>}
           {two && (() => {
             const [a, b] = duoCount(stats.current.duo);
             const miss = allWords.filter((w) => stats.current.missed.has(w.key)).length;

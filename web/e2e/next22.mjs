@@ -42,7 +42,7 @@ const settings = { autoNext: false, preWords: 0, askMode: false, talkMode: 'hear
 {
   const [ctx, p] = await page({ ...seen, visitorId: 'n22a-' + Date.now(), level: 1, settings });
   await p.goto(BASE + '/me'); await p.waitForTimeout(1200);
-  ok(await p.locator('.me-li').count() === 10, '내 정보 목록이 열 줄이 아니에요');
+  ok(await p.locator('.me-li').count() === 11, '내 정보 목록이 열한 줄이 아니에요');
   const row = p.locator('.me-li', { hasText: '내 이름' });
   ok(await row.locator('.me-li-v').innerText() === '넣기', '이름이 없는데 "넣기"가 아니에요');
   await row.click(); await p.waitForTimeout(500);

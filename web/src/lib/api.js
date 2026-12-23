@@ -1,5 +1,6 @@
 // 서버 부르기. 같은 주소의 /api/v1 로 불러요 (개발할 때는 vite가 넘겨 줌)
 import { store } from './store.js';
+import { ready } from './boot.js';
 
 const BASE = '/api/v1';
 
@@ -10,13 +11,14 @@ export class ApiError extends Error {
   }
 }
 
-export async function api(path, { method = 'GET', body } = {}) {
+export async function api(path, { method = 'GET', body, keepalive } = {}) {
+  if (ready) await ready; // 번호를 잊은 브라우저: 전에 쓰던 번호를 서버에 물어본 다음에 (concept 11-147)
   const headers = { 'X-Visitor-Id': store.s.visitorId };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (store.s.token) headers.Authorization = 'Bearer ' + store.s.token;
   let res;
   try {
-    res = await fetch(BASE + path, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+    res = await fetch(BASE + path, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined, keepalive });
   } catch {
     throw new ApiError(0, '서버에 연결하지 못했어요. 인터넷을 확인해 주세요.');
   }

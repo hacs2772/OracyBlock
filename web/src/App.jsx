@@ -13,6 +13,7 @@ const Drawer = lazy(() => import('./pages/Drawer.jsx'));
 const Hint = lazy(() => import('./pages/Hint.jsx'));
 const Ending = lazy(() => import('./pages/Ending.jsx'));
 const When = lazy(() => import('./pages/When.jsx'));
+const TwoMean = lazy(() => import('./pages/TwoMean.jsx'));
 const Heard = lazy(() => import('./pages/Heard.jsx'));
 const DayTrip = lazy(() => import('./pages/DayTrip.jsx'));
 const LongLine = lazy(() => import('./pages/LongLine.jsx'));
@@ -49,6 +50,7 @@ const Menu = lazy(() => import('./pages/Menu.jsx'));
 const Follow = lazy(() => import('./pages/Follow.jsx'));
 const ChallengeIn = lazy(() => import('./pages/ChallengeIn.jsx'));
 const PalIn = lazy(() => import('./pages/PalIn.jsx'));
+const Move = lazy(() => import('./pages/Move.jsx'));
 const TowerPage = lazy(() => import('./pages/TowerPage.jsx'));
 const Me = lazy(() => import('./pages/Me.jsx'));
 const Auth = lazy(() => import('./pages/Auth.jsx'));
@@ -65,6 +67,9 @@ import InAppBanner from './components/InAppBanner.jsx';
 import OfflineBar from './components/OfflineBar.jsx';
 import { store, useStore } from './lib/store.js';
 import { quiet } from './lib/api.js';
+import { ready } from './lib/boot.js';
+import { startKeep } from './lib/keepSync.js';
+import { standalone } from './lib/push.js';
 import { flushOutbox } from './lib/outbox.js';
 import { sendSource } from './lib/source.js';
 import { unlock } from './lib/speech.js';
@@ -79,7 +84,7 @@ function TalkById() {
 
 const BASE_TITLE = 'OracyBlock · 일본 여행 스몰토크, 듣고 말하며 브릭 쌓기';
 let tokenFresh = false;
-const TITLES = [['/learn', '학습'], ['/review', '복습'], ['/today', '오늘 10분'], ['/phrases', '바로 쓰기'], ['/listen', '소리로 듣기'], ['/warm', '들어가기 전 1분'], ['/levelcheck', '내 레벨 찾기'], ['/numbers', '숫자 귀'], ['/intro', '내 소개'], ['/aizuchi', '맞장구'], ['/road', '길 귀'], ['/casual', '반말 귀'], ['/bye', '헤어질 때'], ['/mix', '섞어서 한 판'], ['/clerk', '점원 말 귀'], ['/announce', '안내 방송 귀'], ['/praise', '받아넘기기'], ['/place', '장소 한 판'], ['/ear', '내 귀 지도'], ['/story', '이야기 귀'], ['/loan', '외래어 귀'], ['/oneword', '단어 하나로 다시'], ['/fast', '빠른 말 귀'], ['/gap', '빈칸 귀'], ['/names', '이름 귀'], ['/myname', '내 이름 귀'], ['/catch', '들리면 탁'], ['/long', '긴 말 잡기'], ['/hint', '속뜻 귀'], ['/ending', '말끝 귀'], ['/when', '언제 귀'], ['/heard', '방금 들은 말 찾기'], ['/day', '하루 여행'], ['/people', '만난 사람'], ['/drawer', '단어 서랍'], ['/soundalike', '닮은 소리 귀'], ['/pictures', '그림으로 듣기'], ['/overhear', '옆 테이블 엿듣기'], ['/log/', '대화 다시 보기'], ['/where', '어디서 들었을까'], ['/menu', '메뉴 귀'], ['/follow', '이어 묻기'], ['/tower', '내 탑'], ['/shop', '상점·미션'], ['/me', '내 정보'], ['/fix', '고치기'], ['/login', '로그인'], ['/reset', '비밀번호 다시 정하기'], ['/terms', '이용약관'], ['/privacy', '개인정보 처리방침'], ['/admin', '관리자']];
+const TITLES = [['/move', '탑 옮기기'], ['/learn', '학습'], ['/review', '복습'], ['/today', '오늘 10분'], ['/phrases', '바로 쓰기'], ['/listen', '소리로 듣기'], ['/warm', '들어가기 전 1분'], ['/levelcheck', '내 레벨 찾기'], ['/numbers', '숫자 귀'], ['/intro', '내 소개'], ['/aizuchi', '맞장구'], ['/road', '길 귀'], ['/casual', '반말 귀'], ['/bye', '헤어질 때'], ['/mix', '섞어서 한 판'], ['/clerk', '점원 말 귀'], ['/announce', '안내 방송 귀'], ['/praise', '받아넘기기'], ['/place', '장소 한 판'], ['/ear', '내 귀 지도'], ['/story', '이야기 귀'], ['/loan', '외래어 귀'], ['/oneword', '단어 하나로 다시'], ['/fast', '빠른 말 귀'], ['/gap', '빈칸 귀'], ['/names', '이름 귀'], ['/myname', '내 이름 귀'], ['/catch', '들리면 탁'], ['/long', '긴 말 잡기'], ['/hint', '속뜻 귀'], ['/ending', '말끝 귀'], ['/when', '언제 귀'], ['/twomean', '한 말 두 뜻'], ['/heard', '방금 들은 말 찾기'], ['/day', '하루 여행'], ['/people', '만난 사람'], ['/drawer', '단어 서랍'], ['/soundalike', '닮은 소리 귀'], ['/pictures', '그림으로 듣기'], ['/overhear', '옆 테이블 엿듣기'], ['/log/', '대화 다시 보기'], ['/where', '어디서 들었을까'], ['/menu', '메뉴 귀'], ['/follow', '이어 묻기'], ['/tower', '내 탑'], ['/shop', '상점·미션'], ['/me', '내 정보'], ['/fix', '고치기'], ['/login', '로그인'], ['/reset', '비밀번호 다시 정하기'], ['/terms', '이용약관'], ['/privacy', '개인정보 처리방침'], ['/admin', '관리자']];
 
 export default function App() {
   const st = useStore();
@@ -87,6 +92,8 @@ export default function App() {
   // 처음 온 사람만 소개 웹(/about)부터. 한 번 본 다음에는 들어오면 홈 (concept 11-16)
   const firstVisit = pathname === '/' && !st.seenIntro;
   const isLanding = pathname === '/about';
+  // 홈 화면에 추가한 앱은 사파리와 기억을 나누지 않아요. 처음 열면 "쓰던 탑이 있나요?"부터 (concept 11-147)
+  const firstPath = standalone() && !st.seenMove ? '/move' : '/about';
   // 처음 온 사람 안내 6장(움직이는 그림)은 홈에서 한 번 저절로 떠요. 소개 페이지는 같은 6장을 페이지로 보여 주니 띄우지 않아요 (concept 11-127). 게임 방법 3장은 첫 대화를 시작할 때
   const showTour = !st.seenTour && pathname === '/' && !firstVisit;
 
@@ -96,7 +103,11 @@ export default function App() {
 
   // 하루에 한 번 "왔어요" 남기기 (관리자 통계) + 로그인 정보 새로 받기
   useEffect(() => {
-    quiet('/visit', { method: 'POST', body: {} }).then(sendSource);
+    // 답에 든 서버 판 번호로 여행 날짜 · 연습 기록 같은 것을 맞춰요 (concept 11-147)
+    quiet('/visit', { method: 'POST', body: {} }).then((v) => {
+      sendSource();
+      startKeep(v);
+    });
     if (st.token) quiet('/me').then((u) => u && store.set({ user: u, level: u.level || st.level }));
     // 로그인 늘리기: 열 때 한 번 새 열쇠(30일)로 바꿔요. 매일 쓰는 사람은 풀리지 않아요 (새 열쇠로 이 효과가 다시 돌아도 한 번만)
     if (st.token && !tokenFresh) {
@@ -109,6 +120,15 @@ export default function App() {
     const f = () => toast('로그인이 끝났어요. 내 정보에서 다시 로그인하면 기록이 이어져요.');
     window.addEventListener('oracy:expired', f);
     return () => window.removeEventListener('oracy:expired', f);
+  }, []);
+
+  // 전에 쓰던 번호를 찾았으면 알려 줘요 (concept 11-147). 늦게 찾았으면(두 번째 열 때) 화면을 새로 열어 쌓던 탑을 보여 줘요
+  useEffect(() => {
+    let alive = true;
+    ready?.then((found) => alive && found && toast('전에 쌓던 탑을 찾았어요'));
+    const f = () => (window.location.pathname === '/' ? window.location.reload() : toast('전에 쌓던 탑을 찾았어요'));
+    window.addEventListener('oracy:kept', f);
+    return () => { alive = false; window.removeEventListener('oracy:kept', f); };
   }, []);
 
   useEffect(() => {
@@ -138,7 +158,7 @@ export default function App() {
       {/* 자주 안 여는 화면은 열 때 받아요 (첫 화면을 빨리, concept 11-27). 받는 동안은 빈 바탕 */}
       <Suspense fallback={<div className="page" />}>
       <Routes>
-        <Route path="/" element={firstVisit ? <Navigate to="/about" replace /> : <Home />} />
+        <Route path="/" element={firstVisit ? <Navigate to={firstPath} replace /> : <Home />} />
         <Route path="/learn" element={<Learn />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/about" element={<Landing />} />
@@ -150,6 +170,7 @@ export default function App() {
         <Route path="/hint" element={<Hint />} />
         <Route path="/ending" element={<Ending />} />
         <Route path="/when" element={<When />} />
+        <Route path="/twomean" element={<TwoMean />} />
         <Route path="/heard" element={<Heard />} />
         <Route path="/day" element={<DayTrip />} />
         <Route path="/long" element={<LongLine />} />
@@ -186,6 +207,8 @@ export default function App() {
         <Route path="/follow" element={<Follow />} />
         <Route path="/c/:code" element={<ChallengeIn />} />
         <Route path="/p/:code" element={<PalIn />} />
+        <Route path="/move" element={<Move />} />
+        <Route path="/move/code" element={<Move make />} />
         <Route path="/review" element={<Review />} />
         <Route path="/today" element={<Today10 />} />
         <Route path="/tower" element={<TowerPage />} />

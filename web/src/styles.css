@@ -72,6 +72,9 @@
   --trip-bg: #24324a;
   --trip-fg: #ffffff;
   --trip-num: #ffc857;
+  /* 불 꺼진 이자카야 (concept 11-147): 무대 위에 덮는 어둠과 촛불 빛 */
+  --blackout: rgba(22, 24, 40, 0.8);
+  --candle: rgba(255, 196, 92, 0.34);
   /* 하루 여행 하늘 (concept 11-144): 그림 색이라 어두운 화면에서도 그대로 */
   --sky-m1: #ffe3c4; --sky-m2: #fff3dc;
   --sky-d1: #a9dcf5; --sky-d2: #def2fb;
@@ -630,6 +633,12 @@ textarea.input { height: 120px; padding: 10px 12px; resize: vertical; line-heigh
 /* 높은 무대: 느리게 · 힌트는 위에 한 줄로, 작품은 그 아래 넓게 */
 .stage.tk-tall .tk-tools { flex-direction: row; }
 .stage.tk-tall .tk-art { left: 10px; right: 10px; top: 50px; bottom: 8px; }
+/* 불이 꺼진 동안 (concept 11-147): 무대 그림만 어둡고 버튼 · 말풍선은 그대로 읽혀요 */
+.tk-out { position: absolute; inset: 0; z-index: 1; background: var(--blackout); pointer-events: none; animation: tkOut 0.18s both ease-out; }
+.tk-out.candle { background: radial-gradient(circle at 50% 62%, var(--candle) 0%, var(--blackout) 62%); }
+@keyframes tkOut { from { opacity: 0; } to { opacity: 1; } }
+.tk-tip { display: flex; gap: 8px; align-items: baseline; margin: 0; padding: 7px 11px; border-radius: 10px; background: var(--stone-bg); color: var(--text); font-size: 13px; line-height: 1.4; word-break: keep-all; }
+.tk-tip b { flex: none; font-size: 13px; }
 .stage.tk-tall { transition: height 0.3s ease; } /* 시안 24 A: 맞힌 카드가 남을 때 무대가 부드럽게 낮아져요 (버튼 아님) */
 
 /* 소개 첫 화면 오른쪽: 안내 6장 슬라이드 */
@@ -1798,7 +1807,7 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 /* 내 귀에 맞춘 말 빠르기 (시안 24 C, concept 11-135) */
 .tk-ear { position: absolute; right: 8px; bottom: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 1.5px solid var(--navy); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 11px; font-weight: 700; }
 .tk-ear i { display: block; width: 34px; height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--mint) var(--v), var(--card-line) var(--v)); }
-.tk-ear-note { margin: 8px auto 0; max-width: 34em; padding: 8px 12px; border-radius: 10px; background: var(--navy); color: var(--surface); font-size: 13px; line-height: 1.45; text-align: left; }
+.tk-ear-note { margin: 8px auto 0; max-width: 34em; padding: 8px 12px; border-radius: 10px; background: var(--text); color: var(--surface); font-size: 13px; line-height: 1.45; text-align: left; }
 
 /* 들어가기 전 1분 (concept 11-136) */
 .wm-page { display: flex; flex-direction: column; gap: 10px; }
@@ -2387,3 +2396,55 @@ button.du-row { border-bottom: 0; }
 .rv-heard > span:first-child { flex: 1; min-width: 0; }
 .rv-heard b { display: block; font-family: var(--display); font-weight: 400; font-size: 18px; }
 .rv-heard small { display: block; font-size: 12.5px; color: var(--ink2); }
+/* 한 말 두 뜻 (concept 11-147) */
+.tm-all { margin: 0; font-size: 16px; font-weight: 700; word-break: keep-all; }
+.tm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.tm-two > div { min-width: 0; padding: 8px 6px; border: 2px solid var(--navy); border-radius: 12px; background: var(--surface); color: var(--text); text-align: center; word-break: keep-all; }
+.tm-two b { display: block; font-family: var(--display); font-size: 22px; font-weight: 400; line-height: 1.12; }
+.tm-two span { font-size: 12.5px; line-height: 1.3; }
+.tm-two .on { background: var(--yellow); color: var(--on-bright); }
+.tm-both { appearance: none; display: inline-flex; align-items: center; align-self: center; gap: 8px; min-height: 40px; padding: 0 6px; border: 0; background: none; color: var(--ink2); font: inherit; font-size: 14px; cursor: pointer; }
+.tm-both b { font-family: var(--display); font-size: 20px; font-weight: 400; color: var(--text); white-space: nowrap; }
+.tm-end { width: 100%; text-align: left; }
+.tm-end button { appearance: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 4px 0; border: 0; border-top: 1.5px solid var(--line); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.tm-end button:first-child { border-top: 0; }
+.tm-end b { flex: none; font-family: var(--display); font-size: 19px; font-weight: 400; white-space: nowrap; }
+.tm-end span { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; min-width: 0; }
+.tm-end i { padding: 3px 7px; border-radius: 7px; background: var(--stone-bg); font-size: 13px; font-style: normal; font-weight: 700; white-space: nowrap; }
+.tm-end i.ok { background: var(--mint-bg); }
+.tm-end i.miss { background: var(--pink-bg); }
+@media (max-height: 600px) { .tm-two > div { padding: 5px 4px; } .tm-two b { font-size: 19px; } .tm-both { min-height: 36px; } }
+/* 탑 지키기 · 옮기기 (concept 11-147) */
+.kp-head { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 2px solid var(--navy); border-radius: 12px; background: var(--mint-bg); }
+.kp-head i { flex: none; width: 12px; height: 12px; border: 2px solid var(--navy); border-radius: 50%; background: var(--mint); }
+.kp-head i.wait { background: var(--yellow); }
+.kp-head b { display: block; font-family: var(--display); font-size: 19px; font-weight: 400; line-height: 1.2; }
+.kp-head small { display: block; font-size: 13px; color: var(--ink2); }
+.kp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 42px; padding: 5px 0; border-bottom: 1.5px solid var(--divider); font-size: 14.5px; word-break: keep-all; }
+.kp-row:last-child { border-bottom: 0; }
+.kp-row em { flex: none; padding: 3px 8px; border-radius: 7px; background: var(--mint-bg); font-size: 13px; font-style: normal; font-weight: 700; white-space: nowrap; }
+.kp-row em.phone { background: var(--stone-bg); }
+.mv-page { gap: 10px; min-height: 100svh; }
+.mv-tower { flex: none; align-self: center; margin-top: 10px; }
+.mv-hello { margin-top: 8px; font-size: 27px; text-align: center; }
+.mv-ctr { display: block; text-align: center; word-break: keep-all; }
+.mv-ctr > b { display: block; font-family: var(--display); font-size: 25px; font-weight: 400; line-height: 1.25; }
+.mv-ctr > p, .mv-ctr > span { display: block; margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink2); }
+.mv-ctr strong { color: var(--text); overflow-wrap: anywhere; }
+.mv-code { display: flex; justify-content: center; gap: 6px; }
+.mv-code b { display: grid; place-items: center; width: 40px; height: 50px; border: 2.5px solid var(--navy); border-radius: 9px; background: var(--yellow); color: var(--on-bright); font-family: var(--display); font-size: 33px; font-weight: 400; line-height: 1; }
+.mv-code b:nth-child(3) { margin-right: 10px; }
+.mv-small { margin: 0; font-size: 13.5px; line-height: 1.5; text-align: center; color: var(--ink2); word-break: keep-all; }
+.mv-small.err { color: var(--err); }
+.mv-how { padding: 0 6px; }
+.mv-foot { margin-top: auto; padding-top: 10px; }
+.mv-form { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.mv-in { width: 100%; min-height: 60px; border: 2.5px solid var(--navy); border-radius: 13px; background: var(--surface); color: var(--text); font-family: var(--display); font-size: 31px; letter-spacing: 0.12em; text-align: center; }
+.mv-in::placeholder { color: var(--faint); opacity: 0.6; }
+.mv-in:focus { outline: 3px solid var(--sky); outline-offset: 2px; }
+.mv-err { min-height: 22px; margin: 0; font-size: 14px; font-weight: 700; line-height: 1.5; text-align: center; color: var(--err); word-break: keep-all; }
+.mv-login { margin-top: 4px; }
+.mv-skip { align-self: center; min-height: 44px; margin-top: 4px; font-size: 14.5px; color: var(--ink2); }
+.lp-move { font-size: 15px; font-weight: 500; text-underline-offset: 3px; }
+.au-move { display: inline-flex; align-items: center; min-height: 44px; }
+.hm-back { text-decoration: none; }

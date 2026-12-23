@@ -49,8 +49,8 @@ public interface UserMapper {
     void delete(@Param("id") long id);
 
     // ---- 가입 안 하고 한 기록을 내 계정으로 옮기기 ----
-    @Update("UPDATE play SET owner = #{to}, user_id = #{userId} WHERE owner = #{from}")
-    void movePlays(@Param("from") String from, @Param("to") String to, @Param("userId") long userId);
+    @Update("UPDATE play SET owner = #{to}, user_id = #{userId,jdbcType=BIGINT} WHERE owner = #{from}")
+    void movePlays(@Param("from") String from, @Param("to") String to, @Param("userId") Long userId);
 
     @Update("UPDATE visit_day SET user_id = #{userId} WHERE visitor_id = #{visitorId} AND day = #{day}")
     void linkVisit(@Param("visitorId") String visitorId, @Param("day") java.time.LocalDate day, @Param("userId") long userId);

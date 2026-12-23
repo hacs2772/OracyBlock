@@ -206,6 +206,10 @@ export default function Home() {
         ? <button className={'hm-stat trip'} onClick={() => setMustOpen(true)}>{statBody}</button>
         : <Link className={'hm-stat ' + (stat.tone || '')} to={stat.to}>{statBody}</Link>)}
       <PalLine pal={pal} />
+      {/* 로그인이 풀린 휴대폰: 쌓던 탑은 계정에 있어요 (concept 11-147) */}
+      {!st.user && st.wasMember && prog && !prog.plays?.length && (
+        <Link className="hm-stat hm-back" to="/login?tab=login"><i aria-hidden="true" /><b>쌓던 탑이 있어요</b><span>로그인하면 그대로 이어져요</span></Link>
+      )}
 
       <TripMemoAsk plays={prog?.plays} />
       <TripMemoDone />

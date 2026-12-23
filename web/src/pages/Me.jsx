@@ -20,6 +20,8 @@ import PushSettings from '../components/PushSettings.jsx';
 import { nameFont } from '../lib/font.js';
 import TripSheet from '../components/TripSheet.jsx';
 import MyNameSheet from '../components/MyNameSheet.jsx';
+import KeepSheet from '../components/KeepSheet.jsx';
+import { forgetAccount, leaveAccount } from '../lib/keepSync.js';
 import { myCall } from '../lib/myname.js';
 import { tripState, dayLabel, routeName } from '../lib/trip.js';
 import { NOISE_LEVELS, noiseLevel } from '../lib/noise.js';
@@ -107,14 +109,14 @@ export default function Me() {
       toast(e.message);
     }
   };
-  const logout = () => {
-    store.set({ token: '', user: null });
-    toast('로그아웃했어요.');
+  const logout = async () => {
+    await leaveAccount(); // 계정에 다 저장한 다음에 (concept 11-147)
+    toast('로그아웃했어요. 다시 로그인하면 그대로 있어요.');
   };
   const withdraw = async () => {
     try {
       await api('/me', { method: 'DELETE' });
-      store.set({ token: '', user: null });
+      forgetAccount();
       setLeave(false);
       toast('탈퇴했어요. 그동안 고마웠어요.');
       nav('/');
@@ -151,7 +153,7 @@ export default function Me() {
       ) : (
         <div className="card strong">
           <h2 style={{ fontSize: 21 }}>로그인하면 탑과 순위가 남아요</h2>
-          <p className="small muted" style={{ marginTop: 4 }}>지금은 둘러보는 중이에요. 이 기기에서 한 대화는 가입하면 그대로 옮겨 드려요.</p>
+          <p className="small muted" style={{ marginTop: 4 }}>지금은 둘러보는 중이에요. 여기서 한 대화는 가입하면 그대로 옮겨 드려요.</p>
           <Link to="/login" className="ob-btn coral wide"><span className="t">로그인 · 회원가입</span></Link>
         </div>
       )}
@@ -170,6 +172,7 @@ export default function Me() {
         <MeRow name="알림" value={s.push?.on ? `켬 · ${(s.push.hour || 21) - 12}시` : '끔'} onClick={() => setOpen('push')} />
         <MeRow name="소리 · 진동" value={[s.sfx && '효과음', s.vib && '진동'].filter(Boolean).join(' · ') || '끔'} onClick={() => setOpen('sound')} />
         <MeRow name="화면" value={{ auto: '휴대폰 따라', light: '밝게', dark: '어둡게' }[s.theme || 'auto'] + (textIsBig(s.textSize) ? ' · 글자 크게' : '')} onClick={() => setOpen('screen')} />
+        <MeRow name="기록 지키기" value={user ? '계정에 저장' : '가입 없이도 저장'} onClick={() => setOpen('keep')} />
         <MeRow name="도움말 · 문의" value="" onClick={() => setOpen('help')} />
       </div>
 
@@ -184,6 +187,7 @@ export default function Me() {
       <Tabs />
       {tripOpen && <TripSheet onClose={() => setTripOpen(false)} />}
       {open === 'name' && <MyNameSheet onClose={close} />}
+      {open === 'keep' && <KeepSheet onClose={close} />}
       {open === 'mode' && (
         <Sheet title="대화 방식" onClose={close} labelId="me-sh-mode">
           <div className="set-card">

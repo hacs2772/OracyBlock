@@ -5,7 +5,7 @@
 export const SHELVES = [
   ['ear', '귀 열기', ['plc', 'ovh', 'where', 'sty', 'gap', 'name', 'myn', 'lng', 'tak', 'snd', 'pic', 'loan', 'fast', 'listen', 'warm', 'ann', 'numbers', 'menu', 'clk']],
   ['reply', '대답하기', ['aiz', 'prs', 'fol', 'one', 'bye', 'intro']],
-  ['style', '말투 · 길', ['end', 'whn', 'hnt', 'cas', 'road', 'mix', 'phrases']],
+  ['style', '말투 · 길', ['end', 'whn', 'two', 'hnt', 'cas', 'road', 'mix', 'phrases']],
 ];
 /** 연습마다 [짧은 이름, 화면 주소] (오늘 10분이 순서 줄 · 이어 가기에 써요, concept 11-140) */
 export const DRILL_PAGE = {
@@ -15,7 +15,7 @@ export const DRILL_PAGE = {
   listen: ['소리로 듣기', '/listen'], warm: ['들어가기 전 1분', '/warm'], ann: ['안내 방송 귀', '/announce'], numbers: ['숫자 귀', '/numbers'],
   menu: ['메뉴 귀', '/menu'], clk: ['점원 말 귀', '/clerk'], aiz: ['맞장구', '/aizuchi'], prs: ['받아넘기기', '/praise'],
   fol: ['이어 묻기', '/follow'], one: ['단어 하나로 다시', '/oneword'], bye: ['헤어질 때', '/bye'], intro: ['내 소개', '/intro'],
-  end: ['말끝 귀', '/ending'], whn: ['언제 귀', '/when'], hnt: ['속뜻 귀', '/hint'], cas: ['반말 귀', '/casual'], road: ['길 귀', '/road'], mix: ['섞어서', '/mix'], phrases: ['바로 쓰기', '/phrases'],
+  end: ['말끝 귀', '/ending'], whn: ['언제 귀', '/when'], two: ['한 말 두 뜻', '/twomean'], hnt: ['속뜻 귀', '/hint'], cas: ['반말 귀', '/casual'], road: ['길 귀', '/road'], mix: ['섞어서', '/mix'], phrases: ['바로 쓰기', '/phrases'],
 };
 /** 점수가 이보다 낮으면 "많이 놓친 것"으로 권해요 */
 export const WEAK = 0.8;

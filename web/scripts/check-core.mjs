@@ -43,6 +43,8 @@ export const CORE = [
   'lib/hint.js', // 속뜻 귀
   'lib/ending.js', // 말끝 귀
   'lib/when.js', // 언제 귀
+  'lib/twomean.js', // 한 말 두 뜻
+  'lib/keep.js', // 탑 지키기: 두 휴대폰 기록 합치기
   'lib/heard.js', // 방금 들은 말 찾기
   'content/common.js', // 여행에서 흔히 듣는 짧은 말
   'lib/duo.js', // 둘이 한 휴대폰으로
@@ -435,7 +437,7 @@ if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', '
 }
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd):[ぁ-んァ-ヶー]{1,16}$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -799,6 +801,47 @@ for (const kind of ['mix', ...ANN_PLACES.map((p) => p[0])]) {
   const q2 = W.whenRound('2026-12-23', 0).slice(0, 2);
   const log = W.addWhen({ [q2[0].id]: 0 }, q2, ['ok', 'miss']);
   if (log[q2[0].id] !== 1 || log[q2[1].id] !== 0 || W.missedWhen(q2, ['ok', 'miss']).join() !== q2[1].id) fail.push('언제 귀: 내 시간 줄 세기');
+}
+// 한 말 두 뜻 (concept 11-147)
+{
+  const T = await import('../src/lib/twomean.js');
+  const { wordChoices } = await import('../src/content/build.js');
+  const all = T.TWO_WORDS.flatMap((w) => w.lines);
+  if (T.TWO_WORDS.length !== 20 || all.length <= 40) fail.push(`한 말 두 뜻: 단어 ${T.TWO_WORDS.length}개 · 줄 ${all.length}개`);
+  if (new Set(T.TWO_WORDS.map((w) => w.kana)).size !== 20) fail.push('한 말 두 뜻: 같은 말이 두 번');
+  for (const w of T.TWO_WORDS) {
+    w.senses.forEach((s, i) => { if (!w.lines.some((l) => l[0] === i) || s[0].length > 8 || s[1].length > 14) fail.push(`한 말 두 뜻 ${w.id}: ${s[0]} 뜻에 줄이 없거나 글자가 길어요`); });
+    w.lines.forEach((l, i) => {
+      const q = T.twoQuestion(w, i, 'x');
+      if (l[8].length !== 3 || new Set(q.options).size !== 5 || !q.options.includes(q.answer) || !q.options.includes(q.otherOpt)) fail.push(`한 말 두 뜻 ${w.id} ${i}: 보기 ${q.options.join('/')}`);
+      if (q.pre + w.ko + q.post !== l[5]) fail.push(`한 말 두 뜻 ${w.id} ${i}: "${w.ko}"가 "${l[5]}" 안에 없어요`);
+      if (!GT.find((t) => t.id === l[1])) fail.push(`한 말 두 뜻 ${w.id} ${i}: 없는 대화 ${l[1]}`);
+      if (q.other[0] === q.sense[0]) fail.push(`한 말 두 뜻 ${w.id} ${i}: 두 뜻이 같아요`);
+      if ((w.hide || []).some(([k]) => q.ja.includes(k))) fail.push(`한 말 두 뜻 ${w.id} ${i}: 맞히기 전에 한자로 뜻이 보여요`);
+      const longest = Math.max(...q.options.map((o) => o.length));
+      if (longest > 16 || l[3].length > 26) fail.push(`한 말 두 뜻 ${w.id} ${i}: 글자가 길어요 (${longest}, ${l[3].length})`);
+      const sc = T.twoScene(`two:${w.kana}${l[0] + 1}`);
+      if (!sc || sc.sense[0] !== w.senses[l[0]][0]) fail.push(`한 말 두 뜻 ${w.id}: 복습 장면을 못 찾아요`);
+      for (let k = 0; k < 20; k++) {
+        const o = wordChoices({ key: `two:${w.kana}${l[0] + 1}`, ko: w.ko, mean: w.senses[l[0]][0], say: w.kana }, ':' + k);
+        if (o.length !== 5 || new Set(o).size !== 5 || !o.includes(q.sense[0]) || !o.includes(sc.other[0])) fail.push(`한 말 두 뜻 ${w.id}: 복습 보기 ${o.join('/')}`);
+      }
+    });
+  }
+  if (T.twoScene('two:ない1') || T.twoScene('num:いち') || T.twoScene('two:はし3')) fail.push('한 말 두 뜻: 없는 복습 장면');
+  const met = new Set();
+  for (let n = 0; n < 24; n++) {
+    const qs = T.twoRound('2026-12-23', n);
+    checkRound('한 말 두 뜻', qs, T.twoWords, 10);
+    if (JSON.stringify(qs) !== JSON.stringify(T.twoRound('2026-12-23', n))) fail.push('한 말 두 뜻: 같은 날 같은 판인데 문제가 달라요');
+    qs.forEach((q, i) => { met.add(q.id + q.ja + q.scene); if (i && qs[i - 1].id === q.id) fail.push('한 말 두 뜻: 같은 말이 연달아 나와요'); });
+    if (T.twoTally(qs, []).some((x) => x.senses.length !== 2 || x.senses[0].mean === x.senses[1].mean) || T.twoTally(qs, []).length !== 5) fail.push('한 말 두 뜻: 한 판에 두 뜻을 다 못 만나요');
+    if (n === 3 && new Set([...Array(4).keys()].flatMap((k) => T.twoRound('2026-12-23', k).map((q) => q.id))).size !== 20) fail.push('한 말 두 뜻: 네 판에 스무 개를 다 못 만나요');
+    checkRound('한 말 두 뜻 놓친 말만', T.twoRound('2026-12-23', n, ['hai']), T.twoWords, T.TWO_MIN * 2);
+  }
+  if (met.size !== all.length) fail.push(`한 말 두 뜻: 여러 판에 ${met.size}줄 (기대 ${all.length})`);
+  const q2 = T.twoRound('2026-12-23', 0);
+  if (T.missedTwo(q2, q2.map((_, i) => (i === 1 ? 'miss' : 'ok'))).join() !== q2[1].id || T.twoTally(q2, ['miss'])[0].senses.filter((s) => !s.ok).length !== 1) fail.push('한 말 두 뜻: 놓친 말 세기');
 }
 // 방금 들은 말 찾기 (concept 11-146)
 {
@@ -1394,6 +1437,45 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
   if (routeName(before) !== '오사카 → 교토 · 나라') fail.push('routeName: ' + routeName(before));
   const hk = { date: '2027-01-10', area: 'hokkaido', legs: [{ area: 'hokkaido', days: 2 }, { area: 'tokyo', days: 2 }] };
   if (!dialectList({}, dialectAreas(tripState(hk, '2027-01-01'))).includes('hokkaido') || !dialectList({}, dialectAreas(tripState(hk, '2027-01-11'))).includes('hokkaido') || dialectList({}, dialectAreas(tripState(hk, '2027-01-12'))).includes('hokkaido')) fail.push('dialectAreas: 셋째 날부터 홋카이도 말이 꺼져야 해요');
+}
+{
+  // 탑 지키기 (concept 11-147): 두 휴대폰에서 따로 바뀐 것 합치기
+  const K = await import('../src/lib/keep.js');
+  const D = K.pickKeep({ level: 1, seenIntro: false, seenTour: false, seenGame: false, introDay: '', levelCheckOffer: true, seenHelp: {}, trip: null, ear: { f: 1, hist: [] }, today10: null, dayTrip: null, dayDone: {}, lastDrill: {}, levelChecks: [], tripMemos: [], heard: [], whenEar: null, endEar: null, settings: { speed: 'normal', theme: 'auto', kana: true, voice: '' } });
+  const mk = (x) => ({ ...D, ...x, settings: { ...D.settings, ...(x.settings || {}) } });
+  const picked = K.pickKeep({ visitorId: 'v', token: 't', user: { id: 1 }, myName: { name: '김지훈' }, duoName: '민지', offline: 1, looks: ['x'], trip: { date: '2027-01-01' }, settings: { voice: 'a', push: { on: true }, theme: 'dark' } });
+  if (Object.keys(picked).sort().join() !== 'settings,trip' || Object.keys(picked.settings).join() !== 'theme') fail.push('keep: 휴대폰에만 있어야 할 것이 섞였어요 ' + JSON.stringify(picked));
+  if (K.worthKeeping(D, D) || K.worthKeeping(mk({ seenIntro: true, seenTour: true }), D) || !K.worthKeeping(mk({ trip: { date: '2027-01-01' } }), D)) fail.push('keep: 소개만 본 사람은 저장하지 않고, 여행 날짜를 넣으면 저장해야 해요');
+  const H = (ko, day, rv) => ({ ko, day, ...(rv ? { rv } : {}) });
+  // 처음 맞추기: 빈 휴대폰은 서버 것 그대로
+  const srv = mk({ seenIntro: true, trip: { date: '2027-01-01', area: 'osaka' }, heard: [H('비-루', '2026-12-20', 'ok')], settings: { theme: 'dark' }, whenEar: { a: 1 }, endEar: { ne: [1, 4] } });
+  if (!K.same(K.mergeKeep(null, D, srv, D), srv)) fail.push('keep: 빈 휴대폰이 서버 것과 달라요');
+  if (!K.same(K.mergeKeep(null, srv, null, D), srv)) fail.push('keep: 서버에 없으면 휴대폰 것 그대로여야 해요');
+  // 한쪽만 바뀌었으면 바뀐 쪽 (지운 것도)
+  const a = K.mergeKeep(srv, mk({ ...srv, trip: null, settings: { theme: 'dark' } }), mk({ ...srv, settings: { theme: 'light' } }), D);
+  if (a.trip !== null || a.settings.theme !== 'light') fail.push('keep: 한쪽에서 지운 여행 · 저쪽에서 바꾼 화면이 안 남아요');
+  // 들은 말: 한쪽에서 지우고 저쪽에서 더함
+  const b = K.mergeKeep(srv, mk({ ...srv, heard: [] }), mk({ ...srv, heard: [H('미즈', '2026-12-22'), H('비-루', '2026-12-20', 'ok')] }), D);
+  if (b.heard.map((x) => x.ko).join() !== '미즈') fail.push('keep: 지운 들은 말이 돌아왔거나 더한 말이 없어요 ' + JSON.stringify(b.heard));
+  // 둘 다 바뀜: 연습 기록은 나중 날, 말끝 귀는 더한 만큼, 하루 여행은 한 자리씩 합침
+  const day = (done) => ({ area: 'osaka', ids: ['a', 'b', 'c', 'd'], done, day: '2026-12-22' });
+  const base = mk({ endEar: { ne: [1, 4] }, dayTrip: day([0]) });
+  const c = K.mergeKeep(base, mk({ endEar: { ne: [2, 6] }, dayTrip: day([0, 1]), lastDrill: { num: { ok: 9, day: '2026-12-22' } } }), mk({ endEar: { ne: [1, 7], yo: [0, 2] }, dayTrip: day([0, 3]), lastDrill: { num: { ok: 5, day: '2026-12-21' }, road: { ok: 7, day: '2026-12-20' } } }), D);
+  if (c.endEar.ne.join() !== '2,9' || c.endEar.yo.join() !== '0,2') fail.push('keep: 말끝 귀 더하기가 이상해요 ' + JSON.stringify(c.endEar));
+  if (c.dayTrip.done.join() !== '0,1,3') fail.push('keep: 하루 여행 자리가 안 합쳐져요');
+  if (c.lastDrill.num.ok !== 9 || c.lastDrill.road?.ok !== 7) fail.push('keep: 연습 기록은 나중에 한 것이 남아야 해요');
+  // 같은 것을 여러 번 합쳐도 그대로 · 모르는 칸은 지우지 않음 · 로그인한 사람의 레벨은 계정 것
+  if (!K.same(K.mergeKeep(srv, c, c, D), c) || !K.same(K.mergeKeep(null, c, c, D), c)) fail.push('keep: 같은 것을 합치면 그대로여야 해요');
+  if (K.mergeKeep(null, D, { ...srv, later: 5 }, D).later !== 5) fail.push('keep: 더 새 판이 만든 칸이 지워져요');
+  if ('level' in K.keepPatch({ ...D, level: 3 }, { ...D, level: 1 }, { member: true }) || K.keepPatch({ ...D, level: 3 }, { ...D, level: 1 }).level !== 1) fail.push('keep: 레벨 규칙이 이상해요');
+  // 로그아웃하면 내 것은 비고 화면 설정은 남아요
+  const e = K.emptyMine({ ...srv, settings: { ...srv.settings, intro: { a: 1 }, voice: 'v' } }, D);
+  if (e.trip || e.heard.length || e.settings.intro || e.settings.theme !== 'dark' || e.settings.voice !== 'v') fail.push('keep: 로그아웃 비우기가 이상해요 ' + JSON.stringify(e));
+  // 고칠 수 있는 칸은 모두 규칙이 있어야 해요 (KEEP_FIELDS에 더하고 규칙을 빼먹지 않게)
+  for (const k of K.KEEP_FIELDS) if (!(k in c)) fail.push('keep: 규칙이 없는 칸 ' + k);
+  if (K.codeText('4826159') !== '482 615' || K.codeText('482') !== '482' || K.codeDigits(' 482 615') !== '482615') fail.push('keep: 번호 띄어 쓰기');
+  const now = new Date(2026, 11, 23, 21, 0);
+  if (K.savedText(new Date(2026, 11, 23, 20, 12), now) !== '오늘 오후 8시 12분' || K.savedText(new Date(2026, 11, 22, 0, 5), now) !== '어제 오전 12시 5분' || K.savedText(new Date(2026, 11, 3, 1, 1), now) !== '12월 3일') fail.push('keep: 마지막 저장 글자');
 }
 if (fail.length) {
   console.log(`✗ 나눠 쓰는 규칙 묶음 ${fail.length}곳\n` + fail.map((x) => '  ' + x).join('\n'));

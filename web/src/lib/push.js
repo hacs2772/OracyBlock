@@ -4,7 +4,7 @@ import { api, quiet } from './api.js';
 import { store } from './store.js';
 
 const isIOS = () => typeof navigator !== 'undefined' && /iP(hone|ad|od)/.test(navigator.userAgent);
-const standalone = () => typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true);
+export const standalone = () => typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true);
 
 /** 'ok' = 켤 수 있어요 · 'ios-home' = 아이폰인데 홈 화면에 추가해야 해요 · 'no' = 이 브라우저는 안 돼요 · 'blocked' = 알림을 막아 뒀어요 */
 export function pushState() {

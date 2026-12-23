@@ -1,4 +1,4 @@
-// 여행 날짜 넣기 (concept 11-87): 홈 · 내 정보에서 열어요. 이 기기에만 남아요 (다른 설정처럼)
+// 여행 날짜 넣기 (concept 11-87): 홈 · 내 정보에서 열어요. 서버에도 저장해서 다른 휴대폰에서도 이어져요 (concept 11-147)
 import { useState } from 'react';
 import { Sheet, toast } from './ui.jsx';
 import { store, useStore } from '../lib/store.js';

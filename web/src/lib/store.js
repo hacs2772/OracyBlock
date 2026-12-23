@@ -1,5 +1,7 @@
 // 이 기기에 남겨 두는 것: 설정, 로그인 토큰, 방문자 번호, 처음 안내를 봤는지
+// 여행 날짜 · 들은 말 모음 · 연습 기록 · 화면 설정은 서버에도 똑같이 두어요 (concept 11-147, lib/keep.js의 KEEP_FIELDS). 나머지는 이 기기에만
 import { useSyncExternalStore } from 'react';
+import { pickKeep } from './keep.js';
 
 const KEY = 'oracy.v1';
 
@@ -12,13 +14,15 @@ const DEFAULTS = {
   seenTour: false, // 처음 온 사람 안내 6장을 봤는지
   introDay: '', // 소개 탭을 마지막으로 본 날 (그날 처음 들어오면 소개 탭부터)
   today10: null, // 오늘 10분 진행 { day, talk, words, drill, step, res } (concept 11-140, lib/today10.js)
-  endEar: null, // 말끝 귀: 끝소리마다 [놓친 수, 들은 수] (이 기기에만, concept 11-145)
-  whenEar: null, // 언제 귀: 내 시간 줄 { 말 id: 1 알아들음 | 0 놓침 } (이 기기에만, concept 11-146)
-  heard: [], // 들은 말 모음 [{ ko, mean, day, area, rv: 'ok' | 'wait' } | { raw, day, area }] (이 기기에만, concept 11-146, lib/heard.js)
+  endEar: null, // 말끝 귀: 끝소리마다 [놓친 수, 들은 수] (concept 11-145)
+  whenEar: null, // 언제 귀: 내 시간 줄 { 말 id: 1 알아들음 | 0 놓침 } (concept 11-146)
+  heard: [], // 들은 말 모음 [{ ko, mean, day, area, rv: 'ok' | 'wait' } | { raw, day, area }] (concept 11-146, lib/heard.js)
   duoName: '', // 둘이 한 휴대폰으로: 옆 사람 이름 (이 기기에만, concept 11-145)
   dayTrip: null, // 하루 여행 진행 { area, ids, done, day } (concept 11-144, lib/daytrip.js)
   dayDone: {}, // 하루를 다 보낸 도시 { osaka: '2026-12-22' }
   lastDrill: {}, // 연습마다 지난번 결과 { numbers | intro | aiz | road …: { ok, total, day } } (복습 탭 연습장, concept 11-101)
+  wasMember: false, // 이 번호의 기록이 계정으로 갔는지 (로그인이 풀린 휴대폰, 홈에서 로그인 권하기, concept 11-147)
+  seenMove: false, // 홈 화면 앱 첫 화면 "쓰던 탑이 있나요?"를 지나갔는지 (concept 11-147)
   seenGame: false,
   seenCheck: false, // 첫 대화 전 소리·마이크 확인을 했는지
   seenHelp: {}, // 탭에 처음 들어올 때 설명 팝업을 봤는지 { learn, review, tower } (concept 11-20)
@@ -69,7 +73,11 @@ function newId() {
 }
 
 let state = load();
-if (!state.visitorId) state.visitorId = newId();
+/** 이 브라우저에 방문자 번호가 없었는지: 새 번호를 쓰기 전에 서버에 물어봐요 (lib/boot.js, concept 11-147) */
+export const firstOpen = !state.visitorId;
+if (firstOpen) state.visitorId = newId();
+/** 서버에 두는 것의 기본값 (아무것도 안 한 상태) */
+export const KEEP_DEFAULTS = pickKeep(DEFAULTS);
 const listeners = new Set();
 
 function save() {

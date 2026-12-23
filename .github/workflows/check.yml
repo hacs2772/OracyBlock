@@ -312,6 +312,10 @@ jobs:
         if: matrix.part == 'c'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next35.mjs
+      - name: 시안 36 (탑 지키기 · 깜짝 놀랐을 때 · 한 말 두 뜻)
+        if: matrix.part == 'b'
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/next36.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log

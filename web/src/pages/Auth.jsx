@@ -131,7 +131,8 @@ export default function Auth() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }} className="small muted" aria-hidden="true">
           <span style={{ flex: 1, height: 2, background: 'var(--line)' }} />또는<span style={{ flex: 1, height: 2, background: 'var(--line)' }} />
         </div>
-        <Link className="ob-btn wide" to="/" style={{ marginTop: 16 }}><span className="t">가입 없이 둘러보기</span><span className="s">기록은 이 기기에 남아요. 가입하면 그대로 옮겨요</span></Link>
+        <Link className="ob-btn wide" to="/" style={{ marginTop: 16 }}><span className="t">가입 없이 둘러보기</span><span className="s">기록은 저장돼요. 가입하면 그대로 옮겨요</span></Link>
+        <div style={{ textAlign: 'center' }}><Link className="link-btn small au-move" to="/move">다른 휴대폰에서 쌓던 탑이 있어요</Link></div>
       </div>
     </div>
   );

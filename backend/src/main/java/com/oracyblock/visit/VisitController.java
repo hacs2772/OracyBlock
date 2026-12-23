@@ -1,12 +1,16 @@
 package com.oracyblock.visit;
 
 import com.oracyblock.common.Who;
+import com.oracyblock.keep.KeepCookie;
+import com.oracyblock.keep.KeepMapper;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.apache.ibatis.annotations.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -35,17 +39,35 @@ public class VisitController {
     }
 
     private final VisitMapper visits;
+    private final KeepMapper keep;
+    private final KeepCookie cookie;
 
-    public VisitController(VisitMapper visits) {
+    public VisitController(VisitMapper visits, KeepMapper keep, KeepCookie cookie) {
         this.visits = visits;
+        this.keep = keep;
+        this.cookie = cookie;
     }
 
+    /**
+     * 열 때마다 한 번. 방문자 번호를 쿠키에도 남기고 (concept 11-147), 지킨 것의 판 번호를 알려 줘요
+     * rev = 서버 사본의 판 (휴대폰이 아는 판과 다르면 받아 가요) · other = 쿠키에는 전에 쓰던 다른 번호가 있음 · member = 이 번호의 기록이 계정으로 갔음
+     */
     @PostMapping("/visit")
-    public Map<String, Object> visit(@AuthenticationPrincipal Long userId, HttpServletRequest req) {
+    public Map<String, Object> visit(@AuthenticationPrincipal Long userId, HttpServletRequest req, HttpServletResponse res) {
         Who who = Who.of(userId, req);
-        if (!"unknown-visitor".equals(who.visitorId())) visits.upsert(who.visitorId(), Who.today(), userId);
+        boolean known = !Who.UNKNOWN.equals(who.visitorId());
+        if (known) visits.upsert(who.visitorId(), Who.today(), userId);
         if (userId != null) visits.touch(userId);
-        return Map.of("ok", true);
+        String old = cookie.read(req);
+        boolean other = known && old != null && !old.equals(who.visitorId());
+        if (known && !other) cookie.write(req, res, who.visitorId());
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("ok", true);
+        Long rev = known || userId != null ? keep.rev(who.owner()) : null;
+        m.put("rev", rev == null ? 0 : rev);
+        m.put("other", other);
+        m.put("member", userId == null && known && !keep.hasPlays(who.owner()) && keep.wasMember(who.visitorId()));
+        return m;
     }
 
     public record SourceIn(String src, String ref) {}

@@ -1,4 +1,4 @@
-// 들은 말 모음을 이 기기에 남기고, 핵심 단어를 복습에 넣어요 (concept 11-146). 규칙은 heard.js, 여기는 저장과 보내기만
+// 들은 말 모음을 남기고(서버에도 똑같이, concept 11-147), 핵심 단어를 복습에 넣어요 (concept 11-146). 규칙은 heard.js, 여기는 저장과 보내기만
 import { store } from './store.js';
 import { api, ApiError } from './api.js';
 import { localDay } from './day.js';

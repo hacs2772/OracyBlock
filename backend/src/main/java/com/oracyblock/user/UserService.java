@@ -23,12 +23,14 @@ public class UserService {
     private final com.oracyblock.challenge.ChallengeController.ChallengeMapper challenges;
     private final com.oracyblock.drill.DrillController.DrillMapper drills;
     private final com.oracyblock.pal.PalController.PalMapper pals;
+    private final com.oracyblock.keep.KeepMapper keep;
 
     public UserService(UserMapper users, ShopService shop, PushMapper push, com.oracyblock.phrase.PhraseController.PhraseMapper phrases,
                        com.oracyblock.trip.TripController.TripMapper trips, com.oracyblock.numbers.NumbersController.NumMapper nums,
                        com.oracyblock.challenge.ChallengeController.ChallengeMapper challenges,
                        com.oracyblock.drill.DrillController.DrillMapper drills,
-                       com.oracyblock.pal.PalController.PalMapper pals) {
+                       com.oracyblock.pal.PalController.PalMapper pals, com.oracyblock.keep.KeepMapper keep) {
+        this.keep = keep;
         this.pals = pals;
         this.drills = drills;
         this.nums = nums;
@@ -61,8 +63,20 @@ public class UserService {
     /** 가입하지 않고 이 기기에서 한 대화·단어·고칠 곳을 계정으로 옮겨요 */
     @Transactional
     public void claim(String visitorId, long userId) {
-        String from = "v:" + visitorId;
-        String to = "u:" + userId;
+        moveAll("v:" + visitorId, "u:" + userId, userId);
+        users.linkVisit(visitorId, Who.today(), userId);
+        keep.dropCode(visitorId); // 기록이 계정으로 갔으니 옮기기 번호는 못 쓰게 (concept 11-147)
+    }
+
+    /** 다른 휴대폰의 방문자 번호를 같이 쓰게 됐을 때: 이 휴대폰에서 따로 한 것을 그 번호에 합쳐요 (concept 11-147) */
+    @Transactional
+    public void join(String visitorId, String toVisitorId) {
+        if (visitorId.equals(toVisitorId)) return;
+        moveAll("v:" + visitorId, "v:" + toVisitorId, null);
+        keep.dropCode(visitorId);
+    }
+
+    private void moveAll(String from, String to, Long userId) {
         users.movePlays(from, to, userId);
         users.moveFixes(from, to);
         users.copyWords(from, to);
@@ -70,7 +84,6 @@ public class UserService {
         users.moveAnswers(from, to);
         users.copyPref(from, to);
         users.deletePref(from);
-        users.linkVisit(visitorId, Who.today(), userId);
         shop.claimOwner(from, to);
         push.claimOwner(from, to); // 알림 받는 기기도 계정으로
         phrases.copyOwner(from, to); // 바로 쓰기에 남긴 문장
@@ -91,6 +104,9 @@ public class UserService {
         }
         if (pals.inviteOf(to) == null && pals.palOf(to) == null) pals.moveInvite(from, to);
         else pals.dropInvite(from);
+        // 휴대폰에만 있던 것의 사본: 받는 쪽에 없을 때만 옮겨요. 있으면 웹이 이 휴대폰 것과 합쳐요 (concept 11-147)
+        keep.moveOwner(from, to);
+        keep.deleteOwner(from);
     }
 
     @Transactional
@@ -110,6 +126,7 @@ public class UserService {
         drills.deleteOwner(owner);
         pals.dropPal(owner); // 여행 짝 (concept 11-131)
         pals.dropInvite(owner);
+        keep.deleteOwner(owner);
         users.delete(userId); // 대화 기록은 함께 지워짐 (ON DELETE CASCADE)
     }
 

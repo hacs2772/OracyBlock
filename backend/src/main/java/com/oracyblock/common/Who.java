@@ -20,6 +20,11 @@ public record Who(Long userId, String visitorId) {
         return new Who(userId, v);
     }
 
+    /** 방문자 번호 모양인지 */
+    public static boolean isVisitor(String v) {
+        return v != null && !UNKNOWN.equals(v) && VISITOR.matcher(v).matches();
+    }
+
     public String owner() {
         return userId != null ? "u:" + userId : "v:" + visitorId;
     }

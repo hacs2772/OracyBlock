@@ -132,6 +132,7 @@ export default function Review() {
     intro: ['내 소개', st.settings.intro || last.intro ? '내 소개 질문 알아듣기' : '먼저 나를 골라 두기', '/intro'],
     end: ['말끝 귀', '먹었어 · 먹자 · 먹고 싶어 가르기', '/ending'],
     whn: ['언제 귀', '어제야, 내일이야? 시간 줄에서 고르기', '/when'],
+    two: ['한 말 두 뜻', '다이죠-부, 괜찮다는 걸까 됐다는 걸까', '/twomean'],
     hnt: ['속뜻 귀', '돌려서 하는 말의 진짜 뜻', '/hint'],
     cas: ['반말 귀', '친구끼리 반말 알아듣기', '/casual'],
     road: ['길 귀', '길 안내 듣고 지도에서', '/road'],
