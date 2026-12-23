@@ -75,6 +75,8 @@ export const CORE = [
   'content/dialect.js', // 하카타 말 · 홋카이도 말
   'lib/overhear.js', // 옆 테이블 엿듣기
   'lib/today10.js', // 오늘 10분
+  'lib/topics.js', // 얘깃거리로 대화 찾기
+  'lib/ride.js', // 신칸센 긴 대화
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
 
@@ -310,7 +312,7 @@ const { talkLog } = await import('../src/lib/talklog.js');
   // 모든 대화: 다 맞힌 기록이면 상대 말 · 내 대답이 번갈아, 놓친 차례 없음
   for (const t of GAME_TALKS) {
     const shown = [];
-    const tags = [];
+    const tags = (t.mem || []).map((f) => f[0]);
     t.steps.forEach((s) => {
       if (s.when && !tags.includes(s.when)) return;
       shown.push(s);
@@ -1500,7 +1502,7 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
 {
   // 탑 지키기 (concept 11-147): 두 휴대폰에서 따로 바뀐 것 합치기
   const K = await import('../src/lib/keep.js');
-  const D = K.pickKeep({ level: 1, seenIntro: false, seenTour: false, seenGame: false, introDay: '', levelCheckOffer: true, seenHelp: {}, trip: null, ear: { f: 1, hist: [] }, today10: null, dayTrip: null, dayDone: {}, lastDrill: {}, levelChecks: [], tripMemos: [], heard: [], whenEar: null, endEar: null, voices: {}, settings: { speed: 'normal', theme: 'auto', kana: true, voice: '' } });
+  const D = K.pickKeep({ level: 1, seenIntro: false, seenTour: false, seenGame: false, introDay: '', levelCheckOffer: true, seenHelp: {}, trip: null, ear: { f: 1, hist: [] }, today10: null, dayTrip: null, ride: null, dayDone: {}, lastDrill: {}, levelChecks: [], tripMemos: [], heard: [], whenEar: null, endEar: null, voices: {}, settings: { speed: 'normal', theme: 'auto', kana: true, voice: '' } });
   const mk = (x) => ({ ...D, ...x, settings: { ...D.settings, ...(x.settings || {}) } });
   const picked = K.pickKeep({ visitorId: 'v', token: 't', user: { id: 1 }, myName: { name: '김지훈' }, duoName: '민지', offline: 1, looks: ['x'], trip: { date: '2027-01-01' }, settings: { voice: 'a', push: { on: true }, theme: 'dark' } });
   if (Object.keys(picked).sort().join() !== 'settings,trip' || Object.keys(picked.settings).join() !== 'theme') fail.push('keep: 휴대폰에만 있어야 할 것이 섞였어요 ' + JSON.stringify(picked));
@@ -1588,6 +1590,88 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
   if (Object.keys(got).length !== 30) fail.push(`음성: 다 만났는데 ${Object.keys(got).length}개만 와요`);
   const w = V.voicesWith(['archaru1', 'archaru2', 'archaru3'], { chihiro1: { day: '2026-12-10', r: 1 }, chihiro2: { day: '2026-12-14', r: 0 }, hana: { day: '2026-12-12', r: 0 } });
   if (w.map((x) => x.m.id).join() !== 'chihiro2,chihiro1' || w[1].reply.ko !== '쯔기와, 잇쇼니 이꼬-!') fail.push('음성: 주고받은 음성 목록이 이상해요');
+}
+{
+  // 얘깃거리로 대화 찾기 · 미안할 때 · 신칸센 긴 대화 (concept 11-149)
+  const T = await import('../src/lib/topics.js');
+  const R = await import('../src/lib/ride.js');
+  const K = await import('../src/lib/keep.js');
+  const { metPeople } = await import('../src/lib/people.js');
+  const { nextTalk, dueMeets } = await import('../src/lib/progress.js');
+  const { artCells, artSize } = await import('../src/content/art.js');
+  const wordsOf = (t) => new Set(t.steps.flatMap((s) => (s.type === 'them' ? [...s.keys, ...s.alts.flatMap((a) => a.keys)] : s.options.flatMap((o) => o.words))).map((w) => w.ko + '/' + w.mean));
+  if (T.TOPICS.length !== 8 || new Set(T.TOPICS.map((t) => t.key)).size !== 8) fail.push('얘깃거리: 여덟 묶음이어야 해요');
+  for (const t of T.TOPICS) {
+    const talks = t.ids.map((id) => GAME_TALKS.find((x) => x.id === id));
+    if (new Set(t.ids).size !== t.ids.length || talks.length < 8) fail.push(`얘깃거리 ${t.key}: 대화가 모자라거나 겹쳐요`);
+    if (talks.some((x) => !x || x.day > 1 || x.meet || x.ride)) { fail.push(`얘깃거리 ${t.key}: 없는 대화나 차례가 있는 대화가 있어요`); continue; }
+    if (!talks.some((x) => x.level <= 2)) fail.push(`얘깃거리 ${t.key}: 쉬운 대화가 없어요`);
+    for (const [ko, mean] of t.words) if (talks.filter((x) => wordsOf(x).has(ko + '/' + mean)).length < 2) fail.push(`얘깃거리 ${t.key}: "${ko}(${mean})"가 두 대화도 안 나와요`);
+    if (T.topicWords(t).some((w) => !w.say)) fail.push(`얘깃거리 ${t.key}: 들어 볼 일본어가 없는 단어가 있어요`);
+    const list = T.topicTalks(t, 2, [{ talkId: t.ids[0] }]);
+    if (list.length !== t.ids.length || list[list.length - 1].talk.id !== t.ids[0]) fail.push(`얘깃거리 ${t.key}: 해 본 대화가 맨 뒤가 아니에요`);
+    for (const id of t.ids) { const m = T.topicMore(id, 2, []); if (!m || m.talks.length !== 2 || m.talks.some((x) => x.id === id || !m.topic.ids.includes(x.id))) fail.push(`얘깃거리 하나 더 ${id}: 두 개가 아니거나 다른 얘기예요`); }
+  }
+  if (T.topicMore('longride1', 1, []) || T.topicMore('phinu', 1, []).topic.key !== 'animal') fail.push('얘깃거리 하나 더: 얘깃거리를 잘못 골라요');
+  const tc = T.topicCounts([{ talkId: 'inu' }, { talkId: 'nara' }, { talkId: 'nara' }, { talkId: 'ramen' }]);
+  if (tc[0].topic.key !== 'animal' || tc[0].n !== 2 || tc[tc.length - 1].n) fail.push('내가 해 본 얘기: 사람 수가 이상해요');
+
+  // 미안할 때: 다섯 개, 어디든 사과하는 말이 있고 반말은 푸딩 하나만
+  const sorry = GAME_TALKS.filter((t) => t.sorry);
+  if (sorry.length !== 5) fail.push('미안할 때 대화는 다섯이에요');
+  for (const t of sorry) if (!t.steps.slice(0, 4).some((s) => s.type === 'me' && s.options.some((o) => /스미마셍|고멘/.test(o.natural.ko)))) fail.push(`미안할 때 ${t.id}: 처음에 사과하는 말이 없어요`);
+
+  // 신칸센: 세 구간이 한 사람, 앞에서 한 대답이 뒤에서 다시 나와요
+  if (R.RIDE.length !== 3 || R.RIDE.some((t, i) => t.ride !== i + 1 || t.id !== 'longride' + (i + 1) || t.partner !== R.RIDE[0].partner || t.level !== R.RIDE[0].level)) fail.push('신칸센: 세 구간이 이상해요 (id는 App.jsx도 써요)');
+  const forks = R.FORKS.map((f) => f.map(([k]) => k));
+  const go1 = R.RIDE[0].steps.filter((s) => s.type === 'me' && s.options.some((o) => o.go));
+  if (go1.length !== 3 || go1.some((s, i) => !s.mine || s.options.map((o) => o.go).join() !== forks[i].join())) fail.push('신칸센: 첫 구간 갈림길 셋은 늘 내가 골라야 해요');
+  const usedForks = new Set();
+  for (const t of R.RIDE.slice(1)) {
+    for (const f of t.mem || []) {
+      if (!forks.some((x) => x.join() === f.join())) fail.push(`신칸센 ${t.id}: 모르는 갈림길 ${f}`);
+      usedForks.add(f.join());
+      for (const k of f) if (!t.steps.some((s) => s.when === k && s.type === 'them') || !t.steps.some((s) => s.when === k && s.type === 'me')) fail.push(`신칸센 ${t.id}: "${k}"일 때의 말이 없어요`);
+    }
+    // 여덟 가지 대답 어느 쪽이든 칸 수에 넘치지 않고, 끝나면 남는 칸은 많아야 하나
+    for (let n = 0; n < 8; n++) {
+      const tags = forks.map((f, i) => f[(n >> i) & 1]);
+      const bricks = [...t.steps.map((s) => (!s.when || tags.includes(s.when) ? { tone: 'mint' } : { tone: 'mint', gone: true, path: true })), { tone: 'yellow' }];
+      const a = artCells(t, bricks, tags).cells;
+      const b = artCells(t, bricks).cells;
+      if (a.length !== artSize(t) || a.filter((c) => c === 'auto').length || a.join() !== b.join()) fail.push(`신칸센 ${t.id}: 작품 칸이 안 맞아요 (${tags})`);
+      if (talkLog(t, bricks).rows.filter((r) => !r.react).length !== t.steps.filter((s) => !s.when || tags.includes(s.when)).length) fail.push(`신칸센 ${t.id}: 다시 보기 줄이 안 맞아요 (${tags})`);
+    }
+  }
+  if (usedForks.size !== 3) fail.push('신칸센: 처음에 한 대답 셋이 모두 뒤에서 다시 나와야 해요');
+  // 진행: 앞 구간을 끝내야 열리고, 그날 바로 이어 탈 수 있고, 다시 타면 처음부터
+  let r = null;
+  if (R.nextLeg(r) !== 1 || R.legOpen(r, 2) || !R.legOpen(r, 1) || R.rideStarted(r)) fail.push('신칸센: 처음은 도쿄역이에요');
+  r = R.finishLeg(r, 1, ['seoul', 'mild', 'again'], '2026-12-23');
+  if (R.nextLeg(r) !== 2 || !R.legOpen(r, 2) || R.legOpen(r, 3) || R.rideMem(r).join() !== 'seoul,mild,again') fail.push('신칸센: 첫 구간 뒤가 이상해요');
+  const re = R.finishLeg(r, 1, ['busan', 'spicy', 'first'], '2026-12-23');
+  if (R.rideMem(re).join() !== 'busan,spicy,first') fail.push('신칸센: 첫 구간을 다시 하면 새 대답을 기억해야 해요');
+  r = R.finishLeg(R.finishLeg(r, 2, R.rideMem(r), '2026-12-24'), 3, R.rideMem(r), '2026-12-25');
+  if (!R.rideFull(r) || r.trips !== 1 || R.rideFacts(r).join() !== '서울에서 왔어요,매운 건 잘 못 먹어요,교토는 두 번째예요') fail.push('신칸센: 도착이 이상해요 ' + JSON.stringify(r));
+  if (R.finishLeg(r, 2, [], '2026-12-26').trips !== 1) fail.push('신칸센: 끝낸 구간을 다시 해도 한 번 탄 거예요');
+  const ag = R.rideAgain(r, '2026-12-26');
+  if (R.nextLeg(ag) !== 1 || ag.trips !== 1 || ag.mem.length) fail.push('신칸센: 다시 타기가 이상해요');
+  if (R.nextLeg({ done: 'x' }) !== 1 || R.rideMem({ done: [1], mem: ['zzz'] }).join() !== 'busan,spicy,first') fail.push('신칸센: 깨진 기록을 못 견뎌요');
+  // 다른 곳에서 저절로 권하지 않고, 만난 사람은 한 줄, 1 · 3 · 7일 다시 만나기에는 안 나와요
+  for (let lv = 1; lv <= 5; lv++) { const plays = []; for (let n = 0; n < 60; n++) { const t = nextTalk(lv, plays); if (t.ride) { fail.push('신칸센: 다음 대화로 나와요'); break; } plays.unshift({ talkId: t.id, level: lv, crooked: false, day: '2026-12-01' }); } }
+  const rp = R.RIDE.map((t) => ({ talkId: t.id, level: 2, crooked: false, day: '2026-12-01' }));
+  if (dueMeets(rp, '2026-12-23').length) fail.push('신칸센: 다시 만나기에 나와요 (서버 PushService와도 같아야 해요)');
+  const pp = metPeople(rp, '2026-12-23');
+  if (pp.length !== 1 || pp[0].talks.map((t) => t.ride).join() !== '1,2,3' || pp[0].due) fail.push('신칸센: 만난 사람이 한 줄이어야 해요');
+  // 두 휴대폰에서 따로 탔으면 끝낸 구간을 합치고, 더 많이 탄 쪽이 이겨요
+  const D = { ride: null };
+  const mg = (m, t, b = null) => K.mergeKeep(b, { ride: m }, { ride: t }, D).ride;
+  const l1 = R.finishLeg(null, 1, ['seoul', 'mild', 'again'], '2026-12-23');
+  const l2 = R.finishLeg(l1, 2, [], '2026-12-24');
+  if (mg(null, l1)?.done.join() !== '1' || mg(l2, null)?.done.join() !== '1,2') fail.push('keep: 한쪽만 탄 신칸센이 안 남아요');
+  const both = mg({ done: [1], mem: ['busan'], day: '2026-12-25', trips: 0 }, l2);
+  if (both.done.join() !== '1,2' || both.mem.join() !== 'busan') fail.push('keep: 신칸센 구간이 안 합쳐져요 ' + JSON.stringify(both));
+  if (mg(ag, l2).trips !== 1) fail.push('keep: 더 많이 탄 쪽이 남아야 해요');
 }
 if (fail.length) {
   console.log(`✗ 나눠 쓰는 규칙 묶음 ${fail.length}곳\n` + fail.map((x) => '  ' + x).join('\n'));

@@ -21,6 +21,7 @@ import { NOISE_KIND, NOISE_LEVELS, noiseKind, noiseLevel, noiseRec } from './noi
 import { earRowShown } from './earonly.js';
 import { DUO_NAME_MAX, duoNameOf } from './duo.js';
 import { lastTime, saidOf } from './people.js';
+import { RIDE, legName } from './ride.js';
 
 /** 이 대화 상대의 첫 말 (시작 창에서 목소리 들어 보기) */
 const firstStep = (talk) => talk.steps.find((x) => x.type === 'them');
@@ -101,7 +102,7 @@ export function useStartTalk(prog) {
   };
 
   const askTalk = ask && talkById(ask.id);
-  const before = askTalk ? lastTime(askTalk.id, prog?.plays) || (askTalk.meet ? { said: saidOf(askTalk.meet) } : null) : null; // 전에 만난 사람이면 "지난번에" (concept 11-143)
+  const before = askTalk ? lastTime(askTalk.id, prog?.plays) || (askTalk.meet ? { said: saidOf(askTalk.meet) } : askTalk.ride > 1 ? { said: saidOf(RIDE[askTalk.ride - 2].id) } : null) : null; // 전에 만난 사람이면 "지난번에" (concept 11-143)
   const sndShown = sndOpen;
   const modeCard = (m, desc) => (
     <button className={'msk-card' + (ask.rec === m ? ' rec' : '')} onClick={() => pickMode(m)}>
@@ -116,9 +117,9 @@ export function useStartTalk(prog) {
           <div className="msk">
             <div className="msk-who">
               <Face kind={FACE_OF[askTalk.id]} size={34} />
-              <span className="small"><b>{askTalk.place}</b><br /><span className="muted">{askTalk.meet ? `${askTalk.partner} · 두 번째 만남` : askTalk.day > 1 ? `어제 만난 ${askTalk.partner} · ${DAY_NAME[askTalk.day]}` : againRef.current ? `${againRef.current + 1}번째 만남` : before ? '다시 만나는 사람' : '처음 만나는 사람'}</span></span>
+              <span className="small"><b>{askTalk.ride ? legName(askTalk.ride) : askTalk.place}</b><br /><span className="muted">{askTalk.meet ? `${askTalk.partner} · 두 번째 만남` : askTalk.day > 1 ? `어제 만난 ${askTalk.partner} · ${DAY_NAME[askTalk.day]}` : againRef.current ? `${againRef.current + 1}번째 만남` : before ? '다시 만나는 사람' : '처음 만나는 사람'}</span></span>
             </div>
-            {before && <p className="msk-last"><small>지난번에</small><b>{before.said}</b></p>}
+            {before && <p className="msk-last"><small>{askTalk.ride > 1 ? '앞 구간에서' : '지난번에'}</small><b>{before.said}</b></p>}
             {askTalk.recall && (
               <div className="ar-recall">
                 <span className="small muted">{askTalk.meet ? '다시 만나면 듣는 말' : '어제 들은 말'}</span>
@@ -133,11 +134,11 @@ export function useStartTalk(prog) {
             {modeCard('reply', '상대 말 뜻은 보여 줘요. 내 대답만 골라요')}
             <button className={'link-btn msk-both' + (ask.rec === 'both' ? ' rec' : '')} onClick={() => pickMode('both')}>둘 다 하기{ask.rec === 'both' ? ' (추천)' : ''}</button>
             {/* 둘이 한 휴대폰으로 (시안 34 A, concept 11-145): 누르면 이름만 적고 시작 */}
-            <button className="du-row" onClick={() => setDuoOpen(!duoOpen)} aria-expanded={duoOpen}>
+            {!askTalk.ride && <button className="du-row" onClick={() => setDuoOpen(!duoOpen)} aria-expanded={duoOpen}>
               <b>둘이 번갈아</b>
               <span>{duoOpen ? '접기' : '옆 사람과 휴대폰 하나로'}</span>
               <Chevron />
-            </button>
+            </button>}
             {duoOpen && (
               <div className="du-in">
                 <label htmlFor="du-name" className="small muted">상대가 말할 때마다 번갈아 뜻을 맞혀요. 틀리면 옆 사람이 구해 줘요.</label>

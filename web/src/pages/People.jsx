@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { metPeople, threeLines, saidOf } from '../lib/people.js';
 import { DAY_NAME } from '../lib/arcs.js';
+import { STATIONS } from '../lib/ride.js';
 import { quiet } from '../lib/api.js';
 import { speakAs, unlock, stopSpeaking } from '../lib/speech.js';
 import { useStore } from '../lib/store.js';
@@ -68,7 +69,7 @@ export default function People() {
         </div>
         {person.talks.length > 1 && (
           <div className="segs" role="group" aria-label="만난 날">
-            {person.talks.map((x, i) => <button key={x.id} className={'seg' + (x.id === t.id ? ' on' : '')} aria-pressed={x.id === t.id} onClick={() => nav('/people?who=' + x.id, { replace: true })}>{x.arc ? DAY_NAME[x.day] : x.meet ? '두 번째 만남' : person.talks.some((y) => y.meet) ? '첫 만남' : `${i + 1}번째 이야기`}</button>)}
+            {person.talks.map((x, i) => <button key={x.id} className={'seg' + (x.id === t.id ? ' on' : '')} aria-pressed={x.id === t.id} onClick={() => nav('/people?who=' + x.id, { replace: true })}>{x.ride ? STATIONS[x.ride - 1] : x.arc ? DAY_NAME[x.day] : x.meet ? '두 번째 만남' : person.talks.some((y) => y.meet) ? '첫 만남' : `${i + 1}번째 이야기`}</button>)}
           </div>
         )}
         <div className="card pp-lines">
@@ -87,8 +88,8 @@ export default function People() {
             {had.map((v) => <VoiceRow key={v.m.id} v={v} name={person.talk.partner} />)}
           </div>
         )}
-        <button className="ob-btn coral wide" onClick={() => start(again.talk.id, again.again)}>
-          <span className="t">{again.again === 0 && (again.talk.arc || again.talk.meet) ? `${again.talk.meet ? '두 번째' : DAY_NAME[again.talk.day]} 만나기` : '다시 만나기'}</span>
+        <button className="ob-btn coral wide" onClick={() => (t.ride ? nav('/ride') : start(again.talk.id, again.again))}>
+          <span className="t">{t.ride ? '신칸센 다시 타기' : again.again === 0 && (again.talk.arc || again.talk.meet) ? `${again.talk.meet ? '두 번째' : DAY_NAME[again.talk.day]} 만나기` : '다시 만나기'}</span>
         </button>
         <Link className="ob-btn sm wide" to={'/log/' + t.id}><span className="t">대화 전체 다시 보기</span></Link>
         {overlays}
@@ -107,7 +108,7 @@ export default function People() {
               <button key={p.key} className="mt-row pp-row" onClick={() => nav('/people?who=' + p.talk.id)}>
                 <Face kind={FACE_OF[p.talk.id]} size={42} />
                 <span className="mt-row-t">
-                  <span className="pp-row-h"><b>{p.talk.partner}</b><small>{p.talk.arc ? `${p.talk.place.replace(/ (첫날|둘째 날|셋째 날)$/, '')} · 사흘 이야기` : p.talk.meet ? `${p.talk.place.split(',')[0]} · 두 번 만남` : p.talk.place}</small>{voice && p.talks.some((t) => t.id === voice.talk) ? <span className="chip">음성</span> : p.due ? <span className="chip">오늘</span> : <span className="pp-day">{p.day === today ? '오늘 만남' : `${Number(p.day.slice(5, 7))}/${Number(p.day.slice(8))}`}</span>}</span>
+                  <span className="pp-row-h"><b>{p.talk.partner}</b><small>{p.talk.ride ? '신칸센 긴 대화' : p.talk.arc ? `${p.talk.place.replace(/ (첫날|둘째 날|셋째 날)$/, '')} · 사흘 이야기` : p.talk.meet ? `${p.talk.place.split(',')[0]} · 두 번 만남` : p.talk.place}</small>{voice && p.talks.some((t) => t.id === voice.talk) ? <span className="chip">음성</span> : p.due ? <span className="chip">오늘</span> : <span className="pp-day">{p.day === today ? '오늘 만남' : `${Number(p.day.slice(5, 7))}/${Number(p.day.slice(8))}`}</span>}</span>
                   <span className="pp-row-s">{p.said}</span>
                 </span>
               </button>

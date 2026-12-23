@@ -31,6 +31,9 @@ import { ChallengeSend, ChallengeVs } from '../components/Challenge.jsx';
 import ArcEnd from '../components/ArcEnd.jsx';
 import { localDay } from '../lib/day.js';
 import { courseOf, courseWords, afterTalk } from '../lib/today10.js';
+import { rideMem, finishLeg, nextLeg, legName, RIDE, STATIONS } from '../lib/ride.js';
+import { topicMore } from '../lib/topics.js';
+import RideLine from '../components/RideLine.jsx';
 import { fillDay, dayFull, daySlot, dayTitle, DAY_SLOTS } from '../lib/daytrip.js';
 import { CourseNext } from '../components/CourseLine.jsx';
 
@@ -125,7 +128,7 @@ export default function Talk() {
   const [mover, setMover] = useState(null); // 튕겨 나가는 브릭
   const [ph, setPh] = useState({}); // 이번 차례 상태
   const [done, setDone] = useState(false);
-  const stats = useRef({ bounces: 0, hints: 0, speakN: 0, writeN: 0, chooseN: 0, okN: 0, nearN: 0, rescueN: 0, missed: new Map(), fixes: [], answers: {}, variant: {}, tags: [], path: [], turns: {} });
+  const stats = useRef({ bounces: 0, hints: 0, speakN: 0, writeN: 0, chooseN: 0, okN: 0, nearN: 0, rescueN: 0, missed: new Map(), fixes: [], answers: {}, variant: {}, tags: talk?.mem ? rideMem(store.s.ride) : [], path: [], turns: {} }); // 신칸센 뒤 구간은 앞에서 한 대답을 기억한 채로
   const playId = useRef(null);
   const timers = useRef([]);
   const later = (ms, fn) => timers.current.push(setTimeout(fn, ms));
@@ -134,6 +137,7 @@ export default function Talk() {
   const [endProg, setEndProg] = useState(null); // 끝낸 뒤 받은 기록: 다음 대화 카드 (concept 11-130)
   const [nxMode, setNxMode] = useState(null);
   const [dayEnd, setDayEnd] = useState(null); // 하루 여행: 방금 채운 하루 (concept 11-144)
+  const [rideEnd, setRideEnd] = useState(null); // 신칸센 긴 대화: 방금 끝낸 구간까지의 진행 (concept 11-149)
   const [t10, setT10] = useState(null); // 오늘 10분 다음 칸 카드 { c, words } (concept 11-140)
   const { startNow, overlays: startOverlays } = useStartTalk(endProg);
   const [arcPlays, setArcPlays] = useState(null); // 사흘 이야기 셋째 날 끝: 앞날 작품 (concept 11-117)
@@ -142,7 +146,7 @@ export default function Talk() {
   // 대화 방식 (concept 11-72): hear 알아듣기 · reply 대답하기 · both 둘 다. 이어 하기는 하던 방식 그대로 (예전 기록은 둘 다)
   const modeQ = new URLSearchParams(useLocation().search).get('mode'); // 시작할 때 고른 방식 (concept 11-84)
   // 둘이 한 휴대폰으로 (concept 11-145): 늘 알아듣기 판. 이어 하기는 하던 그대로
-  const twoQ = qsLoc.get('duo') === '1';
+  const twoQ = qsLoc.get('duo') === '1' && !talk?.ride;
   const [two, setTwo] = useState(() => { const r = loadResume(id); return r ? !!r.stats.duo : twoQ; });
   const freshMode = () => (twoQ ? 'hear' : MODE_NAME[modeQ] ? modeQ : talkModeFor(store.s.settings.talkMode, again));
   const [mode, setMode] = useState(() => { const r = loadResume(id); return r ? r.stats.mode || 'both' : freshMode(); });
@@ -467,7 +471,7 @@ export default function Talk() {
         const sy = window.speechSynthesis;
         if (sy && !sy.speaking && !sy.pending) setNeedTap(true);
       });
-    } else if (mode === 'hear' && !step.opener) {
+    } else if (mode === 'hear' && !step.mine) {
       // 알아듣기 판: 내 대답은 맞는 대답 중 하나로 저절로 (말풍선 + 소리). 이 차례 브릭 자리는 빈자리
       const oi = Math.floor(Math.random() * step.options.length);
       const o = step.options[oi];
@@ -478,7 +482,7 @@ export default function Talk() {
       later(400, () => speak(o.natural.ja, rate));
     } else {
       // 알아듣고 대답하기 판 (시안 24 A): 맞힌 카드 제목 · 단어 한 줄을 남기고 그 아래에 대답 보기
-      const heard = mode === 'both' && !step.opener && ph.at === si - 1 && ph.solved ? themTitle(ph) : null;
+      const heard = (mode === 'both' || mode === 'hear') && !step.opener && ph.at === si - 1 && ph.solved ? themTitle(ph) : null;
       setPh({ at: si, result: null, fb: '', shake: -1, n: 0, wrong: 0, heard });
       // 대답하기 판: 상대 말을 여기서 들려줘요
       const pt = mode === 'reply' ? eff(steps[si - 1]) : null;
@@ -565,7 +569,7 @@ export default function Talk() {
 
   // ---------- 내 차례: 하고 싶은 대답을 골라요 (말하기·글자 입력은 뺐어요, concept 11-5) ----------
   const pickAnswer = (o, i) => {
-    if (!ready() || (mode === 'hear' && !step.opener)) return; // 알아듣기 판은 대답을 고르지 않아요 (먼저 말 걸기 첫마디는 골라요)
+    if (!ready() || (mode === 'hear' && !step.mine)) return; // 알아듣기 판은 대답을 고르지 않아요 (먼저 말 걸기 첫마디는 골라요)
     const r = ph.result;
     const fixing = r?.kind === 'near' && r.placed;
     if (r?.placed && !fixing) return;
@@ -742,6 +746,12 @@ export default function Talk() {
       store.set({ dayTrip: nd, ...(dayFull(nd) ? { dayDone: { ...(store.s.dayDone || {}), [nd.area]: localDay() } } : {}) });
       setDayEnd(nd);
     }
+    // 신칸센 긴 대화 (concept 11-149): 이 구간에서 한 대답을 기억하고 다음 역을 열어요
+    if (talk.ride) {
+      const nr = finishLeg(store.s.ride, talk.ride, s.tags, localDay());
+      store.set({ ride: nr });
+      setRideEnd(nr);
+    }
     // 도전장으로 온 대화면 끝낸 기록을 보내고 보낸 사람 작품을 받아 나란히 (concept 11-95). 처음 온 사람인지 세려고 내 기록을 보낸 다음에
     if (chCode) {
       const mineCells = artCells(talk, finalBricks, s.tags).cells;
@@ -752,7 +762,7 @@ export default function Talk() {
 
   // ---------- 그리기 ----------
   // 브릭 작품 (concept 11-78): 차례마다 한 칸씩 채워져요. 다음 칸은 깜박이고, 틀리면 그 칸이 튕겨요
-  const skipsBrick = (mode === 'hear' && step?.type === 'me' && !step.opener) || (mode === 'reply' && step?.type === 'them');
+  const skipsBrick = (mode === 'hear' && step?.type === 'me' && !step.mine) || (mode === 'reply' && step?.type === 'them');
   const artNow = artCells(talk, bricks, stats.current.tags);
   const artTones = two ? artNow.src.map((i) => (i >= 0 && i < steps.length ? duoTone(stats.current.duo, i) : null)) : null; // 끼운 사람 색
   const artTally = done ? artCount(artNow.cells) : null;
@@ -795,7 +805,9 @@ export default function Talk() {
     return n && n.id !== talk.id ? n : null;
   })();
   const nxM = nxMode || talkModeFor(st.settings.talkMode, 0);
-  const canSend = done && (!chCode || chVs?.data.mine);
+  // 같은 얘깃거리 하나 더 (concept 11-149)
+  const more = done && endProg && !two && !talk.sorry && !t10 && !dayEnd && !rideEnd ? topicMore(talk.id, store.s.level || 1, endProg.plays) : null;
+  const canSend = done && !talk.ride && (!chCode || chVs?.data.mine);
   // 불이 꺼진 이자카야 (concept 11-147): 꺼진 차례 동안 무대가 어둡고, 촛불이 온 다음에는 가운데가 조금 밝아요
   const darkNow = !done && talk.dark && step && step.idx >= talk.dark[0] && step.idx < talk.dark[1];
   const candleNow = darkNow && (step.idx > talk.candle || (step.idx === talk.candle && !!ph.solved));
@@ -841,7 +853,8 @@ export default function Talk() {
         <Link className="icon-btn" to="/" aria-label="나가기"><Close /></Link>
         <div className="ttl">
           {talk.place}
-          <div className="small muted" style={{ fontFamily: 'var(--body)' }}>{talk.phone && !done ? <CallBar talking={talking} /> : two ? partner : talk.partnerDesc} · Lv{level} · {two ? '둘이 번갈아' : MODE_NAME[mode]}</div>
+          <div className={'small muted' + (talk.ride ? ' tk-rdsub' : '')} style={{ fontFamily: 'var(--body)' }}>{talk.phone && !done ? <CallBar talking={talking} /> : two ? partner : talk.ride ? partner : talk.partnerDesc} · Lv{level} · {two ? '둘이 번갈아' : MODE_NAME[mode]}</div>
+          {talk.ride && <RideLine at={done ? talk.ride : talk.ride - 1} going={!done} />}
         </div>
         <button className="icon-btn" onClick={() => setHelp(true)} aria-label="게임 방법 보기"><Question /></button>
       </div>
@@ -849,7 +862,7 @@ export default function Talk() {
 
       {/* 대화 끝에 다음 대화 카드가 있으면 무대를 낮춰 한 화면에 (concept 11-130).
           둘 다 판에서 맞힌 카드가 남은 대답 차례도 무대를 낮춰 보기 5개가 한 화면에 (시안 24 A) */}
-      <div className={'stage plate' + (small ? '' : ' tk-tall') + (hbOn && !done ? ' tk-low' : '') + (talk.photo ? ' tk-ph' : '')} style={{ boxShadow: 'none', padding: 0, height: done && t10 ? Math.min(stageH, 92) : done && (nx || dayEnd) ? Math.min(stageH, 108) : hbOn ? Math.min(stageH, 96) : stageH }}>
+      <div className={'stage plate' + (small ? '' : ' tk-tall') + (hbOn && !done ? ' tk-low' : '') + (talk.photo ? ' tk-ph' : '')} style={{ boxShadow: 'none', padding: 0, height: done && t10 ? Math.min(stageH, 92) : done && (nx || dayEnd || rideEnd) ? Math.min(stageH, 108) : hbOn ? Math.min(stageH, 96) : stageH }}>
         {!done && step?.type === 'them' && !ph.solved && !rep && (
           <div className="tk-tools">
             <button className="pill tk-rp" onClick={() => doRepair('again')} aria-label={`${nameOf(step.who)}에게 한 번 더 말해 달라고 하기 (${REPAIR.again.ko})`}><span className="play-dot sm"><Play size={10} /></span>{REPAIR.again.short}</button>
@@ -967,6 +980,7 @@ export default function Talk() {
             </p>
             {earChange && <p className="tk-ear-note">{earNote(earChange)}</p>}
           </div>
+          {talk.sorry && !two && <SorryWords />}
           {talk.tip && <p className="tk-tip"><b>진짜 이럴 땐</b><span>{talk.tip}</span></p>}
           {two && (() => {
             const [a, b] = duoCount(stats.current.duo);
@@ -1039,15 +1053,18 @@ export default function Talk() {
               {(allW ? endWords : endWords.slice(0, END_WORDS)).map((w) => <WordChip key={w.key} w={w} missed={stats.current.missed.has(w.key)} />)}
             </div>
           </div>
-          {(useful.length > 0 || canSend) && (
+          {(useful.length > 0 || canSend || more) && (
             <div className="card tk-end-list">
               {useful.length > 0 && <button className="tk-end-row" onClick={() => setEndSheet('phr')}><b>써먹을 말</b><span>{useful[0].ko}{useful.length > 1 ? ` 외 ${useful.length - 1}개` : ''}</span><Chevron /></button>}
               {canSend && <button className="tk-end-row" onClick={() => setEndSheet('send')}><b>친구에게 같은 대화 보내기</b><span /><Chevron /></button>}
+              {more && <button className="tk-end-row tk-end-topic" onClick={() => setEndSheet('topic')}><b>{more.topic.name} 하나 더</b><span>{more.talks[0].place}</span><Chevron /></button>}
             </div>
           )}
           {/* 바로 다음 대화 (시안 19 C, concept 11-130): 홈의 "다음 대화"와 같은 대화를 추천 방식으로 창 없이. 오늘 몫을 다 쌓았으면 홈으로만 */}
           {t10 ? (
             <CourseNext c={t10.c} words={t10.words} line={false} extra={fixN > 0 ? <button className="ob-btn" onClick={() => nav('/fix')}><span className="t">고치기</span></button> : null} />
+          ) : rideEnd ? (
+            <RideNext ride={rideEnd} leg={talk.ride} mode={stats.current.mode} fix={fixN > 0} startNow={startNow} nav={nav} />
           ) : dayEnd ? (
             <>
               <DayNext d={dayEnd} />
@@ -1096,6 +1113,19 @@ export default function Talk() {
             <p className="small muted" style={{ margin: 0 }}>별을 누르면 복습 탭 <Link to="/phrases">바로 쓰기</Link>에 남아요</p>
             {useful.map((p) => <PhraseRow key={p.key} p={p} starred={stars.keys.includes(p.key)} onStar={stars.toggle} onBig={(x) => { setEndSheet(null); setBig(x); }} />)}
           </div>
+        </Sheet>
+      )}
+      {endSheet === 'topic' && more && (
+        <Sheet title={`${more.topic.name} 하나 더`} onClose={() => setEndSheet(null)} labelId="tk-topic-title">
+          <p className="small muted" style={{ margin: 0 }}>방금 들은 말과 단어가 비슷해요</p>
+          {more.talks.map((t) => (
+            <button key={t.id} className="mt-row tp-row" onClick={() => startNow(t.id, nxM)}>
+              <Face kind={FACE_OF[t.id]} size={42} />
+              <span className="mt-row-t"><b>{t.place}</b><small>Lv{t.level} · {t.partnerDesc || t.partner}</small></span>
+              <span className="hm-go">해 보기</span>
+            </button>
+          ))}
+          <button className="link-btn tp-all" onClick={() => nav('/topic/' + more.topic.key)}>{more.topic.name} 모두 보기</button>
         </Sheet>
       )}
       {endSheet === 'send' && (
@@ -1324,6 +1354,42 @@ void RESCUE_LINES;
 void ASK_AGAIN;
 
 /** 대화 끝: 하루 여행의 다음 자리 (concept 11-144) */
+/** 신칸센 긴 대화 (concept 11-149): 한 구간을 끝낸 뒤. 바로 이어 타거나 역에서 쉬어요 */
+function RideNext({ ride, leg, mode, fix, startNow, nav }) {
+  const n = nextLeg(ride);
+  const t = n ? RIDE[n - 1] : null;
+  return (
+    <>
+      {t && (
+        <div className="tk-nx rd-nx">
+          <span className="tk-nx-art"><ArtPic art={artFor(t)} cells={artFor(t).pieces.map(() => 'todo')} height="100%" width="100%" label={`다음 창밖: ${artFor(t).name}`} /></span>
+          <div className="tk-nx-txt">
+            <span className="small muted">{STATIONS[leg]}역에 도착했어요</span>
+            <b>{legName(n)}</b>
+            <span className="small muted">내일 와도 여기부터 이어져요</span>
+          </div>
+        </div>
+      )}
+      <div className={'tk-end-btns' + (fix || t ? '' : ' one')}>
+        {fix ? <button className="ob-btn" onClick={() => nav('/fix')}><span className="t">고치기</span></button> : t ? <button className="ob-btn" onClick={() => nav('/')}><span className="t">역에서 쉬기</span></button> : null}
+        <button className="ob-btn coral" onClick={() => (t ? startNow(t.id, mode) : nav('/ride'))}><span className="t">{t ? '이어서 타기' : '교토 도착!'}</span></button>
+      </div>
+      {fix && t && <button className="link-btn tk-nx-home" onClick={() => nav('/')}>역에서 쉬기</button>}
+    </>
+  );
+}
+
+/** 미안할 때 대화 끝 (concept 11-149): 사과하는 말 셋을 나란히. 누르면 들려줘요 */
+const SORRY = [['すみません', '스미마셍', '모르는 사람, 언제나'], ['ごめんなさい', '고멘나사이', '내 잘못일 때, 더 진심으로'], ['ごめん！', '고멘!', '친해진 사람, 반말로']];
+function SorryWords() {
+  return (
+    <div className="so-words">
+      {SORRY.map(([ja, ko, note]) => <button key={ko} onClick={() => { unlock(); speak(ja, 0.9); }} aria-label={`${ko} 듣기, ${note}`}><b>{ko}</b><span>{note}</span></button>)}
+      <p>헷갈리면 스미마셍 하나로 다 통해요</p>
+    </div>
+  );
+}
+
 function DayNext({ d }) {
   const full = dayFull(d);
   const n = full ? d.done[d.done.length - 1] : daySlot(d);

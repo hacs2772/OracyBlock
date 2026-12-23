@@ -2527,3 +2527,91 @@ button.du-row { border-bottom: 0; }
 }
 /* 짧은 연습: 글자가 넓은 휴대폰 글꼴에서 한 줄이 두 줄이 되어도 SE에 다섯 보기가 다 들어오게 (concept 11-148) */
 @media (max-height: 600px) { .dr-page .dr-opts { gap: 7px; } .dr-page .dr-opts .dr-opt { min-height: 40px; } }
+
+/* 신칸센 긴 대화 (시안 38 C, concept 11-149) */
+.rd-page { gap: 11px; }
+.rd-stage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 8px; height: 132px; padding: 10px 10px 14px; border: 3px solid var(--navy); border-radius: 14px; background: var(--plate); }
+.rd-stage.end { display: block; height: 124px; padding: 8px 14px 4px; background: var(--sky-bg); }
+.rd-win { display: block; min-width: 0; min-height: 0; padding: 4px; border: 2.5px solid var(--navy); border-radius: 12px; background: var(--surface); }
+.rd-win.on { background: var(--sky-bg); }
+.rd-line { list-style: none; display: flex; margin: 0; padding: 0; font-size: 12px; line-height: 1.2; color: var(--ink2); }
+.rd-line li { position: relative; flex: 1; padding-top: 13px; text-align: center; white-space: nowrap; }
+.rd-line li::before { content: ''; position: absolute; z-index: 1; top: 0; left: 50%; width: 10px; height: 10px; margin-left: -5px; border: 2px solid var(--navy); border-radius: 50%; background: var(--surface); box-sizing: border-box; }
+.rd-line li + li::after { content: ''; position: absolute; top: 4px; right: 50%; width: 100%; height: 2.5px; background: var(--stone); }
+.rd-line li.did::before { background: var(--mint); }
+.rd-line li.did + li::after { background: var(--mint); }
+.rd-line li.now { color: var(--text); font-weight: 700; }
+.rd-line li.now::before { background: var(--yellow); }
+.talk-top .rd-line { margin-top: 3px; font-family: var(--body); font-size: 10.5px; }
+.talk-top .rd-line li { padding-top: 11px; }
+.rd-legs { padding: 2px 14px; }
+.rd-leg { appearance: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 50px; padding: 6px 0; border: 0; border-top: 1.5px solid var(--line); background: none; color: var(--text); font: inherit; text-align: left; }
+.rd-leg:first-child { border-top: 0; }
+button.rd-leg { cursor: pointer; }
+.rd-leg span { min-width: 0; }
+.rd-leg b { display: block; font-family: var(--display); font-size: 18px; font-weight: 400; line-height: 1.2; }
+.rd-leg small { display: block; font-size: 12.5px; line-height: 1.3; color: var(--ink2); word-break: keep-all; }
+.rd-leg i { flex: none; font-style: normal; font-size: 13px; font-weight: 700; color: var(--mint-ink); }
+.rd-leg i.now { color: var(--coral-ink); }
+.rd-leg.off b { color: var(--ink2); }
+.rd-note { margin: 0; text-align: center; line-height: 1.45; word-break: keep-all; }
+.rd-again { align-self: center; }
+.rd-facts { padding: 10px 14px 4px; }
+.rd-facts h2 { margin: 0; font-size: 19px; }
+.rd-facts ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.rd-facts li { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 7px 0; border-top: 1.5px solid var(--line); }
+.rd-facts li:first-child { border-top: 0; }
+.rd-facts b { font-family: var(--display); font-size: 18px; font-weight: 400; line-height: 1.2; }
+.rd-facts small { flex: none; font-size: 12px; color: var(--ink2); }
+.rd-bye { appearance: none; display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px 8px 8px; border: 2px solid var(--navy); border-radius: 14px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.rd-bye > span:nth-child(2) { flex: 1; min-width: 0; }
+.rd-bye b { display: block; font-family: var(--display); font-size: 18px; font-weight: 400; line-height: 1.2; }
+.rd-bye b, .rd-nx .tk-nx-txt b { word-break: keep-all; }
+.rd-nx .tk-nx-txt b { font-size: 17px; }
+.rd-bye small { display: block; font-size: 13.5px; font-weight: 700; }
+.lr-doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lr-doors .dt-door { flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 5px; padding: 8px 10px 7px; }
+.lr-doors .dt-mini { grid-template-columns: repeat(4, 1fr); width: 100%; height: 17px; border-radius: 5px; }
+.lr-doors .dt-mini i.on::after { left: 22%; right: 22%; height: 9px; }
+.lr-doors .dt-door-t { flex: none; }
+.lr-doors .dt-door-t small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-door .dt-mini i { background: var(--sky-bg); }
+.rd-door .dt-mini i + i { border-left: 1.5px solid var(--navy); }
+.rd-door .dt-mini i.on { background: var(--mint); }
+.rd-door .dt-mini i.on::after { content: none; }
+@media (max-height: 600px) { .talk-top .tk-rdsub { display: none; } .rd-page { gap: 8px; } .rd-stage { height: 98px; padding: 7px 8px 9px; } .rd-stage.end { height: 88px; } .rd-leg { min-height: 46px; padding: 4px 0; } .rd-facts li { padding: 4px 0; } }
+
+/* 얘깃거리로 대화 찾기 (시안 38 A, concept 11-149) */
+.lr-by .seg { font-family: var(--display); font-size: 17px; font-weight: 400; }
+.lr-topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lr-topics h2 { grid-column: 1 / -1; margin: 2px 0 0; font-size: 20px; }
+.lr-topics button { appearance: none; min-height: 58px; padding: 8px 10px; border: 2px solid var(--navy); border-radius: 12px; background: var(--surface); color: var(--text); box-shadow: 0 3px 0 var(--navy); font: inherit; text-align: left; cursor: pointer; }
+.lr-topics b { display: block; font-family: var(--display); font-size: 18px; font-weight: 400; line-height: 1.2; }
+.lr-topics small { display: block; font-size: 12px; line-height: 1.3; color: var(--ink2); word-break: keep-all; }
+.tp-page { gap: 10px; }
+.tp-h { margin: 0; font-size: 19px; }
+.tp-words { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tp-words button { appearance: none; position: relative; min-height: 50px; padding: 5px 26px 5px 11px; border: 2px solid var(--navy); border-radius: 11px; background: var(--mint-bg); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.tp-words b { display: block; font-family: var(--display); font-size: 21px; font-weight: 400; line-height: 1.1; }
+.tp-words span { font-size: 13px; }
+.tp-words svg { position: absolute; right: 10px; top: 50%; margin-top: -5px; }
+.tp-list { padding: 2px 14px; }
+.tp-list .tp-row:first-child { border-top: 0; }
+.tp-row .mt-row-t b { font-family: var(--display); font-size: 17px; font-weight: 400; line-height: 1.2; }
+.tp-row .mt-row-t small { overflow: hidden; font-size: 12.5px; color: var(--ink2); text-overflow: ellipsis; white-space: nowrap; }
+.tp-did { box-shadow: none; border-color: var(--card-line); color: var(--ink2); }
+.tp-all { display: block; margin: 6px auto; }
+.tw-tp { display: flex; flex-direction: column; gap: 8px; }
+.tw-tp-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.tw-tp-g button { appearance: none; display: flex; align-items: baseline; justify-content: space-between; gap: 4px; min-height: 44px; padding: 9px 8px; border: 2px solid var(--card-line); border-radius: 10px; background: var(--mint-bg); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.tw-tp-g button.none { background: none; border-style: dashed; }
+.tw-tp-g b { min-width: 0; font-size: 13.5px; line-height: 1.3; word-break: keep-all; }
+.tw-tp-g span { flex: none; font-size: 12.5px; color: var(--ink2); }
+.tw-tp p { margin: 0; word-break: keep-all; }
+
+/* 미안할 때 대화 끝 (시안 38 B, concept 11-149) */
+.so-words { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.so-words button { appearance: none; display: flex; flex-direction: column; justify-content: flex-start; padding: 6px 6px 7px; border: 2px solid var(--navy); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.so-words b { display: block; font-family: var(--display); font-size: 17px; font-weight: 400; line-height: 1.2; white-space: nowrap; }
+.so-words span { display: block; font-size: 11.5px; line-height: 1.3; color: var(--ink2); word-break: keep-all; }
+.so-words p { grid-column: 1 / -1; margin: 0; font-size: 12.5px; line-height: 1.3; text-align: center; color: var(--ink2); }

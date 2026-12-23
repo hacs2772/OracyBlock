@@ -53,6 +53,8 @@ const LEVEL_OF = {
   rltatami: 1, rltemple: 1, rltrash: 1, rlsento: 2, rltrain: 3, // 살짝 알려 줄 때 (concept 11-146)
   sqcafe: 1, sqlift: 2, sqtrain: 2, sqpub: 2, sqryokan: 3, // 깜짝 놀랐을 때 (concept 11-147)
   phinu: 1, phmago: 1, phsakana: 2, phyuki: 2, phshinkon: 3, // 휴대폰 사진 보여 줄 때 (concept 11-148)
+  socoffee: 1, soseat: 1, sokasa: 2, sofoot: 2, sopurin: 2, // 미안할 때 (concept 11-149)
+  longride1: 2, longride2: 2, longride3: 2, // 신칸센 긴 대화 (concept 11-149)
   // 내가 먼저 말 걸기 (concept 11-92)
   askphoto: 1, inu: 1, bento: 2, gyouretsu: 2, kissa: 2, tonari: 3,
   archaru1: 1, archaru2: 1, archaru3: 1, arckiyo1: 2, arckiyo2: 2, arckiyo3: 2, arcsato1: 3, arcsato2: 3, arcsato3: 3, // 사흘 동안 같은 사람
@@ -484,13 +486,13 @@ function similarMeans(am, bm) {
  * 엘리베이터에서 하는 "몇 층이세요?"가 비행기 대화에 나오지 않게
  */
 const SCENES = {
-  ride: ['phyuki', 'sqtrain', 'rltrain', 'plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki', 'taifu', 'planework', 'kakueki', 'shinkansenfufu', 'kdrama', 'madoguchi', 'nyukoku', 'baggage', 'zeikan', 'charge', 'airbus', 'kidtrain', 'goshuden', 'fvseat'],
+  ride: ['longride1', 'longride2', 'longride3', 'soseat', 'sofoot', 'phyuki', 'sqtrain', 'rltrain', 'plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki', 'taifu', 'planework', 'kakueki', 'shinkansenfufu', 'kdrama', 'madoguchi', 'nyukoku', 'baggage', 'zeikan', 'charge', 'airbus', 'kidtrain', 'goshuden', 'fvseat'],
   drink: ['phsakana', 'sqpub', 'izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu', 'yoiotoshi', 'karaoke2', 'hiyaoroshi', 'izakayaduo', 'kankoku', 'minyo', 'gonijikai'],
-  eat: ['mttako', 'ramen', 'sushi', 'okonomiyaki', 'udon', 'gyouretsu', 'somen', 'toshikoshi', 'jingisukan', 'motsunabe', 'ramenfufu', 'takoline', 'yakiniku', 'okisoba', 'makishi'],
-  cafe: ['phinu', 'sqcafe', 'cafe', 'kissa', 'mtkissa', 'catcafe', 'kakigori', 'tsukimi', 'arcsato1', 'arcsato2', 'arcsato3', 'bijutsu', 'fvbag'],
+  eat: ['sokasa', 'mttako', 'ramen', 'sushi', 'okonomiyaki', 'udon', 'gyouretsu', 'somen', 'toshikoshi', 'jingisukan', 'motsunabe', 'ramenfufu', 'takoline', 'yakiniku', 'okisoba', 'makishi'],
+  cafe: ['socoffee', 'phinu', 'sqcafe', 'cafe', 'kissa', 'mtkissa', 'catcafe', 'kakigori', 'tsukimi', 'arcsato1', 'arcsato2', 'arcsato3', 'bijutsu', 'fvbag'],
   market: ['asaichi', 'shinmai', 'kuri', 'yakiimo', 'matsutake', 'osaka', 'flea', 'nashi', 'minato'],
   shop: ['fvshelf', 'konbini', 'drugstore', 'omiyage', 'yukata', 'fukubukuro', 'xmascake', 'valentine', 'whiteday', 'kashiwamochi', 'hahanohi', 'kpop', 'hanguru', 'kusuri', 'record'],
-  stay: ['phshinkon', 'sqlift', 'sqryokan', 'rltatami', 'rltrash', 'guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3', 'osechi', 'hinamatsuri', 'kasa', 'yuushoku', 'ryokanfufu', 'hotelkey', 'kidinn', 'goasa'],
+  stay: ['sopurin', 'phshinkon', 'sqlift', 'sqryokan', 'rltatami', 'rltrash', 'guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3', 'osechi', 'hinamatsuri', 'kasa', 'yuushoku', 'ryokanfufu', 'hotelkey', 'kidinn', 'goasa'],
   bath: ['rlsento', 'onsen', 'onsen2', 'ashiyu', 'sauna', 'sento'],
   sights: ['rltemple', 'photo', 'festival', 'baseball', 'arcade', 'aquarium', 'tenbo', 'hanabi', 'themepark', 'hatsumode', 'illumi', 'dashi', 'shichigosan', 'shrine', 'askphoto', 'sado', 'pottery', 'lost', 'nara', 'yozakura', 'rain', 'xmasmarket', 'joya', 'setsubun', 'sotsugyo', 'sanja', 'otaru', 'dazaifu', 'koban', 'michi', 'shisa', 'panda', 'seichi', 'kidaqua', 'kidfish', 'gophoto', 'gomatsuri', 'fvroad'],
   snow: ['skilift', 'skirental', 'yuki', 'yukimatsuri', 'fvcar'],
@@ -588,11 +590,15 @@ function shapeGap(a, b) {
 const fits = (g, level) => level >= 4 ? g.ratio <= 2.4 :
   !g.end && (level >= 3 || !g.polite) && (level >= 2 || (!g.n && !g.marks)) && g.ratio <= (level === 0 ? 1.5 : level === 1 ? 1.9 : 2.4);
 
+/** 신칸센 긴 대화의 말(역 이름 · "아까 부산이라고 했지?")은 그 구간 안에서만 틀린 보기로 (concept 11-149) */
+const RIDE_IDS = new Set(TALKS.filter((t) => t.ride).map((t) => t.id));
+const rideOnly = (from, talk) => from !== talk.id && RIDE_IDS.has(from);
+
 /** 상대 말 뜻 맞히기: 보기 5개 = 정답 1 + 모양이 같고 헷갈리는 말 4 (뜻이 같은 말은 빼고) */
 function meaningSets(talk, idx, line, exclude = [], alt = exclude.length > 0) {
   const rnd = seeded(talk.id + ':' + idx + (alt ? ':' + line.mean : ''));
   // exclude = 같은 차례의 원래 뜻·다른 말투 뜻 (사실상 같은 말이라 틀린 보기로 쓰면 안 돼요)
-  const cands = ALL_THEM.filter((x) => x.line !== line && !similar(line, x.line) && !exclude.includes(x.line.mean) && !exclude.some((m) => similar({ mean: m }, x.line)))
+  const cands = ALL_THEM.filter((x) => x.line !== line && !rideOnly(x.talk, talk) && !similar(line, x.line) && !exclude.includes(x.line.mean) && !exclude.some((m) => similar({ mean: m }, x.line)))
     .map((x) => {
       const g = shapeGap(line.mean, x.line.mean);
       const tier = sceneTier(talk.id, x.talk, anywhereLine(x.line));
@@ -628,6 +634,22 @@ const STEM_FREE = new Set(['아뇨', '아니', '그래', '그러', '정말', '�
 const meanStems = (mean) => words(mean).filter((w) => w.length >= 2).map((w) => w.slice(0, 2)).filter((w) => !STEM_FREE.has(w));
 /** 사람이 읽어 보고 "이것도 맞는 대답"이라 본 것: 틀린 보기로 쓰지 않아요 (뜻으로 적어요) */
 const NOT_WRONG = {
+  'snowbus:7': ['네, 조심할게요!'],
+  'guesthouse:5': ['내가 살게!'],
+  'arcsato3:7': ['덕분에 살았어요!'],
+  'kissa:6': ['덕분에 살았어요!'],
+  'sushi:7': ['네, 그거예요!'],
+  'somen:1': ['최고였어요!'],
+  'motsunabe:5': ['배불러요'],
+  // 미안할 때 · 신칸센 긴 대화 (concept 11-149)
+  'socoffee:1': ['앗, 기뻐요!', '고맙습니다!'], 'socoffee:3': ['신세 많이 졌어요!', '알겠어요!', '앗, 기뻐요!', '잘 먹겠습니다!', '감사해요!', '감사했어요!'], 'socoffee:5': ['거의 없어요', '없어요', '괜찮아요'], 'socoffee:7': ['네, 처음이에요', '부산에서 왔어요', '한국에서 여행 왔어요', '서울에서 관광 왔어요'], 'socoffee:9': ['네, 조심할게요', '저는 괜찮아요', '괜찮아요'],
+  'soseat:1': ['반대 전철을 탔어요', '저는 괜찮아요', '이거, 표예요', '아, 그렇군요'], 'soseat:3': ['7번이죠?', '두 번째예요', '한 장이요', '교토까지요'], 'soseat:5': ['정말요!', '똑같네요!', '가깝네요!', '앗, 기뻐요!', '대단해요!', '저도 오사카까지예요'], 'soseat:7': ['괜찮아요', '감사해요!', '네, 괜찮아요!'], 'soseat:9': ['종점까지요', '나고야까지요', '도쿄역까지요', '신주쿠까지요', '공항까지요', '이거, 표예요'],
+  'sokasa:1': ['몰랐어요!'], 'sokasa:3': ['똑같네요!', '굉장해요! 크네요!', '저도 좋아해요', '조금 그려요'], 'sokasa:5': ['앗, 기뻐요!', '덕분에 살았어요!', '네, 길어요', '똑 닮았네요!'], 'sokasa:7': ['부드럽네요', '잘 먹었습니다', '똑같네요!', '회가 좋아요', '좋은 추억이에요', '마시기 편하네요'], 'sokasa:9': ['신세 많이 졌어요!', '네, 또 올게요!', '네, 부탁해요!'],
+  'sofoot:1': ['아니에요, 아직 멀었어요'], 'sofoot:3': ['출장 힘드시겠어요', '별로 못 잤어요', '시간이 없어요', '네, 처음이에요'], 'sofoot:5': ['저쪽이요', '도쿄역까지요', '저도 오사카까지예요'], 'sofoot:7': ['겨울은 엄청 추워요', '꼭 오세요'], 'sofoot:9': ['네, 괜찮아요!', '즐거웠어요!', '감사했어요!'],
+  'sopurin:1': ['별 보고 있었어'], 'sopurin:3': ['얘기해서 좋았어', '조금만 더요', '생선 좋아해'], 'sopurin:5': ['내일 가 볼게!', '갈래 갈래!', '정말 고마워!'], 'sopurin:7': ['응, 이거야!', '아직 몰라'], 'sopurin:9': ['정말 고마워!'],
+  'longride1:1': ['서울에서 관광 왔어요', '출장 수고 많으셨어요', '신세 많이 졌어요!'], 'longride1:3': ['드디어 왔네요', '덕분에 살았어요', '전철을 잘못 탔어요'], 'longride1:5': ['없어요', '괜찮아요'], 'longride1:7': ['역 도시락은 처음이에요', '네, 괜찮아요!', '생선이 맛있어요'], 'longride1:9': ['네, 가까워요', '아, 그렇군요', '네, 여행이에요'], 'longride1:11': ['출장 힘드시겠어요', '예쁜 도시락이네요', '귀엽네요', '그렇네요, 봐 볼게요', '저도 졸려요', '아, 그렇군요', '드디어네요'],
+  'longride2:1': ['가깝네요!', '똑같네요!', '바다 보고 싶어요!', '굉장해요! 크네요!'], 'longride2:3': ['가 보고 싶어요', '네, 있어요', '네, 고민돼요'], 'longride2:5': ['네, 있어요', '큰일이네요…', '네, 고민돼요'], 'longride2:7': ['전부요!', '정말요!', '김치찌개요!', '둘 다요!'], 'longride2:9': ['어, 진짜요?', '매운 거 좋아해요!', '저도 즐거웠어요!', '앗, 기뻐요!'], 'longride2:11': ['먹어 볼게요!', '감사해요!', '정말요!'], 'longride2:13': ['드디어네요', '귀엽네요', '저쪽이요', '종점까지요', '아, 그렇군요', '그렇죠', '오른쪽이죠?', '교토까지요'], 'longride2:15': ['느긋해서 좋네요', '부럽네요', '네, 조금 남았어요', '아직 안 정했어요'],
+  'longride3:1': ['네, 즐길게요', '저도 즐거웠어요', '창가라니 기뻐요', '저도 졸려요', '네, 처음이에요'], 'longride3:3': ['쇼핑했어요', '아직 안 정했어요', '교토에서 내려요'], 'longride3:5': ['자주 헤매요', '아직 안 정했어요'], 'longride3:7': ['부탁드려요', '또 올게요', '네, 조심할게요', '교토에서 내려요'], 'longride3:9': ['전부요!', '초밥이요!', '부산이에요!', '아직 안 정했어요', '그렇네요, 봐 볼게요'], 'longride3:11': ['아직 안 정했어요', '전부요!'], 'longride3:13': ['감사했어요!', '신세 많이 졌어요!', '건강하세요!'], 'longride3:15': ['그럼 그걸로 할게요!', '다음에 갈게요!', '신세 많이 졌어요!', '감사했어요!', '건강하세요!', '즐거웠어요!'],
   // 휴대폰 사진 보여 줄 때: 틀린 보기로 나오면 안 되는 말 (concept 11-148)
   'phinu:3': ['예쁘네요', '모르겠어요'], 'phinu:5': ['이름이 뭐예요?', '없어요', '네, 있어요', '귀엽네요'], 'phinu:7': ['몰랐어요', '아주 재밌어요', '네, 기대돼요', '예쁘네요', '분위기 좋네요'], 'phinu:9': ['귀엽네요', '예쁘네요', '분위기 좋네요', '모르겠어요', '외롭네요'], 'phinu:11': ['귀엽네요', '개가 있어요', '예쁘네요', '기대돼요', '분위기 좋네요', '모르겠어요'], 'phinu:13': ['얘기해서 즐거웠어요', '신세 많이 졌어요!', '즐거웠어요', '즐거웠어요!'],
   'phmago:1': ['정말이다, 좋네요!', '재밌네요!', '예쁘네요!', '정말 크네요!', '와, 많네요!'], 'phmago:3': ['와, 기쁘시겠어요', '곧이네요', '드디어네요', '즐겁겠네요', '힘들겠어요', '예쁘네요', '다행이네요', '귀엽네요', '벌써요?'], 'phmago:5': ['정말 예쁘네요', '사진 찍고 싶어요', '저도요', '귀엽네요', '즐겁겠네요', '힘들겠어요'], 'phmago:7': ['이름 귀엽네요', '저도요', '정말 예쁘네요', '예쁘네요', '귀엽네요'], 'phmago:9': ['두근두근해요', '와, 기쁘시겠어요', '귀엽네요', '즐겁겠네요', '다행이네요', '드디어네요', '곧이네요', '저도 기대돼요', '힘들겠어요'], 'phmago:11': ['네, 여기죠', '사진 찍고 싶어요', '보기만 할게요', '네, 있어요', '없어요'], 'phmago:13': ['재밌네요!', '괜찮아요, 재밌어요', '즐거웠어요', '혼자 여행 즐겁죠'],
@@ -795,7 +817,7 @@ function chooseSets(talk, idx, options, near, q) {
     const best = gs.reduce((m, g) => (g.ratio < m.ratio ? g : m), gs[0]);
     return { ...best, polite: POLITE.test(x.o.natural.ja) !== okPolite };
   };
-  const cands = ALL_ME.filter((x) => x.talk !== talk.id && !similar(q, x.q) && !x.o.words.some((w) => okKana.has(w.key)))
+  const cands = ALL_ME.filter((x) => x.talk !== talk.id && !rideOnly(x.talk, talk) && !similar(q, x.q) && !x.o.words.some((w) => okKana.has(w.key)))
     .map((x) => {
       const g = gapTo(x);
       const tier = sceneTier(talk.id, x.talk, anywhereLine(x.q));
@@ -918,6 +940,7 @@ function buildTalk(t) {
       const opener = idx === 0 && !!t.opener; // 먼저 말 걸기: 첫 차례가 내 차례 (concept 11-92)
       steps.push({
         type: 'me', idx, options, near, yes: yes != null, when: turn.when || null, opener,
+        mine: opener || !!turn.mine, // 알아듣기 판에서도 내가 고르는 차례: 첫마디 · 뒤에서 다시 나오는 대답 (concept 11-149)
         hintWords: options.flatMap((o) => o.words.slice(0, 1)),
       });
       lazy(steps[steps.length - 1], ['choose', 'spares'], () => (opener && turn.off ? openerSets(t, options, turn.off) : chooseSets(t, idx, options, near, [...t.turns.slice(0, idx)].reverse().find((y) => y.them)?.them)));

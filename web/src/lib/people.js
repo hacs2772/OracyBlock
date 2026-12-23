@@ -7,6 +7,7 @@ import { arcState, MEETS, meetState } from './arcs.js';
 
 const keyOf = (t0) => {
   const t = t0.meet ? talkById(t0.meet) || t0 : t0; // 두 번째 만남은 첫 만남과 한 줄로 (concept 11-145)
+  if (t.ride) return 'ride'; // 신칸센 세 구간은 한 사람 (concept 11-149)
   return t.arc ? 'arc:' + t.arc : t.place + '|' + t.partner;
 };
 export const saidOf = (talkId) => SAID[talkId] || '';
@@ -31,6 +32,7 @@ export function metPeople(plays, today) {
   }
   return [...map.values()].map((g) => {
     if (g.talk.arc) { g.talks.sort((a, b) => a.day - b.day); g.talk = g.talks[g.talks.length - 1]; }
+    if (g.talk.ride) { g.talks.sort((a, b) => a.ride - b.ride); g.talk = g.talks[g.talks.length - 1]; }
     // 또 만났네요: 첫 만남이 앞, 열렸고 아직 안 했으면 다음은 두 번째 만남
     if (g.talks.some((t) => t.meet)) { g.talks.sort((a, b) => !!a.meet - !!b.meet); g.talk = g.talks[g.talks.length - 1]; }
     const mt = g.talks.map((t) => MEETS.get(t.id)).find(Boolean);

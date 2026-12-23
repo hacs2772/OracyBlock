@@ -20,6 +20,8 @@ import { markStep } from '../lib/steps.js';
 import { usePC } from '../lib/pc.js';
 import { SpotBoard } from '../components/PcBoard.jsx';
 import { PLACE_BOARDS, boardOf } from '../lib/place.js';
+import { rideOf, rideLine, RIDE_NAME, STATIONS } from '../lib/ride.js';
+import { TOPICS } from '../lib/topics.js';
 import { dayOf, dayTitle, dayLine, DAY_SLOTS } from '../lib/daytrip.js';
 import { lastCheck, daysSinceCheck, LC_AGAIN_DAYS } from '../lib/levelcheck.js';
 
@@ -36,6 +38,8 @@ export default function Learn() {
   const [spotSheet, setSpotSheet] = useState(null); // 고칠 곳이 있는 장소를 눌렀을 때
   const level = st.level;
   const day = dayOf(st.dayTrip);
+  const legsDone = rideOf(st.ride).done.length;
+  const byTopic = st.settings.learnBy === 'topic'; // 장소로 / 얘깃거리로 (concept 11-149)
 
   useEffect(() => {
     quiet('/progress').then((p) => p && setProg(p));
@@ -44,7 +48,7 @@ export default function Learn() {
 
   const plays = prog?.plays || [];
   const today = localDay();
-  const talks = talksAtLevel(level).filter((t) => !arcLocked(t.id, plays, today)); // 사흘 이야기 뒷날은 열린 다음에 (concept 11-117)
+  const talks = talksAtLevel(level).filter((t) => !arcLocked(t.id, plays, today) && !t.ride); // 사흘 이야기 뒷날은 열린 다음에 (concept 11-117)
   // 묶음 칩: 이 레벨에 있는 판만, 고른 판은 기기에 기억해요 (없어진 판이면 전체)
   const boards = PLACE_BOARDS.map(([k, name]) => [k, name, talks.filter((t) => boardOf(t.id) === k).length]).filter((b) => b[2] > 0);
   const board = boards.some((b) => b[0] === st.settings.learnBoard) ? st.settings.learnBoard : 'all';
@@ -113,11 +117,17 @@ export default function Learn() {
       </div>
 
       {/* 하루 여행 (시안 33 A, concept 11-144) */}
+      <div className="lr-doors">
       <button className="dt-door" onClick={() => nav('/day')}>
         <span className="dt-mini" aria-hidden="true">{DAY_SLOTS.map(([k], n) => <i key={k} className={k + (day?.done.includes(n) ? ' on' : '')} />)}</span>
-        <span className="dt-door-t"><b>{day ? dayTitle(day.area) : '하루 여행'}</b><small>{day ? dayLine(day) : '아침부터 밤까지 네 사람'}</small></span>
-        <Chevron />
+        <span className="dt-door-t"><b>{day ? dayTitle(day.area) : '하루 여행'}</b><small>{day ? dayLine(day) : '아침부터 밤까지'}</small></span>
       </button>
+      {/* 신칸센 긴 대화 (시안 38 C, concept 11-149) */}
+      <button className="dt-door rd-door" onClick={() => nav('/ride')}>
+        <span className="dt-mini" aria-hidden="true">{STATIONS.map((x, n) => <i key={x} className={legsDone && n <= legsDone ? 'on' : ''} />)}</span>
+        <span className="dt-door-t"><b>{RIDE_NAME}</b><small>{rideLine(st.ride)}</small></span>
+      </button>
+      </div>
 
       <div className="card strong lv-card">
         <b className="lv-now">Lv{level}</b>
@@ -130,6 +140,19 @@ export default function Learn() {
         </button>
       )}
 
+      <div className="segs lr-by" role="group" aria-label="대화 찾는 방법">
+        {[['place', '장소로'], ['topic', '얘깃거리로']].map(([k, name]) => (
+          <button key={k} className={'seg' + (byTopic === (k === 'topic') ? ' on' : '')} aria-pressed={byTopic === (k === 'topic')} onClick={() => store.setSettings({ learnBy: k })}>{name}</button>
+        ))}
+      </div>
+      {byTopic ? (
+        <div className="lr-topics">
+          <h2>무슨 얘기 해 볼까요?</h2>
+          {TOPICS.map((t) => (
+            <button key={t.key} onClick={() => nav('/topic/' + t.key)}><b>{t.name}</b><small>{t.about}</small></button>
+          ))}
+        </div>
+      ) : (<>
       <div className="lr-chips" role="group" aria-label="장소 묶음">
         {[['all', '전체', talks.length], ...boards].map(([k, name, n]) => (
           <button key={k} className={'lr-chip' + (board === k ? ' on' : '')} aria-pressed={board === k} onClick={() => store.setSettings({ learnBoard: k })}>{name} {n}</button>
@@ -156,6 +179,7 @@ export default function Learn() {
                 {t.meet && <span className="lr-arc">또 만남</span>}
                 {t.rule && <span className="lr-arc">살짝 알려 줌</span>}
                 {t.startle && <span className="lr-arc">깜짝 놀랐을 때</span>}
+                {t.sorry && <span className="lr-arc">미안할 때</span>}
                 {t.photo && <span className="lr-arc">사진 보여 줄 때</span>}
                 {fixCount.get(t.id) > 0 && <span className="chip" style={{ fontSize: 11, padding: '0 6px', background: 'var(--pink-bg)', borderColor: 'var(--coral)' }}>고칠 곳 {fixCount.get(t.id)}</span>}
               </button>
@@ -163,6 +187,7 @@ export default function Learn() {
           })}
         </div>
       </div>
+      </>)}
       </div>
       {shown && (
         <SpotBoard

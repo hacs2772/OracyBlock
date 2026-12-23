@@ -111,5 +111,6 @@ export function arcBusyIds(plays, today) {
     if (!s.finished) ids.push(...s.talks.map((t) => t.id));
   }
   ids.push(...meetBusyIds(plays, today));
+  ids.push(...GAME_TALKS.filter((t) => t.ride).map((t) => t.id)); // 신칸센 긴 대화는 /ride에서 다시 타요 (concept 11-149, 서버 PushService도 같아요)
   return ids;
 }

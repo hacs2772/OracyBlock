@@ -4,7 +4,7 @@
 // 놓친 단어가 있는 칸은 몸통 가운데에 구멍 · 돌기는 위가 비어 있을 때만 보여요 · 옆에서 끼우는 자리에는 옆 돌기
 // 색은 styles.css :root 의 토큰만 써요 (var(--…))
 import { createContext, useContext } from 'react';
-import { artPieces, placeArt, artSize } from '../content/art.js';
+import { artPieces, placeArt, artSize, BUILDS } from '../content/art.js';
 
 const VAR = { coral: '--coral', red: '--red', mint: '--mint', sky: '--sky', yellow: '--yellow', white: '--art-white', stone: '--stone', navy: '--art-navy', wood: '--art-wood', leaf: '--art-leaf', sakura: '--sakura', violet: '--art-violet' };
 const U = 12; // 돌기 한 칸 너비
@@ -18,6 +18,9 @@ export function artFor(talk, studs) {
   const { key, swap } = placeArt(talk.id);
   return artPieces(key, artSize(talk), swap, studs);
 }
+
+/** 대화가 아닌 곳에 쓰는 그림 (신칸센 도착 화면, concept 11-149) */
+export const artByKey = (key) => artPieces(key, BUILDS[key].parts.length);
 
 const fillOf = (tone) => `var(${VAR[tone] || '--coral'})`;
 

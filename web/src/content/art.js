@@ -38,6 +38,8 @@ const PLACE = {
   rltatami: { d: 'ryokan', swap: { y: 'g' } }, rltemple: { d: 'lantern', swap: { r: 'g' } }, rltrash: { d: 'kitchen', swap: { s: 'g' } }, rlsento: { d: 'onsen', swap: { c: 'v' } }, rltrain: { d: 'train', swap: { s: 'w' } }, // 살짝 알려 줄 때
   sqcafe: { d: 'cup', swap: { c: 'p' } }, sqlift: { d: 'elevator', swap: { r: 'y' } }, sqtrain: { d: 'train', swap: { s: 'y', y: 's' } }, sqpub: { d: 'lantern', swap: { r: 'n' } }, sqryokan: { d: 'ryokan', swap: { c: 'y' } }, // 깜짝 놀랐을 때
   phinu: { d: 'shiba', swap: { y: 'd' } }, phmago: 'child', phsakana: { d: 'fish', swap: { s: 'p', n: 'r' } }, phyuki: { d: 'house', swap: { c: 'w', w: 'd' } }, phshinkon: { d: 'taxi', swap: { y: 'm', w: 'p' } }, // 휴대폰 사진 보여 줄 때
+  socoffee: { d: 'cup', swap: { c: 'd' } }, soseat: { d: 'train', swap: { s: 'n' } }, sokasa: { d: 'umbrella', swap: { c: 'm' } }, sofoot: { d: 'train', swap: { s: 'g' } }, sopurin: { d: 'pudding', swap: {} }, // 미안할 때
+  longride1: 'cityview', longride2: 'fujiview', longride3: 'pagoda', // 신칸센 긴 대화: 구간마다 바뀌는 창밖
   kasa: { d: 'umbrella', swap: { c: 's' } }, sakuranbo: { d: 'fruit', swap: { c: 'r' } }, taifu: { d: 'train', swap: { s: 'n' } }, nashi: { d: 'fruit', swap: { c: 'y' } }, hiyaoroshi: { d: 'cup', swap: { c: 't' } },
   festival: 'lantern', dashi: 'lantern', illumi: { d: 'star', swap: { y: 'm' } }, hanabi: 'firework', tsukimi: 'moon', tenbo: 'tower', hotaru: { d: 'firework', swap: { y: 'm' } },
   konbini: { d: 'bag', swap: { c: 'm' } }, drugstore: { d: 'bag', swap: { c: 's' } }, omiyage: 'bag', flea: { d: 'bag', swap: { c: 'd' } }, osaka: { d: 'bag', swap: { c: 'y' } },
@@ -70,7 +72,9 @@ export function artSize(talk) {
   const steps = talk?.steps || [];
   const branch = {};
   for (const s of steps) if (s.when) branch[s.when] = (branch[s.when] || 0) + 1;
-  return steps.filter((s) => !s.when).length + Math.max(0, ...Object.values(branch)) + 1;
+  // 가지가 두 번 갈라지는 대화(신칸센 긴 대화, concept 11-149)는 갈래마다 하나씩 지나가요
+  const forks = talk?.mem || [Object.keys(branch)];
+  return steps.filter((s) => !s.when).length + forks.reduce((n, f) => n + Math.max(0, ...f.map((k) => branch[k] || 0)), 0) + 1;
 }
 
 /** 글자 모눈 → 브릭 덩어리 (아래 줄부터, 왼쪽부터) */
@@ -97,6 +101,81 @@ export function designRuns(design, swap = {}) {
 // 부품 이름 뒤 '.'은 덧붙인 무늬(눈 · 창문): 부품 위에 그려지고, 칸을 차지하지 않아요 · 'o'는 둥근 바퀴
 // 끼우는 방향은 적지 않아요. 먼저 끼운 부품 위치를 보고 저절로 정해져요 (artDir)
 export const BUILDS = {
+  // 미안할 때 · 신칸센 긴 대화 (concept 11-149)
+  pudding: {
+    name: '푸딩', w: 12, h: 9,
+    parts: [
+      [[0, 8, 12, 1, 't']],
+      [[1, 6, 5, 2, 'y']], [[6, 6, 5, 2, 'y']],
+      [[2, 4, 8, 2, 'y'], [3, 5, 1, 1, 'nf.'], [8, 5, 1, 1, 'nf.'], [5, 5, 2, 1, 'r.']],
+      [[2, 3, 8, 1, 'd']],
+      [[3, 2, 6, 1, 'd']],
+      [[4, 1, 4, 1, 'w']],
+      [[5, 0, 1, 1, 'ro']],
+    ],
+  },
+  cityview: {
+    name: '도쿄 빌딩', w: 18, h: 11,
+    parts: [
+      [[0, 10, 9, 1, 't-']], [[9, 10, 9, 1, 't-']],
+      [[0, 5, 3, 5, 's'], [1, 6, 1, 1, 'yf.'], [1, 8, 1, 1, 'yf.']],
+      [[3, 7, 2, 3, 'n'], [3, 8, 1, 1, 'yf.']],
+      [[5, 6, 3, 4, 'w'], [6, 7, 1, 1, 'nf.'], [6, 9, 1, 1, 'nf.']],
+      [[8, 8, 4, 2, 'r'], [9, 9, 2, 1, 'w.']],
+      [[12, 6, 3, 4, 'm'], [13, 7, 1, 1, 'yf.'], [13, 9, 1, 1, 'yf.']],
+      [[15, 4, 3, 6, 'n'], [16, 5, 1, 1, 'yf.'], [16, 7, 1, 1, 'yf.'], [16, 9, 1, 1, 'yf.']],
+      [[9, 5, 2, 3, 'r'], [9, 6, 2, 1, 'w.']],
+      [[5, 4, 3, 2, 's'], [6, 5, 1, 1, 'nf.']],
+      [[12, 4, 2, 2, 'y']],
+      [[9, 3, 2, 2, 'w']],
+      [[9, 0, 1, 3, 'r']],
+    ],
+  },
+  fujiview: {
+    name: '창밖 후지산', w: 18, h: 10,
+    parts: [
+      [[0, 9, 6, 1, 'g-']], [[6, 9, 6, 1, 'g-']], [[12, 9, 6, 1, 'g-']],
+      [[1, 8, 8, 1, 's']], [[9, 8, 8, 1, 's']],
+      [[2, 7, 7, 1, 's']], [[9, 7, 7, 1, 's']],
+      [[4, 6, 10, 1, 's']],
+      [[5, 5, 8, 1, 's']],
+      [[6, 4, 6, 1, 'w']],
+      [[7, 3, 4, 1, 'w']],
+      [[16, 7, 1, 1, 'd'], [15, 5, 3, 2, 'g']],
+      [[8, 2, 2, 1, 'w']],
+    ],
+  },
+  pagoda: {
+    name: '교토의 탑', w: 14, h: 13,
+    parts: [
+      [[0, 12, 7, 1, 'g-']], [[7, 12, 7, 1, 'g-']],
+      [[4, 10, 6, 2, 'r'], [6, 10, 2, 2, 'df.']],
+      [[1, 9, 12, 1, 'n']],
+      [[4, 7, 6, 2, 'r'], [5, 8, 1, 1, 'yf.'], [8, 8, 1, 1, 'yf.']],
+      [[2, 6, 10, 1, 'n']],
+      [[5, 4, 4, 2, 'r'], [6, 5, 2, 1, 'yf.']],
+      [[3, 3, 8, 1, 'n']],
+      [[11, 11, 1, 1, 'd'], [11, 10, 3, 1, 'p']],
+      [[0, 11, 3, 1, 'p']],
+      [[5, 2, 4, 1, 'r']],
+      [[4, 1, 6, 1, 'n']],
+      [[6, 0, 2, 1, 'y']],
+    ],
+  },
+  // 교토 도착 화면의 신칸센 (어느 대화의 그림도 아니에요)
+  bullet: {
+    name: '신칸센', w: 24, h: 6,
+    parts: [
+      [[0, 5, 24, 1, 't-']],
+      [[2, 4, 7, 1, 's']], [[9, 4, 7, 1, 's']], [[16, 4, 7, 1, 's']],
+      [[1, 2, 7, 2, 'w'], [2, 2, 1, 1, 'nf.'], [4, 2, 1, 1, 'nf.'], [6, 2, 1, 1, 'nf.']],
+      [[8, 2, 7, 2, 'w'], [9, 2, 1, 1, 'nf.'], [11, 2, 1, 1, 'nf.'], [13, 2, 1, 1, 'nf.']],
+      [[15, 2, 5, 2, 'w'], [17, 2, 2, 1, 'nf.']],
+      [[20, 3, 3, 1, 'w'], [21, 3, 1, 1, 'yf.']],
+      [[1, 1, 8, 1, 'w']],
+      [[9, 1, 8, 1, 'w']],
+    ],
+  },
   // 내가 먼저 말 걸기 (concept 11-92)
   bentobox: {
     name: '역 도시락', w: 12, h: 9,

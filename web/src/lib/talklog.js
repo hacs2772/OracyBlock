@@ -17,7 +17,8 @@ export function talkLog(talk, bricks) {
   // 실제로 끼운 차례(저절로 넘어간 빈자리가 아님)의 가지 = 지나간 가지가 확실해요
   const sure = new Set();
   steps.forEach((s, i) => { if (s.when && list[i] && !(list[i].gone && list[i].path)) sure.add(s.when); });
-  const tags = [];
+  // 앞 구간에서 한 대답으로 갈라지는 대화(신칸센, concept 11-149): 어느 가지였는지 브릭에서 찾아요
+  const tags = (talk?.mem || []).map((f) => f.find((k) => sure.has(k)) || f[0]);
   const rows = [];
   let missed = 0;
   let prevWho = 1;

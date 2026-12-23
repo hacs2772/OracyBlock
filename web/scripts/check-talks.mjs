@@ -56,7 +56,7 @@ for (const t of GAME_TALKS) {
 
 // 가지: when 꼬리표는 앞쪽 대답의 go로 만들어져야 하고, go는 어딘가에서 쓰여야 해요. 가지마다 상대 말 → 내 대답 차례가 맞아야 해요
 for (const t of GAME_TALKS) {
-  const made = new Set();
+  const made = new Set((t.mem || []).flat()); // 신칸센 긴 대화: 앞 구간에서 한 대답 (concept 11-149)
   const used = new Set(t.steps.map((s) => s.when).filter(Boolean));
   for (const s of t.steps) {
     if (s.when && !made.has(s.when)) errors.push(`${t.id}:${s.idx} 꼬리표 "${s.when}"를 만드는 대답이 앞에 없어요`);
@@ -72,7 +72,8 @@ for (const t of GAME_TALKS) {
       if (!prev || prev.type !== 'them' || prev.when !== s.when) errors.push(`${t.id}:${s.idx} 내 대답 앞에 같은 가지의 상대 말이 없어요`);
     }
   }
-  for (const g of made) if (!used.has(g)) warns.push(`${t.id} 꼬리표 "${g}"를 쓰는 차례가 없어요`);
+  const later = new Set(t.ride ? GAME_TALKS.filter((x) => x.ride > t.ride).flatMap((x) => (x.mem || []).flat()) : []);
+  for (const g of made) if (!used.has(g) && !later.has(g)) warns.push(`${t.id} 꼬리표 "${g}"를 쓰는 차례가 없어요`);
 }
 
 // 같은 일본어 단어를 다른 한글 발음으로 적은 곳 (예: 韓国 캉코꾸 / 칸코쿠)

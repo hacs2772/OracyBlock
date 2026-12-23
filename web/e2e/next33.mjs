@@ -82,7 +82,7 @@ async function dayTrip() {
   const { ctx, p, wide, bottom, saved } = await open('day');
   await p.goto(BASE + '/learn'); await p.locator('.spot').first().waitFor(); await p.waitForTimeout(900);
   ok((await p.locator('.spot .lr-arc', { hasText: '부탁' }).count()) === 3, 'Lv1 학습 판 "부탁" 표시가 3개가 아니에요');
-  await p.locator('.dt-door').click(); await p.waitForTimeout(1300);
+  await p.locator('.dt-door:not(.rd-door)').click(); await p.waitForTimeout(1300);
   ok(p.url().endsWith('/day'), '학습 탭에서 하루 여행으로 안 갔어요');
   ok((await p.locator('.dt-cities button').count()) === 6, '도시가 여섯이 아니에요');
   const before = await p.locator('.dt-list').innerText();
@@ -109,7 +109,7 @@ async function dayTrip() {
   ok(p.url().endsWith('/day') && (await p.locator('.dt-sky:not(.yet)').count()) === 1, '끝낸 자리에 작품이 하나 서야 해요');
   ok((await p.locator('.dt-list').innerText()).includes(SAID[d.ids[1]]), '들려준 얘기가 안 보여요');
   await p.goto(BASE + '/learn'); await p.waitForTimeout(1000);
-  ok((await p.locator('.dt-door').innerText()).includes('1/4'), '학습 탭에 하던 하루가 안 보여요');
+  ok((await p.locator('.dt-door:not(.rd-door)').innerText()).includes('1/4'), '학습 탭에 하던 하루가 안 보여요');
   // 나머지 셋은 채운 것으로 두고 마지막 하나를 끝내요
   await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('oracy.v1')); s.dayTrip.done = [0, 1, 2]; localStorage.setItem('oracy.v1', JSON.stringify(s)); });
   await p.goto(`${BASE}/talk/${d.ids[3]}?mode=reply`); await p.waitForTimeout(1300);

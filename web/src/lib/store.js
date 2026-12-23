@@ -20,6 +20,7 @@ const DEFAULTS = {
   voices: {}, // 들은 음성 메시지 { 메시지 id: { day, r: 고른 대답, miss } } (concept 11-148, lib/voicemail.js)
   duoName: '', // 둘이 한 휴대폰으로: 옆 사람 이름 (이 기기에만, concept 11-145)
   dayTrip: null, // 하루 여행 진행 { area, ids, done, day } (concept 11-144, lib/daytrip.js)
+  ride: null, // 신칸센 긴 대화 { done, mem, day, trips } (concept 11-149, lib/ride.js)
   dayDone: {}, // 하루를 다 보낸 도시 { osaka: '2026-12-22' }
   lastDrill: {}, // 연습마다 지난번 결과 { numbers | intro | aiz | road …: { ok, total, day } } (복습 탭 연습장, concept 11-101)
   wasMember: false, // 이 번호의 기록이 계정으로 갔는지 (로그인이 풀린 휴대폰, 홈에서 로그인 권하기, concept 11-147)

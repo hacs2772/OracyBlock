@@ -50,7 +50,7 @@ export function freshFixes(groups) {
  * resumable: 이 기기에서 이어 할 수 있는 대화 id (웹은 lib/resume.js의 resumeIds())
  */
 export function nextTalk(level, plays, resumableIds = []) {
-  const talks = talksAtLevel(level).filter((t) => !(t.day > 1)); // 사흘 이야기 둘째 · 셋째 날은 홈 "다시 만날 사람"에서 (concept 11-117)
+  const talks = talksAtLevel(level).filter((t) => !(t.day > 1) && !t.ride); // 사흘 이야기 둘째 · 셋째 날은 홈 "다시 만날 사람"에서 (concept 11-117), 신칸센 긴 대화는 /ride에서 (11-149)
   const latest = latestByTalk((plays || []).filter((p) => p.level === level));
   const resumable = new Set(resumableIds);
   return talks.find((t) => resumable.has(t.id)) || talks.find((t) => !latest.has(t.id)) || talks.find((t) => latest.get(t.id)?.crooked) || talks[0];

@@ -53,7 +53,7 @@ export function longLines() {
   LINES = [];
   const seen = new Set();
   for (const t of GAME_TALKS) {
-    if (t.day > 1) continue;
+    if (t.day > 1 || t.ride) continue;
     for (const s of t.steps) {
       if (s.type !== 'them') continue;
       for (const l of [s.line, ...s.alts.map((a) => ({ ...a, mean: a.mean || s.line.mean }))]) {

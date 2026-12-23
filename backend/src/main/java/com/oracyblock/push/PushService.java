@@ -39,6 +39,8 @@ public class PushService {
     /** 또 만났네요 (concept 11-145): 첫 만남 → 두 번째 만남 대화. 웹 lib/arcs.js의 MEETS · MEET_AFTER와 같아야 해요 (rules-fixture.json이 지켜요) */
     static final Map<String, String> SECOND = Map.of("kissa", "mtkissa", "park", "mtpark", "takoline", "mttako", "hairsalon", "mthair", "laundry", "mtlaundry");
     static final int SECOND_AFTER = 3;
+    /** 신칸센 긴 대화 (concept 11-149) 세 구간은 1·3·7일 다시 만나기에 넣지 않아요. 웹 lib/arcs.js arcBusyIds와 같아야 해요 */
+    static final String RIDE_PREFIX = "longride";
     static final int MAX_FAIL_DAYS = 7;
 
     private final PushMapper push;
@@ -111,7 +113,7 @@ public class PushService {
     static int countDueMeets(List<Map<String, Object>> plays, LocalDate today) {
         Map<String, TreeMap<String, Boolean>> byTalk = new HashMap<>();
         for (Map<String, Object> p : plays) {
-            if (p.get("day") == null) continue;
+            if (p.get("day") == null || String.valueOf(p.get("talkId")).startsWith(RIDE_PREFIX)) continue;
             TreeMap<String, Boolean> days = byTalk.computeIfAbsent(String.valueOf(p.get("talkId")), k -> new TreeMap<>());
             days.merge(String.valueOf(p.get("day")), !Boolean.TRUE.equals(p.get("crooked")), Boolean::logicalOr);
         }

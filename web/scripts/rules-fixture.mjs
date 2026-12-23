@@ -46,8 +46,8 @@ for (let i = 0; i < 250; i++) {
   towers.push({ bricks, activeDays, today, nowSpeed, guardDays: guardDays.map((g) => g.day), floors: t.stack.length, rest: t.rest, cracks: t.cracks, capped: t.capped, tonight: w ? w.kind : null });
 }
 
-// 대화가 늘어도 답 파일이 바뀌지 않게, 오래된 Lv1 대화 10개로만 만들어요 (+ 또 만났네요 하나, concept 11-145)
-const ids = ['plane', 'guesthouse', 'izakaya', 'onsen', 'park', 'taxi', 'konbini', 'photo', 'gate', 'cafe', 'mtpark'].filter((id) => GAME_TALKS.some((t) => t.id === id));
+// 대화가 늘어도 답 파일이 바뀌지 않게, 오래된 Lv1 대화 10개로만 만들어요 (+ 또 만났네요 하나 11-145, 신칸센 한 구간 11-149)
+const ids = ['plane', 'guesthouse', 'izakaya', 'onsen', 'park', 'taxi', 'konbini', 'photo', 'gate', 'cafe', 'mtpark', 'longride1'].filter((id) => GAME_TALKS.some((t) => t.id === id));
 const meets = [];
 for (let i = 0; i < 250; i++) {
   const plays = [];

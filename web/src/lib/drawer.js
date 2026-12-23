@@ -33,7 +33,7 @@ export function drawerWords(board) {
  */
 function goTalk(talkIds, ctx) {
   const can = talkIds.map((id) => ctx.byId.get(id)).filter((t) => t && t.level <= ctx.level && (!SEASON_TALKS[t.id] || SEASON_TALKS[t.id].includes(ctx.month)));
-  const fresh = can.filter((t) => !ctx.done.has(t.id) && !(t.day > 1));
+  const fresh = can.filter((t) => !ctx.done.has(t.id) && !(t.day > 1) && !t.ride);
   return fresh.find((t) => ctx.prefer.has(t.id)) || fresh[0] || can.find((t) => ctx.done.has(t.id)) || null;
 }
 

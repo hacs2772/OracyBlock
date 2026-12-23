@@ -5,11 +5,11 @@
 // 여기는 규칙만. 저장하고 보내는 일은 lib/keepSync.js
 
 /** 값 하나씩 */
-export const KEEP_FIELDS = ['level', 'seenIntro', 'seenTour', 'seenGame', 'introDay', 'levelCheckOffer', 'seenHelp', 'trip', 'ear', 'today10', 'dayTrip', 'dayDone', 'lastDrill', 'levelChecks', 'tripMemos', 'heard', 'whenEar', 'endEar', 'voices'];
+export const KEEP_FIELDS = ['level', 'seenIntro', 'seenTour', 'seenGame', 'introDay', 'levelCheckOffer', 'seenHelp', 'trip', 'ear', 'today10', 'dayTrip', 'ride', 'dayDone', 'lastDrill', 'levelChecks', 'tripMemos', 'heard', 'whenEar', 'endEar', 'voices'];
 /** 보내지 않는 설정: 휴대폰마다 달라요 */
 export const KEEP_NOT_SETTINGS = ['voice', 'push'];
 /** 로그아웃하면 이 휴대폰에서 비우는 것 (다음에 로그인하면 계정에서 다시 와요) */
-export const KEEP_MINE = ['trip', 'ear', 'today10', 'dayTrip', 'dayDone', 'lastDrill', 'levelChecks', 'tripMemos', 'heard', 'whenEar', 'endEar', 'voices', 'levelCheckOffer'];
+export const KEEP_MINE = ['trip', 'ear', 'today10', 'dayTrip', 'ride', 'dayDone', 'lastDrill', 'levelChecks', 'tripMemos', 'heard', 'whenEar', 'endEar', 'voices', 'levelCheckOffer'];
 export const KEEP_MINE_SETTINGS = ['intro', 'chNick'];
 const HEARD_KEEP = 60;
 
@@ -50,6 +50,14 @@ const dayTripRule = (m, t) => {
   if (!m || !t) return m || t;
   if (m.area === t.area && same(m.ids, t.ids)) return { ...m, done: [...new Set([...(m.done || []), ...(t.done || [])])].sort() };
   return later('day')(m, t);
+};
+
+/** 신칸센 긴 대화 (concept 11-149): 같은 번째 여행이면 끝낸 구간을 합치고, 아니면 더 많이 탄 쪽 */
+const rideRule = (m, t) => {
+  if (!m || !t) return m || t;
+  if ((m.trips || 0) !== (t.trips || 0)) return (t.trips || 0) > (m.trips || 0) ? t : m;
+  const last = later('day')(m, t);
+  return { ...last, done: [...new Set([...(m.done || []), ...(t.done || [])])].sort(), mem: last.mem?.length ? last.mem : m.mem?.length ? m.mem : t.mem || [] };
 };
 
 /** 칸마다 따로 견주기 { 키: 값 }. 한쪽에서 지운 칸은 지워요 */
@@ -106,6 +114,7 @@ const RULES = {
   ear: (b, m, t) => one(b, m, t, (x) => x),
   today10: (b, m, t) => one(b, m, t, courseRule),
   dayTrip: (b, m, t) => one(b, m, t, dayTripRule),
+  ride: (b, m, t) => one(b, m, t, rideRule),
   dayDone: (b, m, t) => mergeMap(b, m, t, (x, y) => (y > x ? y : x)),
   lastDrill: (b, m, t) => mergeMap(b, m, t, later('day')),
   levelChecks: (b, m, t) => mergeList(b, m, t, (x) => x.day + ':' + x.rec, (x) => x, (p, q) => -newer('day')(p, q)),

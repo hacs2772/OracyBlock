@@ -52,7 +52,7 @@ function lines() {
   if (LINES) return LINES;
   LINES = [];
   for (const t of GAME_TALKS) {
-    if (t.day > 1) continue;
+    if (t.day > 1 || t.ride) continue;
     for (const s of t.steps) {
       if (s.type !== 'them' || s.when || !s.line?.ko) continue;
       LINES.push({ talk: t.id, level: t.level, who: s.who, ja: s.line.ja, ko: s.line.ko, mean: s.line.mean, keys: s.keys || [] });

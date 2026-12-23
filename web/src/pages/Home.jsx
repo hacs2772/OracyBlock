@@ -31,6 +31,7 @@ import { MIX_KINDS, mixKinds } from '../lib/mix.js';
 import { unlock } from '../lib/speech.js';
 import ArtPic, { artFor } from '../components/Art.jsx';
 import { artCells } from '../content/art.js';
+import { RIDE, RIDE_NAME, rideStarted, nextLeg, rideLine } from '../lib/ride.js';
 import { arcRows, meetRows, DAY_NAME } from '../lib/arcs.js';
 import { nextVoice, voiceSecs, voicePlace } from '../lib/voicemail.js';
 import { PalLine, usePal } from '../components/Pal.jsx';
@@ -171,6 +172,11 @@ export default function Home() {
   arcs.filter((a) => !a.wait).forEach((a) => rows.push(
     <MoreRow key={a.arc} cls="ar-row" face={FACE_OF[a.talk.id]} title={a.talk.partner} hidden="사흘 이야기" sub={`${a.talk.partnerDesc} · ${DAY_NAME[a.day]} 열렸어요`} go="만나기" onClick={() => start(a.talk.id, 0)} />,
   ));
+  // 신칸센 긴 대화 (concept 11-149): 타다가 역에서 쉬는 중이면 그 역부터
+  const leg = rideStarted(st.ride) ? RIDE[nextLeg(st.ride) - 1] : null;
+  if (leg) {
+    rows.push(<MoreRow key="ride" cls="hm-ride" face={FACE_OF[leg.id]} title={RIDE_NAME} sub={`${rideLine(st.ride)} · ${leg.partner}`} go="타기" onClick={() => start(leg.id, 0)} />);
+  }
   seconds.forEach((m) => rows.push(
     <MoreRow key={m.talk.id} cls="mt2-row" face={FACE_OF[m.talk.id]} title={m.talk.partner} hidden="두 번째 만남" sub={`${m.talk.place.split(',')[0]} · 나를 알아봐요`} go="만나기" onClick={() => start(m.talk.id, 0)} />,
   ));

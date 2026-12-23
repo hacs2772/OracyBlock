@@ -33,7 +33,7 @@ export function levelCheckRound(day, n = 0, { done = [] } = {}) {
   const inSeason = (t) => !SEASON_TALKS[t.id] || SEASON_TALKS[t.id].includes(m);
   const out = [];
   for (const lv of READY_LEVELS) {
-    const talks = GAME_TALKS.filter((t) => t.level === lv && !t.opener && !(t.day > 1) && inSeason(t) && t.steps.some(usable));
+    const talks = GAME_TALKS.filter((t) => t.level === lv && !t.opener && !(t.day > 1) && !t.ride && inSeason(t) && t.steps.some(usable));
     const order = [...shuffleR(talks.filter((t) => !did.has(t.id)), r), ...shuffleR(talks.filter((t) => did.has(t.id)), r)];
     for (const t of order.slice(0, LC_PER)) {
       // 첫 인사는 너무 쉬워서, 되도록 둘째 상대 말부터
