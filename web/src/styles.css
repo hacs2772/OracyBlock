@@ -1950,6 +1950,7 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 .pw-line { appearance: none; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 2px solid var(--card-line); border-radius: 10px; background: var(--surface); color: var(--text); text-align: left; cursor: pointer; }
 .pw-line b { font-family: var(--display); font-weight: 400; font-size: 18px; line-height: 1.25; word-break: keep-all; }
 .pw-line span { font-size: 12px; color: var(--ink2); word-break: keep-all; }
+@media (max-height: 600px) { .pw-res { gap: 4px; } .pw-res h3 { font-size: 20px; line-height: 1.2; } .pw-line { padding: 5px 10px; } .pw-page:has(.pw-res) .pw-hear b { font-size: 34px; } } /* SE: 긴 단어(오꼬노미야끼)를 두 번 틀려도 다음 버튼이 화면 안에 */
 .pw-groups { display: flex; flex-direction: column; gap: 6px; }
 .pw-group { display: grid; grid-template-columns: 92px 1fr 34px; gap: 8px; align-items: center; font-size: 13px; font-weight: 700; }
 .pw-group i { display: block; height: 12px; border: 2px solid var(--navy); border-radius: 5px; background: var(--surface); overflow: hidden; }

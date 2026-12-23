@@ -4,7 +4,7 @@
 //  C: 내 대화 다시 보기. 내 탑 › 작품을 누르면 /log/대화id 메신저 기록, 놓친 차례 표시 · 길게 눌러 바로 쓰기 · 놓친 차례만 다시. 대화 끝 화면 "n번 주고받았어요"를 눌러도
 // 로컬: BASE=http://localhost:8090 PW=/opt/node-tools/node_modules/playwright/index.js node e2e/next27.mjs
 // SHOT=폴더 를 주면 화면을 찍어 둬요
-import { picRound, picByKana } from '../src/lib/picword.js';
+import { PICS, picRound, picByKana } from '../src/lib/picword.js';
 import { sndRound, SND } from '../src/lib/soundalike.js';
 import { talkById } from '../src/content/build.js';
 
@@ -78,6 +78,24 @@ async function page(extra, w = 375, h = 700) {
   ok((await p.locator('.pw-hear b').innerText()) === next[0].ko, 'A: 한 판 더가 놓친 단어를 넣은 판이 아니에요');
   ok(!!picByKana(qs[1].kana), 'A: 단어 찾기');
   await ctx.close();
+}
+// A: 날마다 단어가 달라서, 단어와 대화 줄이 가장 긴 여섯 개는 그 단어가 첫 문제인 날로 바꿔 두 번 틀려 봐요
+{
+  const long = [...PICS].sort((x, y) => y.ko.length * 3 + (y.line?.ko.length || 0) - x.ko.length * 3 - (x.line?.ko.length || 0)).slice(0, 6);
+  const dayOf = (w) => { for (let k = 0; k < 9000; k++) { const d = new Date(Date.UTC(2027, 0, 1 + k)).toISOString().slice(0, 10); if (picRound(d, 0)[0].kana === w.kana) return d; } return ''; };
+  await Promise.all(long.map(async (w) => {
+    const d = dayOf(w);
+    if (!d) return ok(false, `A 긴 단어 ${w.ko}: 첫 문제인 날이 없어요`);
+    const q = picRound(d, 0)[0];
+    const [ctx, p] = await page({ settings: { autoNext: false } }, 320, 568);
+    await p.clock.setFixedTime(new Date(d + 'T12:00:00'));
+    await p.goto(BASE + '/pictures');
+    for (const o of q.options.filter((x) => x !== q.answer).slice(0, 2)) { await p.locator(`.pw-pic[data-k="${o}"]`).click({ timeout: 8000 }); await p.waitForTimeout(400); }
+    await p.waitForTimeout(300);
+    const bt = await bottomOf(p.locator('.pw-res .ob-btn'));
+    ok(bt > 0 && bt <= 568, `A 긴 단어 ${w.ko}: 다음 버튼이 SE 화면 밖이에요 (${Math.round(bt)})`);
+    await ctx.close();
+  }));
 }
 
 // B: 닮은 소리 귀
