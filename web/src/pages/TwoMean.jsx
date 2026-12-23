@@ -20,6 +20,25 @@ function Tally({ qs, marks }) {
   );
 }
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const TWO_KIT = {
+  name: '한 말 두 뜻',
+  ask: '이번에는 무슨 뜻일까요?',
+  stage: false,
+  words: twoWords,
+  line: (q, solved) => ({ ko: solved ? <>{q.pre}<b className="en-tail">{q.word.ko}</b>{q.post}</> : q.ko, ja: solved ? q.full : q.ja }),
+  result: (q) => (
+    <>
+      <p className="tm-all">{q.mean}</p>
+      <div className="tm-two">
+        <div className="on"><b>{q.sense[0]}</b><span>{q.sense[1]}</span></div>
+        <div><b>{q.other[0]}</b><span>{q.other[1]}</span></div>
+      </div>
+      <button className="tm-both" onClick={() => { unlock(); speak(q.word.say, 0.8); }} aria-label={`${q.word.ko} 들어 보기`}>둘 다 <b>{q.word.ko}</b><span className="play-dot sm"><Play size={10} /></span></button>
+    </>
+  ),
+};
+
 export default function TwoMean() {
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
@@ -32,32 +51,19 @@ export default function TwoMean() {
     return (
       <Drill
         key={round.n}
+        {...TWO_KIT}
         game="two"
         title="한 말 두 뜻"
         qs={qs}
-        ask="이번에는 무슨 뜻일까요?"
-        stage={false}
         nextLabel="다음 말"
         endNote="하나도 안 놓쳤어요. 장면까지 읽었어요."
-        words={twoWords}
         onBack={() => (sp.has('course') ? nav(-1) : setSp({}, { replace: true }))}
         onAgain={() => setRound((r) => ({ n: r.n + 1, only: [] }))}
         again2={(marks) => {
           const only = missedTwo(qs, marks);
           return only.length > 0 && <button className="ob-btn sm" onClick={() => setRound((r) => ({ n: r.n + 1, only }))}><span className="t">놓친 말만 다시</span></button>;
         }}
-        line={(q, solved) => ({ ko: solved ? <>{q.pre}<b className="en-tail">{q.word.ko}</b>{q.post}</> : q.ko, ja: solved ? q.full : q.ja })}
         endExtra={(marks) => <Tally qs={qs} marks={marks} />}
-        result={(q) => (
-          <>
-            <p className="tm-all">{q.mean}</p>
-            <div className="tm-two">
-              <div className="on"><b>{q.sense[0]}</b><span>{q.sense[1]}</span></div>
-              <div><b>{q.other[0]}</b><span>{q.other[1]}</span></div>
-            </div>
-            <button className="tm-both" onClick={() => { unlock(); speak(q.word.say, 0.8); }} aria-label={`${q.word.ko} 들어 보기`}>둘 다 <b>{q.word.ko}</b><span className="play-dot sm"><Play size={10} /></span></button>
-          </>
-        )}
       />
     );
   }

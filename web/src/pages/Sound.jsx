@@ -26,6 +26,43 @@ function diffParts(s, t) {
   return [s.slice(0, pre), mid, s.slice(s.length - suf)];
 }
 
+/** 맞힌 뒤: 짝 두 카드를 나란히 (눌러서 번갈아 듣기) + 어디가 다른지 */
+function SndPair({ q }) {
+  const pair = SND[q.pairNo];
+  const heard = pair[q.side];
+  const card = (s, on) => {
+    const [x, mid, y] = diffParts(s.ko, (s === pair.a ? pair.b : pair.a).ko);
+    return (
+      <button key={s.kana} className={'sn-pc' + (on ? ' on' : '')} onClick={() => { unlock(); speak(s.kana, 0.8); }} aria-label={`${s.ko}, ${s.mean}, 들어 보기`}>
+        <b>{x}<em>{mid}</em>{y}</b>
+        <small className="sn-ja">{s.kana}</small>
+        <span>{s.mean}</span>
+      </button>
+    );
+  };
+  return (
+    <>
+      <div className="sn-pair">{card(heard, true)}{card(pair[q.side === 'a' ? 'b' : 'a'], false)}</div>
+      <p className="small sn-tip">{pair.tip}. 눌러서 번갈아 들어 봐요</p>
+      {q.form === 'line' && (
+        <div className="sn-line">
+          <Ja>{heard.ja}</Ja>
+          <div className="sn-lm">{heard.lineMean}</div>
+        </div>
+      )}
+    </>
+  );
+}
+const sndAsk = (q) => (q.form === 'word' ? '무슨 말일까요?' : <><Boxed s="▢" /> 자리 단어는 무슨 뜻일까요?</>);
+/** 문제 모양 (섞어서 한 판에서는 말풍선으로 들려줘요, concept 11-148) */
+export const SND_KIT = {
+  name: '닮은 소리 귀',
+  ask: sndAsk,
+  stage: false,
+  line: (q, solved) => ({ ko: solved ? (q.form === 'word' ? SND[q.pairNo][q.side].ko : SND[q.pairNo][q.side].lineKo) : <Boxed s={q.shown} />, ja: '' }),
+  result: (q) => <SndPair q={q} />,
+};
+
 export default function Sound() {
   const nav = useNavigate();
   const st = useStore();
@@ -147,17 +184,6 @@ export default function Sound() {
   }
 
   const heard = pair[q.side];
-  const other = pair[q.side === 'a' ? 'b' : 'a'];
-  const card = (s, on) => {
-    const [x, mid, y] = diffParts(s.ko, (s === pair.a ? pair.b : pair.a).ko);
-    return (
-      <button key={s.kana} className={'sn-pc' + (on ? ' on' : '')} onClick={() => { unlock(); speak(s.kana, 0.8); }} aria-label={`${s.ko}, ${s.mean}, 들어 보기`}>
-        <b>{x}<em>{mid}</em>{y}</b>
-        <small className="sn-ja">{s.kana}</small>
-        <span>{s.mean}</span>
-      </button>
-    );
-  };
   return (
     <div className="page sn-page">
       {top}
@@ -170,19 +196,12 @@ export default function Sound() {
       {ph.solved ? (
         <div className="result dr-ok sn-res" onPointerDown={() => setHold(i)}>
           <h3>{ph.skipped ? '퉁. 이번에는 놓쳤어요' : `딸깍! ${heard.mean}`}</h3>
-          <div className="sn-pair">{card(heard, true)}{card(other, false)}</div>
-          <p className="small sn-tip">{pair.tip}. 눌러서 번갈아 들어 봐요</p>
-          {q.form === 'line' && (
-            <div className="sn-line">
-              <Ja>{heard.ja}</Ja>
-              <div className="sn-lm">{heard.lineMean}</div>
-            </div>
-          )}
+          <SndPair q={q} />
           {(!auto || ph.wrong > 0) && <button className="ob-btn coral" onClick={next}><span className="t">{i + 1 < qs.length ? '다음' : '결과 보기'}</span></button>}
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <h2 className="tk-qh" style={{ fontSize: 21, marginTop: 2 }}>{q.form === 'word' ? '무슨 말일까요?' : <><Boxed s="▢" /> 자리 단어는 무슨 뜻일까요?</>}</h2>
+          <h2 className="tk-qh" style={{ fontSize: 21, marginTop: 2 }}>{sndAsk(q)}</h2>
           {ph.fb && <p className="fb" aria-live="polite">{ph.fb}</p>}
           <div className="dr-opts">
             {q.options.map((m, k) => (

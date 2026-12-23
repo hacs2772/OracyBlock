@@ -51,6 +51,18 @@ function NameResult({ q }) {
   );
 }
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const NAME_KIT = {
+  name: '이름 귀',
+  stage: false,
+  ask: (q) => <><span className="nm-ask">{q.name.ko}</span>{josa(q.name.ko, '은', '는')} 무슨 이름?</>,
+  optsClass: 'dr-opts ow-opts',
+  fold: true,
+  words: nameWords,
+  line: (q, solved) => ({ ko: marked(q, solved), ja: q.ja }),
+  result: (q) => <NameResult q={q} />,
+};
+
 export default function Names() {
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
@@ -63,20 +75,14 @@ export default function Names() {
     return (
       <Drill
         key={round}
+        {...NAME_KIT}
         game="name"
         title="이름 귀"
         qs={qs}
-        stage={false}
-        ask={(q) => <><span className="nm-ask">{q.name.ko}</span>{josa(q.name.ko, '은', '는')} 무슨 이름?</>}
-        optsClass="dr-opts ow-opts"
         nextLabel="다음"
-        fold
         endNote="하나도 안 놓쳤어요. 이름은 몰라도 뒤에 붙는 말로 알아요."
-        words={nameWords}
-        line={(q, solved) => ({ ko: marked(q, solved), ja: q.ja })}
         onBack={() => setSp({}, { replace: true })}
         onAgain={() => setRound((r) => r + 1)}
-        result={(q) => <NameResult q={q} />}
       />
     );
   }

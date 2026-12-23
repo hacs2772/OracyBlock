@@ -1,6 +1,6 @@
 // 화면 정리 (시안 13, concept 11-124) 해 보기
 //  - 홈: 상태 한 줄 · 다음 대화(장소 그림) · 오늘 더. 큰 코랄 버튼은 하나, 아래 안내 버튼 셋 · 작은 탑은 없어요. 390×844에서 스크롤 없이 끝
-//  - 복습: 선반 문 셋 · 내 단어 한 줄 → 창 안에 닮은 단어 · 복습 탑
+//  - 복습: 연습장 여섯 칸 · 내 단어 한 줄 → 창 안에 닮은 단어 · 복습 탑
 //  - 내 탑: 탑 · 작품 · 기록 칸. 탑 칸에는 귀 지도 · 순위가 없고, 기록 칸에 있어요. 쌓이는 방법 창에 요일 색
 //  - 월요일에는 탑 칸 맨 위에 지난주 한 줄 → 누르면 기록 칸
 // 로컬: BASE=http://localhost:8090 PW=/opt/node-tools/node_modules/playwright/index.js node e2e/screens.mjs
@@ -48,7 +48,7 @@ ok(!(await wide()), '홈이 320 폭을 넘쳐요');
 
 // 2) 복습
 await p.goto(BASE + '/review'); await p.waitForTimeout(1500);
-ok(await p.locator('.rv-door').count() === 3, '복습 탭에 선반 문이 셋이 아니에요');
+ok(await p.locator('.rv-door').count() === 6, '복습 탭에 연습장 칸이 여섯이 아니에요');
 ok(!(await p.locator('.plate').count()), '복습 탭에 복습 탑이 그대로 나와요 (내 단어 창 안으로)');
 ok(!(await wide()), '복습 탭이 320 폭을 넘쳐요');
 await p.locator('.rv-words').click(); await p.waitForTimeout(400);
@@ -111,4 +111,4 @@ await p.keyboard.press('Escape'); await p.waitForTimeout(300);
 ok(!errs.length, '페이지 오류: ' + errs.join(' | '));
 await b.close();
 if (fail.length) { console.log('문제:\n- ' + fail.join('\n- ')); process.exit(1); }
-console.log('화면 정리 문제 없음 (홈 한 화면 · 복습 선반 문 · 내 탑 칸 셋 · 월요일 지난주 한 줄 · 학습 묶음 · 내 정보 목록)');
+console.log('화면 정리 문제 없음 (홈 한 화면 · 복습 여섯 칸 · 내 탑 칸 셋 · 월요일 지난주 한 줄 · 학습 묶음 · 내 정보 목록)');

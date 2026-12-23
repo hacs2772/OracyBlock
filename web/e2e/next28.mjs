@@ -107,7 +107,7 @@ await p.goto(BASE + '/talk/ramen'); await p.waitForTimeout(1300);
 ok((await said()) !== HAKATA_LINES['ramen:0'].ko, '여행지가 없는데 하카타 말로 들려줘요');
 // 후쿠오카
 await setStore({ trip: { date: d, area: 'fukuoka' } });
-await p.goto(BASE + '/review?shelf=style'); await p.waitForTimeout(1200);
+await p.goto(BASE + '/review?shelf=mean'); await p.waitForTimeout(1200);
 ok(await (await rvTile(p, '하카타 말')).count(), '여행지가 후쿠오카인데 복습 탭에 하카타 말 줄이 없어요');
 ok(!(await (await rvTile(p, '홋카이도 말')).count()), '여행지가 후쿠오카인데 홋카이도 말 줄이 있어요');
 if (await (await rvTile(p, '하카타 말')).count()) {
@@ -149,7 +149,7 @@ await setStore({ trip: null, settings: { hakata: 'trip', hokkaido: 'trip' } });
 // ---------- A 옆 테이블 엿듣기 ----------
 await p.goto(BASE + '/review'); await p.waitForTimeout(1000);
 const ovTile = await rvTile(p, '옆 테이블 엿듣기');
-ok(await ovTile.count(), '복습 탭 귀 열기 선반에 "옆 테이블 엿듣기"가 없어요');
+ok(await ovTile.count(), '복습 탭 길게 듣기 칸에 "옆 테이블 엿듣기"가 없어요');
 await ovTile.click(); await p.waitForTimeout(800);
 ok(p.url().endsWith('/overhear'), '옆 테이블 엿듣기로 가지 않았어요');
 const today = await p.evaluate(() => new Date().toLocaleDateString('sv-SE'));

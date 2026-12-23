@@ -24,6 +24,17 @@ function FastResult({ q }) {
   );
 }
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const FAST_KIT = {
+  name: '빠른 말 귀',
+  tag: () => '빠르게',
+  ask: '무슨 뜻일까요?',
+  optsClass: 'dr-opts cs-opts',
+  fold: true,
+  words: fastWords,
+  result: (q) => <FastResult q={q} />,
+};
+
 export default function Fast() {
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
@@ -36,19 +47,14 @@ export default function Fast() {
     return (
       <Drill
         key={round}
+        {...FAST_KIT}
         game="fast"
         title="빠른 말 귀"
         qs={qs}
-        tag={() => '빠르게'}
-        ask="무슨 뜻일까요?"
-        optsClass="dr-opts cs-opts"
         nextLabel="다음"
-        fold
         endNote="하나도 안 놓쳤어요. 줄어든 소리에 귀가 익었어요."
-        words={fastWords}
         onBack={() => setSp({}, { replace: true })}
         onAgain={() => setRound((r) => r + 1)}
-        result={(q) => <FastResult q={q} />}
       />
     );
   }

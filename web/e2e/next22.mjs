@@ -72,8 +72,8 @@ const settings = { autoNext: false, preWords: 0, askMode: false, talkMode: 'hear
   let drillBody = null;
   p.on('request', (r) => { if (r.url().includes('/api/v1/drill') && r.method() === 'POST') drillBody = r.postData(); });
   await p.goto(BASE + '/review'); await p.waitForTimeout(1200);
-  await p.locator('.rv-door[data-k="ear"]').click(); await p.waitForTimeout(600);
-  ok(await p.getByText('내 이름 귀').count() > 0, '연습장 귀 열기 선반에 "내 이름 귀"가 없어요');
+  await p.locator('.rv-door[data-k="num"]').click(); await p.waitForTimeout(600);
+  ok(await p.getByText('내 이름 귀').count() > 0, '연습장 숫자 · 이름 칸에 "내 이름 귀"가 없어요');
   await p.goto(BASE + '/myname'); await p.waitForTimeout(1000);
   ok((await p.locator('.mn-call b').first().innerText()) === '키무 사마', '내 이름 귀 첫 화면에 내 이름이 없어요');
   ok(!(await wide(p)), '내 이름 귀 첫 화면이 320px에서 넘쳐요');

@@ -316,6 +316,10 @@ jobs:
         if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next36.mjs
+      - name: 시안 37 (연습장 여섯 칸 · 휴대폰 사진 보여 줄 때 · 음성 메시지)
+        if: matrix.part == 'c'
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/next37.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log

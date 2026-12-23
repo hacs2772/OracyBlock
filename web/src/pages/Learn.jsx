@@ -156,6 +156,7 @@ export default function Learn() {
                 {t.meet && <span className="lr-arc">또 만남</span>}
                 {t.rule && <span className="lr-arc">살짝 알려 줌</span>}
                 {t.startle && <span className="lr-arc">깜짝 놀랐을 때</span>}
+                {t.photo && <span className="lr-arc">사진 보여 줄 때</span>}
                 {fixCount.get(t.id) > 0 && <span className="chip" style={{ fontSize: 11, padding: '0 6px', background: 'var(--pink-bg)', borderColor: 'var(--coral)' }}>고칠 곳 {fixCount.get(t.id)}</span>}
               </button>
             );

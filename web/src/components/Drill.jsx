@@ -21,9 +21,10 @@ const fresh = { wrong: 0, shake: -1, n: 0, fb: '', solved: false, skipped: false
  * tag(q): 문제 위 작은 꼬리표, fold: 맞힌 뒤 그림을 접어요 (결과 카드가 길 때), endExtra(marks): 끝 화면 점 아래
  * q.scene · q.place · q.me {ko, ja, mean}: 상대 말 위에 장면 상자와 내 말풍선 (단어 하나로 다시 · 속뜻 귀는 내 말 뜻도)
  * play(q, rate, solved): 상대 말을 들려주는 방법을 바꿔요 (빈칸 귀의 삐-), line(q, solved): 말풍선 글자를 바꿔요 { ko, ja }
+ * saveAs: 지난번 기록 이름이 game과 다를 때 (칸마다 섞어서 한 판, concept 11-148). fold도 문제마다 다르게 줄 수 있어요
  * speaker: 사람 얼굴 대신 스피커 (안내 방송 귀. 들은 말 한 판은 방송 문제만이라 함수로), q.face: 대화와 다른 얼굴 (어디서 들었을까: 얼굴로 장소가 드러나지 않게)
  */
-export default function Drill({ game, title, qs, ask, stage = true, optsClass = 'dr-opts', renderOpt, optLabel, result, words, nextLabel, endNote, onBack, onAgain, again2, tag, fold, endExtra, speaker, play, line }) {
+export default function Drill({ game, title, qs, ask, stage = true, optsClass = 'dr-opts', renderOpt, optLabel, result, words, nextLabel, endNote, onBack, onAgain, again2, tag, fold: foldIn, endExtra, speaker, play, line, saveAs }) {
   const st = useStore();
   const [i, setI] = useState(0);
   const [ph, setPh] = useState(fresh);
@@ -34,6 +35,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
   const q = qs[i];
   const done = i >= total;
   const rate = st.settings.listenSlow ? 0.75 : 0.9;
+  const fold = typeof foldIn === 'function' ? !!q && foldIn(q) : foldIn;
   const per = (v) => (typeof v === 'function' ? v(q) : v);
   const sayRate = (r) => r || rate; // 되묻기 문제는 일부러 빠르게 · 느리게
   // 상대 말은 그 얼굴의 목소리로 (concept 11-123). 안내 방송은 보통 목소리
@@ -54,7 +56,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
     const missed = qs.filter((_, k) => marks[k] === 'miss');
     const ok = marks.filter((m) => m === 'ok').length;
     quiet('/drill', { method: 'POST', body: { game, total, ok, words: words(missed) } });
-    store.set({ lastDrill: { ...(store.s.lastDrill || {}), [game]: { ok, total, day: new Date().toLocaleDateString('sv-SE') } } }); // 복습 탭 연습장 타일의 "지난번" (concept 11-101)
+    store.set({ lastDrill: { ...(store.s.lastDrill || {}), [saveAs || game]: { ok, total, day: new Date().toLocaleDateString('sv-SE') } } }); // 복습 탭 연습장 타일의 "지난번" (concept 11-101)
   }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (opt, idx) => {

@@ -172,7 +172,7 @@ async function meetHome() {
 // ---------- C 말끝 귀 ----------
 async function ending() {
   const { ctx, p, wide, bottom, api, saved } = await open('end');
-  await p.goto(BASE + '/review?shelf=style'); await p.waitForTimeout(1500);
+  await p.goto(BASE + '/review?shelf=mean'); await p.waitForTimeout(1500);
   await p.getByRole('button', { name: /말끝 귀/ }).first().click(); await p.waitForTimeout(1200);
   ok(p.url().includes('/ending'), '연습장에서 말끝 귀로 안 갔어요');
   ok((await p.locator('.en-list button').count()) === 5, '끝소리 다섯이 안 보여요');

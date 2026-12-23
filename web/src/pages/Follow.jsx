@@ -9,6 +9,28 @@ import { Back, Play, AskBtn } from '../components/ui.jsx';
 const ASK_KEYS = Object.keys(FOLLOW_Q);
 const ansOf = (q) => FOLLOW_Q[q.ask];
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const FOLLOW_KIT = {
+  name: '이어 묻기',
+  ask: '뭐라고 이어 물을까요?',
+  stage: (q) => q.ko.length <= 22, // 긴 이야기는 그림을 빼서 보기 다섯 개가 SE 화면 안에
+  optsClass: 'dr-opts fo-opts',
+  fold: true,
+  words: followWords,
+  result: (q) => (
+    <>
+      <p className="small muted fo-mean">{q.mean}</p>
+      <div className="dr-pair">
+        <div className="me"><b>{ansOf(q).ko}</b>{ansOf(q).mean}</div>
+      </div>
+      <div className="fo-heard">
+        <div><span>이미 들었어요</span><div className="dr-parts">{q.heard.map((w) => <DrillPiece key={w.key} ko={w.ko} mean={w.mean} say={w.say} />)}</div></div>
+        <div><span>아직 몰라요</span><div className="dr-parts fo-new"><DrillPiece ko={q.unknown.ko} mean={q.unknown.mean} say={q.unknown.say} /></div></div>
+      </div>
+    </>
+  ),
+};
+
 export default function Follow() {
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
@@ -21,30 +43,14 @@ export default function Follow() {
     return (
       <Drill
         key={round}
+        {...FOLLOW_KIT}
         game="fol"
         title="이어 묻기"
         qs={qs}
-        ask="뭐라고 이어 물을까요?"
-        stage={(q) => q.ko.length <= 22} // 긴 이야기는 그림을 빼서 보기 다섯 개가 SE 화면 안에
-        optsClass="dr-opts fo-opts"
         nextLabel="다음 이야기"
-        fold
         endNote="하나도 안 놓쳤어요. 이제 대화가 길어져요."
-        words={followWords}
         onBack={() => setSp({}, { replace: true })}
         onAgain={() => setRound((r) => r + 1)}
-        result={(q) => (
-          <>
-            <p className="small muted fo-mean">{q.mean}</p>
-            <div className="dr-pair">
-              <div className="me"><b>{ansOf(q).ko}</b>{ansOf(q).mean}</div>
-            </div>
-            <div className="fo-heard">
-              <div><span>이미 들었어요</span><div className="dr-parts">{q.heard.map((w) => <DrillPiece key={w.key} ko={w.ko} mean={w.mean} say={w.say} />)}</div></div>
-              <div><span>아직 몰라요</span><div className="dr-parts fo-new"><DrillPiece ko={q.unknown.ko} mean={q.unknown.mean} say={q.unknown.say} /></div></div>
-            </div>
-          </>
-        )}
       />
     );
   }

@@ -16,16 +16,23 @@ import { Back, AskBtn } from '../components/ui.jsx';
 const OPTS = { num: 'nm-opts', road: 'rd-opts', intro: 'dr-opts in-opts', cas: 'dr-opts cs-opts', aiz: 'dr-opts az-opts', rep: 'dr-opts mx-rep' };
 const ASK = { road: '어떻게 가라고 했을까요?', intro: '내 대답을 골라요', cas: '무슨 뜻일까요?', aiz: '뭐라고 맞장구칠까요?' };
 
+/** 숫자 귀 문제 모양 (출발 전 한 판 · 칸마다 섞어서 한 판이 같이 써요) */
+export const NUM_KIT = {
+  name: '숫자 귀',
+  ask: (q) => q.ask,
+  optsClass: 'nm-opts',
+  fold: true,
+  result: (q) => (
+    <>
+      <div className="nm-big">{q.answer}</div>
+      <div className="dr-parts">{q.num.map((pc) => <DrillPiece key={pc.ja} ko={pc.ko} mean={pc.mean} say={pc.ja} />)}</div>
+      {q.hint && <div className="dr-hint"><b>헷갈리기 쉬워요</b><span>{q.hint}</span></div>}
+    </>
+  ),
+};
+
 function result(q) {
-  if (q.kind === 'num') {
-    return (
-      <>
-        <div className="nm-big">{q.answer}</div>
-        <div className="dr-parts">{q.num.map((pc) => <DrillPiece key={pc.ja} ko={pc.ko} mean={pc.mean} say={pc.ja} />)}</div>
-        {q.hint && <div className="dr-hint"><b>헷갈리기 쉬워요</b><span>{q.hint}</span></div>}
-      </>
-    );
-  }
+  if (q.kind === 'num') return NUM_KIT.result(q);
   if (q.kind === 'road') {
     return (
       <>

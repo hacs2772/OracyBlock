@@ -61,4 +61,5 @@ export const SAID = {
   // 살짝 알려 줄 때 (concept 11-146)
   rltatami: '이 방에서 정원이 보인다고 했어요', rltemple: '천 년이나 된 절이라고 했어요', rltrash: '전골을 같이 먹자고 했어요', rlsento: '매일 이 목욕탕에 온대요', rltrain: '한국 전철을 타 보고 싶대요',
   sqcafe: '여기는 푸딩을 추천한댔어요', sqlift: '멈춘 엘리베이터도 추억이래요', sqtrain: '전철이 가끔 이렇게 선대요', sqpub: '기념으로 한 잔을 사 줬어요', sqryokan: '여기는 밤에 별이 굉장하대요', // 깜짝 놀랐을 때
+  phinu: '커피 색이라 이름이 모카래요', phmago: '일요일에 손주를 만난대요', phsakana: '놓친 물고기가 더 컸대요', phyuki: '고향 니가타까지 두 시간이래요', phshinkon: '30년 전에 규슈까지 갔대요', // 휴대폰 사진 보여 줄 때
 };

@@ -37,6 +37,19 @@ function WhResult({ q }) {
   );
 }
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const WHERE_KIT = {
+  name: '어디서 들었을까',
+  stage: false,
+  ask: '어디서 들었을까요?',
+  optsClass: 'wh-opts',
+  renderOpt: (id, q) => <Pic id={id} dim={!!q.have && !q.have.has(id)} />,
+  optLabel: (id) => `${talkById(id).place} 그림`,
+  fold: true,
+  words: whereWords,
+  result: (q) => <WhResult q={q} />,
+};
+
 export default function Where() {
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
@@ -57,21 +70,15 @@ export default function Where() {
     return (
       <Drill
         key={round}
+        {...WHERE_KIT}
+        renderOpt={(id) => <Pic id={id} dim={!have.has(id)} />}
         game="where"
         title="어디서 들었을까"
         qs={qs}
-        stage={false}
-        ask="어디서 들었을까요?"
-        optsClass="wh-opts"
-        renderOpt={(id) => <Pic id={id} dim={!have.has(id)} />}
-        optLabel={(id) => `${talkById(id).place} 그림`}
         nextLabel="다음"
-        fold
         endNote="하나도 안 놓쳤어요. 한마디만 들어도 어딘지 알아요."
-        words={whereWords}
         onBack={() => setSp({}, { replace: true })}
         onAgain={() => setRound((r) => r + 1)}
-        result={(q) => <WhResult q={q} />}
       />
     );
   }

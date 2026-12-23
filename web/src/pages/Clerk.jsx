@@ -26,6 +26,17 @@ export function ClerkResult({ q }) {
   );
 }
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const CLERK_KIT = {
+  name: '점원 말 귀',
+  tag: (q) => CLERK_PLACE_NAME[q.place],
+  ask: '무슨 뜻일까요?',
+  optsClass: 'dr-opts cs-opts',
+  fold: true,
+  words: clerkWords,
+  result: (q) => <ClerkResult q={q} />,
+};
+
 export default function Clerk() {
   const st = useStore();
   const nav = useNavigate();
@@ -46,20 +57,15 @@ export default function Clerk() {
     return (
       <Drill
         key={kind + round}
+        {...CLERK_KIT}
         game="clk"
         title="점원 말 귀"
         qs={qs}
-        tag={(q) => CLERK_PLACE_NAME[q.place]}
-        ask="무슨 뜻일까요?"
-        optsClass="dr-opts cs-opts"
         nextLabel="다음 말"
-        fold
         endNote="하나도 안 놓쳤어요. 계산대에서 얼어붙지 않아요."
-        words={clerkWords}
         onBack={() => setSp({}, { replace: true })}
         onAgain={() => setRound((r) => r + 1)}
         again2={<button className="ob-btn sm" onClick={() => setSp({}, { replace: true })}><span className="t">장소 바꾸기</span></button>}
-        result={(q) => <ClerkResult q={q} />}
       />
     );
   }

@@ -22,6 +22,24 @@ function ByeGrid({ on }) {
   );
 }
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const BYE_KIT = {
+  name: '헤어질 때',
+  ask: '뭐라고 대답할까요?',
+  optsClass: 'dr-opts by-opts',
+  fold: true,
+  words: byeWords,
+  result: (q) => (
+    <>
+      <div className="dr-pair by-pair">
+        <div className="t"><b>{q.key.ko}</b>{q.mean}</div>
+        <div className="me"><b>{plain(BYE_REPLY[q.reply].ko)}</b>{plain(BYE_REPLY[q.reply].mean)}</div>
+      </div>
+      <ByeGrid on={q.reply} />
+    </>
+  ),
+};
+
 export default function Bye() {
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
@@ -34,26 +52,14 @@ export default function Bye() {
     return (
       <Drill
         key={round}
+        {...BYE_KIT}
         game="bye"
         title="헤어질 때"
         qs={qs}
-        ask="뭐라고 대답할까요?"
-        optsClass="dr-opts by-opts"
         nextLabel="다음 인사"
-        fold
         endNote="하나도 안 놓쳤어요. 웃으며 헤어질 수 있어요."
-        words={byeWords}
         onBack={() => setSp({}, { replace: true })}
         onAgain={() => setRound((r) => r + 1)}
-        result={(q) => (
-          <>
-            <div className="dr-pair by-pair">
-              <div className="t"><b>{q.key.ko}</b>{q.mean}</div>
-              <div className="me"><b>{plain(BYE_REPLY[q.reply].ko)}</b>{plain(BYE_REPLY[q.reply].mean)}</div>
-            </div>
-            <ByeGrid on={q.reply} />
-          </>
-        )}
       />
     );
   }

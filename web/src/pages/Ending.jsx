@@ -32,6 +32,31 @@ function Missed({ qs, marks }) {
   );
 }
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const END_KIT = {
+  name: '말끝 귀',
+  ask: '무슨 뜻일까요?',
+  stage: false,
+  words: endWords,
+  line: (q, solved) => ({ ko: solved ? <>{q.pre} {q.head}<b className="en-tail">{q.tail}</b></> : q.ko, ja: q.ja }),
+  result: (q) => (
+    <>
+      <button className="en-word" onClick={() => { unlock(); speak(q.word, 0.8); }} aria-label={`${q.short}, ${q.mean}, 들어 보기`}>
+        <span className="en-ko"><i>{q.head}</i><b>{q.tail}</b></span>
+        <span className="en-mean">{q.mean}</span>
+      </button>
+      <p className="small muted en-cap">같은 단어, 다른 끝소리</p>
+      <div className="en-others">
+        {q.others.map((o) => (
+          <button key={o.kind} onClick={() => { unlock(); speak(o.word, 0.85); }} aria-label={`${o.ko}, ${o.mean}, 들어 보기`}>
+            <span>{o.head}<b>{o.tail}</b></span><small>{o.mean}</small>
+          </button>
+        ))}
+      </div>
+    </>
+  ),
+};
+
 export default function Ending() {
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
@@ -44,38 +69,19 @@ export default function Ending() {
     return (
       <Drill
         key={round.n}
+        {...END_KIT}
         game="end"
         title="말끝 귀"
         qs={qs}
-        ask="무슨 뜻일까요?"
-        stage={false}
         nextLabel="다음 말"
         endNote="하나도 안 놓쳤어요. 끝소리까지 들렸어요."
-        words={endWords}
         onBack={() => (sp.has('course') ? nav(-1) : setSp({}, { replace: true }))}
         onAgain={() => setRound((r) => ({ n: r.n + 1, only: [] }))}
         again2={(marks) => {
           const only = missedEnds(qs, marks);
           return only.length > 0 && only.length < END_KINDS.length && <button className="ob-btn sm" onClick={() => setRound((r) => ({ n: r.n + 1, only }))}><span className="t">놓친 끝소리만</span></button>;
         }}
-        line={(q, solved) => ({ ko: solved ? <>{q.pre} {q.head}<b className="en-tail">{q.tail}</b></> : q.ko, ja: q.ja })}
         endExtra={(marks) => <Missed qs={qs} marks={marks} />}
-        result={(q) => (
-          <>
-            <button className="en-word" onClick={() => { unlock(); speak(q.word, 0.8); }} aria-label={`${q.short}, ${q.mean}, 들어 보기`}>
-              <span className="en-ko"><i>{q.head}</i><b>{q.tail}</b></span>
-              <span className="en-mean">{q.mean}</span>
-            </button>
-            <p className="small muted en-cap">같은 단어, 다른 끝소리</p>
-            <div className="en-others">
-              {q.others.map((o) => (
-                <button key={o.kind} onClick={() => { unlock(); speak(o.word, 0.85); }} aria-label={`${o.ko}, ${o.mean}, 들어 보기`}>
-                  <span>{o.head}<b>{o.tail}</b></span><small>{o.mean}</small>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
       />
     );
   }

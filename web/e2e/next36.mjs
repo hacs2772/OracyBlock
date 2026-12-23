@@ -269,7 +269,7 @@ async function startleBoard() {
 // ---------- C 한 말 두 뜻 ----------
 async function twomean() {
   const { ctx, p, wide, bottom, api, saved } = await open('two');
-  await p.goto(BASE + '/review?shelf=style'); await p.waitForTimeout(1500);
+  await p.goto(BASE + '/review?shelf=mean'); await p.waitForTimeout(1500);
   await p.getByRole('button', { name: /한 말 두 뜻/ }).first().click(); await p.waitForTimeout(1200);
   ok(p.url().includes('/twomean'), '연습장에서 한 말 두 뜻으로 안 갔어요');
   ok((await bottom('.by-page > .ob-btn')) <= 568, '시작 버튼이 SE 화면 밖');

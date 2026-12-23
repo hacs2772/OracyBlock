@@ -11,6 +11,20 @@ import Drill, { DrillPiece } from '../components/Drill.jsx';
 const ONE = Object.fromEntries(INTRO_FACTS.filter(([, , list]) => list.length === 1).map(([k, name]) => [k, name]));
 import { Back, Play, AskBtn } from '../components/ui.jsx';
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const INTRO_KIT = {
+  name: '내 소개',
+  ask: '내 대답을 골라요',
+  optsClass: 'dr-opts in-opts',
+  words: introWords,
+  result: (q) => (
+    <div className="dr-pair">
+      <div className="t"><b>{q.key.ko}</b>{q.mean}</div>
+      <div className="me"><b>{q.mine.ko}</b>{q.mine.mean}</div>
+    </div>
+  ),
+};
+
 export default function Intro() {
   const st = useStore();
   const nav = useNavigate();
@@ -29,23 +43,15 @@ export default function Intro() {
     return (
       <Drill
         key={round}
+        {...INTRO_KIT}
         game="intro"
         title="내 소개"
         qs={qs.map((q) => ({ ...q, after: q.mine.ja }))}
-        ask="내 대답을 골라요"
-        optsClass="dr-opts in-opts"
         nextLabel="다음 질문"
         endNote="하나도 안 놓쳤어요. 이제 어떤 말투로 물어도 대답할 수 있어요."
-        words={introWords}
         onBack={() => setSp({}, { replace: true })}
         onAgain={() => setRound((r) => r + 1)}
         again2={<button className="ob-btn sm" onClick={() => setSp({}, { replace: true })}><span className="t">나 바꾸기</span></button>}
-        result={(q) => (
-          <div className="dr-pair">
-            <div className="t"><b>{q.key.ko}</b>{q.mean}</div>
-            <div className="me"><b>{q.mine.ko}</b>{q.mine.mean}</div>
-          </div>
-        )}
       />
     );
   }

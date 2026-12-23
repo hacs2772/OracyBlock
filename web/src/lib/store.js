@@ -17,6 +17,7 @@ const DEFAULTS = {
   endEar: null, // 말끝 귀: 끝소리마다 [놓친 수, 들은 수] (concept 11-145)
   whenEar: null, // 언제 귀: 내 시간 줄 { 말 id: 1 알아들음 | 0 놓침 } (concept 11-146)
   heard: [], // 들은 말 모음 [{ ko, mean, day, area, rv: 'ok' | 'wait' } | { raw, day, area }] (concept 11-146, lib/heard.js)
+  voices: {}, // 들은 음성 메시지 { 메시지 id: { day, r: 고른 대답, miss } } (concept 11-148, lib/voicemail.js)
   duoName: '', // 둘이 한 휴대폰으로: 옆 사람 이름 (이 기기에만, concept 11-145)
   dayTrip: null, // 하루 여행 진행 { area, ids, done, day } (concept 11-144, lib/daytrip.js)
   dayDone: {}, // 하루를 다 보낸 도시 { osaka: '2026-12-22' }

@@ -15,6 +15,7 @@ const Ending = lazy(() => import('./pages/Ending.jsx'));
 const When = lazy(() => import('./pages/When.jsx'));
 const TwoMean = lazy(() => import('./pages/TwoMean.jsx'));
 const Heard = lazy(() => import('./pages/Heard.jsx'));
+const Voice = lazy(() => import('./pages/Voice.jsx'));
 const DayTrip = lazy(() => import('./pages/DayTrip.jsx'));
 const LongLine = lazy(() => import('./pages/LongLine.jsx'));
 const People = lazy(() => import('./pages/People.jsx'));
@@ -34,6 +35,7 @@ const Pictures = lazy(() => import('./pages/Pictures.jsx'));
 const Overhear = lazy(() => import('./pages/Overhear.jsx'));
 const TalkLog = lazy(() => import('./pages/TalkLog.jsx'));
 const Mix = lazy(() => import('./pages/Mix.jsx'));
+const ShelfMix = lazy(() => import('./pages/ShelfMix.jsx'));
 const Clerk = lazy(() => import('./pages/Clerk.jsx'));
 const Announce = lazy(() => import('./pages/Announce.jsx'));
 const Praise = lazy(() => import('./pages/Praise.jsx'));
@@ -84,7 +86,7 @@ function TalkById() {
 
 const BASE_TITLE = 'OracyBlock · 일본 여행 스몰토크, 듣고 말하며 브릭 쌓기';
 let tokenFresh = false;
-const TITLES = [['/move', '탑 옮기기'], ['/learn', '학습'], ['/review', '복습'], ['/today', '오늘 10분'], ['/phrases', '바로 쓰기'], ['/listen', '소리로 듣기'], ['/warm', '들어가기 전 1분'], ['/levelcheck', '내 레벨 찾기'], ['/numbers', '숫자 귀'], ['/intro', '내 소개'], ['/aizuchi', '맞장구'], ['/road', '길 귀'], ['/casual', '반말 귀'], ['/bye', '헤어질 때'], ['/mix', '섞어서 한 판'], ['/clerk', '점원 말 귀'], ['/announce', '안내 방송 귀'], ['/praise', '받아넘기기'], ['/place', '장소 한 판'], ['/ear', '내 귀 지도'], ['/story', '이야기 귀'], ['/loan', '외래어 귀'], ['/oneword', '단어 하나로 다시'], ['/fast', '빠른 말 귀'], ['/gap', '빈칸 귀'], ['/names', '이름 귀'], ['/myname', '내 이름 귀'], ['/catch', '들리면 탁'], ['/long', '긴 말 잡기'], ['/hint', '속뜻 귀'], ['/ending', '말끝 귀'], ['/when', '언제 귀'], ['/twomean', '한 말 두 뜻'], ['/heard', '방금 들은 말 찾기'], ['/day', '하루 여행'], ['/people', '만난 사람'], ['/drawer', '단어 서랍'], ['/soundalike', '닮은 소리 귀'], ['/pictures', '그림으로 듣기'], ['/overhear', '옆 테이블 엿듣기'], ['/log/', '대화 다시 보기'], ['/where', '어디서 들었을까'], ['/menu', '메뉴 귀'], ['/follow', '이어 묻기'], ['/tower', '내 탑'], ['/shop', '상점·미션'], ['/me', '내 정보'], ['/fix', '고치기'], ['/login', '로그인'], ['/reset', '비밀번호 다시 정하기'], ['/terms', '이용약관'], ['/privacy', '개인정보 처리방침'], ['/admin', '관리자']];
+const TITLES = [['/move', '탑 옮기기'], ['/learn', '학습'], ['/review', '복습'], ['/today', '오늘 10분'], ['/phrases', '바로 쓰기'], ['/listen', '소리로 듣기'], ['/warm', '들어가기 전 1분'], ['/levelcheck', '내 레벨 찾기'], ['/numbers', '숫자 귀'], ['/intro', '내 소개'], ['/aizuchi', '맞장구'], ['/road', '길 귀'], ['/casual', '반말 귀'], ['/bye', '헤어질 때'], ['/mix', '섞어서 한 판'], ['/shelf', '섞어서 한 판'], ['/clerk', '점원 말 귀'], ['/announce', '안내 방송 귀'], ['/praise', '받아넘기기'], ['/place', '장소 한 판'], ['/ear', '내 귀 지도'], ['/story', '이야기 귀'], ['/loan', '외래어 귀'], ['/oneword', '단어 하나로 다시'], ['/fast', '빠른 말 귀'], ['/gap', '빈칸 귀'], ['/names', '이름 귀'], ['/myname', '내 이름 귀'], ['/catch', '들리면 탁'], ['/long', '긴 말 잡기'], ['/hint', '속뜻 귀'], ['/ending', '말끝 귀'], ['/when', '언제 귀'], ['/twomean', '한 말 두 뜻'], ['/heard', '방금 들은 말 찾기'], ['/voice', '음성 메시지'], ['/day', '하루 여행'], ['/people', '만난 사람'], ['/drawer', '단어 서랍'], ['/soundalike', '닮은 소리 귀'], ['/pictures', '그림으로 듣기'], ['/overhear', '옆 테이블 엿듣기'], ['/log/', '대화 다시 보기'], ['/where', '어디서 들었을까'], ['/menu', '메뉴 귀'], ['/follow', '이어 묻기'], ['/tower', '내 탑'], ['/shop', '상점·미션'], ['/me', '내 정보'], ['/fix', '고치기'], ['/login', '로그인'], ['/reset', '비밀번호 다시 정하기'], ['/terms', '이용약관'], ['/privacy', '개인정보 처리방침'], ['/admin', '관리자']];
 
 export default function App() {
   const st = useStore();
@@ -172,6 +174,7 @@ export default function App() {
         <Route path="/when" element={<When />} />
         <Route path="/twomean" element={<TwoMean />} />
         <Route path="/heard" element={<Heard />} />
+        <Route path="/voice" element={<Voice />} />
         <Route path="/day" element={<DayTrip />} />
         <Route path="/long" element={<LongLine />} />
         <Route path="/people" element={<People />} />
@@ -185,6 +188,7 @@ export default function App() {
         <Route path="/casual" element={<Casual />} />
         <Route path="/bye" element={<Bye />} />
         <Route path="/mix" element={<Mix />} />
+        <Route path="/shelf/:shelf" element={<ShelfMix />} />
         <Route path="/clerk" element={<Clerk />} />
         <Route path="/announce" element={<Announce />} />
         <Route path="/praise" element={<Praise />} />

@@ -37,6 +37,7 @@ const PLACE = {
   mttako: { d: 'teppan', swap: { c: 'm' } }, mtkissa: { d: 'creamsoda', swap: { g: 'p', r: 'y' } }, mtpark: { d: 'bench', swap: { p: 'y', d: 'c' } }, mthair: { d: 'scissors', swap: { c: 'm' } }, mtlaundry: { d: 'laundry', swap: { r: 'y', y: 'c', s: 'p' } }, // 또 만났네요
   rltatami: { d: 'ryokan', swap: { y: 'g' } }, rltemple: { d: 'lantern', swap: { r: 'g' } }, rltrash: { d: 'kitchen', swap: { s: 'g' } }, rlsento: { d: 'onsen', swap: { c: 'v' } }, rltrain: { d: 'train', swap: { s: 'w' } }, // 살짝 알려 줄 때
   sqcafe: { d: 'cup', swap: { c: 'p' } }, sqlift: { d: 'elevator', swap: { r: 'y' } }, sqtrain: { d: 'train', swap: { s: 'y', y: 's' } }, sqpub: { d: 'lantern', swap: { r: 'n' } }, sqryokan: { d: 'ryokan', swap: { c: 'y' } }, // 깜짝 놀랐을 때
+  phinu: { d: 'shiba', swap: { y: 'd' } }, phmago: 'child', phsakana: { d: 'fish', swap: { s: 'p', n: 'r' } }, phyuki: { d: 'house', swap: { c: 'w', w: 'd' } }, phshinkon: { d: 'taxi', swap: { y: 'm', w: 'p' } }, // 휴대폰 사진 보여 줄 때
   kasa: { d: 'umbrella', swap: { c: 's' } }, sakuranbo: { d: 'fruit', swap: { c: 'r' } }, taifu: { d: 'train', swap: { s: 'n' } }, nashi: { d: 'fruit', swap: { c: 'y' } }, hiyaoroshi: { d: 'cup', swap: { c: 't' } },
   festival: 'lantern', dashi: 'lantern', illumi: { d: 'star', swap: { y: 'm' } }, hanabi: 'firework', tsukimi: 'moon', tenbo: 'tower', hotaru: { d: 'firework', swap: { y: 'm' } },
   konbini: { d: 'bag', swap: { c: 'm' } }, drugstore: { d: 'bag', swap: { c: 's' } }, omiyage: 'bag', flea: { d: 'bag', swap: { c: 'd' } }, osaka: { d: 'bag', swap: { c: 'y' } },
@@ -542,6 +543,19 @@ export const BUILDS = {
       [[0, 3, 10, 2, 'c'], [2, 3, 1, 1, 'wf.'], [6, 4, 1, 1, 'wf.'], [8, 3, 1, 1, 'yf.']],
       [[1, 1, 8, 2, 'c'], [3, 2, 1, 1, 'yf.'], [6, 1, 1, 1, 'wf.']],
       [[3, 0, 4, 1, 'c']],
+    ],
+  },
+  child: {
+    name: '노란 모자 아이', w: 10, h: 12,
+    parts: [
+      [[0, 11, 10, 1, 'g']],
+      [[3, 9, 1, 2, 'n']], [[6, 9, 1, 2, 'n']],
+      [[3, 6, 4, 3, 's'], [3, 7, 4, 1, 'w.']],
+      [[2, 6, 1, 2, 's']], [[7, 6, 1, 2, 's']],
+      [[2, 3, 6, 3, 'w'], [3, 4, 1, 1, 'nf.'], [6, 4, 1, 1, 'nf.']],
+      [[1, 2, 8, 1, 'y']],
+      [[2, 1, 6, 1, 'y']],
+      [[3, 0, 4, 1, 'y']],
     ],
   },
   snowman: {

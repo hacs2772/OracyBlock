@@ -27,6 +27,18 @@ function StyResult({ q }) {
   );
 }
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const STORY_KIT = {
+  name: '이야기 귀',
+  stage: false,
+  tag: (q) => `${STY_TOPIC_NAME[q.topic]} · 물음 ${q.qn}`,
+  ask: (q) => q.ask,
+  optsClass: 'dr-opts cs-opts',
+  fold: true,
+  words: storyWords,
+  result: (q) => <StyResult q={q} />,
+};
+
 export default function Story() {
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
@@ -39,20 +51,14 @@ export default function Story() {
     return (
       <Drill
         key={round}
+        {...STORY_KIT}
         game="sty"
         title="이야기 귀"
         qs={qs}
-        stage={false}
-        tag={(q) => `${STY_TOPIC_NAME[q.topic]} · 물음 ${q.qn}`}
-        ask={(q) => q.ask}
-        optsClass="dr-opts cs-opts"
         nextLabel={(q) => (q.qn === 1 ? '물음 2' : '다음 이야기')}
-        fold
         endNote="하나도 안 놓쳤어요. 긴 이야기도 요점이 들려요."
-        words={storyWords}
         onBack={() => setSp({}, { replace: true })}
         onAgain={() => setRound((r) => r + 1)}
-        result={(q) => <StyResult q={q} />}
       />
     );
   }

@@ -3,7 +3,7 @@ export async function rvTile(p, name) {
   const exact = new RegExp('^' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$');
   const li = () => p.locator('.rv-li').filter({ has: p.locator('.rv-li-t b', { hasText: exact }) });
   if (await li().count()) return li().first();
-  for (const k of ['ear', 'reply', 'style']) {
+  for (const k of ['sound', 'mean', 'num', 'place', 'reply', 'long']) {
     if (await p.locator('.rv-back').count()) { await p.locator('.rv-back').click(); await p.waitForTimeout(200); }
     await p.locator(`.rv-door[data-k="${k}"]`).click(); await p.waitForTimeout(250);
     if (await li().count()) return li().first();

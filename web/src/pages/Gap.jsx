@@ -37,6 +37,22 @@ function GapResult({ q }) {
   );
 }
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const GAP_KIT = {
+  name: '빈칸 귀',
+  optsClass: 'dr-opts gp-opts',
+  ask: '삐- 빼고 들으면 무슨 말?',
+  fold: true,
+  optLabel: (m) => m.replace(GAP_MARK, '모르는 말'),
+  renderOpt: (m) => masked(m),
+  words: gapWords,
+  play: (q, rate, solved, face) => (solved ? speakAs(q.say, rate, face) : speakGap(q.gap.ja[0], q.gap.ja[1], rate, face)),
+  line: (q, solved) => (solved
+    ? { ko: <>{q.gap.ko[0]}<b className="gp-word">{q.word.ko}</b>{q.gap.ko[1]}</>, ja: q.say }
+    : { ko: <>{q.gap.ko[0]}<Beep />{q.gap.ko[1]}</>, ja: q.ja }),
+  result: (q) => <GapResult q={q} />,
+};
+
 export default function Gap() {
   const nav = useNavigate();
   const st = useStore();
@@ -62,24 +78,14 @@ export default function Gap() {
     return (
       <Drill
         key={round}
+        {...GAP_KIT}
         game="gap"
         title="빈칸 귀"
-        optsClass="dr-opts gp-opts"
         qs={qs}
-        ask="삐- 빼고 들으면 무슨 말?"
         nextLabel="다음"
-        fold
         endNote="하나도 안 놓쳤어요. 모르는 말이 섞여도 아는 말로 잡아요."
-        optLabel={(m) => m.replace(GAP_MARK, '모르는 말')}
-        renderOpt={(m) => masked(m)}
-        words={gapWords}
-        play={(q, rate, solved, face) => (solved ? speakAs(q.say, rate, face) : speakGap(q.gap.ja[0], q.gap.ja[1], rate, face))}
-        line={(q, solved) => (solved
-          ? { ko: <>{q.gap.ko[0]}<b className="gp-word">{q.word.ko}</b>{q.gap.ko[1]}</>, ja: q.say }
-          : { ko: <>{q.gap.ko[0]}<Beep />{q.gap.ko[1]}</>, ja: q.ja })}
         onBack={() => setSp({}, { replace: true })}
         onAgain={() => setRound((r) => r + 1)}
-        result={(q) => <GapResult q={q} />}
       />
     );
   }

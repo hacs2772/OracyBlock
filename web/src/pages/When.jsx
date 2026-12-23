@@ -43,6 +43,34 @@ function EndLine({ qs, marks }) {
   return <TimeLine log={st.whenEar} />;
 }
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const WHEN_KIT = {
+  name: '언제 귀',
+  ask: (q) => (
+    <>
+      언제 얘기일까요?
+      <span className="wn-ax" aria-hidden="true"><span>지난 일</span><i style={{ left: `${Math.max(9, Math.min(91, q.now))}%` }}>지금</i><span>앞으로</span></span>
+    </>
+  ),
+  stage: false,
+  optsClass: 'wn-slots',
+  words: whenWords,
+  line: (q, solved) => ({ ko: solved ? <>{q.pre}<b className="en-tail">{q.word.ko}</b>{q.post}</> : q.ko, ja: q.ja }),
+  result: (q) => (
+    <>
+      <p className="wn-all">{q.mean}</p>
+      <div className="wn-two">
+        <button className="wn-big" onClick={() => { unlock(); speak(q.word.say, 0.8); }} aria-label={`${q.word.ko}, ${q.word.mean}, 들어 보기`}>
+          <b>{q.word.ko}</b><span>{q.word.mean}</span>
+        </button>
+        <button className="wn-pair" onClick={() => { unlock(); speak(q.pair.say, 0.8); }} aria-label={`헷갈리는 짝 ${q.pair.ko}, ${q.pair.mean}, 들어 보기`}>
+          <small>헷갈리는 짝</small><b>{q.pair.ko}</b><span>{q.pair.mean}</span>
+        </button>
+      </div>
+    </>
+  ),
+};
+
 export default function When() {
   const nav = useNavigate();
   const st = useStore();
@@ -56,41 +84,19 @@ export default function When() {
     return (
       <Drill
         key={round.n}
+        {...WHEN_KIT}
         game="whn"
         title="언제 귀"
         qs={qs}
-        ask={(q) => (
-          <>
-            언제 얘기일까요?
-            <span className="wn-ax" aria-hidden="true"><span>지난 일</span><i style={{ left: `${Math.max(9, Math.min(91, q.now))}%` }}>지금</i><span>앞으로</span></span>
-          </>
-        )}
-        stage={false}
-        optsClass="wn-slots"
         nextLabel="다음 말"
         endNote="하나도 안 놓쳤어요. 언제 얘기인지까지 들렸어요."
-        words={whenWords}
         onBack={() => (sp.has('course') ? nav(-1) : setSp({}, { replace: true }))}
         onAgain={() => setRound((r) => ({ n: r.n + 1, only: [] }))}
         again2={(marks) => {
           const only = missedWhen(qs, marks);
           return only.length > 0 && <button className="ob-btn sm" onClick={() => setRound((r) => ({ n: r.n + 1, only }))}><span className="t">놓친 말만 다시</span></button>;
         }}
-        line={(q, solved) => ({ ko: solved ? <>{q.pre}<b className="en-tail">{q.word.ko}</b>{q.post}</> : q.ko, ja: q.ja })}
         endExtra={(marks) => <EndLine qs={qs} marks={marks} />}
-        result={(q) => (
-          <>
-            <p className="wn-all">{q.mean}</p>
-            <div className="wn-two">
-              <button className="wn-big" onClick={() => { unlock(); speak(q.word.say, 0.8); }} aria-label={`${q.word.ko}, ${q.word.mean}, 들어 보기`}>
-                <b>{q.word.ko}</b><span>{q.word.mean}</span>
-              </button>
-              <button className="wn-pair" onClick={() => { unlock(); speak(q.pair.say, 0.8); }} aria-label={`헷갈리는 짝 ${q.pair.ko}, ${q.pair.mean}, 들어 보기`}>
-                <small>헷갈리는 짝</small><b>{q.pair.ko}</b><span>{q.pair.mean}</span>
-              </button>
-            </div>
-          </>
-        )}
       />
     );
   }

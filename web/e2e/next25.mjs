@@ -63,8 +63,8 @@ for (const [w, h] of [[375, 700], [320, 568]]) {
   const [ctx, p] = await page({});
   await p.goto(BASE + '/warm'); await p.waitForTimeout(900);
   ok((await p.locator('.wm-place').count()) === 6, 'A: /warm에 장소 여섯이 없어요');
-  await p.goto(BASE + '/review?shelf=ear'); await p.waitForTimeout(1200);
-  ok(await p.getByText('들어가기 전 1분').count(), 'A: 연습장 귀 열기 선반에 "들어가기 전 1분"이 없어요');
+  await p.goto(BASE + '/review?shelf=place'); await p.waitForTimeout(1200);
+  ok(await p.getByText('들어가기 전 1분').count(), 'A: 연습장 가게 · 역 칸에 "들어가기 전 1분"이 없어요');
   const bricks = await p.evaluate(() => JSON.parse(localStorage.getItem('oracy.v1')).bricks || 0);
   ok(!bricks, 'A: 듣기만 했는데 브릭이 생겼어요');
   await ctx.close();

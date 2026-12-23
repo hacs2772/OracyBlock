@@ -19,6 +19,24 @@ function PrsRules({ on }) {
   );
 }
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const PRS_KIT = {
+  name: '받아넘기기',
+  ask: '뭐라고 할까요?',
+  optsClass: 'dr-opts by-opts',
+  fold: true,
+  words: prsWords,
+  result: (q) => (
+    <>
+      <div className="dr-pair">
+        <div className="t"><b>{q.key.ko}</b>{q.mean}</div>
+        <div className="me"><b>{PRS_REPLY[q.reply].ko}</b>{PRS_REPLY[q.reply].mean}</div>
+      </div>
+      <PrsRules on={q.reply} />
+    </>
+  ),
+};
+
 export default function Praise() {
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
@@ -31,26 +49,14 @@ export default function Praise() {
     return (
       <Drill
         key={round}
+        {...PRS_KIT}
         game="prs"
         title="받아넘기기"
         qs={qs}
-        ask="뭐라고 할까요?"
-        optsClass="dr-opts by-opts"
         nextLabel="다음 말"
-        fold
         endNote="하나도 안 놓쳤어요. 칭찬을 들어도 웃으며 받아요."
-        words={prsWords}
         onBack={() => setSp({}, { replace: true })}
         onAgain={() => setRound((r) => r + 1)}
-        result={(q) => (
-          <>
-            <div className="dr-pair">
-              <div className="t"><b>{q.key.ko}</b>{q.mean}</div>
-              <div className="me"><b>{PRS_REPLY[q.reply].ko}</b>{PRS_REPLY[q.reply].mean}</div>
-            </div>
-            <PrsRules on={q.reply} />
-          </>
-        )}
       />
     );
   }

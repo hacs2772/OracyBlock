@@ -18,6 +18,17 @@ function LoanResult({ q }) {
   );
 }
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const LOAN_KIT = {
+  name: '외래어 귀',
+  tag: (q) => LOAN_KIND_NAME[q.kind],
+  ask: '무슨 얘기예요?',
+  optsClass: 'dr-opts cs-opts',
+  fold: true,
+  words: loanWords,
+  result: (q) => <LoanResult q={q} />,
+};
+
 export default function Loan() {
   const st = useStore();
   const nav = useNavigate();
@@ -38,20 +49,15 @@ export default function Loan() {
     return (
       <Drill
         key={kind + round}
+        {...LOAN_KIT}
         game="loan"
         title="외래어 귀"
         qs={qs}
-        tag={(q) => LOAN_KIND_NAME[q.kind]}
-        ask="무슨 얘기예요?"
-        optsClass="dr-opts cs-opts"
         nextLabel="다음"
-        fold
         endNote="하나도 안 놓쳤어요. 일본식 소리에 귀가 익었어요."
-        words={loanWords}
         onBack={() => setSp({}, { replace: true })}
         onAgain={() => setRound((r) => r + 1)}
         again2={<button className="ob-btn sm" onClick={() => setSp({}, { replace: true })}><span className="t">묶음 바꾸기</span></button>}
-        result={(q) => <LoanResult q={q} />}
       />
     );
   }

@@ -66,17 +66,17 @@ async function play(name, qs, each) {
 // 복습 탭: 오늘은 이거 + 선반
 await p.goto(BASE + '/review'); await p.waitForTimeout(1500);
 ok((await p.locator('.rv-today').innerText()).includes('장소 한 판'), '처음 온 사람에게 오늘은 이거가 장소 한 판이 아니에요');
-ok((await p.locator('.rv-door').count()) === 3, '연습장 선반 문이 셋이 아니에요');
+ok((await p.locator('.rv-door').count()) === 6, '연습장 칸이 여섯이 아니에요');
 ok(!(await wide()), '복습 탭이 320 폭을 넘쳐요');
-await p.locator('.rv-door[data-k="ear"]').click(); await p.waitForTimeout(300);
-ok((await p.locator('.rv-li').count()) === SHELVES[0][2].length, `귀 열기 선반을 열었는데 연습이 ${SHELVES[0][2].length}개가 아니에요`);
+await p.locator('.rv-door[data-k="sound"]').click(); await p.waitForTimeout(300);
+ok((await p.locator('.rv-li').count()) === SHELVES[0][2].length, `소리 칸을 열었는데 연습이 ${SHELVES[0][2].length}개가 아니에요`);
 ok(!(await wide()), '선반 목록이 320 폭을 넘쳐요');
 const wrapped = await p.$$eval('.rv-li-t b', (els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
 ok(!wrapped.length, '선반 목록에서 이름이 잘려요: ' + wrapped.join(', '));
 await p.reload(); await p.waitForTimeout(1500);
 ok((await p.locator('.rv-li').count()) === SHELVES[0][2].length, '새로 고치면 열린 선반이 닫혀요');
 await p.locator('.rv-back').click(); await p.waitForTimeout(300);
-ok((await p.locator('.rv-door').count()) === 3, '뒤로 가기로 연습장에 안 돌아와요');
+ok((await p.locator('.rv-door').count()) === 6, '뒤로 가기로 연습장에 안 돌아와요');
 
 // 이야기 귀
 await (await rvTile(p, '이야기 귀')).click(); await p.waitForTimeout(600);

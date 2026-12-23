@@ -7,6 +7,26 @@ import { store, useStore } from '../lib/store.js';
 import Drill from '../components/Drill.jsx';
 import { Back, AskBtn } from '../components/ui.jsx';
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const MENU_KIT = {
+  name: '메뉴 귀',
+  tag: (q) => MENU_GROUP_NAME[q.group],
+  ask: '무슨 메뉴일까요?',
+  optsClass: 'dr-opts cs-opts',
+  fold: true,
+  words: menuWords,
+  result: (q) => (
+    <>
+      <button className="mn-word" onClick={() => { unlock(); speak(q.word.say, 0.8); }} aria-label={`${q.item.ko}, ${q.item.mean}, 들어 보기`}>
+        <b>{q.item.ko}</b>
+        <span>{q.item.mean}</span>
+      </button>
+      <p className="small muted mn-line">{q.mean}</p>
+      {q.near && <div className="dr-hint"><b>비슷하게 들려요</b><span>{q.item.ko}({q.item.mean}) · {q.near.ko}({q.near.mean})</span></div>}
+    </>
+  ),
+};
+
 export default function Menu() {
   const st = useStore();
   const nav = useNavigate();
@@ -27,29 +47,15 @@ export default function Menu() {
     return (
       <Drill
         key={kind + round}
+        {...MENU_KIT}
         game="menu"
         title="메뉴 귀"
         qs={qs}
-        tag={(q) => MENU_GROUP_NAME[q.group]}
-        ask="무슨 메뉴일까요?"
-        optsClass="dr-opts cs-opts"
         nextLabel="다음 메뉴"
-        fold
         endNote="하나도 안 놓쳤어요. 추천 메뉴도 이제 들려요."
-        words={menuWords}
         onBack={() => setSp({}, { replace: true })}
         onAgain={() => setRound((r) => r + 1)}
         again2={<button className="ob-btn sm" onClick={() => setSp({}, { replace: true })}><span className="t">묶음 바꾸기</span></button>}
-        result={(q) => (
-          <>
-            <button className="mn-word" onClick={() => { unlock(); speak(q.word.say, 0.8); }} aria-label={`${q.item.ko}, ${q.item.mean}, 들어 보기`}>
-              <b>{q.item.ko}</b>
-              <span>{q.item.mean}</span>
-            </button>
-            <p className="small muted mn-line">{q.mean}</p>
-            {q.near && <div className="dr-hint"><b>비슷하게 들려요</b><span>{q.item.ko}({q.item.mean}) · {q.near.ko}({q.near.mean})</span></div>}
-          </>
-        )}
       />
     );
   }

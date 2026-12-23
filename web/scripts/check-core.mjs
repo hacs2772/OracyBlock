@@ -35,7 +35,7 @@ export const CORE = [
   'lib/announce.js', // 안내 방송 귀
   'lib/praise.js', // 받아넘기기
   'lib/place.js', // 장소 한 판
-  'lib/shelf.js', // 연습장 정리
+  'lib/shelf.js', 'lib/shelfmix.js', // 연습장 정리
   'lib/ears.js', // 내 귀 지도
   'lib/earonly.js', // 귀로만 판
   'lib/drawer.js', // 단어 서랍
@@ -44,6 +44,8 @@ export const CORE = [
   'lib/ending.js', // 말끝 귀
   'lib/when.js', // 언제 귀
   'lib/twomean.js', // 한 말 두 뜻
+  'content/voicemail.js', // 만난 사람이 보낸 음성 메시지 30개
+  'lib/voicemail.js', // 음성 메시지: 누구 것이 언제 오는지 · 문제
   'lib/keep.js', // 탑 지키기: 두 휴대폰 기록 합치기
   'lib/heard.js', // 방금 들은 말 찾기
   'content/common.js', // 여행에서 흔히 듣는 짧은 말
@@ -944,14 +946,17 @@ for (const [b] of PLACE_BOARDS) {
   }
 }
 
-// 연습장 정리 (concept 11-112)
-const { SHELVES, todayPick } = await import('../src/lib/shelf.js');
+// 연습장 정리 (concept 11-112 · 11-148: 여섯 칸)
+const { SHELVES, NO_SCORE, todayPick, shelfOf, shelfWeak, shelfMixKey } = await import('../src/lib/shelf.js');
 const shelfKeys = SHELVES.flatMap(([, , ks]) => ks);
-if (new Set(shelfKeys).size !== shelfKeys.length) fail.push('연습장: 선반에 같은 연습이 두 번');
+if (SHELVES.length !== 6 || shelfKeys.length < 33) fail.push(`연습장: 칸 ${SHELVES.length}개 · 연습 ${shelfKeys.length}개 (여섯 칸 · 33개 이상이어야 해요)`);
+for (const [, name, ks, hint] of SHELVES) if (ks.length > 7 || !hint) fail.push(`연습장: ${name} 칸이 일곱 줄을 넘거나 설명이 없어요 (한 화면에 안 보여요)`);
+if (new Set(shelfKeys).size !== shelfKeys.length) fail.push('연습장: 칸에 같은 연습이 두 번');
 const DAY = '2026-12-08';
 const tp = (last, o = {}) => todayPick(last, { today: DAY, ...o });
 if (tp({})?.key !== 'plc') fail.push('연습장: 처음이면 첫 연습(장소 한 판)을 권해야 해요');
-if (tp({ aiz: { ok: 4, total: 10, day: '2026-12-01' }, cas: { ok: 6, total: 10, day: '2026-12-07' } })?.key !== 'aiz') fail.push('연습장: 점수가 가장 낮은 연습을 권해야 해요');
+if (tp({ aiz: { ok: 4, total: 10, day: '2026-12-01' }, cas: { ok: 6, total: 10, day: '2026-12-05' } })?.key !== 'aiz') fail.push('연습장: 점수가 가장 낮은 연습을 권해야 해요');
+if (tp({ aiz: { ok: 4, total: 10, day: '2026-12-07' }, cas: { ok: 6, total: 10, day: '2026-12-01' } })?.key !== 'cas') fail.push('연습장: 어제 한 칸은 쉬어야 해요 (다른 칸의 약한 연습 먼저)');
 if (tp({ aiz: { ok: 4, total: 10, day: DAY } })?.key === 'aiz') fail.push('연습장: 오늘 한 연습을 또 권해요');
 if (tp({}, { trip: { days: 2, during: false } })?.key !== 'mix') fail.push('연습장: 출발 3일 전엔 섞어서를 권해야 해요');
 if (tp({}, { trip: { days: 10, during: false } })?.key !== 'plc') fail.push('연습장: 여행 2주 전엔 장소 한 판을 권해야 해요');
@@ -959,6 +964,60 @@ const allDone = Object.fromEntries(shelfKeys.map((k) => [k, { ok: 10, total: 10,
 if (tp(allDone) !== null) fail.push('연습장: 오늘 다 했는데 또 권해요');
 const allOld = Object.fromEntries(shelfKeys.map((k) => [k, { ok: 9, total: 10, day: '2026-11-20' }]));
 if (!tp(allOld) || tp(allOld).key === 'listen' || tp(allOld).key === 'phrases') fail.push('연습장: 오래된 연습을 권하지 않아요');
+{
+  // 날마다 권하는 대로 하나씩 40일: 같은 칸이 이틀 연달아 안 나오고, 점수 있는 연습이 다 한 번씩 나와요 (안 놓친 사람 · 자주 놓치는 사람)
+  for (const okOf of [() => 10, (i) => (i % 3 ? 9 : 6)]) {
+    const last = {};
+    const seen = [];
+    for (let i = 0; i < 40; i++) {
+      const day = new Date(Date.UTC(2026, 11, 8 + i)).toISOString().slice(0, 10);
+      const k = todayPick(last, { today: day }).key;
+      seen.push(k);
+      last[k] = { ok: okOf(i), total: 10, day };
+    }
+    for (let i = 1; i < seen.length; i++) if (shelfOf(seen[i]) === shelfOf(seen[i - 1])) fail.push(`오늘은 이거: ${i}일째와 그다음 날이 같은 칸이에요 (${seen[i - 1]} → ${seen[i]})`);
+    for (const [sk] of SHELVES) if (!seen.slice(0, 12).some((k) => shelfOf(k) === sk)) fail.push(`오늘은 이거: 12일 동안 ${sk} 칸이 한 번도 안 나와요`);
+  }
+  const firsts = shelfKeys.filter((k) => !NO_SCORE.has(k));
+  const L = {};
+  for (let i = 0; i < firsts.length; i++) { const k = todayPick(L, { today: DAY })?.key; if (!k || L[k]) { fail.push(`오늘은 이거: 처음 해 볼 연습이 ${i}개에서 끊겨요`); break; } L[k] = { ok: 10, total: 10, day: DAY }; }
+  // 놓침 표시: 많이 놓친 연습이 있는 칸 → 섞어서 한 판을 잘하면 사라지고, 그 뒤에 또 놓치면 다시
+  const w = { fast: { ok: 5, total: 10, day: '2026-12-05' } };
+  if (!shelfWeak(w, 'sound') || shelfWeak(w, 'mean') || shelfWeak({}, 'sound')) fail.push('놓침 표시: 많이 놓친 칸에만 붙어야 해요');
+  if (shelfWeak({ ...w, [shelfMixKey('sound')]: { ok: 9, total: 10, day: '2026-12-06' } }, 'sound')) fail.push('놓침 표시: 섞어서 한 판을 잘했는데 안 사라져요');
+  if (!shelfWeak({ fast: { ok: 5, total: 10, day: '2026-12-07' }, [shelfMixKey('sound')]: { ok: 9, total: 10, day: '2026-12-06' } }, 'sound')) fail.push('놓침 표시: 그 뒤에 또 놓쳤는데 안 붙어요');
+}
+
+// 칸마다 섞어서 한 판 (concept 11-148)
+{
+  const X = await import('../src/lib/shelfmix.js');
+  const { myCall } = await import('../src/lib/myname.js');
+  const { DEFAULT_INTRO } = await import('../src/lib/intro.js');
+  const full = { done: ['ramen', 'onsen'], level: 2, call: myCall({ name: '김지훈' }), intro: DEFAULT_INTRO };
+  for (const [sk, name, ks] of SHELVES) {
+    for (const k of X.SHELF_MIX[sk] || []) if (!ks.includes(k)) fail.push(`섞어서 한 판 ${name}: ${k}는 이 칸 연습이 아니에요`);
+    for (const me of [{}, full]) {
+      const drills = X.mixDrills(sk, me);
+      for (let n = 0; n < 8; n++) {
+        const qs = X.shelfMixRound(sk, DAY, n, me);
+        const at = `섞어서 한 판 ${name} ${n}`;
+        if (qs.length !== X.SHELF_MIX_N) fail.push(`${at}: ${qs.length}문제`);
+        if (new Set(qs.map((q) => q.dr)).size !== drills.length) fail.push(`${at}: 안 나온 연습이 있어요`);
+        qs.forEach((q, i) => {
+          if (q.options.length !== 5 || new Set(q.options).size !== 5 || !q.options.includes(q.answer)) fail.push(`${at}-${i} ${q.dr}: 보기가 이상해요`);
+          if (!q.say || !X.shelfMixWords([q]).length) fail.push(`${at}-${i} ${q.dr}: 소리나 복습 단어가 없어요`);
+          if (i && q.dr === qs[i - 1].dr && q.qn !== 2) fail.push(`${at}-${i}: 같은 연습이 연달아 나와요`);
+        });
+        if (JSON.stringify(qs) !== JSON.stringify(X.shelfMixRound(sk, DAY, n, me))) fail.push(`${at}: 같은 날 같은 판인데 문제가 달라요`);
+      }
+      // 놓친 말이 있으면 그 말이 든 문제가 나와요 (다음 날)
+      const miss = X.shelfMixWords(X.shelfMixRound(sk, DAY, 0, me)).map((w) => w.key);
+      const again = X.shelfMixRound(sk, '2026-12-09', 0, { ...me, missed: new Set(miss) });
+      if (!again.some((q) => q.again)) fail.push(`섞어서 한 판 ${name}: 놓쳤던 말이 다시 안 나와요`);
+    }
+  }
+  if (X.missedKeys([{ key: 'a', missed: 1, stage: 0 }, { key: 'b', missed: 0, stage: 0 }, { key: 'c', missed: 2, stage: 4 }]).size !== 1) fail.push('섞어서 한 판: 놓친 단어를 잘못 골라요');
+}
 
 // 오늘 10분 (concept 11-140)
 {
@@ -1441,7 +1500,7 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
 {
   // 탑 지키기 (concept 11-147): 두 휴대폰에서 따로 바뀐 것 합치기
   const K = await import('../src/lib/keep.js');
-  const D = K.pickKeep({ level: 1, seenIntro: false, seenTour: false, seenGame: false, introDay: '', levelCheckOffer: true, seenHelp: {}, trip: null, ear: { f: 1, hist: [] }, today10: null, dayTrip: null, dayDone: {}, lastDrill: {}, levelChecks: [], tripMemos: [], heard: [], whenEar: null, endEar: null, settings: { speed: 'normal', theme: 'auto', kana: true, voice: '' } });
+  const D = K.pickKeep({ level: 1, seenIntro: false, seenTour: false, seenGame: false, introDay: '', levelCheckOffer: true, seenHelp: {}, trip: null, ear: { f: 1, hist: [] }, today10: null, dayTrip: null, dayDone: {}, lastDrill: {}, levelChecks: [], tripMemos: [], heard: [], whenEar: null, endEar: null, voices: {}, settings: { speed: 'normal', theme: 'auto', kana: true, voice: '' } });
   const mk = (x) => ({ ...D, ...x, settings: { ...D.settings, ...(x.settings || {}) } });
   const picked = K.pickKeep({ visitorId: 'v', token: 't', user: { id: 1 }, myName: { name: '김지훈' }, duoName: '민지', offline: 1, looks: ['x'], trip: { date: '2027-01-01' }, settings: { voice: 'a', push: { on: true }, theme: 'dark' } });
   if (Object.keys(picked).sort().join() !== 'settings,trip' || Object.keys(picked.settings).join() !== 'theme') fail.push('keep: 휴대폰에만 있어야 할 것이 섞였어요 ' + JSON.stringify(picked));
@@ -1471,11 +1530,64 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
   // 로그아웃하면 내 것은 비고 화면 설정은 남아요
   const e = K.emptyMine({ ...srv, settings: { ...srv.settings, intro: { a: 1 }, voice: 'v' } }, D);
   if (e.trip || e.heard.length || e.settings.intro || e.settings.theme !== 'dark' || e.settings.voice !== 'v') fail.push('keep: 로그아웃 비우기가 이상해요 ' + JSON.stringify(e));
+  const vs = K.mergeKeep(mk({ voices: { a: { day: '2026-12-01', r: 0 } } }), mk({ voices: { a: { day: '2026-12-01', r: 0 }, b: { day: '2026-12-03', r: 1 } } }), mk({ voices: { a: { day: '2026-12-01', r: 0 }, c: { day: '2026-12-04', r: 0 } } }), D).voices;
+  if (Object.keys(vs).sort().join() !== 'a,b,c') fail.push('keep: 들은 음성이 안 합쳐져요 ' + JSON.stringify(vs));
   // 고칠 수 있는 칸은 모두 규칙이 있어야 해요 (KEEP_FIELDS에 더하고 규칙을 빼먹지 않게)
   for (const k of K.KEEP_FIELDS) if (!(k in c)) fail.push('keep: 규칙이 없는 칸 ' + k);
   if (K.codeText('4826159') !== '482 615' || K.codeText('482') !== '482' || K.codeDigits(' 482 615') !== '482615') fail.push('keep: 번호 띄어 쓰기');
   const now = new Date(2026, 11, 23, 21, 0);
   if (K.savedText(new Date(2026, 11, 23, 20, 12), now) !== '오늘 오후 8시 12분' || K.savedText(new Date(2026, 11, 22, 0, 5), now) !== '어제 오전 12시 5분' || K.savedText(new Date(2026, 11, 3, 1, 1), now) !== '12월 3일') fail.push('keep: 마지막 저장 글자');
+}
+// ---- 만난 사람이 보낸 음성 메시지 (concept 11-148) ----
+{
+  const { VOICEMAILS, SHORT } = await import('../src/content/voicemail.js');
+  const V = await import('../src/lib/voicemail.js');
+  const { talkById } = await import('../src/content/build.js');
+  if (VOICEMAILS.length !== 30 || new Set(VOICEMAILS.map((m) => m.id)).size !== 30) fail.push('음성 메시지: 30개가 아니거나 번호가 겹쳐요');
+  const HAN = /^[가-힣 ,.!?~-]+$/;
+  const all = [];
+  for (const m of VOICEMAILS) {
+    const at = '음성 ' + m.id;
+    const talk = talkById(m.talk);
+    if (!talk) { fail.push(`${at}: 대화 ${m.talk}이 없어요`); continue; }
+    if (talk.arc && talk.day !== 3) fail.push(`${at}: 사흘 이야기는 셋째 날을 끝낸 다음에 와야 해요`);
+    if (m.lines.length !== 3 || m.keys.length !== 2 || m.ok.length !== 2 || m.no.length < 4) fail.push(`${at}: 마디 셋 · 단어 둘 · 대답 둘 · 안 어울리는 말 넷이 있어야 해요`);
+    if (V.voiceSecs(m) > 15) fail.push(`${at}: ${V.voiceSecs(m)}초예요 (15초까지)`);
+    for (const l of [...m.lines, m.react, ...m.ok.filter(Array.isArray)]) { all.push(l); if (l.length !== 3 || !HAN.test(l[1]) || !/[ぁ-んァ-ヶ一-龠]/.test(l[0]) || !l[2]) fail.push(`${at}: 말이 이상해요 ${l.join(' | ')}`); }
+    for (const k of [...m.ok.filter((x) => !Array.isArray(x)), ...m.no]) if (!SHORT[k]) fail.push(`${at}: 모르는 짧은 대답 ${k}`);
+    if (m.no.some((k) => m.ok.includes(k))) fail.push(`${at}: 어울리는 대답이 틀린 보기에도 있어요`);
+    for (const w of V.voiceWords(m)) if (!/^vce:[ぁ-んー]{1,16}$/.test(w.key) || !w.ko || !w.mean) fail.push(`${at}: 복습 단어가 이상해요 ${w.key}`);
+    const q = V.voiceQuestion(m);
+    if (q.about.options.length !== 5 || new Set(q.about.options).size !== 5 || q.about.options.filter((o) => o === m.about).length !== 1) fail.push(`${at}: 무슨 얘기 보기가 이상해요 ${q.about.options.join(' / ')}`);
+    const rs = q.reply.options;
+    const want = talk.level <= 2 ? 2 : 1;
+    if (rs.length !== 5 || new Set(rs.map((r) => r.ko)).size !== 5 || rs.filter((r) => r.ok).length !== want) fail.push(`${at}: 대답 보기가 이상해요 ${rs.map((r) => r.ko).join(' / ')}`);
+    if (JSON.stringify(q) !== JSON.stringify(V.voiceQuestion(m))) fail.push(`${at}: 다시 열면 보기가 달라져요`);
+  }
+  // 같은 일본어는 늘 같은 한글 발음
+  const ko = new Map();
+  for (const [ja, k] of [...all, ...Object.values(SHORT).flat()]) { if (ko.has(ja) && ko.get(ja) !== k) fail.push(`음성: "${ja}" 발음이 두 가지예요 (${ko.get(ja)} · ${k})`); ko.set(ja, k); }
+  // 언제 오는지: 끝낸 다음 날부터, 이틀에 하나, 안 들어도 그대로, 계절 것은 그 달에만
+  const T = '2026-12-10';
+  const pl = (talkId, day) => ({ talkId, day });
+  if (V.nextVoice([pl('cafe', T)], {}, T)) fail.push('음성: 끝낸 날 바로 와요');
+  if (V.nextVoice([pl('taxi', '2026-12-01')], {}, T)) fail.push('음성: 메시지가 없는 사람인데 와요');
+  const P = [pl('cafe', '2026-12-08'), pl('archaru3', '2026-12-05'), pl('archaru3', '2026-12-09')];
+  if (V.nextVoice(P, {}, T)?.id !== 'chihiro1' || V.nextVoice(P, {}, '2027-01-30')?.id !== 'chihiro1') fail.push('음성: 먼저 만난 사람 것이 와서 그대로 있어야 해요');
+  const h1 = { chihiro1: { day: T, r: 0 } };
+  if (V.nextVoice(P, h1, T) || V.nextVoice(P, h1, '2026-12-11')) fail.push('음성: 이틀이 안 됐는데 또 와요');
+  if (V.nextVoice(P, h1, '2026-12-12')?.id !== 'hana') fail.push('음성: 이틀 뒤에는 다른 사람 것이 먼저 와야 해요');
+  if (V.nextVoice(P, { ...h1, hana: { day: '2026-12-12', r: 1 } }, '2026-12-14')?.id !== 'chihiro2') fail.push('음성: 그다음은 치히로 두 번째 것이에요');
+  const K = [pl('kidinn', '2026-07-01')];
+  if (V.nextVoice(K, {}, '2026-07-10') || V.nextVoice(K, {}, '2026-12-10')?.id !== 'magoko') fail.push('음성: 눈 얘기는 겨울에만 와야 해요');
+  // 다 만난 사람이면 30개를 겹치지 않고 다 들어요
+  const every = [...new Set(VOICEMAILS.map((m) => m.talk))].map((t) => pl(t, '2026-11-01'));
+  const got = {};
+  const d = new Date('2026-12-01T00:00:00');
+  for (let n = 0; n < 40; n++) { const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; const m = V.nextVoice(every, got, day); if (m) got[m.id] = { day, r: 0 }; d.setDate(d.getDate() + 2); }
+  if (Object.keys(got).length !== 30) fail.push(`음성: 다 만났는데 ${Object.keys(got).length}개만 와요`);
+  const w = V.voicesWith(['archaru1', 'archaru2', 'archaru3'], { chihiro1: { day: '2026-12-10', r: 1 }, chihiro2: { day: '2026-12-14', r: 0 }, hana: { day: '2026-12-12', r: 0 } });
+  if (w.map((x) => x.m.id).join() !== 'chihiro2,chihiro1' || w[1].reply.ko !== '쯔기와, 잇쇼니 이꼬-!') fail.push('음성: 주고받은 음성 목록이 이상해요');
 }
 if (fail.length) {
   console.log(`✗ 나눠 쓰는 규칙 묶음 ${fail.length}곳\n` + fail.map((x) => '  ' + x).join('\n'));

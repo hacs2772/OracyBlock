@@ -22,6 +22,17 @@ function OneResult({ q }) {
   );
 }
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const ONE_KIT = {
+  name: '단어 하나로 다시',
+  stage: false,
+  ask: '단어 하나만 다시 말하면?',
+  optsClass: 'dr-opts ow-opts',
+  fold: true,
+  words: onewordWords,
+  result: (q) => <OneResult q={q} />,
+};
+
 export default function OneWord() {
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
@@ -34,19 +45,14 @@ export default function OneWord() {
     return (
       <Drill
         key={round}
+        {...ONE_KIT}
         game="one"
         title="단어 하나로 다시"
         qs={qs}
-        stage={false}
-        ask="단어 하나만 다시 말하면?"
-        optsClass="dr-opts ow-opts"
         nextLabel="다음"
-        fold
         endNote="하나도 안 놓쳤어요. 안 통하면 단어 하나로 다시 말해요."
-        words={onewordWords}
         onBack={() => setSp({}, { replace: true })}
         onAgain={() => setRound((r) => r + 1)}
-        result={(q) => <OneResult q={q} />}
       />
     );
   }

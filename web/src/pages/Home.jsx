@@ -6,7 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
 import { freshFixes, nextTalk, dueMeets, talkModeFor, MODE_NAME, latestByTalk, parseBricks } from '../lib/progress.js';
-import { talkWords } from '../content/build.js';
+import { talkWords, talkById } from '../content/build.js';
 import { speedOf } from '../lib/speed.js';
 import { loadResume, resumeIds } from '../lib/resume.js';
 import { upNext } from '../lib/upNext.js';
@@ -32,6 +32,7 @@ import { unlock } from '../lib/speech.js';
 import ArtPic, { artFor } from '../components/Art.jsx';
 import { artCells } from '../content/art.js';
 import { arcRows, meetRows, DAY_NAME } from '../lib/arcs.js';
+import { nextVoice, voiceSecs, voicePlace } from '../lib/voicemail.js';
 import { PalLine, usePal } from '../components/Pal.jsx';
 import { courseOf, courseDone, planCourse, courseDrill, courseWords, stepPath, nextLabel } from '../lib/today10.js';
 import CourseLine from '../components/CourseLine.jsx';
@@ -173,6 +174,12 @@ export default function Home() {
   seconds.forEach((m) => rows.push(
     <MoreRow key={m.talk.id} cls="mt2-row" face={FACE_OF[m.talk.id]} title={m.talk.partner} hidden="두 번째 만남" sub={`${m.talk.place.split(',')[0]} · 나를 알아봐요`} go="만나기" onClick={() => start(m.talk.id, 0)} />,
   ));
+  // 만난 사람이 보낸 음성 메시지 (concept 11-148): 이틀에 하나, 안 들어도 사라지지 않아요
+  const voice = prog ? nextVoice(prog.plays, st.voices, today) : null;
+  if (voice) {
+    rows.push(<MoreRow key="voice" cls="hm-voice" face={FACE_OF[voice.talk]} title={`${talkById(voice.talk).partner}의 음성 메시지`}
+      sub={`${voiceSecs(voice)}초 · ${voicePlace(voice)}`} go="듣기" onClick={() => { unlock(); nav('/voice'); }} />);
+  }
   meets.forEach((m) => {
     const mw = missedWord(m.talk, words);
     const mode = talkModeFor(st.settings.talkMode, m.meets + 1);

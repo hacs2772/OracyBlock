@@ -9,6 +9,27 @@ import Drill from '../components/Drill.jsx';
 import MyNameSheet from '../components/MyNameSheet.jsx';
 import { Back, Play, AskBtn } from '../components/ui.jsx';
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const MYN_KIT = {
+  name: '내 이름 귀',
+  ask: '무슨 말일까요?',
+  optsClass: 'dr-opts mn-opts',
+  tag: (q) => q.place,
+  fold: true,
+  words: mynameWords,
+  result: (q) => (
+    <>
+      <button className="mn-key" onClick={() => { unlock(); speak(q.nameJa, 0.85); }} aria-label={`${q.nameKo}, ${q.nameMean}, 들어 보기`}>
+        <b>{q.nameKo}</b>
+        <small className="mn-ja">{q.nameJa}</small>
+        <span className="mn-key-m">{q.nameMean}{q.mine ? '' : ' (내 이름 아님)'}</span>
+        <span className="play-dot sm"><Play size={10} /></span>
+      </button>
+      <p className="small mn-rule">가게 · 호텔은 성 + 사마, 친해진 사람은 이름 + 상</p>
+    </>
+  ),
+};
+
 export default function MyName() {
   const nav = useNavigate();
   const st = useStore();
@@ -25,29 +46,14 @@ export default function MyName() {
     return (
       <Drill
         key={round}
+        {...MYN_KIT}
         game="myn"
         title="내 이름 귀"
         qs={qs}
-        ask="무슨 말일까요?"
-        optsClass="dr-opts mn-opts"
-        tag={(q) => q.place}
         nextLabel="다음 말"
-        fold
         endNote="한 번도 안 놓쳤어요. 이름이 불리면 바로 대답할 수 있어요."
-        words={mynameWords}
         onBack={() => setSp({}, { replace: true })}
         onAgain={() => setRound((r) => r + 1)}
-        result={(q) => (
-          <>
-            <button className="mn-key" onClick={() => { unlock(); speak(q.nameJa, 0.85); }} aria-label={`${q.nameKo}, ${q.nameMean}, 들어 보기`}>
-              <b>{q.nameKo}</b>
-              <small className="mn-ja">{q.nameJa}</small>
-              <span className="mn-key-m">{q.nameMean}{q.mine ? '' : ' (내 이름 아님)'}</span>
-              <span className="play-dot sm"><Play size={10} /></span>
-            </button>
-            <p className="small mn-rule">가게 · 호텔은 성 + 사마, 친해진 사람은 이름 + 상</p>
-          </>
-        )}
       />
     );
   }

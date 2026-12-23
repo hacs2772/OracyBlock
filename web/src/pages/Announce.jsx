@@ -19,6 +19,18 @@ export function AnnResult({ q }) {
   );
 }
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const ANN_KIT = {
+  name: '안내 방송 귀',
+  speaker: true,
+  tag: (q) => ANN_PLACE_NAME[q.place],
+  ask: '무슨 방송일까요?',
+  optsClass: 'dr-opts cs-opts',
+  fold: true,
+  words: annWords,
+  result: (q) => <AnnResult q={q} />,
+};
+
 export default function Announce() {
   const st = useStore();
   const nav = useNavigate();
@@ -39,21 +51,15 @@ export default function Announce() {
     return (
       <Drill
         key={kind + round}
+        {...ANN_KIT}
         game="ann"
         title="안내 방송 귀"
         qs={qs}
-        speaker
-        tag={(q) => ANN_PLACE_NAME[q.place]}
-        ask="무슨 방송일까요?"
-        optsClass="dr-opts cs-opts"
         nextLabel="다음 방송"
-        fold
         endNote="하나도 안 놓쳤어요. 방송이 나와도 당황하지 않아요."
-        words={annWords}
         onBack={() => setSp({}, { replace: true })}
         onAgain={() => setRound((r) => r + 1)}
         again2={<button className="ob-btn sm" onClick={() => setSp({}, { replace: true })}><span className="t">탈 것 바꾸기</span></button>}
-        result={(q) => <AnnResult q={q} />}
       />
     );
   }

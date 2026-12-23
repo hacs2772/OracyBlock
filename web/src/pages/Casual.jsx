@@ -21,6 +21,16 @@ export function CasResult({ q }) {
   );
 }
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const CAS_KIT = {
+  name: '반말 귀',
+  ask: '무슨 뜻일까요?',
+  optsClass: 'dr-opts cs-opts',
+  fold: true,
+  words: casWords,
+  result: (q) => <CasResult q={q} />,
+};
+
 export default function Casual() {
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
@@ -33,18 +43,14 @@ export default function Casual() {
     return (
       <Drill
         key={round}
+        {...CAS_KIT}
         game="cas"
         title="반말 귀"
         qs={qs}
-        ask="무슨 뜻일까요?"
-        optsClass="dr-opts cs-opts"
         nextLabel="다음 말"
-        fold
         endNote="하나도 안 놓쳤어요. 옆자리 말투도 이제 들려요."
-        words={casWords}
         onBack={() => setSp({}, { replace: true })}
         onAgain={() => setRound((r) => r + 1)}
-        result={(q) => <CasResult q={q} />}
       />
     );
   }

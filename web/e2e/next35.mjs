@@ -176,7 +176,7 @@ async function ruleBoard() {
 // ---------- C 언제 귀 ----------
 async function when() {
   const { ctx, p, wide, bottom, api, saved } = await open('when');
-  await p.goto(BASE + '/review?shelf=style'); await p.waitForTimeout(1500);
+  await p.goto(BASE + '/review?shelf=num'); await p.waitForTimeout(1500);
   await p.getByRole('button', { name: /언제 귀/ }).first().click(); await p.waitForTimeout(1200);
   ok(p.url().includes('/when'), '연습장에서 언제 귀로 안 갔어요');
   ok((await bottom('.by-page > .ob-btn')) <= 568, '시작 버튼이 SE 화면 밖');

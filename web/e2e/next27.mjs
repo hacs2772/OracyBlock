@@ -1,6 +1,6 @@
 // 시안 27 (concept 11-138)
-//  A: 그림으로 듣기. 복습 › 귀 열기 선반 → /pictures. 단어(한글 발음)를 듣고 브릭 그림 다섯 중 하나, 맞히면 뜻 · 일본어 · 대화 한 줄
-//  B: 닮은 소리 귀. 귀 열기 선반 → /soundalike. 한 박 차이 짝(비루 · 비-루) 뜻 고르기, 맞히면 짝 카드 둘, 끝에 종류마다 막대
+//  A: 그림으로 듣기. 복습 › 뜻 칸 → /pictures. 단어(한글 발음)를 듣고 브릭 그림 다섯 중 하나, 맞히면 뜻 · 일본어 · 대화 한 줄
+//  B: 닮은 소리 귀. 소리 칸 → /soundalike. 한 박 차이 짝(비루 · 비-루) 뜻 고르기, 맞히면 짝 카드 둘, 끝에 종류마다 막대
 //  C: 내 대화 다시 보기. 내 탑 › 작품을 누르면 /log/대화id 메신저 기록, 놓친 차례 표시 · 길게 눌러 바로 쓰기 · 놓친 차례만 다시. 대화 끝 화면 "n번 주고받았어요"를 눌러도
 // 로컬: BASE=http://localhost:8090 PW=/opt/node-tools/node_modules/playwright/index.js node e2e/next27.mjs
 // SHOT=폴더 를 주면 화면을 찍어 둬요
@@ -34,8 +34,8 @@ async function page(extra, w = 375, h = 700) {
 // A: 그림으로 듣기
 {
   const [ctx, p] = await page({ settings: { autoNext: false } }, 320, 568);
-  await p.goto(BASE + '/review?shelf=ear'); await p.waitForTimeout(1200);
-  await p.getByText('그림으로 듣기').first().click({ timeout: 5000 }).catch(() => fail.push('A: 귀 열기 선반에 "그림으로 듣기"가 없어요'));
+  await p.goto(BASE + '/review?shelf=mean'); await p.waitForTimeout(1200);
+  await p.getByText('그림으로 듣기').first().click({ timeout: 5000 }).catch(() => fail.push('A: 뜻 칸에 "그림으로 듣기"가 없어요'));
   await p.waitForURL(/\/pictures/, { timeout: 5000 }).catch(() => fail.push('A: /pictures로 안 가요'));
   await p.locator('.pw-pic').first().waitFor({ timeout: 5000 });
   const qs = picRound(today, 0);
@@ -101,8 +101,8 @@ async function page(extra, w = 375, h = 700) {
 // B: 닮은 소리 귀
 {
   const [ctx, p] = await page({ settings: { autoNext: false } }, 320, 568);
-  await p.goto(BASE + '/review?shelf=ear'); await p.waitForTimeout(1200);
-  await p.getByText('닮은 소리 귀').first().click({ timeout: 5000 }).catch(() => fail.push('B: 귀 열기 선반에 "닮은 소리 귀"가 없어요'));
+  await p.goto(BASE + '/review?shelf=sound'); await p.waitForTimeout(1200);
+  await p.getByText('닮은 소리 귀').first().click({ timeout: 5000 }).catch(() => fail.push('B: 소리 칸에 "닮은 소리 귀"가 없어요'));
   await p.waitForURL(/\/soundalike/, { timeout: 5000 }).catch(() => fail.push('B: /soundalike로 안 가요'));
   await p.locator('.dr-opt').first().waitFor({ timeout: 5000 });
   const qs = sndRound(today, 0);

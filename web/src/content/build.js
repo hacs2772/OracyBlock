@@ -52,6 +52,7 @@ const LEVEL_OF = {
   mtpark: 1, mtkissa: 2, mttako: 2, mthair: 2, mtlaundry: 3, // 또 만났네요 (concept 11-145)
   rltatami: 1, rltemple: 1, rltrash: 1, rlsento: 2, rltrain: 3, // 살짝 알려 줄 때 (concept 11-146)
   sqcafe: 1, sqlift: 2, sqtrain: 2, sqpub: 2, sqryokan: 3, // 깜짝 놀랐을 때 (concept 11-147)
+  phinu: 1, phmago: 1, phsakana: 2, phyuki: 2, phshinkon: 3, // 휴대폰 사진 보여 줄 때 (concept 11-148)
   // 내가 먼저 말 걸기 (concept 11-92)
   askphoto: 1, inu: 1, bento: 2, gyouretsu: 2, kissa: 2, tonari: 3,
   archaru1: 1, archaru2: 1, archaru3: 1, arckiyo1: 2, arckiyo2: 2, arckiyo3: 2, arcsato1: 3, arcsato2: 3, arcsato3: 3, // 사흘 동안 같은 사람
@@ -341,6 +342,11 @@ const jac = (a, b) => {
 };
 // 말 줄기 규칙으로 못 잡는 같은 뜻 (직접 적어 둬요)
 const ALSO_SIMILAR = [
+  // 휴대폰 사진 보여 줄 때 (concept 11-148)
+  ['강아지 키워요?', '고양이 키우세요?', '집에 강아지 있어요?'],
+  ['그럼, 도미를 위해 건배!', '좋아, 한국을 위해 건배!', '좋았어, 건배하자!'],
+  ['같이 한 장 어때요?', '같이 사진 찍을까요?', '이번엔 셋이서 찍어요!'],
+  ['자네도 사진 있어?', '자네 사진도 보여 줘', '사진 찍을래?'],
   // 깜짝 놀랐을 때 (concept 11-147)
   ['급정거인가 봐요', '갑자기 멈췄네요', '전철이 늦나 봐요', '전철, 늦고 있네요'],
   ['어디서 내려요?', '내릴 역이 어디예요?', '어디 가세요?', '어디까지 가세요?', '어디까지 가요?', '어디로 가세요?'],
@@ -478,17 +484,17 @@ function similarMeans(am, bm) {
  * 엘리베이터에서 하는 "몇 층이세요?"가 비행기 대화에 나오지 않게
  */
 const SCENES = {
-  ride: ['sqtrain', 'rltrain', 'plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki', 'taifu', 'planework', 'kakueki', 'shinkansenfufu', 'kdrama', 'madoguchi', 'nyukoku', 'baggage', 'zeikan', 'charge', 'airbus', 'kidtrain', 'goshuden', 'fvseat'],
-  drink: ['sqpub', 'izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu', 'yoiotoshi', 'karaoke2', 'hiyaoroshi', 'izakayaduo', 'kankoku', 'minyo', 'gonijikai'],
+  ride: ['phyuki', 'sqtrain', 'rltrain', 'plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki', 'taifu', 'planework', 'kakueki', 'shinkansenfufu', 'kdrama', 'madoguchi', 'nyukoku', 'baggage', 'zeikan', 'charge', 'airbus', 'kidtrain', 'goshuden', 'fvseat'],
+  drink: ['phsakana', 'sqpub', 'izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu', 'yoiotoshi', 'karaoke2', 'hiyaoroshi', 'izakayaduo', 'kankoku', 'minyo', 'gonijikai'],
   eat: ['mttako', 'ramen', 'sushi', 'okonomiyaki', 'udon', 'gyouretsu', 'somen', 'toshikoshi', 'jingisukan', 'motsunabe', 'ramenfufu', 'takoline', 'yakiniku', 'okisoba', 'makishi'],
-  cafe: ['sqcafe', 'cafe', 'kissa', 'mtkissa', 'catcafe', 'kakigori', 'tsukimi', 'arcsato1', 'arcsato2', 'arcsato3', 'bijutsu', 'fvbag'],
+  cafe: ['phinu', 'sqcafe', 'cafe', 'kissa', 'mtkissa', 'catcafe', 'kakigori', 'tsukimi', 'arcsato1', 'arcsato2', 'arcsato3', 'bijutsu', 'fvbag'],
   market: ['asaichi', 'shinmai', 'kuri', 'yakiimo', 'matsutake', 'osaka', 'flea', 'nashi', 'minato'],
   shop: ['fvshelf', 'konbini', 'drugstore', 'omiyage', 'yukata', 'fukubukuro', 'xmascake', 'valentine', 'whiteday', 'kashiwamochi', 'hahanohi', 'kpop', 'hanguru', 'kusuri', 'record'],
-  stay: ['sqlift', 'sqryokan', 'rltatami', 'rltrash', 'guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3', 'osechi', 'hinamatsuri', 'kasa', 'yuushoku', 'ryokanfufu', 'hotelkey', 'kidinn', 'goasa'],
+  stay: ['phshinkon', 'sqlift', 'sqryokan', 'rltatami', 'rltrash', 'guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3', 'osechi', 'hinamatsuri', 'kasa', 'yuushoku', 'ryokanfufu', 'hotelkey', 'kidinn', 'goasa'],
   bath: ['rlsento', 'onsen', 'onsen2', 'ashiyu', 'sauna', 'sento'],
   sights: ['rltemple', 'photo', 'festival', 'baseball', 'arcade', 'aquarium', 'tenbo', 'hanabi', 'themepark', 'hatsumode', 'illumi', 'dashi', 'shichigosan', 'shrine', 'askphoto', 'sado', 'pottery', 'lost', 'nara', 'yozakura', 'rain', 'xmasmarket', 'joya', 'setsubun', 'sotsugyo', 'sanja', 'otaru', 'dazaifu', 'koban', 'michi', 'shisa', 'panda', 'seichi', 'kidaqua', 'kidfish', 'gophoto', 'gomatsuri', 'fvroad'],
   snow: ['skilift', 'skirental', 'yuki', 'yukimatsuri', 'fvcar'],
-  nature: ['park', 'mtpark', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'beach', 'nemophila', 'boat', 'koinobori', 'fuji', 'cosmos', 'himawari', 'hotaru', 'kodo', 'inu', 'ajisai', 'ropeway', 'umemi', 'bashotori', 'shiohigari', 'lavender', 'snorkel', 'kidpark'],
+  nature: ['park', 'mtpark', 'phmago', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'beach', 'nemophila', 'boat', 'koinobori', 'fuji', 'cosmos', 'himawari', 'hotaru', 'kodo', 'inu', 'ajisai', 'ropeway', 'umemi', 'bashotori', 'shiohigari', 'lavender', 'snorkel', 'kidpark'],
   // 전화 (concept 11-141): 전화로 듣는 말끼리
   phone: ['telgh', 'telfront', 'telyoyaku', 'telwasure', 'teltaxi'],
   farm: ['ichigo', 'budou', 'shincha', 'takenoko', 'taue', 'umeshu', 'sakuranbo'],
@@ -622,6 +628,12 @@ const STEM_FREE = new Set(['아뇨', '아니', '그래', '그러', '정말', '�
 const meanStems = (mean) => words(mean).filter((w) => w.length >= 2).map((w) => w.slice(0, 2)).filter((w) => !STEM_FREE.has(w));
 /** 사람이 읽어 보고 "이것도 맞는 대답"이라 본 것: 틀린 보기로 쓰지 않아요 (뜻으로 적어요) */
 const NOT_WRONG = {
+  // 휴대폰 사진 보여 줄 때: 틀린 보기로 나오면 안 되는 말 (concept 11-148)
+  'phinu:3': ['예쁘네요', '모르겠어요'], 'phinu:5': ['이름이 뭐예요?', '없어요', '네, 있어요', '귀엽네요'], 'phinu:7': ['몰랐어요', '아주 재밌어요', '네, 기대돼요', '예쁘네요', '분위기 좋네요'], 'phinu:9': ['귀엽네요', '예쁘네요', '분위기 좋네요', '모르겠어요', '외롭네요'], 'phinu:11': ['귀엽네요', '개가 있어요', '예쁘네요', '기대돼요', '분위기 좋네요', '모르겠어요'], 'phinu:13': ['얘기해서 즐거웠어요', '신세 많이 졌어요!', '즐거웠어요', '즐거웠어요!'],
+  'phmago:1': ['정말이다, 좋네요!', '재밌네요!', '예쁘네요!', '정말 크네요!', '와, 많네요!'], 'phmago:3': ['와, 기쁘시겠어요', '곧이네요', '드디어네요', '즐겁겠네요', '힘들겠어요', '예쁘네요', '다행이네요', '귀엽네요', '벌써요?'], 'phmago:5': ['정말 예쁘네요', '사진 찍고 싶어요', '저도요', '귀엽네요', '즐겁겠네요', '힘들겠어요'], 'phmago:7': ['이름 귀엽네요', '저도요', '정말 예쁘네요', '예쁘네요', '귀엽네요'], 'phmago:9': ['두근두근해요', '와, 기쁘시겠어요', '귀엽네요', '즐겁겠네요', '다행이네요', '드디어네요', '곧이네요', '저도 기대돼요', '힘들겠어요'], 'phmago:11': ['네, 여기죠', '사진 찍고 싶어요', '보기만 할게요', '네, 있어요', '없어요'], 'phmago:13': ['재밌네요!', '괜찮아요, 재밌어요', '즐거웠어요', '혼자 여행 즐겁죠'],
+  'phsakana:1': ['몰랐어요!', '대단하시네요!', '맛있겠다!', '예쁘네요!'], 'phsakana:3': ['이렇게요?', '이거 뭐예요?', '몰랐어요!'], 'phsakana:5': ['몰랐어요!', '어려워요!'], 'phsakana:7': ['맛있었어요', '맛있겠다!', '맛있어요!', '잘 먹겠습니다!'], 'phsakana:9': ['여러 번 왔어요', '네, 자주 가요', '없어요', '네, 있어요'], 'phsakana:11': ['네, 자주 가요', '소중히 할게요', '네, 있어요'], 'phsakana:13': ['건강하세요!', '맛있다!', '네, 한 잔만요!', '좋아, 가자!', '맛있겠다!', '다행이다!', '듬뿍!'],
+  'phyuki:1': ['어, 진짜요?', '눈 처음 봤어요!', '정말요!', '대단하시네요!'], 'phyuki:3': ['귀엽네요', '느긋해서 좋네요', '몰랐어요', '와, 잘 먹을게요', '좋네요'], 'phyuki:5': ['뭐가 맛있어요?', '어, 진짜요?', '어디예요?', '이제 가도 돼요?', '조금 추워요'], 'phyuki:7': ['가 볼게요!', '정말요!', '네, 또 올게요!', '꼭 가고 싶어요!', '바다 보고 싶어요!', '또 올게요!'], 'phyuki:9': ['드디어네요', '즐겁겠네요'], 'phyuki:11': ['네, 있어요', '모르겠어요', '조금 추워요', '없어요', '네, 추워요'], 'phyuki:13': ['드디어네요', '즐거웠어요', '네, 있어요'],
+  'phshinkon:1': ['대단하시네요!', '몰랐어요!', '가고 싶어요!', '최고였어요!', '최고예요!'], 'phshinkon:3': ['귀엽네요', '대단한 결심이네요', '좋으셨겠어요', '대단하시네요!'], 'phshinkon:5': ['대단하시네요!', '가고 싶어요!', '보고 싶어요!'], 'phshinkon:7': ['걱정했어요', '깜짝 놀랐어요', '좋으셨겠어요'], 'phshinkon:9': ['기대돼요!', '즐거웠어요!'], 'phshinkon:11': ['최고예요!', '부탁해요!', '기대돼요!', '도울게요!', '둘 다요!'], 'phshinkon:13': ['부탁해요!', '편히 쉴게요', '기대돼요!', '좋으셨겠어요'],
   // 깜짝 놀랐을 때 (concept 11-147)
   'sqcafe:1': ['괜찮아요', '모르겠어요'], 'sqcafe:3': ['기뻐요', '몰랐어요'], 'sqcafe:5': ['오늘이 처음이에요', '네, 처음이에요', '네, 관광이에요', '네, 여행이에요', '여행 왔어요', '한국에서 여행 왔어요', '두 명이에요', '일 때문이에요', '네, 혼자예요', '서울에서 왔어요', '부산에서 왔어요', '친구랑 왔어요'],
   'sqcafe:7': ['네, 많아요', '모르겠어요', '네, 있어요', '없어요'], 'sqcafe:9': ['몰랐어요', '조금만이요'], 'sqcafe:11': ['어느 케이크요?', '앗, 기뻐요!', '맛있어요!', '마실게요!', '둘 다요!', '먹고 싶어요!', '배불러요', '괜찮아요', '잘 먹겠습니다'],

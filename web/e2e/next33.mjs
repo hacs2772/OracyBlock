@@ -137,7 +137,7 @@ async function tripCity() {
 // ---------- C 속뜻 귀 ----------
 async function hint() {
   const { ctx, p, wide, bottom, api, saved } = await open('hint');
-  await p.goto(BASE + '/review?shelf=style'); await p.waitForTimeout(1500);
+  await p.goto(BASE + '/review?shelf=mean'); await p.waitForTimeout(1500);
   await p.getByRole('button', { name: /속뜻 귀/ }).first().click(); await p.waitForTimeout(1200);
   ok(p.url().includes('/hint'), '연습장에서 속뜻 귀로 안 갔어요');
   await p.getByRole('button', { name: '한 판 시작' }).click(); await p.waitForTimeout(600);

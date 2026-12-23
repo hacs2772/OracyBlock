@@ -1,5 +1,5 @@
-// 복습 탭 (시안 13 B, concept 11-124): 오늘 복습 · 오늘은 이거 · 연습장 선반 문 셋 · 내 단어 한 줄
-// 선반 문을 누르면 그 선반만 한 줄 목록 (?shelf=). 복습 탑 · 닮은 단어는 내 단어 창 안에
+// 복습 탭 (시안 13 B, concept 11-124 · 11-148): 오늘 복습 · 오늘은 이거 · 연습장 여섯 칸 · 내 단어 한 줄
+// 칸을 누르면 [섞어서 한 판]과 그 칸만 한 줄 목록 (?shelf=). 복습 탑 · 닮은 단어는 내 단어 창 안에
 import { useEffect, useState } from 'react';
 import { quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
@@ -12,7 +12,7 @@ import { finishedTalks } from './Phrases.jsx';
 import { listenQueue, listenMinutes } from '../lib/listen.js';
 import { DIALECT_NAME, DIALECT_WORDS, dialectList } from '../content/dialect.js';
 import { tripState, dialectAreas } from '../lib/trip.js';
-import { SHELVES, todayPick } from '../lib/shelf.js';
+import { SHELVES, todayPick, shelfWeak, shelfMixKey } from '../lib/shelf.js';
 import { courseOf, courseWords, afterWords, stepPath } from '../lib/today10.js';
 import { CourseNext } from '../components/CourseLine.jsx';
 import { PLACE_NAME } from '../lib/place.js';
@@ -150,11 +150,12 @@ export default function Review() {
     if (!l || !l.total) return ['', 'no']; // 안 해 본 건 비워 둬요 (해 본 것만 점수, concept 11-128)
     return [`${l.ok}/${l.total}`, l.ok / l.total >= 0.8 ? 'ok' : 'lo'];
   };
-  const shelves = SHELVES.map(([k, name, keys]) => [k, name, k === 'style' ? [...keys, ...dias] : keys]);
+  const shelves = SHELVES.map(([k, name, keys, hint]) => [k, name, k === 'mean' ? [...keys, ...dias] : keys, hint]); // 동네 말은 뜻 칸에
   const pick = todayPick(last, { today, trip, listenOpen: listenLines > 0 });
   const go = (k) => { unlock(); if (TILE[k][2]) nav(TILE[k][2]); else setKsOpen(k); };
   const [params, setParams] = useSearchParams();
   const openShelf = shelves.find(([k]) => k === params.get('shelf'));
+  useEffect(() => { if (openShelf) window.scrollTo(0, 0); }, [openShelf?.[0]]); // eslint-disable-line react-hooks/exhaustive-deps
   const drillCount = shelves.reduce((n, [, , keys]) => n + keys.length, 0);
   // 오늘 10분 (concept 11-140): ?course=1 이면 놓친 단어를 바로 시작, 끝나면 다음 칸 카드
   const c10 = params.get('course') ? courseOf(st.today10, today) : null;
@@ -199,14 +200,19 @@ export default function Review() {
   }
 
   if (openShelf) {
-    const [, name, keys] = openShelf;
+    const [sk, name, keys, hint] = openShelf;
+    const mixLast = last[shelfMixKey(sk)];
     return (
       <div className="page has-tabs">
         <div className="talk-top">
           <button className="icon-btn rv-back" onClick={() => setParams({}, { replace: true })} aria-label="연습장으로 돌아가기"><Back /></button>
-          <div className="ttl">{name}<small className="rv-ttl-s">연습 {keys.length}개</small></div>
+          <div className="ttl">{name}<small className="rv-ttl-s">{hint}</small></div>
           <AskBtn />
         </div>
+        <button className="ob-btn coral wide rv-mix" onClick={() => { unlock(); nav('/shelf/' + sk); }}>
+          <span className="t">섞어서 한 판</span>
+          <span className="s">{mixLast?.total ? `지난번 ${mixLast.ok}/${mixLast.total} · ` : ''}이 칸에서 골고루 10문제, 놓친 말 먼저</span>
+        </button>
         <div className="card rv-list">
           {keys.map((k) => {
             const [sc, tone] = score(k);
@@ -249,7 +255,7 @@ export default function Review() {
         )}
       </div>
 
-      {/* 연습장 (concept 11-101 · 11-112 · 11-124): 맨 위에 "오늘은 이거" 하나, 나머지는 선반 문 셋 */}
+      {/* 연습장 (concept 11-101 · 11-112 · 11-124): 맨 위에 "오늘은 이거" 하나, 나머지는 무엇이 어려운지로 나눈 여섯 칸 (concept 11-148) */}
       <div className="title-row rv-h-row">
         <h2 className="rv-h">연습장</h2>
         <span className="small muted">{drillCount}개</span>
@@ -261,13 +267,15 @@ export default function Review() {
           <small>{pick.why}</small>
         </button>
       )}
-      {shelves.map(([sk, name, keys]) => (
-        <button key={sk} className="rv-door" data-k={sk} onClick={() => setParams({ shelf: sk })}>
-          <b>{name}</b>
-          <span className="rv-door-n">{keys.length}</span>
-          <small>{keys.slice(0, 3).map((k) => TILE[k][0]).join(', ')}{keys.length > 3 ? ' …' : ''}</small>
-        </button>
-      ))}
+      <div className="rv-doors">
+        {shelves.map(([sk, name, , hint]) => (
+          <button key={sk} className="rv-door" data-k={sk} onClick={() => setParams({ shelf: sk })}>
+            <b>{name}</b>
+            <small>{hint}</small>
+            {shelfWeak(last, sk) && <span className="rv-door-w">놓침</span>}
+          </button>
+        ))}
+      </div>
 
       {/* 방금 들은 말 찾기 (concept 11-146): 여행 중에는 홈에도 있어요 */}
       <button className="card rv-heard" onClick={() => nav('/heard')}>

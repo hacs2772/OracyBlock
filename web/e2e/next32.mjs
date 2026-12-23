@@ -136,7 +136,7 @@ async function people() {
 // ---------- C 긴 말 잡기 ----------
 async function longGame() {
   const { ctx, p, wide, bottom, api } = await open('long');
-  await p.goto(BASE + '/review?shelf=ear'); await p.waitForTimeout(1500);
+  await p.goto(BASE + '/review?shelf=sound'); await p.waitForTimeout(1500);
   await p.getByRole('button', { name: /긴 말 잡기/ }).first().click(); await p.waitForTimeout(1500);
   ok(p.url().includes('/long'), '연습장에서 긴 말 잡기로 안 갔어요');
   const qs = longRound(today, 0, { level: 1 });

@@ -42,6 +42,25 @@ export const ROUTE_NAME = (k) => {
   return `${['', '첫', '두', '세'][p.n]} 번째에서 ${d}`;
 };
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const ROAD_KIT = {
+  name: '길 귀',
+  stage: false,
+  ask: '어떻게 가라고 했을까요?',
+  optsClass: 'rd-opts',
+  renderOpt: (k, q) => <RoadMap r={k} tee={q.tee} mark={q.mark} />,
+  optLabel: ROUTE_NAME,
+  words: roadWords,
+  result: (q) => (
+    <div className="rd-ok">
+      <RoadMap r={q.answer} tee={q.tee} mark={q.mark} big />
+      <p className="small muted rd-where">{q.dest.mean} 가는 길을 물었을 때</p>
+      <div className="dr-parts">{q.parts.map((w) => <DrillPiece key={w.ko} ko={w.ko} mean={w.mean} say={w.say} />)}</div>
+      <div className="dr-hint"><b>헷갈리기 쉬워요</b><span>{q.hint}</span></div>
+    </div>
+  ),
+};
+
 export default function Road() {
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
@@ -54,27 +73,14 @@ export default function Road() {
     return (
       <Drill
         key={round}
+        {...ROAD_KIT}
         game="road"
         title="길 귀"
         qs={qs}
-        stage={false}
-        ask="어떻게 가라고 했을까요?"
-        optsClass="rd-opts"
-        renderOpt={(k, q) => <RoadMap r={k} tee={q.tee} mark={q.mark} />}
-        optLabel={ROUTE_NAME}
         nextLabel="다음 길"
         endNote="하나도 안 놓쳤어요. 길을 물어도 걱정 없어요."
-        words={roadWords}
         onBack={() => setSp({}, { replace: true })}
         onAgain={() => setRound((r) => r + 1)}
-        result={(q) => (
-          <div className="rd-ok">
-            <RoadMap r={q.answer} tee={q.tee} mark={q.mark} big />
-            <p className="small muted rd-where">{q.dest.mean} 가는 길을 물었을 때</p>
-            <div className="dr-parts">{q.parts.map((w) => <DrillPiece key={w.ko} ko={w.ko} mean={w.mean} say={w.say} />)}</div>
-            <div className="dr-hint"><b>헷갈리기 쉬워요</b><span>{q.hint}</span></div>
-          </div>
-        )}
       />
     );
   }

@@ -6,9 +6,23 @@ import { DAY_NAME } from '../lib/arcs.js';
 import { quiet } from '../lib/api.js';
 import { speakAs, unlock, stopSpeaking } from '../lib/speech.js';
 import { useStore } from '../lib/store.js';
+import { nextVoice, voicesWith } from '../lib/voicemail.js';
+import VoiceNote, { useVoicePlay } from '../components/VoiceNote.jsx';
 import { useStartTalk } from '../lib/useStartTalk.jsx';
 import Face, { FACE_OF, FACE2_OF, faceFor } from '../components/Face.jsx';
 import { Back, AskBtn, Ja, Play } from '../components/ui.jsx';
+
+/** 주고받은 음성 하나 (concept 11-148): 누르면 그때 그 목소리로 다시 */
+function VoiceRow({ v, name }) {
+  const p = useVoicePlay(v.m);
+  return (
+    <div className="vm-had">
+      <VoiceNote m={v.m} now={p.now} play={p.play} stop={p.stop} name={name} size={30} />
+      <p><b>{v.m.about}</b><small>{Number(v.day.slice(5, 7))}/{Number(v.day.slice(8))}</small></p>
+      <p className="vm-me">내 대답: {v.reply.ko} <span>({v.reply.mean})</span></p>
+    </div>
+  );
+}
 
 export default function People() {
   const nav = useNavigate();
@@ -23,6 +37,7 @@ export default function People() {
   useEffect(() => { window.scrollTo(0, 0); }, [who]);
   const list = useMemo(() => (prog ? metPeople(prog.plays, today) : null), [prog, today]);
   const person = who && list ? list.find((p) => p.talks.some((t) => t.id === who)) : null;
+  const voice = prog ? nextVoice(prog.plays, st.voices, today) : null; // 지금 와 있는 음성 메시지 (concept 11-148)
   const dueN = (list || []).filter((p) => p.due).length;
 
   const top = (
@@ -37,6 +52,9 @@ export default function People() {
   if (person) {
     const t = person.talks.find((x) => x.id === who) || person.talk;
     const again = person.next;
+    const ids = person.talks.map((x) => x.id);
+    const had = voicesWith(ids, st.voices);
+    const fresh = !!voice && ids.includes(voice.talk);
     return (
       <div className="page pp-page">
         {top}
@@ -62,6 +80,13 @@ export default function People() {
             </button>
           ))}
         </div>
+        {(fresh || had.length > 0) && (
+          <div className="card pp-lines vm-hads">
+            <h2>주고받은 음성</h2>
+            {fresh && <button className="ob-btn sm wide vm-new" onClick={() => { unlock(); nav('/voice'); }}><span className="t">새 음성 메시지 듣기</span></button>}
+            {had.map((v) => <VoiceRow key={v.m.id} v={v} name={person.talk.partner} />)}
+          </div>
+        )}
         <button className="ob-btn coral wide" onClick={() => start(again.talk.id, again.again)}>
           <span className="t">{again.again === 0 && (again.talk.arc || again.talk.meet) ? `${again.talk.meet ? '두 번째' : DAY_NAME[again.talk.day]} 만나기` : '다시 만나기'}</span>
         </button>
@@ -82,7 +107,7 @@ export default function People() {
               <button key={p.key} className="mt-row pp-row" onClick={() => nav('/people?who=' + p.talk.id)}>
                 <Face kind={FACE_OF[p.talk.id]} size={42} />
                 <span className="mt-row-t">
-                  <span className="pp-row-h"><b>{p.talk.partner}</b><small>{p.talk.arc ? `${p.talk.place.replace(/ (첫날|둘째 날|셋째 날)$/, '')} · 사흘 이야기` : p.talk.meet ? `${p.talk.place.split(',')[0]} · 두 번 만남` : p.talk.place}</small>{p.due ? <span className="chip">오늘</span> : <span className="pp-day">{p.day === today ? '오늘 만남' : `${Number(p.day.slice(5, 7))}/${Number(p.day.slice(8))}`}</span>}</span>
+                  <span className="pp-row-h"><b>{p.talk.partner}</b><small>{p.talk.arc ? `${p.talk.place.replace(/ (첫날|둘째 날|셋째 날)$/, '')} · 사흘 이야기` : p.talk.meet ? `${p.talk.place.split(',')[0]} · 두 번 만남` : p.talk.place}</small>{voice && p.talks.some((t) => t.id === voice.talk) ? <span className="chip">음성</span> : p.due ? <span className="chip">오늘</span> : <span className="pp-day">{p.day === today ? '오늘 만남' : `${Number(p.day.slice(5, 7))}/${Number(p.day.slice(8))}`}</span>}</span>
                   <span className="pp-row-s">{p.said}</span>
                 </span>
               </button>

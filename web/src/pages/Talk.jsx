@@ -849,7 +849,7 @@ export default function Talk() {
 
       {/* 대화 끝에 다음 대화 카드가 있으면 무대를 낮춰 한 화면에 (concept 11-130).
           둘 다 판에서 맞힌 카드가 남은 대답 차례도 무대를 낮춰 보기 5개가 한 화면에 (시안 24 A) */}
-      <div className={'stage plate' + (small ? '' : ' tk-tall')} style={{ boxShadow: 'none', padding: 0, height: done && t10 ? Math.min(stageH, 92) : done && (nx || dayEnd) ? Math.min(stageH, 108) : hbOn ? Math.min(stageH, 96) : stageH }}>
+      <div className={'stage plate' + (small ? '' : ' tk-tall') + (hbOn && !done ? ' tk-low' : '') + (talk.photo ? ' tk-ph' : '')} style={{ boxShadow: 'none', padding: 0, height: done && t10 ? Math.min(stageH, 92) : done && (nx || dayEnd) ? Math.min(stageH, 108) : hbOn ? Math.min(stageH, 96) : stageH }}>
         {!done && step?.type === 'them' && !ph.solved && !rep && (
           <div className="tk-tools">
             <button className="pill tk-rp" onClick={() => doRepair('again')} aria-label={`${nameOf(step.who)}에게 한 번 더 말해 달라고 하기 (${REPAIR.again.ko})`}><span className="play-dot sm"><Play size={10} /></span>{REPAIR.again.short}</button>
@@ -884,7 +884,7 @@ export default function Talk() {
           </span>
         )}
         <div className="tk-art">
-          <ArtPic art={art} cells={artNow.cells} tones={artTones} next={!done && !skipsBrick ? artNow.next : -1} anims={artNow.src.map((i) => bricks[i]?.cls)} bounce={mover?.n || 0} height="100%" width="100%" label={`${talk.place} 작품, 브릭 ${bricks.filter((b) => !b.gone).length}개`} />
+          <ArtPic art={art} cells={artNow.cells} tones={artTones} next={!done && !skipsBrick ? artNow.next : -1} anims={artNow.src.map((i) => bricks[i]?.cls)} bounce={mover?.n || 0} height="100%" width="100%" label={`${talk.photo ? partner + ' 휴대폰 속 사진' : talk.place + ' 작품'}, 브릭 ${bricks.filter((b) => !b.gone).length}개`} />
         </div>
         {darkNow && <div className={'tk-out' + (candleNow ? ' candle' : '')} aria-hidden="true" />}
       </div>

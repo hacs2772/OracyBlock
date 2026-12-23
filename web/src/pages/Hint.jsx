@@ -20,6 +20,24 @@ function Signs({ title }) {
   );
 }
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const HNT_KIT = {
+  name: '속뜻 귀',
+  ask: '진짜 하고 싶은 말은?',
+  stage: false,
+  tag: (q) => q.where,
+  words: hntWords,
+  result: (q) => (
+    <>
+      <div className="hn-two">
+        <p><small>글자 그대로</small>{q.mean}</p>
+        <p className="in"><small>속뜻</small>{q.answer}</p>
+      </div>
+      <div className="hn-sig"><DrillPiece ko={q.sig.ko} mean={q.sig.mean} say={q.sig.say} /><span className="small">{q.note}</span></div>
+    </>
+  ),
+};
+
 export default function Hint() {
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
@@ -32,27 +50,15 @@ export default function Hint() {
     return (
       <Drill
         key={round}
+        {...HNT_KIT}
         game="hnt"
         title="속뜻 귀"
         qs={qs}
-        ask="진짜 하고 싶은 말은?"
-        stage={false}
-        tag={(q) => q.where}
         nextLabel="다음 말"
         endNote="하나도 안 놓쳤어요. 속뜻까지 들렸어요."
-        words={hntWords}
         onBack={() => (sp.has('course') ? nav(-1) : setSp({}, { replace: true }))}
         onAgain={() => setRound((r) => r + 1)}
         endExtra={() => <Signs title="자주 나오는 신호" />}
-        result={(q) => (
-          <>
-            <div className="hn-two">
-              <p><small>글자 그대로</small>{q.mean}</p>
-              <p className="in"><small>속뜻</small>{q.answer}</p>
-            </div>
-            <div className="hn-sig"><DrillPiece ko={q.sig.ko} mean={q.sig.mean} say={q.sig.say} /><span className="small">{q.note}</span></div>
-          </>
-        )}
       />
     );
   }

@@ -21,6 +21,23 @@ export function AizList() {
   );
 }
 
+/** 문제 모양 (섞어서 한 판도 같이 써요, concept 11-148) */
+export const AIZ_KIT = {
+  name: '맞장구',
+  ask: '뭐라고 맞장구칠까요?',
+  optsClass: 'dr-opts az-opts',
+  words: aizWords,
+  result: (q) => (
+    <>
+      <div className="dr-pair">
+        <div className="t"><b>{q.key.ko}</b>{q.mean}</div>
+        <div className="me"><b>{AIZ[q.react].ko}</b>{AIZ[q.react].mean}</div>
+      </div>
+      <p className="small muted az-when">{AIZ[q.react].ko}: {AIZ[q.react].when}에</p>
+    </>
+  ),
+};
+
 export default function Aizuchi() {
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
@@ -33,25 +50,14 @@ export default function Aizuchi() {
     return (
       <Drill
         key={round}
+        {...AIZ_KIT}
         game="aiz"
         title="맞장구"
         qs={qs}
-        ask="뭐라고 맞장구칠까요?"
-        optsClass="dr-opts az-opts"
         nextLabel="다음 이야기"
         endNote="하나도 안 놓쳤어요. 대화에서도 써 보세요."
-        words={aizWords}
         onBack={() => setSp({}, { replace: true })}
         onAgain={() => setRound((r) => r + 1)}
-        result={(q) => (
-          <>
-            <div className="dr-pair">
-              <div className="t"><b>{q.key.ko}</b>{q.mean}</div>
-              <div className="me"><b>{AIZ[q.react].ko}</b>{AIZ[q.react].mean}</div>
-            </div>
-            <p className="small muted az-when">{AIZ[q.react].ko}: {AIZ[q.react].when}에</p>
-          </>
-        )}
       />
     );
   }

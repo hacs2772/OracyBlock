@@ -2,7 +2,7 @@
 //  A: 2분 듣고 내 레벨 찾기. 학습 › Lv 변경 창 맨 위 "2분 듣고 찾기" → Lv1부터 두 줄씩 뜻 고르기 → "Lv3에서 시작해 보세요" → 바꾸기
 //     처음 온 사람(대화 5개 이하) 홈 "오늘 더"에 한 줄, 내 탑 기록 카드에 "내 귀 레벨"
 //  B: 한국 얘기가 나올 때 대화 5개 (대사 · 보기는 check · doubletap · se-fit이 지켜요. 여기서는 열리는지만)
-//  C: 들리면 탁. 복습 › 귀 열기 선반 → /catch. 단어가 들리면 큰 브릭, 말이 끝나면 막대(노랑 단어 · 빨강 누른 곳) + 뜻, 10줄 끝 카드
+//  C: 들리면 탁. 복습 › 소리 칸 → /catch. 단어가 들리면 큰 브릭, 말이 끝나면 막대(노랑 단어 · 빨강 누른 곳) + 뜻, 10줄 끝 카드
 // 로컬: BASE=http://localhost:8090 PW=/opt/node-tools/node_modules/playwright/index.js node e2e/next26.mjs
 // SHOT=폴더 를 주면 화면을 찍어 둬요
 import { levelCheckRound } from '../src/lib/levelcheck.js';
@@ -91,8 +91,8 @@ for (const id of ['kankoku', 'kdrama', 'kpop', 'hanguru', 'yakiniku']) {
 {
   const [ctx, p] = await page({ settings: { autoNext: false } }, 320, 568);
   const r = catchRound(today, 0, { maxLevel: 2 });
-  await p.goto(BASE + '/review?shelf=ear'); await p.waitForTimeout(1200);
-  await p.getByText('들리면 탁').first().click({ timeout: 5000 }).catch(() => fail.push('C: 귀 열기 선반에 "들리면 탁"이 없어요'));
+  await p.goto(BASE + '/review?shelf=sound'); await p.waitForTimeout(1200);
+  await p.getByText('들리면 탁').first().click({ timeout: 5000 }).catch(() => fail.push('C: 소리 칸에 "들리면 탁"이 없어요'));
   await p.waitForURL(/\/catch/, { timeout: 5000 }).catch(() => fail.push('C: /catch로 안 가요'));
   ok((await p.locator('.ct-word b').innerText().catch(() => '')) === r.word.ko, `C: 오늘 잡을 단어가 ${r.word.ko}가 아니에요`);
   await shot(p, 'c-intro');
