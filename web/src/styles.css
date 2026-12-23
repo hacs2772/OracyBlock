@@ -2497,7 +2497,10 @@ button.du-row { border-bottom: 0; }
 .vm-had .vm-me span { color: var(--faint); }
 .vm-new { margin: 4px 0 8px; }
 @media (max-height: 600px) {
-  .vm-page { gap: 7px; }
+  .vm-page { gap: 6px; }
+  .vm-play { min-height: 38px; padding-block: 2px; }
+  .vm-play .play-dot { width: 30px; height: 30px; }
+  .vm-qh { margin-top: 0; }
   .vm-lines { gap: 2px; }
   .vm-lines b { font-size: 15.5px; line-height: 1.3; }
   .vm-lines .ja { font-size: 11px; line-height: 1.25; }
@@ -2522,3 +2525,5 @@ button.du-row { border-bottom: 0; }
   :root[data-text='big'] .vm-lines .ja { font-size: 11.5px; }
   :root[data-text='big'] .vm-opts .opt { font-size: 16px; line-height: 1.2; }
 }
+/* 짧은 연습: 글자가 넓은 휴대폰 글꼴에서 한 줄이 두 줄이 되어도 SE에 다섯 보기가 다 들어오게 (concept 11-148) */
+@media (max-height: 600px) { .dr-page .dr-opts { gap: 7px; } .dr-page .dr-opts .dr-opt { min-height: 40px; } }

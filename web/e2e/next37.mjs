@@ -31,6 +31,8 @@ async function open(name, settings = {}, extra = {}, { fresh = false, app = fals
     sessionStorage.setItem('seeded', '1');
     localStorage.setItem('oracy.v1', JSON.stringify({ visitorId: v, seenTour: true, seenGame: true, seenCheck: true, seenIntro: true, introDay: new Date().toLocaleDateString('sv-SE'), seenHelp: { learn: true, review: true, tower: true, shop: true }, levelCheckOffer: false, level: 1, settings: { autoNext: false, preWords: 0, askMode: false, ...set }, ...ex }));
   }, [VIS, settings, extra, fresh, app]);
+  // WIDE=1: 글자가 조금 넓은 휴대폰 글꼴 흉내 (GitHub 글꼴에서 한 줄이 두 줄이 되어 넘친 적이 있어요)
+  if (process.env.WIDE) await ctx.addInitScript(() => { const add = () => { const e = document.createElement('style'); e.textContent = 'body * { letter-spacing: 0.045em !important; }'; document.head.append(e); }; if (document.head) add(); else addEventListener('DOMContentLoaded', add); });
   ctx.setDefaultTimeout(8000);
   const p = await ctx.newPage();
   p.on('pageerror', (e) => fail.push(`${name} 오류: ${e.message}`));
