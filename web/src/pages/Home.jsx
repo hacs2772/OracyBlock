@@ -36,10 +36,14 @@ import { arcRows, meetRows, DAY_NAME } from '../lib/arcs.js';
 import { nextVoice, voiceSecs, voicePlace } from '../lib/voicemail.js';
 import { PalLine, usePal } from '../components/Pal.jsx';
 import { courseOf, courseDone, planCourse, courseDrill, courseWords, stepPath, nextLabel } from '../lib/today10.js';
+import { useOpen } from '../lib/useOpen.js';
+import { openNews } from '../lib/openup.js';
 import CourseLine from '../components/CourseLine.jsx';
 
 /** "오늘 더"에 처음 보이는 줄 수 (나머지는 "모두 보기") */
 const MORE_PEEK = 3;
+/** 처음 온 날(대화 0~2개)에도 보이는 줄: 내가 시작한 이야기를 이어 가는 것만 (concept 11-152) */
+const FIRST_ROWS = ['ar-row', 'hm-ride', 'mt2-row'];
 
 /** 이 대화에서 놓친 단어 (복습 기록에서 가장 많이 놓친 것). 없으면 첫 핵심 단어 */
 function missedWord(talk, words) {
@@ -78,6 +82,8 @@ export default function Home() {
   const [mustOpen, setMustOpen] = useState(false);
   const [allMore, setAllMore] = useState(false);
   const level = st.level;
+  const opened = useOpen(prog); // 처음 며칠은 조금씩 (concept 11-152)
+  const news = prog ? openNews(opened.stage, opened.why, st.settings.openSeen) : 0;
 
   useEffect(() => {
     quiet('/progress').then((p) => p && setProg(p));
@@ -121,7 +127,7 @@ export default function Home() {
   // 오늘 10분 (concept 11-140): 대화 → 놓친 단어 → 연습 하나. 끝내면 홈은 평소처럼, 중간에 나가면 이어서
   const today = localDay();
   const course = courseOf(st.today10, today);
-  const showCourse = !!next && !!prog && words !== null && !courseDone(st.today10, today);
+  const showCourse = !!next && !!prog && words !== null && !courseDone(st.today10, today) && (opened.stage > 0 || !!course);
   const coursePlan = () => planCourse({ day: today, talk: next.id, words: courseWords(words, today).length, drill: courseDrill(st.lastDrill, { today, trip }), floor0: tower ? floors : null, last: st.lastDrill || {} });
   const courseNow = showCourse ? course || coursePlan() : null;
   const goCourse = () => {
@@ -203,6 +209,7 @@ export default function Home() {
   arcs.filter((a) => a.wait).forEach((a) => rows.push(
     <MoreRow key={a.arc} cls="ar-row ar-wait" face={FACE_OF[a.talk.id]} title={a.talk.partner} sub={`${DAY_NAME[a.day]}은 내일 열려요`} />,
   ));
+  if (!opened.stage) rows.splice(0, rows.length, ...rows.filter((r) => FIRST_ROWS.includes(r.props.cls)));
   const shown = allMore ? rows : rows.slice(0, MORE_PEEK);
 
   return (
@@ -215,7 +222,12 @@ export default function Home() {
       <div className="pc-main hm-main">
       <h1 className="sr-only">홈</h1>
 
-      {prog && tower && (stat.open
+      {news > 0 && (
+        <button className="hm-stat op-news" onClick={() => { store.setSettings({ openSeen: news }); nav('/review'); }}>
+          <i aria-hidden="true" /><b>{news === 1 ? '연습이 하나 열렸어요' : '연습장이 다 열렸어요'}</b><span>누르면 바로 가요</span>
+        </button>
+      )}
+      {prog && tower && (opened.stage > 0 && !news || trip || warn) && (stat.open
         ? <button className={'hm-stat trip'} onClick={() => setMustOpen(true)}>{statBody}</button>
         : <Link className={'hm-stat ' + (stat.tone || '')} to={stat.to}>{statBody}</Link>)}
       <PalLine pal={pal} />
@@ -290,7 +302,7 @@ export default function Home() {
             </div>
           )}
           {shown}
-          {(meets.length > 0 || seconds.length > 0) && <Link className="hm-met" to="/people">만난 사람 모두 보기</Link>}
+          {(opened.stage > 0 && meets.length > 0 || seconds.length > 0) && <Link className="hm-met" to="/people">만난 사람 모두 보기</Link>}
         </div>
       )}
       </div>

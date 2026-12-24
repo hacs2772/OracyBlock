@@ -22,13 +22,16 @@ import { SpotBoard } from '../components/PcBoard.jsx';
 import { boardOf } from '../lib/place.js';
 import { townOf, townCells, townOrder } from '../lib/town.js';
 import { rideOf, rideLine, RIDE_NAME, STATIONS } from '../lib/ride.js';
-import { TOPICS } from '../lib/topics.js';
+import { TOPICS, talkTopic } from '../lib/topics.js';
+import { useOpen } from '../lib/useOpen.js';
+import { firstTalks } from '../lib/openup.js';
+import OpenHint from '../components/OpenHint.jsx';
 import { dayOf, dayTitle, dayLine, DAY_SLOTS } from '../lib/daytrip.js';
 import { lastCheck, daysSinceCheck, LC_AGAIN_DAYS } from '../lib/levelcheck.js';
 
 /** 대화에 붙는 작은 표시 */
 const TAGS = [['trouble', '곤란할 때'], ['arrive', '도착 날'], ['hobby', '좋아하는 것'], ['phone', '전화'], ['kid', '아이'], ['invite', '같이 가요'], ['favor', '부탁'], ['meet', '또 만남'],
-  ['rule', '살짝 알려 줌'], ['startle', '깜짝 놀랐을 때'], ['sorry', '미안할 때'], ['mixup', '말이 엇갈렸을 때'], ['photo', '사진 보여 줄 때'], ['asks', '내가 물어봐요']];
+  ['rule', '살짝 알려 줌'], ['startle', '깜짝 놀랐을 때'], ['sorry', '미안할 때'], ['mixup', '말이 엇갈렸을 때'], ['cheer', '기쁘거나 속상할 때'], ['photo', '사진 보여 줄 때'], ['asks', '내가 물어봐요']];
 const tagsOf = (t) => [...(t.day === 1 ? ['사흘 이야기'] : []), ...TAGS.filter(([k]) => t[k]).map(([, name]) => name)];
 const LV_TONE = ['#29B6A5', '#FF7967', '#FFC857', '#6BB8E8', '#A792E0'];
 
@@ -44,7 +47,8 @@ export default function Learn() {
   const level = st.level;
   const day = dayOf(st.dayTrip);
   const legsDone = rideOf(st.ride).done.length;
-  const byTopic = st.settings.learnBy === 'topic'; // 장소로 / 얘깃거리로 (concept 11-149)
+  const opened = useOpen(prog); // 처음 며칠은 조금씩 (concept 11-152)
+  const byTopic = opened.stage > 1 && st.settings.learnBy === 'topic'; // 장소로 / 얘깃거리로 (concept 11-149)
 
   useEffect(() => {
     quiet('/progress').then((p) => p && setProg(p));
@@ -71,11 +75,11 @@ export default function Learn() {
   const flagAt = next && (nextNew || resumable.has(next.id)) ? boardOf(next.id) : null;
   const toTown = () => (window.history.state?.idx > 0 && inKey ? nav(-1) : nav('/learn', { replace: true }));
   const { start: startTalk, overlays } = useStartTalk(prog);
-  // 처음 들어오면 사용 방법 팝업 (다 보면 대화 시작 전 게임 방법은 건너뛰어요)
-  const [help, setHelp] = useState(() => !st.seenHelp?.learn);
+  // 사용 방법은 물음표 버튼으로 (concept 11-152). 다 보면 대화 시작 전 게임 방법은 건너뛰어요
+  const [help, setHelp] = useState(false);
   const closeHelp = () => {
     setHelp(false);
-    store.set({ seenHelp: { ...(store.s.seenHelp || {}), learn: true }, seenGame: true });
+    store.set({ seenGame: true });
     markStep('guide');
   };
   const fixCount = new Map();
@@ -124,11 +128,13 @@ export default function Learn() {
       <div className="pc-main">
       <div className="title-row">
         <h1 className="learn-h1">학습</h1>
-        <span className="small muted">완성 {doneCount}/{talks.length}곳</span>
+        {opened.stage > 0
+          ? <span className="small muted">완성 {doneCount}/{talks.length}곳</span>
+          : <button className="link-btn small" onClick={() => setLvOpen(true)}>Lv{level} 바꾸기</button>}
       </div>
 
       {/* 하루 여행 (시안 33 A, concept 11-144) */}
-      <div className="lr-doors">
+      {opened.stage > 1 && <div className="lr-doors">
       <button className="dt-door" onClick={() => nav('/day')}>
         <span className="dt-mini" aria-hidden="true">{DAY_SLOTS.map(([k], n) => <i key={k} className={k + (day?.done.includes(n) ? ' on' : '')} />)}</span>
         <span className="dt-door-t"><b>{day ? dayTitle(day.area) : '하루 여행'}</b><small>{day ? dayLine(day) : '아침부터 밤까지'}</small></span>
@@ -138,24 +144,24 @@ export default function Learn() {
         <span className="dt-mini" aria-hidden="true">{STATIONS.map((x, n) => <i key={x} className={legsDone && n <= legsDone ? 'on' : ''} />)}</span>
         <span className="dt-door-t"><b>{RIDE_NAME}</b><small>{rideLine(st.ride)}</small></span>
       </button>
-      </div>
+      </div>}
 
-      <div className="card strong lv-card">
+      {opened.stage > 0 && <div className="card strong lv-card">
         <b className="lv-now">Lv{level}</b>
         <span className="lv-prog small">{progressText}</span>
         <button className="ob-btn sm lv-btn" onClick={() => setLvOpen(true)}><span style={{ fontSize: 13, fontWeight: 700 }}>Lv 변경</span></button>
-      </div>
+      </div>}
       {rec && (
         <button className="note" style={{ textAlign: 'left', cursor: 'pointer' }} onClick={() => setLvOpen(true)}>
           {rec < level ? '최근 튕겨 나간 브릭이 많아요. 한 단계 내려가 볼까요?' : `Lv${rec} 해 볼래요?`} <u>레벨 고르기</u>
         </button>
       )}
 
-      <div className="segs lr-by" role="group" aria-label="대화 찾는 방법">
+      {opened.stage > 1 && <div className="segs lr-by" role="group" aria-label="대화 찾는 방법">
         {[['place', '장소로'], ['topic', '얘깃거리로']].map(([k, name]) => (
           <button key={k} className={'seg' + (byTopic === (k === 'topic') ? ' on' : '')} aria-pressed={byTopic === (k === 'topic')} onClick={() => store.setSettings({ learnBy: k })}>{name}</button>
         ))}
-      </div>
+      </div>}
       {byTopic ? (
         <div className="lr-topics">
           <h2>무슨 얘기 해 볼까요?</h2>
@@ -198,6 +204,23 @@ export default function Learn() {
           })}
         </div>
       </div>
+      </>) : !opened.stage ? (<>
+      <p className="op-lead">어디든 먼저 가도 돼요</p>
+      <div className="card tn-list">
+        {firstTalks(talks, doneIds, next?.id, (t) => !tagsOf(t).length).map((t) => {
+          const { saved, ac, now } = spotInfo(t);
+          const picked = shown && t.id === shown.id;
+          const topic = talkTopic(t.id);
+          return (
+            <button key={t.id} className={'tn-row' + (picked ? ' picked' : '')} onClick={() => tapSpot(t.id)} aria-pressed={pc ? picked : undefined}>
+              <span className="tn-pic"><ArtPic art={artFor(t)} cells={ac.cells} next={now || saved ? ac.next : -1} height="100%" width="100%" label={`${t.place} 그림`} /></span>
+              <span className="tn-row-t"><b>{t.place}</b><small>{t.partner}{topic ? ` · ${topic.name}` : ''}</small></span>
+              {saved && <i style={{ color: 'var(--coral-ink)' }}>하던 대화</i>}
+            </button>
+          );
+        })}
+      </div>
+      <OpenHint name="동네" what="건물 여섯이 열려요" count={opened.count} />
       </>) : (<>
       <Town town={town} flagAt={flagAt} onOpen={(k) => nav('/learn?in=' + k)} />
       <button className="link-btn tn-all" onClick={() => nav('/learn?in=all')}>모든 장소 한 번에 보기</button>

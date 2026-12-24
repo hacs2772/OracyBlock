@@ -40,6 +40,7 @@ const PLACE = {
   phinu: { d: 'shiba', swap: { y: 'd' } }, phmago: 'child', phsakana: { d: 'fish', swap: { s: 'p', n: 'r' } }, phyuki: { d: 'house', swap: { c: 'w', w: 'd' } }, phshinkon: { d: 'taxi', swap: { y: 'm', w: 'p' } }, // 휴대폰 사진 보여 줄 때
   qsphoto: 'bluebird', qstabi: { d: 'boat', swap: {} }, qsshami: 'shamisen', qskimono: 'kimono', qsmise: 'tamago', // 내가 물어보는 대화 (concept 11-150)
   socoffee: { d: 'cup', swap: { c: 'd' } }, soseat: { d: 'train', swap: { s: 'n' } }, sokasa: { d: 'umbrella', swap: { c: 'm' } }, sofoot: { d: 'train', swap: { s: 'g' } }, sopurin: { d: 'pudding', swap: {} }, // 미안할 때
+  chbar: { d: 'beer', swap: { c: 'm' } }, chpark: 'milkbottle', chlake: { d: 'mountain', swap: { s: 'v' } }, chbus: 'wallet', chcat: 'cat', // 기쁘거나 속상할 때 (concept 11-152)
   mxbar: { d: 'beer', swap: { c: 's' } }, mxtrain: { d: 'train', swap: { s: 't' } }, mxpan: 'melonpan', mxtaxi: { d: 'taxi', swap: { y: 's' } }, mxguest: { d: 'house', swap: { r: 'v' } }, // 말이 엇갈렸을 때 (concept 11-151)
   longride1: 'cityview', longride2: 'fujiview', longride3: 'pagoda', // 신칸센 긴 대화: 구간마다 바뀌는 창밖
   kasa: { d: 'umbrella', swap: { c: 's' } }, sakuranbo: { d: 'fruit', swap: { c: 'r' } }, taifu: { d: 'train', swap: { s: 'n' } }, nashi: { d: 'fruit', swap: { c: 'y' } }, hiyaoroshi: { d: 'cup', swap: { c: 't' } },
@@ -143,6 +144,55 @@ export const BUILDS = {
       [[0, 3, 4, 2, 'v'], [1, 5, 3, 2, 'v'], [1, 6, 1, 1, 'p.']],
       [[10, 3, 4, 2, 'v'], [10, 5, 3, 2, 'v'], [12, 5, 1, 1, 'p.']],
       [[5, 0, 4, 2, 'n'], [8, 0, 1, 1, 'ro.']],
+    ],
+  },
+  // 기쁘거나 속상할 때 (concept 11-152): 아기 젖병 · 찾은 지갑 · 단골손님의 고양이
+  milkbottle: {
+    name: '아기 젖병', w: 10, h: 13,
+    parts: [
+      [[2, 12, 6, 1, 's']],
+      [[2, 10, 3, 2, 'w']],
+      [[5, 10, 3, 2, 'w'], [6, 10, 1, 1, 's.']],
+      [[2, 8, 3, 2, 'w']],
+      [[5, 8, 3, 2, 'w'], [6, 8, 1, 1, 's.']],
+      [[2, 6, 3, 2, 'w']],
+      [[5, 6, 3, 2, 'w'], [6, 6, 1, 1, 's.']],
+      [[1, 5, 8, 1, 'p']],
+      [[2, 4, 6, 1, 'p']],
+      [[3, 3, 4, 1, 'y']],
+      [[4, 1, 2, 2, 'y']],
+    ],
+  },
+  wallet: {
+    name: '지갑', w: 14, h: 10,
+    parts: [
+      [[1, 9, 12, 1, 'n']],
+      [[1, 7, 6, 2, 'd']],
+      [[7, 7, 6, 2, 'd']],
+      [[1, 5, 4, 2, 'd']],
+      [[5, 5, 4, 2, 'd']],
+      [[9, 5, 4, 2, 'y'], [10, 5, 1, 1, 'n.']],
+      [[1, 4, 12, 1, 'n']],
+      [[2, 2, 4, 2, 'g']],
+      [[6, 3, 3, 1, 'm']],
+      [[9, 2, 3, 2, 's']],
+    ],
+  },
+  cat: {
+    name: '고양이', w: 15, h: 11,
+    parts: [
+      [[3, 10, 3, 1, 'w']],
+      [[8, 10, 4, 1, 'w']],
+      [[3, 8, 4, 2, 'y'], [3, 8, 2, 2, 'w.']],
+      [[7, 8, 5, 2, 'y']],
+      [[12, 8, 2, 2, 'y']],
+      [[3, 6, 8, 2, 'y'], [7, 6, 1, 1, 'd.'], [9, 6, 1, 1, 'd.']],
+      [[13, 4, 1, 4, 'y']],
+      [[12, 3, 2, 1, 'd']],
+      [[1, 4, 6, 2, 'y'], [2, 5, 3, 1, 'w.'], [3, 5, 1, 1, 'p.']],
+      [[1, 2, 6, 2, 'y'], [2, 3, 1, 1, 'n.'], [5, 3, 1, 1, 'n.']],
+      [[1, 1, 2, 1, 'd']],
+      [[5, 1, 2, 1, 'd']],
     ],
   },
   // 말이 엇갈렸을 때 (concept 11-151): 격자무늬 멜론빵

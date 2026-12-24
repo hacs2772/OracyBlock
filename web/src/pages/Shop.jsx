@@ -1,6 +1,9 @@
 // 상점·미션 (시안 B, concept 11-21): 위에 모은 브릭, [미션] [상점] 바꿔 보기
 // 미션을 다 하면 [받기] → 브릭. 브릭으로 방어권 · 쉬어가기권 · 꾸미기를 사요
 // 시안 14 B (concept 11-125): 줄을 누르면 하러 가요(빨간 "하러 가기" 글씨 없음) · 받을 것만 노란 줄 · 도전은 가까운 둘만
+import { useOpen } from '../lib/useOpen.js';
+import { openMissions } from '../lib/openup.js';
+import OpenHint from '../components/OpenHint.jsx';
 import { josa } from './Talk.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { quiet, api } from '../lib/api.js';
@@ -102,12 +105,8 @@ export default function Shop() {
   const [busy, setBusy] = useState(false);
   const [buying, setBuying] = useState(null); // 살 물건 확인
   const [resting, setResting] = useState(false); // 쉬어가기권 날짜 고르기
-  // 처음 들어오면 상점·미션 안내 팝업 (concept 11-33)
-  const [help, setHelp] = useState(() => !st.seenHelp?.shop);
-  const closeHelp = () => {
-    setHelp(false);
-    store.set({ seenHelp: { ...(store.s.seenHelp || {}), shop: true } });
-  };
+  const [help, setHelp] = useState(false); // 상점·미션 안내는 물음표 버튼으로 (concept 11-33 · 11-152)
+  const closeHelp = () => setHelp(false);
 
   const [prog, setProg] = useState(null);
   const load = () => quiet('/shop').then((x) => {
@@ -162,7 +161,8 @@ export default function Shop() {
     }
   };
 
-  const missions = d?.missions || [];
+  const opened = useOpen(prog); // 처음 며칠은 조금씩 (concept 11-152)
+  const missions = openMissions(d?.missions || [], opened.stage);
   const daily = missions.filter((m) => m.kind === 'day');
   const weekly = missions.filter((m) => m.kind === 'week');
   const challenges = missions.filter((m) => m.kind === 'challenge');
@@ -193,19 +193,20 @@ export default function Shop() {
         <b className="sp-num">{d ? d.bricks : '-'}</b>
       </div>
 
-      <div className="segs" role="group" aria-label="보기">
+      {opened.stage > 0 && <div className="segs" role="group" aria-label="보기">
         <button className={'seg' + (seg === 'mission' ? ' on' : '')} aria-pressed={seg === 'mission'} onClick={() => setSeg('mission')}>
           미션{readyN > 0 && <span className="sp-dot" aria-label={`받을 보상 ${readyN}개`}>{readyN}</span>}
         </button>
         <button className={'seg' + (seg === 'shop' ? ' on' : '')} aria-pressed={seg === 'shop'} onClick={() => setSeg('shop')}>상점</button>
-      </div>
+      </div>}
 
       {seg === 'mission' ? (
         <>
           <div className="sp-h"><h2>오늘</h2><span className="small muted">자정에 바뀌어요</span></div>
           <div className="card sp-list">{daily.map((m) => <MissionRow key={m.id} m={m} busy={busy} onGo={goDo} onClaim={(x) => run('claim', { id: x.id }, `브릭 ${x.reward}개를 받았어요`)} />)}</div>
-          <div className="sp-h"><h2>이번 주</h2><span className="small muted">월요일마다 새로</span></div>
+          {weekly.length > 0 && <><div className="sp-h"><h2>이번 주</h2><span className="small muted">월요일마다 새로</span></div>
           <div className="card sp-list">{weekly.map((m) => <MissionRow key={m.id} m={m} busy={busy} onGo={goDo} onClaim={(x) => run('claim', { id: x.id }, `브릭 ${x.reward}개를 받았어요`)} />)}</div>
+          </>}
           {challenges.length > 0 && (
             <>
               <div className="sp-h"><h2>도전 {challenges.length}개</h2><span className="small muted">다 하면 다음 단계</span></div>
@@ -214,7 +215,8 @@ export default function Shop() {
               </div>
             </>
           )}
-          {!st.user && <p className="small muted">가입하지 않아도 모을 수 있어요. 가입하면 모은 브릭과 물건이 계정으로 옮겨져요.</p>}
+          {opened.stage < 2 && <OpenHint name={opened.stage ? '이번 주 미션 · 도전' : '상점'} what={opened.stage ? '더 많이 모을 수 있어요' : '모은 브릭으로 탑을 꾸며요'} stage={opened.stage + 1} count={opened.count} />}
+          {!st.user && opened.stage > 0 && <p className="small muted">가입하지 않아도 모을 수 있어요. 가입하면 모은 브릭과 물건이 계정으로 옮겨져요.</p>}
         </>
       ) : (
         <>

@@ -67,6 +67,7 @@ export const FACE_OF = {
   sqcafe: 'youngW', sqlift: 'auntie2', sqtrain: 'office', sqpub: 'master', sqryokan: 'office2', // 깜짝 놀랐을 때
   phinu: 'auntie', phmago: 'grandpa', phsakana: 'driver', phyuki: 'office2', phshinkon: 'master', // 휴대폰 사진 보여 줄 때
   qsphoto: 'grandpa', qstabi: 'youngM', qsshami: 'youngW', qskimono: 'youngW2', qsmise: 'master', // 내가 물어보는 대화
+  chbar: 'office2', chpark: 'grandma', chlake: 'youngW', chbus: 'youngM', chcat: 'auntie2', // 기쁘거나 속상할 때 (concept 11-152)
   mxbar: 'office', mxtrain: 'grandma', mxpan: 'clerk', mxtaxi: 'driver', mxguest: 'youngW2', // 말이 엇갈렸을 때
   socoffee: 'auntie3', soseat: 'driver', sokasa: 'student', sofoot: 'grandma', sopurin: 'youngW', // 미안할 때
   longride1: 'office2', longride2: 'office2', longride3: 'office2', // 신칸센 긴 대화

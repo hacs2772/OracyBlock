@@ -22,6 +22,8 @@ import ShareSheet from '../components/ShareCard.jsx';
 import { nameFont } from '../lib/font.js';
 import ArtShelf, { artWorks } from '../components/ArtShelf.jsx';
 import { TripBoard } from '../components/TripMemo.jsx';
+import { useOpen } from '../lib/useOpen.js';
+import OpenHint from '../components/OpenHint.jsx';
 import EarMap from '../components/EarMap.jsx';
 import DrawerCard from '../components/DrawerCard.jsx';
 import PeopleCard from '../components/PeopleCard.jsx';
@@ -41,12 +43,8 @@ const WEEK_PEEK_DAYS = [1, 2];
 
 export default function TowerPage() {
   const st = useStore();
-  // 처음 들어오면 내 탑과 순위 팝업
-  const [help, setHelp] = useState(() => !st.seenHelp?.tower);
-  const closeHelp = () => {
-    setHelp(false);
-    store.set({ seenHelp: { ...(store.s.seenHelp || {}), tower: true } });
-  };
+  const [help, setHelp] = useState(false); // 내 탑과 순위 안내는 물음표 버튼으로 (concept 11-152)
+  const closeHelp = () => setHelp(false);
   const [tower, setTower] = useState(null);
   const [prog, setProg] = useState(null);
   const [scope, setScope] = useState('week');
@@ -55,6 +53,9 @@ export default function TowerPage() {
   const [sharing, setSharing] = useState(false); // false · 'tower' · 'week'
   const [params, setParams] = useSearchParams();
   const tab = TABS.some(([k]) => k === params.get('tab')) ? params.get('tab') : 'tower';
+  // 처음 며칠은 조금씩 (concept 11-152): 작품은 대화 3개, 기록은 10개부터. 다른 화면에서 바로 온 칸은 보여요
+  const opened = useOpen(prog);
+  const tabs = TABS.filter(([k], i) => i <= opened.stage || k === tab);
   const pickTab = (k) => { setParams(k === 'tower' ? {} : { tab: k }, { replace: true }); window.scrollTo(0, 0); };
   useEffect(() => {
     quiet('/tower').then((x) => { setTower(x); if (x?.looks) store.set({ looks: x.looks }); });
@@ -94,11 +95,11 @@ export default function TowerPage() {
         <button className="icon-btn" onClick={() => setHelp(true)} aria-label="내 탑과 순위 보기"><Question /></button>
       </TopBar>
       {help && <Guide slides={TOWER_SLIDES} label="내 탑과 순위" doneLabel="알겠어요" skipLabel="닫기" onDone={closeHelp} />}
-      <div className="tw-seg" role="tablist" aria-label="내 탑 보기">
-        {TABS.map(([k, name]) => (
+      {tabs.length > 1 && <div className="tw-seg" data-n={tabs.length} role="tablist" aria-label="내 탑 보기">
+        {tabs.map(([k, name]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={'tw-seg-b' + (tab === k ? ' on' : '')} onClick={() => pickTab(k)}>{name}</button>
         ))}
-      </div>
+      </div>}
 
       {tab === 'tower' && (
         <>
@@ -127,6 +128,7 @@ export default function TowerPage() {
           {t.stack.length > 0 && (
             <button className="ob-btn wide" onClick={() => setSharing('tower')}><span className="t">내 탑 자랑하기</span></button>
           )}
+          {opened.stage < 2 && <OpenHint name={opened.stage ? '기록' : '작품'} what={opened.stage ? '내 귀 지도와 순위가 열려요' : '끝낸 대화를 모아 봐요'} stage={opened.stage + 1} count={opened.count} />}
         </>
       )}
 

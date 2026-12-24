@@ -78,6 +78,8 @@ export const CORE = [
   'lib/topics.js', // 얘깃거리로 대화 찾기
   'lib/askback.js', // 못 들은 데만 되묻기
   'lib/count.js', // 세는 말 귀
+  'lib/amount.js', // 얼마나 귀
+  'lib/openup.js', // 화면을 조금씩 열기
   'lib/firstbrick.js', // 소개 화면에서 첫 브릭 둘
   'lib/town.js', // 학습 판 = 동네 한 장
   'lib/ride.js', // 신칸센 긴 대화
@@ -445,7 +447,7 @@ if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', '
 }
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd|cnt):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd|cnt|amt):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -1767,6 +1769,52 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
     }
     if (seen.size !== 40) { fail.push(`세는 말: 네 판에 ${seen.size}줄만 나와요`); break; }
     const ag = C.countAgain(['long3', 'cup1'], 'd' + d); if (ag.length < 5 || new Set(ag.map((q) => q.ja)).size !== ag.length || !['long3', 'cup1'].every((id) => ag.some((q) => q.id === id))) { fail.push('세는 말: 놓친 말만 한 판이 이상해요'); break; }
+  }
+  // 시안 41 (concept 11-152) A 기쁘거나 속상할 때: 받아 주는 차례 셋씩, 좋은 일과 속상한 일이 다 있어요
+  const cheer = GAME_TALKS.filter((t) => t.cheer);
+  if (cheer.length !== 5) fail.push(`기쁘거나 속상할 때 대화가 ${cheer.length}개예요`);
+  for (const t of cheer) {
+    const at = t.steps.filter((s) => s.feel);
+    if (at.length !== 3 || new Set(at.map((s) => s.feel)).size !== 2) fail.push(`${t.id}: 받아 주는 차례는 셋, 좋은 일과 속상한 일이 다 있어야 해요`);
+    for (const s of at) {
+      const oks = s.choose.filter((c) => c.kind === 'ok');
+      if (!s.mine || s.choose.length !== 5 || oks.length !== 2 || new Set(s.choose.map((c) => c.ko)).size !== 5) fail.push(`${t.id}:${s.idx} 받아 주기 보기가 이상해요`);
+      const wrongSide = s.feel === 'good' ? /잔넨|타이헨|심빠이|사미시/ : /오메데또|요깟따/;
+      if (oks.some((c) => wrongSide.test(c.ko)) || !s.choose.some((c) => c.kind !== 'ok' && wrongSide.test(c.ko))) fail.push(`${t.id}:${s.idx} 반대 마음의 말이 틀린 보기에 하나는 있어야 해요`);
+    }
+  }
+  // C 조금씩 열기
+  const O = await import('../src/lib/openup.js');
+  if ([0, 2, 3, 9, 10].map((n) => O.openStage(n, null)).join('') !== '00112') fail.push('조금씩 열기: 칸이 이상해요');
+  if (O.openStage(0, O.openWhy({ trip: { days: 14 } })) !== 2 || O.openStage(0, O.openWhy({ trip: { days: 15 } })) !== 0 || O.openStage(0, O.openWhy({ all: true })) !== 2 || O.openStage(0, O.openWhy({ before: O.usedBefore({ learn: true }) })) !== 2 || O.usedBefore({})) fail.push('조금씩 열기: 처음부터 여는 사람이 이상해요');
+  if (O.openNews(1, null, 0) !== 1 || O.openNews(2, 'before', 0) || O.openNews(1, null, 1)) fail.push('조금씩 열기: 열렸어요 줄이 이상해요');
+  for (let lv = 1; lv <= 5; lv++) {
+    const ts = talksAtLevel(lv).filter((t) => !t.ride);
+    const f = O.firstTalks(ts, [], ts[3].id);
+    if (f.length !== 3 || f[0] !== ts[3] || new Set(f.map((t) => t.id)).size !== 3) fail.push(`조금씩 열기 Lv${lv}: 처음 대화 셋이 이상해요`);
+  }
+  // 얼마나 귀 (concept 11-152)
+  const M = await import('../src/lib/amount.js');
+  if (M.AMOUNT_LINES.length !== 40) fail.push('얼마나 귀: 마흔 줄이어야 해요');
+  M.AMOUNT_LINES.forEach((l, i) => {
+    const w = M.amountWord(l[0]);
+    if (w.n !== Math.floor(i / 8)) fail.push(`얼마나 귀: 단계마다 여덟 줄이 아니에요 (${l[2]})`);
+    if (!talkById(l[1])) fail.push(`얼마나 귀: 없는 대화 ${l[1]}`);
+    if (l[3].split('{}').length !== 2) fail.push(`얼마나 귀: 자리표가 하나가 아니에요 (${l[3]})`);
+    if (!/^[ぁ-んー]{1,16}$/.test(w.say)) fail.push(`얼마나 귀 ${l[0]}: 복습 이름이 서버 규칙과 안 맞아요`);
+    if (i % 2 && M.AMOUNT_LINES[i - 1][0] === l[0] && w.n !== 2) fail.push(`얼마나 귀: 짝이 같은 말이에요 (${l[2]})`);
+  });
+  for (let d = 0; d < 40; d++) {
+    const seen = new Set();
+    for (let n = 0; n < 4; n++) {
+      const qs = M.amountRound('d' + d, n);
+      qs.forEach((q) => seen.add(q.ja));
+      if (qs.length !== 10 || M.AMOUNT_STEPS.some((s) => qs.filter((q) => q.n === s.n).length !== 2)) { fail.push('얼마나 귀: 한 판이 단계마다 둘씩이 아니에요'); break; }
+      if (qs.some((q, i) => i && q.n === qs[i - 1].n)) { fail.push(`얼마나 귀: 같은 답이 이어서 나와요 (d${d} ${n})`); break; }
+      if (qs.some((q) => q.options.join('') !== '01234' || q.near.length !== 3 || !q.near.some((w) => w.id === q.id))) { fail.push('얼마나 귀: 보기가 이상해요'); break; }
+    }
+    if (seen.size !== 40) { fail.push(`얼마나 귀: 네 판에 ${seen.size}줄만 나와요`); break; }
+    const ag = M.amountAgain(['hanbunko', 'mattaku'], 'd' + d); if (ag.length < 5 || new Set(ag.map((q) => q.ja)).size !== ag.length || !['hanbunko', 'mattaku'].every((id) => ag.some((q) => q.id === id))) { fail.push('얼마나 귀: 놓친 말만 한 판이 이상해요'); break; }
   }
   // C 소개 화면의 두 마디 = 이자카야 대화의 첫 두 마디
   const { FIRST, firstResume } = await import('../src/lib/firstbrick.js');

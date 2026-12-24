@@ -1,4 +1,5 @@
 // 고치기 (홈의 한 줄·학습의 장소 칸에서 들어와요): 구멍 난 돌기·비뚤어진 브릭·빠진 대답이 있는 대화를 다시 만들기
+import FeelNow from '../components/FeelNow.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { talkById } from '../content/build.js';
@@ -207,6 +208,7 @@ function Remake({ group, onExit }) {
 
       {!ph.solved && (
         <>
+          {!asMean && step?.feel && <FeelNow step={step} partner={talk.partner} />}
           {!asMean && step?.fixup && <p className="mx-now"><span>진짜는</span><b>{step.fixup}</b></p>}
           <h2 style={{ fontSize: 21 }}>{asMean ? '무슨 뜻일까요?' : curious ? `${curious.name} 물어보려면?` : item.kind === 'skip' ? '이번엔 맞는 대답을 골라 볼까요?' : '이번엔 딱 맞게 대답해 볼까요?'}</h2>
           {ph.fb && <p className="fb">{ph.fb}</p>}

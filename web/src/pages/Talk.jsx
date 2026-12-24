@@ -18,6 +18,8 @@ import { pushState, enablePush, shouldAskPush } from '../lib/push.js';
 import { loadResume, saveResume, clearResume } from '../lib/resume.js';
 import { finishPlay } from '../lib/outbox.js';
 import LineReport from '../components/LineReport.jsx';
+import FeelNow from '../components/FeelNow.jsx';
+import { saidOf } from '../lib/people.js';
 import Face, { FACE_OF, faceFor } from '../components/Face.jsx';
 import { PhraseRow, PhraseBig, usePhraseStars, pickUseful } from '../components/Phrases.jsx';
 import { NOISE_KIND, noiseKind, noiseLevel } from '../lib/noise.js';
@@ -147,7 +149,7 @@ export default function Talk() {
   // 대화 방식 (concept 11-72): hear 알아듣기 · reply 대답하기 · both 둘 다. 이어 하기는 하던 방식 그대로 (예전 기록은 둘 다)
   const modeQ = new URLSearchParams(useLocation().search).get('mode'); // 시작할 때 고른 방식 (concept 11-84)
   // 둘이 한 휴대폰으로 (concept 11-145): 늘 알아듣기 판. 이어 하기는 하던 그대로
-  const twoQ = qsLoc.get('duo') === '1' && !talk?.ride && !talk?.asks && !talk?.mixup; // 바로잡는 말은 내가 직접 골라야 해서 둘이 번갈아는 안 해요
+  const twoQ = qsLoc.get('duo') === '1' && !talk?.ride && !talk?.asks && !talk?.mixup && !talk?.cheer; // 바로잡는 말은 내가 직접 골라야 해서 둘이 번갈아는 안 해요
   const [two, setTwo] = useState(() => { const r = loadResume(id); return r ? !!r.stats.duo : twoQ; });
   const freshMode = () => (talk?.asks ? 'both' : twoQ ? 'hear' : MODE_NAME[modeQ] ? modeQ : talkModeFor(store.s.settings.talkMode, again));
   const [mode, setMode] = useState(() => { const r = loadResume(id); return r ? r.stats.mode || 'both' : freshMode(); });
@@ -519,7 +521,7 @@ export default function Talk() {
   const both = duo ? `${talk.partner} · ${talk.partner2}` : talk.partner; // 대화 끝 문장
   const prevThem = step?.type === 'me' && !asks ? eff(steps[si - 1]) : null;
   // 둘 다 판 맞힌 카드 (MePanel과 같은 조건)
-  const hbOn = !done && step?.type === 'me' && !step.opener && !step.fixup && !!ph.heard && !!prevThem?.keys?.length && !small;
+  const hbOn = !done && step?.type === 'me' && !step.opener && !step.fixup && !step.feel && !!ph.heard && !!prevThem?.keys?.length && !small;
 
   // 차례별 기록 (관리자 화면 "어려운 차례"): w 튕긴 횟수 · s 두 번 튕겨 넘어감 · h 힌트 · n 어색한 대답
   const mark = (idx, v) => {
@@ -667,7 +669,7 @@ export default function Talk() {
       setPh({ ...ph, wrong, shake: i, n: ph.n + 1, fb: '', result: { kind: 'skip', picked: o.ko, placed: true } });
       return;
     }
-    setPh({ ...ph, wrong, shake: i, n: ph.n + 1, fb: asks ? '퉁! 그걸 묻는 말이 아니에요. 한 번 더 골라 보세요.' : step.fixup ? '퉁! 그러면 계속 잘못 알아요.' : step.opener ? '퉁! 이 장면엔 안 맞는 말이에요.' : '퉁! 이 대답은 튕겨 나가요. 한 번 더 골라 보세요.' });
+    setPh({ ...ph, wrong, shake: i, n: ph.n + 1, fb: asks ? '퉁! 그걸 묻는 말이 아니에요. 한 번 더 골라 보세요.' : step.fixup ? '퉁! 그러면 계속 잘못 알아요.' : step.feel ? '퉁! 지금 마음에는 안 맞는 말이에요.' : step.opener ? '퉁! 이 장면엔 안 맞는 말이에요.' : '퉁! 이 대답은 튕겨 나가요. 한 번 더 골라 보세요.' });
   };
 
   const goNext = () => {
@@ -839,7 +841,7 @@ export default function Talk() {
   })();
   const nxM = nxMode || talkModeFor(st.settings.talkMode, 0);
   // 같은 얘깃거리 하나 더 (concept 11-149)
-  const more = done && endProg && !two && !talk.sorry && !talk.mixup && !t10 && !dayEnd && !rideEnd ? topicMore(talk.id, store.s.level || 1, endProg.plays) : null;
+  const more = done && endProg && !two && !talk.sorry && !talk.mixup && !talk.cheer && !t10 && !dayEnd && !rideEnd ? topicMore(talk.id, store.s.level || 1, endProg.plays) : null;
   const canSend = done && !talk.ride && (!chCode || chVs?.data.mine);
   // 불이 꺼진 이자카야 (concept 11-147): 꺼진 차례 동안 무대가 어둡고, 촛불이 온 다음에는 가운데가 조금 밝아요
   const darkNow = !done && talk.dark && step && step.idx >= talk.dark[0] && step.idx < talk.dark[1];
@@ -1017,6 +1019,7 @@ export default function Talk() {
           </div>
           {asks && <AskFacts talk={talk} />}
           {talk.sorry && !two && <SorryWords />}
+          {talk.cheer && <CheerWords talk={talk} />}
           {talk.mixup && <FixWords rows={steps.filter((s) => s.fixup).map((s) => (s.options.find((o) => o.natural.ko === (stats.current.answers || {})[s.idx]) || s.options[0]).natural)} />}
           {talk.tip && <p className="tk-tip"><b>진짜 이럴 땐</b><span>{talk.tip}</span></p>}
           {two && (() => {
@@ -1206,6 +1209,22 @@ function MisNow({ mis, partner }) {
   return <p className="mx-now"><span>{partner}{josa(partner, '은', '는')} 이렇게 알아요</span><b>{mis.a}</b></p>;
 }
 
+/** 기쁘거나 속상할 때 대화 끝 (concept 11-152): 이 네 마디면 다 통해요 + 더 들려준 얘기 한 줄 */
+const CHEER = [['good', 'おめでとうございます', '오메데또-', '축하해요'], ['good', 'よかったですね', '요깟따데스네', '잘됐네요'], ['bad', '残念でしたね', '잔넨데시따네', '아쉬웠겠어요'], ['bad', '大変でしたね', '타이헨데시따네', '힘들었겠어요']];
+function CheerWords({ talk }) {
+  return (
+    <div className="ch-end">
+      <p>이 네 마디면 다 통해요</p>
+      <div className="ch-four">
+        {CHEER.map(([k, ja, ko, mean]) => (
+          <button key={ko} className={k} onClick={() => { unlock(); speak(ja, 0.9); }} aria-label={`${ko} 듣기, ${mean}`}><b>{ko}</b><span>{mean}</span></button>
+        ))}
+      </div>
+      <p className="ch-said"><span>{talk.partner} 얘기</span><b>{saidOf(talk.id)}</b></p>
+    </div>
+  );
+}
+
 /** 말이 엇갈렸을 때 대화 끝 (concept 11-151): 바로잡는 모양 하나 + 오늘 바로잡은 말 */
 function FixWords({ rows }) {
   return (
@@ -1361,7 +1380,13 @@ function MePanel({ ask, duo, si, hand, handSky, talkId, prevKeys, small, opener,
           <LineReport key={talkId + step.idx} kind="me" talkId={talkId} turnIdx={step.idx} line={`(어색한 대답) ${r.picked}`} />
         </div>
       ) : (
-        ask ? <h2 className="tk-me-q">{ask.name} 물어보려면?</h2> : step.fixup ? (
+        ask ? <h2 className="tk-me-q">{ask.name} 물어보려면?</h2> : step.feel ? (
+          <>
+            {/* 받아 주기 (concept 11-152): 좋은 일인지 속상한 일인지 한 줄 */}
+            <FeelNow step={step} partner={partner} />
+            <h2 className="tk-me-q">뭐라고 받아 줄까요?</h2>
+          </>
+        ) : step.fixup ? (
           <>
             {/* 바로잡기 (concept 11-151): 내가 하고 싶은 말을 알아야 고를 수 있어서 "진짜는" 한 줄 */}
             <p className="mx-now"><span>진짜는</span><b>{step.fixup}</b></p>

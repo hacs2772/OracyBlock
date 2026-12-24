@@ -27,7 +27,8 @@ const DEFAULTS = {
   seenMove: false, // 홈 화면 앱 첫 화면 "쓰던 탑이 있나요?"를 지나갔는지 (concept 11-147)
   seenGame: false,
   seenCheck: false, // 첫 대화 전 소리·마이크 확인을 했는지
-  seenHelp: {}, // 탭에 처음 들어올 때 설명 팝업을 봤는지 { learn, review, tower } (concept 11-20)
+  seenHelp: {}, // 예전에 탭 안내 창을 닫은 기록 = 전부터 쓰던 사람 표시 (concept 11-20 · 11-152. 이제 새로 적지 않아요)
+  openCount: null, // 조금씩 열기: 이 휴대폰이 마지막으로 본 끝낸 대화 수 { who, n } (이 기기에만, concept 11-152)
   offline: null, // 비행기 모드 준비로 받아 둔 판 { id, at } (concept 11-132, lib/offline.js)
   ear: { f: 1, hist: [] }, // 내 귀에 맞춘 말 빠르기 배수 (concept 11-135, lib/earSpeed.js)
   levelChecks: [], // 2분 듣고 내 레벨 찾기 기록 [{ day, rec }] (concept 11-137, lib/levelcheck.js)
@@ -54,6 +55,8 @@ const DEFAULTS = {
     noise: 0, // 대화 중 주변 소리 0 끄기 | 1 조금 | 2 많이 (concept 11-90)
     faceVoice: 'face', // 상대 목소리 face(얼굴마다) | one(한 목소리) (concept 11-123)
     autoNext: true, // 맞히면 저절로 다음 차례로 (concept 11-129)
+    openAll: false, // 화면을 처음부터 모두 열기 (concept 11-152)
+    openSeen: 0, // 홈 "열렸어요" 줄을 어느 칸까지 봤는지
     earOnly: false, // 귀로만 판: 상대 말 글자를 가리고 소리로만 (concept 11-142)
   },
 };

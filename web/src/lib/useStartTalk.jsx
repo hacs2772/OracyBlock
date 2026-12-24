@@ -138,12 +138,13 @@ export function useStartTalk(prog) {
               </>
             ) : (<>
             {askTalk.mixup && <p className="aq-ask">상대가 나를 잘못 알아들어요. 어떻게 알고 있는지 찾아서 한마디로 바로잡아요.</p>}
-            {modeCard('hear', askTalk.mixup ? '상대 말을 알아듣고, 엇갈렸을 때만 내가 골라요' : '상대 말의 뜻만 맞혀요. 내 대답은 저절로 나가요')}
+            {askTalk.cheer && <p className="aq-ask">좋은 일도, 속상한 일도 털어놓아요. 무슨 일인지 듣고 한마디 받아 줘요.</p>}
+            {modeCard('hear', askTalk.mixup ? '상대 말을 알아듣고, 엇갈렸을 때만 내가 골라요' : askTalk.cheer ? '상대 말을 알아듣고, 받아 주는 한마디만 내가 골라요' : '상대 말의 뜻만 맞혀요. 내 대답은 저절로 나가요')}
             {modeCard('reply', '상대 말 뜻은 보여 줘요. 내 대답만 골라요')}
             <button className={'link-btn msk-both' + (ask.rec === 'both' ? ' rec' : '')} onClick={() => pickMode('both')}>둘 다 하기{ask.rec === 'both' ? ' (추천)' : ''}</button>
             </>)}
             {/* 둘이 한 휴대폰으로 (시안 34 A, concept 11-145): 누르면 이름만 적고 시작 */}
-            {!askTalk.ride && !askTalk.asks && !askTalk.mixup && <button className="du-row" onClick={() => setDuoOpen(!duoOpen)} aria-expanded={duoOpen}>
+            {!askTalk.ride && !askTalk.asks && !askTalk.mixup && !askTalk.cheer && <button className="du-row" onClick={() => setDuoOpen(!duoOpen)} aria-expanded={duoOpen}>
               <b>둘이 번갈아</b>
               <span>{duoOpen ? '접기' : '옆 사람과 휴대폰 하나로'}</span>
               <Chevron />

@@ -1,5 +1,7 @@
 // 내 정보: 계정 · 설정 · 도움말 · 의견 보내기
 // 시안 14 C (concept 11-125): 한 화면 목록(이름 + 지금 값 + ›), 누르면 그 묶음 창이 떠요
+import { useOpen } from '../lib/useOpen.js';
+import { OpenAllSheet } from '../components/OpenHint.jsx';
 import { DIALECTS } from '../content/dialect.js';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -64,6 +66,9 @@ export default function Me() {
   const [guide, setGuide] = useState(null);
   const [tripOpen, setTripOpen] = useState(false);
   const [open, setOpen] = useState(null); // 열린 묶음 창
+  const [prog, setProg] = useState(null);
+  useEffect(() => { quiet('/progress').then((x) => x && setProg(x)); }, [st.user?.id]);
+  const opened = useOpen(prog); // 처음 며칠은 조금씩 (concept 11-152)
   const close = () => setOpen(null);
   const [leave, setLeave] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
@@ -172,6 +177,7 @@ export default function Me() {
         <MeRow name="알림" value={s.push?.on ? `켬 · ${(s.push.hour || 21) - 12}시` : '끔'} onClick={() => setOpen('push')} />
         <MeRow name="소리 · 진동" value={[s.sfx && '효과음', s.vib && '진동'].filter(Boolean).join(' · ') || '끔'} onClick={() => setOpen('sound')} />
         <MeRow name="화면" value={{ auto: '휴대폰 따라', light: '밝게', dark: '어둡게' }[s.theme || 'auto'] + (textIsBig(s.textSize) ? ' · 글자 크게' : '')} onClick={() => setOpen('screen')} />
+        {opened.stage < 2 && <MeRow name="화면 모두 열기" value={`대화 ${opened.count}개 했어요`} onClick={() => setOpen('all')} />}
         <MeRow name="기록 지키기" value={user ? '계정에 저장' : '가입 없이도 저장'} onClick={() => setOpen('keep')} />
         <MeRow name="도움말 · 문의" value="" onClick={() => setOpen('help')} />
       </div>
@@ -187,6 +193,7 @@ export default function Me() {
       <Tabs />
       {tripOpen && <TripSheet onClose={() => setTripOpen(false)} />}
       {open === 'name' && <MyNameSheet onClose={close} />}
+      {open === 'all' && <OpenAllSheet onClose={close} />}
       {open === 'keep' && <KeepSheet onClose={close} />}
       {open === 'mode' && (
         <Sheet title="대화 방식" onClose={close} labelId="me-sh-mode">

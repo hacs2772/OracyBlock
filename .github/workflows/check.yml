@@ -338,6 +338,10 @@ jobs:
         if: matrix.part == 'a'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next40.mjs
+      - name: 시안 41 (기쁘거나 속상할 때 · 얼마나 귀 · 조금씩 열기)
+        if: matrix.part == 'c'
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/next41.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log

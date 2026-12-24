@@ -1558,6 +1558,7 @@ a.ash-cell:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy);
 /* 내 탑 칸 셋 (시안 13 C, concept 11-124) */
 .tw-seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid var(--navy); border-radius: 10px; overflow: hidden; margin-top: 4px; }
 .tw-seg-b { appearance: none; min-height: 42px; border: 0; border-left: 2px solid var(--navy); background: var(--surface); color: var(--text); font-family: var(--display); font-size: 17px; cursor: pointer; }
+.tw-seg[data-n="2"] { grid-template-columns: repeat(2, 1fr); }
 .tw-seg-b:first-child { border-left: 0; }
 .tw-seg-b.on { background: var(--yellow); color: var(--on-bright); }
 .tw-week { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
@@ -2730,6 +2731,29 @@ button.aq-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--na
 .ct-fams em { font-style: normal; font-weight: 700; font-size: 14px; }
 .ct-fams p { margin: 2px 0 0; text-align: center; }
 
+/* 얼마나 귀 (concept 11-152): 브릭 네 칸 그림 */
+.am-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 148px; max-width: 100%; height: 24px; border: 2px solid var(--navy); border-radius: 5px; overflow: hidden; background: var(--surface); }
+.am-bar i { display: block; border-right: 2px dashed var(--stone); }
+.am-bar i:last-child { border-right: 0; }
+.am-bar i.on { background: var(--coral); border-right: 2px solid var(--navy); }
+.am-bar i.on:last-child { border-right: 0; }
+.am-opts { display: flex; flex-direction: column; gap: 8px; }
+.am-opts .dr-opt { min-height: 50px; padding: 6px 14px; display: flex; align-items: center; justify-content: center; }
+.am-opts .am-bar { width: 100%; max-width: 230px; height: 28px; }
+.am-near { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.am-near button { appearance: none; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 5px 7px; border: 2px solid var(--navy); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; cursor: pointer; }
+.am-near button.on { background: var(--yellow-bg); box-shadow: 0 3px 0 var(--navy); }
+.am-near .am-bar { width: 100%; height: 16px; margin-bottom: 3px; }
+.am-near b { font-family: var(--display); font-weight: 400; font-size: 18px; line-height: 1.2; white-space: nowrap; }
+.am-near small { font-size: 12.5px; color: var(--ink2); }
+.am-steps { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; width: 100%; }
+.am-steps button { appearance: none; display: grid; grid-template-columns: 66px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 52px; padding: 5px 12px; border: 2px solid var(--navy); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.am-steps button.slow { background: var(--yellow-bg); }
+.am-steps .am-bar { width: 66px; height: 20px; }
+.am-steps b { display: block; font-family: var(--display); font-weight: 400; font-size: 17px; word-break: keep-all; line-height: 1.25; }
+.am-steps small { display: block; font-size: 12.5px; line-height: 1.35; color: var(--ink2); }
+.am-steps em { font-style: normal; font-weight: 700; font-size: 14px; }
+
 /* ---------- 시안 40 C 소개 화면에서 바로 한 번 해 보기 (concept 11-151). 휴대폰은 맨 위, PC는 오른쪽 ---------- */
 .lp-try { grid-area: show; align-self: center; width: 100%; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 9px; }
 .lp-try h2 { font-size: 25px; line-height: 1.15; word-break: keep-all; }
@@ -2751,3 +2775,23 @@ button.aq-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--na
   .lp-try .opts { gap: 9px; }
   .lp-try .opt { min-height: 38px; padding-top: 3px; padding-bottom: 3px; }
 }
+
+/* 처음 며칠은 화면을 조금씩 열기 (concept 11-152) */
+.op-hint { appearance: none; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1px 10px; padding: 11px 14px; border: 2.5px dashed var(--stone); border-radius: 14px; background: none; color: var(--ink2); font: inherit; text-align: left; cursor: pointer; }
+.op-hint b { font-family: var(--display); font-weight: 400; font-size: 19px; line-height: 1.2; }
+.op-hint span { grid-row: 2; font-size: 13.5px; line-height: 1.4; word-break: keep-all; }
+.op-hint i { grid-row: 1 / 3; grid-column: 2; font-style: normal; font-weight: 700; font-size: 14px; }
+.op-lead { margin: 0; font-size: 15px; color: var(--ink2); }
+
+/* 기쁘거나 속상할 때 대화 (concept 11-152) */
+.ch-now.good { background: var(--mint-bg); }
+.ch-now.bad { background: var(--pink-bg); }
+.ch-end { display: flex; flex-direction: column; gap: 6px; }
+.ch-end p { margin: 0; font-size: 13px; color: var(--ink2); }
+.ch-four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.ch-four button { appearance: none; min-width: 0; min-height: 46px; padding: 5px 9px 6px; border: 2px solid var(--navy); border-radius: 10px; background: var(--mint-bg); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ch-four button.bad { background: var(--pink-bg); }
+.ch-four b { display: block; font-family: var(--display); font-weight: 400; font-size: 17px; line-height: 1.2; }
+.ch-four span { display: block; font-size: 12.5px; line-height: 1.3; color: var(--ink2); }
+.ch-end .ch-said { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
+.ch-said b { font-size: 14.5px; color: var(--text); }

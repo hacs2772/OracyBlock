@@ -264,7 +264,7 @@ export default function Admin() {
                   <thead><tr><th>연습</th><th>판</th><th>사람</th><th>평균 맞힘 (10개 중)</th></tr></thead>
                   <tbody>
                     {d.drills.map((x) => (
-                      <tr key={x.game}><td>{{ cnt: '세는 말 귀', abk: '못 들은 데만 되묻기', intro: '내 소개', aiz: '맞장구', road: '길 귀', cas: '반말 귀', bye: '헤어질 때', mix: '섞어서', shf: '칸마다 섞어서', vce: '음성 메시지', clk: '점원 말 귀', menu: '메뉴 귀', fol: '이어 묻기', ann: '안내 방송 귀', prs: '받아넘기기', plc: '장소 한 판', sty: '이야기 귀', loan: '외래어 귀', one: '단어 하나로 다시', fast: '빠른 말 귀', gap: '빈칸 귀', name: '이름 귀', where: '어디서 들었을까', myn: '내 이름 귀', tak: '들리면 탁', snd: '닮은 소리 귀', pic: '그림으로 듣기', ovh: '옆 테이블 엿듣기', lng: '긴 말 잡기', hnt: '속뜻 귀', end: '말끝 귀', whn: '언제 귀', two: '한 말 두 뜻', hrd: '들은 말로 한 판' }[x.game] || x.game}</td><td>{x.rounds}</td><td>{x.people}</td><td>{x.avgOk}</td></tr>
+                      <tr key={x.game}><td>{{ cnt: '세는 말 귀', amt: '얼마나 귀', abk: '못 들은 데만 되묻기', intro: '내 소개', aiz: '맞장구', road: '길 귀', cas: '반말 귀', bye: '헤어질 때', mix: '섞어서', shf: '칸마다 섞어서', vce: '음성 메시지', clk: '점원 말 귀', menu: '메뉴 귀', fol: '이어 묻기', ann: '안내 방송 귀', prs: '받아넘기기', plc: '장소 한 판', sty: '이야기 귀', loan: '외래어 귀', one: '단어 하나로 다시', fast: '빠른 말 귀', gap: '빈칸 귀', name: '이름 귀', where: '어디서 들었을까', myn: '내 이름 귀', tak: '들리면 탁', snd: '닮은 소리 귀', pic: '그림으로 듣기', ovh: '옆 테이블 엿듣기', lng: '긴 말 잡기', hnt: '속뜻 귀', end: '말끝 귀', whn: '언제 귀', two: '한 말 두 뜻', hrd: '들은 말로 한 판' }[x.game] || x.game}</td><td>{x.rounds}</td><td>{x.people}</td><td>{x.avgOk}</td></tr>
                     ))}
                   </tbody>
                 </table>

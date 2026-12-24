@@ -1,5 +1,8 @@
 // 복습 탭 (시안 13 B, concept 11-124 · 11-148): 오늘 복습 · 오늘은 이거 · 연습장 여섯 칸 · 내 단어 한 줄
 // 칸을 누르면 [섞어서 한 판]과 그 칸만 한 줄 목록 (?shelf=). 복습 탑 · 닮은 단어는 내 단어 창 안에
+import { useOpen } from '../lib/useOpen.js';
+import { openNews } from '../lib/openup.js';
+import OpenHint from '../components/OpenHint.jsx';
 import { useEffect, useState } from 'react';
 import { quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
@@ -67,12 +70,8 @@ function KansaiSheet({ k = 'kansai', onClose }) {
 
 export default function Review() {
   const st = useStore();
-  // 처음 들어오면 복습 방법 팝업
-  const [help, setHelp] = useState(() => !st.seenHelp?.review);
-  const closeHelp = () => {
-    setHelp(false);
-    store.set({ seenHelp: { ...(store.s.seenHelp || {}), review: true } });
-  };
+  const [help, setHelp] = useState(false); // 복습 방법은 물음표 버튼으로 (concept 11-152)
+  const closeHelp = () => setHelp(false);
   const [words, setWords] = useState(null);
   const [tower, setTower] = useState({ bricks: [], total: 0 });
   const [prog, setProg] = useState(null);
@@ -80,6 +79,8 @@ export default function Review() {
   const [done, setDone] = useState(null);
   const [list, setList] = useState(false);
   const [ksOpen, setKsOpen] = useState(false);
+  const opened = useOpen(prog); // 처음 며칠은 조금씩 (concept 11-152)
+  useEffect(() => { if (prog && openNews(opened.stage, opened.why, store.s.settings.openSeen)) store.setSettings({ openSeen: opened.stage }); }, [prog, opened.stage, opened.why]);
   const last = st.lastDrill || {}; // 연습마다 지난번 결과 (이 기기)
   const stars = usePhraseStars();
   const nav = useNavigate();
@@ -132,6 +133,7 @@ export default function Review() {
     intro: ['내 소개', st.settings.intro || last.intro ? '내 소개 질문 알아듣기' : '먼저 나를 골라 두기', '/intro'],
     end: ['말끝 귀', '먹었어 · 먹자 · 먹고 싶어 가르기', '/ending'],
     cnt: ['세는 말 귀', '세 병, 두 장, 네 명. 듣고 개수 고르기', '/count'],
+    amt: ['얼마나 귀', '전부, 거의, 반, 조금. 듣고 칸 고르기', '/amount'],
     whn: ['언제 귀', '어제야, 내일이야? 시간 줄에서 고르기', '/when'],
     two: ['한 말 두 뜻', '다이죠-부, 괜찮다는 걸까 됐다는 걸까', '/twomean'],
     abk: ['못 들은 데만 되묻기', '안 들린 한 자리만 콕 집어', '/askback'],
@@ -258,18 +260,19 @@ export default function Review() {
       </div>
 
       {/* 연습장 (concept 11-101 · 11-112 · 11-124): 맨 위에 "오늘은 이거" 하나, 나머지는 무엇이 어려운지로 나눈 여섯 칸 (concept 11-148) */}
-      <div className="title-row rv-h-row">
-        <h2 className="rv-h">연습장</h2>
-        <span className="small muted">{drillCount}개</span>
-      </div>
-      {pick && TILE[pick.key] && (
+      {opened.stage > 0 && <div className="title-row rv-h-row">
+        <h2 className="rv-h">{opened.stage > 1 ? '연습장' : '오늘 연습'}</h2>
+        {opened.stage > 1 && <span className="small muted">{drillCount}개</span>}
+      </div>}
+      {opened.stage > 0 && pick && TILE[pick.key] && (
         <button className="rv-today" onClick={() => go(pick.key)}>
           <small>오늘은 이거</small>
           <b>{TILE[pick.key][0]}{pick.key === 'plc' && PLACE_NAME[st.settings.plcBoard] ? ` · ${PLACE_NAME[st.settings.plcBoard]}` : ''}</b>
           <small>{pick.why}</small>
         </button>
       )}
-      <div className="rv-doors">
+      {opened.stage < 2 && <OpenHint name={opened.stage ? '나머지 연습' : '연습'} what={opened.stage ? '여섯 칸이 열려요' : '하나가 열려요'} stage={opened.stage + 1} count={opened.count} />}
+      {opened.stage > 1 && <div className="rv-doors">
         {shelves.map(([sk, name, , hint]) => (
           <button key={sk} className="rv-door" data-k={sk} onClick={() => setParams({ shelf: sk })}>
             <b>{name}</b>
@@ -277,19 +280,19 @@ export default function Review() {
             {shelfWeak(last, sk) && <span className="rv-door-w">놓침</span>}
           </button>
         ))}
-      </div>
+      </div>}
 
       {/* 방금 들은 말 찾기 (concept 11-146): 여행 중에는 홈에도 있어요 */}
-      <button className="card rv-heard" onClick={() => nav('/heard')}>
+      {opened.stage > 1 && <button className="card rv-heard" onClick={() => nav('/heard')}>
         <span><b>방금 뭐라고 했지?</b><small>들린 대로 적으면 찾아 줘요</small></span>
         {(st.heard || []).length > 0 && <span className="small muted">모은 말 {st.heard.length}개</span>}
         <Chevron />
-      </button>
+      </button>}
 
-      <button className="card rv-words" onClick={() => setList(true)}>
+      {(opened.stage > 0 || (words || []).length > 0) && <button className="card rv-words" onClick={() => setList(true)}>
         <b>내 단어 {(words || []).length}개</b>
         <span className="small muted">복습 탑 {tower.total}층 · 모두 보기</span>
-      </button>
+      </button>}
 
       <Tabs />
       {ksOpen && <KansaiSheet k={ksOpen} onClose={() => setKsOpen(false)} />}

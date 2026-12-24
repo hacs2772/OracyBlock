@@ -55,6 +55,7 @@ const LEVEL_OF = {
   phinu: 1, phmago: 1, phsakana: 2, phyuki: 2, phshinkon: 3, // 휴대폰 사진 보여 줄 때 (concept 11-148)
   socoffee: 1, soseat: 1, sokasa: 2, sofoot: 2, sopurin: 2, // 미안할 때 (concept 11-149)
   qsphoto: 1, qstabi: 1, qsshami: 2, qskimono: 3, qsmise: 3, // 내가 물어보는 대화 (concept 11-150)
+  chpark: 1, chbar: 2, chlake: 2, chbus: 3, chcat: 3, // 기쁘거나 속상할 때 (concept 11-152)
   mxbar: 1, mxpan: 1, mxtrain: 2, mxtaxi: 2, mxguest: 2, // 말이 엇갈렸을 때 (concept 11-151)
   longride1: 2, longride2: 2, longride3: 2, // 신칸센 긴 대화 (concept 11-149)
   // 내가 먼저 말 걸기 (concept 11-92)
@@ -337,7 +338,17 @@ const memo = (fn) => {
 };
 const words = memo((ko) => String(ko || '').replace(/[?!.,~…()·]/g, ' ').split(/\s+/).filter((w) => w.length >= 1));
 const heads = memo((ko) => new Set(words(ko).filter((w) => !STEM_SKIP.has(w.slice(0, 2)) && w.length >= 2).map((w) => w[0])));
-const kanaOf = (line) => new Set((line?.keys || []).map((k) => (k.key || k[0] || '').split('|')[0]).filter((k) => !['から', 'まで', 'の', 'は', 'も', 'で', 'に'].includes(k)));
+/** 줄(객체)마다 한 번만 계산해 두기: 대화를 열 때 모든 줄을 차례마다 다시 셈하지 않게 */
+const perLine = (fn) => {
+  const m = new WeakMap();
+  return (line) => {
+    if (!line) return fn(line);
+    let v = m.get(line);
+    if (v === undefined) { v = fn(line); m.set(line, v); }
+    return v;
+  };
+};
+const kanaOf = perLine((line) => new Set((line?.keys || []).map((k) => (k.key || k[0] || '').split('|')[0]).filter((k) => !['から', 'まで', 'の', 'は', 'も', 'で', 'に'].includes(k))));
 const jac = (a, b) => {
   if (!a.size || !b.size) return 0;
   let n = 0;
@@ -488,17 +499,17 @@ function similarMeans(am, bm) {
  * 엘리베이터에서 하는 "몇 층이세요?"가 비행기 대화에 나오지 않게
  */
 const SCENES = {
-  ride: ['mxtrain', 'mxtaxi', 'qsshami', 'longride1', 'longride2', 'longride3', 'soseat', 'sofoot', 'phyuki', 'sqtrain', 'rltrain', 'plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki', 'taifu', 'planework', 'kakueki', 'shinkansenfufu', 'kdrama', 'madoguchi', 'nyukoku', 'baggage', 'zeikan', 'charge', 'airbus', 'kidtrain', 'goshuden', 'fvseat'],
-  drink: ['mxbar', 'qsmise', 'phsakana', 'sqpub', 'izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu', 'yoiotoshi', 'karaoke2', 'hiyaoroshi', 'izakayaduo', 'kankoku', 'minyo', 'gonijikai'],
+  ride: ['chbus', 'mxtrain', 'mxtaxi', 'qsshami', 'longride1', 'longride2', 'longride3', 'soseat', 'sofoot', 'phyuki', 'sqtrain', 'rltrain', 'plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki', 'taifu', 'planework', 'kakueki', 'shinkansenfufu', 'kdrama', 'madoguchi', 'nyukoku', 'baggage', 'zeikan', 'charge', 'airbus', 'kidtrain', 'goshuden', 'fvseat'],
+  drink: ['chbar', 'mxbar', 'qsmise', 'phsakana', 'sqpub', 'izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu', 'yoiotoshi', 'karaoke2', 'hiyaoroshi', 'izakayaduo', 'kankoku', 'minyo', 'gonijikai'],
   eat: ['sokasa', 'mttako', 'ramen', 'sushi', 'okonomiyaki', 'udon', 'gyouretsu', 'somen', 'toshikoshi', 'jingisukan', 'motsunabe', 'ramenfufu', 'takoline', 'yakiniku', 'okisoba', 'makishi'],
-  cafe: ['qskimono', 'socoffee', 'phinu', 'sqcafe', 'cafe', 'kissa', 'mtkissa', 'catcafe', 'kakigori', 'tsukimi', 'arcsato1', 'arcsato2', 'arcsato3', 'bijutsu', 'fvbag'],
+  cafe: ['chcat', 'qskimono', 'socoffee', 'phinu', 'sqcafe', 'cafe', 'kissa', 'mtkissa', 'catcafe', 'kakigori', 'tsukimi', 'arcsato1', 'arcsato2', 'arcsato3', 'bijutsu', 'fvbag'],
   market: ['asaichi', 'shinmai', 'kuri', 'yakiimo', 'matsutake', 'osaka', 'flea', 'nashi', 'minato'],
   shop: ['mxpan', 'fvshelf', 'konbini', 'drugstore', 'omiyage', 'yukata', 'fukubukuro', 'xmascake', 'valentine', 'whiteday', 'kashiwamochi', 'hahanohi', 'kpop', 'hanguru', 'kusuri', 'record'],
   stay: ['mxguest', 'qstabi', 'sopurin', 'phshinkon', 'sqlift', 'sqryokan', 'rltatami', 'rltrash', 'guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3', 'osechi', 'hinamatsuri', 'kasa', 'yuushoku', 'ryokanfufu', 'hotelkey', 'kidinn', 'goasa'],
   bath: ['rlsento', 'onsen', 'onsen2', 'ashiyu', 'sauna', 'sento'],
   sights: ['rltemple', 'photo', 'festival', 'baseball', 'arcade', 'aquarium', 'tenbo', 'hanabi', 'themepark', 'hatsumode', 'illumi', 'dashi', 'shichigosan', 'shrine', 'askphoto', 'sado', 'pottery', 'lost', 'nara', 'yozakura', 'rain', 'xmasmarket', 'joya', 'setsubun', 'sotsugyo', 'sanja', 'otaru', 'dazaifu', 'koban', 'michi', 'shisa', 'panda', 'seichi', 'kidaqua', 'kidfish', 'gophoto', 'gomatsuri', 'fvroad'],
   snow: ['skilift', 'skirental', 'yuki', 'yukimatsuri', 'fvcar'],
-  nature: ['qsphoto', 'park', 'mtpark', 'phmago', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'beach', 'nemophila', 'boat', 'koinobori', 'fuji', 'cosmos', 'himawari', 'hotaru', 'kodo', 'inu', 'ajisai', 'ropeway', 'umemi', 'bashotori', 'shiohigari', 'lavender', 'snorkel', 'kidpark'],
+  nature: ['chpark', 'chlake', 'qsphoto', 'park', 'mtpark', 'phmago', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'beach', 'nemophila', 'boat', 'koinobori', 'fuji', 'cosmos', 'himawari', 'hotaru', 'kodo', 'inu', 'ajisai', 'ropeway', 'umemi', 'bashotori', 'shiohigari', 'lavender', 'snorkel', 'kidpark'],
   // 전화 (concept 11-141): 전화로 듣는 말끼리
   phone: ['telgh', 'telfront', 'telyoyaku', 'telwasure', 'teltaxi'],
   farm: ['ichigo', 'budou', 'shincha', 'takenoko', 'taue', 'umeshu', 'sakuranbo'],
@@ -532,7 +543,7 @@ export const sceneOf = (talkId) => SCENE_OF[talkId] || null;
  */
 const ANYWHERE_KEYS = new Set(['かんこく', 'はじめて', 'また', 'りょこう', 'どこ', 'たのしんで', 'きをつけて', 'どこから', 'どっから', 'どちらから', 'ひとり', 'ひとりたび', 'にほんご', 'じょうず', 'たび', 'かんこう', 'にほん', 'しごと', 'なんにち', 'いつまで', 'そろそろ', 'なんかいめ', 'かぞく', 'ともだち']);
 const keyKana = (k) => String(k?.key || k?.[0] || '').split('|')[0];
-const anywhereLine = (line) => !!line?.keys?.length && line.keys.every((k) => ANYWHERE_KEYS.has(keyKana(k)));
+const anywhereLine = perLine((line) => !!line?.keys?.length && line.keys.every((k) => ANYWHERE_KEYS.has(keyKana(k))));
 /** 0 같은 대화 · 1 같은 묶음이나 어디서나 하는 말 · 2 이웃 묶음 · 3 다른 곳 */
 function sceneTier(talkId, fromTalk, anywhere) {
   if (fromTalk === talkId) return 0;
@@ -593,7 +604,7 @@ const fits = (g, level) => level >= 4 ? g.ratio <= 2.4 :
   !g.end && (level >= 3 || !g.polite) && (level >= 2 || (!g.n && !g.marks)) && g.ratio <= (level === 0 ? 1.5 : level === 1 ? 1.9 : 2.4);
 
 /** 신칸센 긴 대화의 말(역 이름 · "아까 부산이라고 했지?")은 그 구간 안에서만 틀린 보기로 (concept 11-149) */
-const RIDE_IDS = new Set(TALKS.filter((t) => t.ride || t.asks || t.mixup).map((t) => t.id)); // 말이 엇갈렸을 때(concept 11-151)의 바로잡는 말도 그 대화 안에서만. 내가 물어보는 대화(concept 11-150)의 질문 · 대답도 다른 대화 보기로는 안 써요
+const RIDE_IDS = new Set(TALKS.filter((t) => t.ride || t.asks || t.mixup || t.cheer).map((t) => t.id)); // 말이 엇갈렸을 때(concept 11-151)의 바로잡는 말도 그 대화 안에서만. 내가 물어보는 대화(concept 11-150)의 질문 · 대답도 다른 대화 보기로는 안 써요
 const rideOnly = (from, talk) => from !== talk.id && RIDE_IDS.has(from);
 
 /** 상대 말 뜻 맞히기: 보기 5개 = 정답 1 + 모양이 같고 헷갈리는 말 4 (뜻이 같은 말은 빼고) */
@@ -604,7 +615,9 @@ function meaningSets(talk, idx, line, exclude = [], alt = exclude.length > 0) {
     .map((x) => {
       const g = shapeGap(line.mean, x.line.mean);
       const tier = sceneTier(talk.id, x.talk, anywhereLine(x.line));
-      return { line: x.line, g, tier, score: confusable(line, x.line, x.talk === talk.id) - g.ratio + rnd() * 1.2 };
+      const luck = rnd() * 1.2;
+      // 길이가 2.4배 넘게 다른 말은 어느 단계에서도 안 쓰여서(fits) 점수를 셈하지 않아요
+      return { line: x.line, g, tier, score: g.ratio > 2.4 ? -99 : confusable(line, x.line, x.talk === talk.id) - g.ratio + luck };
     })
     .sort((p, q) => Math.min(p.tier, 1) - Math.min(q.tier, 1) || q.score - p.score);
   const pool = [];
@@ -645,6 +658,7 @@ const NOT_WRONG = {
   'motsunabe:5': ['배불러요'],
   // 미안할 때 · 신칸센 긴 대화 (concept 11-149)
   'socoffee:1': ['앗, 기뻐요!', '고맙습니다!'], 'socoffee:3': ['신세 많이 졌어요!', '알겠어요!', '앗, 기뻐요!', '잘 먹겠습니다!', '감사해요!', '감사했어요!'], 'socoffee:5': ['거의 없어요', '없어요', '괜찮아요'], 'socoffee:7': ['네, 처음이에요', '부산에서 왔어요', '한국에서 여행 왔어요', '서울에서 관광 왔어요'], 'socoffee:9': ['네, 조심할게요', '저는 괜찮아요', '괜찮아요'],
+  'chbar:1': ['네, 혼자예요'], 'chpark:1': ['그러네요, 덥네요'], 'chlake:1': ['네, 처음이에요', '네, 괜찮아요'], 'chcat:1': ['정말요?', '자주 있어요?'], 'chcat:5': ['네, 정말 좋았어요', '네, 괜찮아요'], // 기쁘거나 속상할 때 (concept 11-152)
   'mxpan:1': ['커피, 따뜻한 걸로 부탁해요', '따뜻한 커피 부탁해요'], 'mxpan:5': ['이거 두 개 주세요'],
   'soseat:1': ['반대 전철을 탔어요', '저는 괜찮아요', '이거, 표예요', '아, 그렇군요'], 'soseat:3': ['7번이죠?', '두 번째예요', '한 장이요', '교토까지요'], 'soseat:5': ['정말요!', '똑같네요!', '가깝네요!', '앗, 기뻐요!', '대단해요!', '저도 오사카까지예요'], 'soseat:7': ['괜찮아요', '감사해요!', '네, 괜찮아요!'], 'soseat:9': ['종점까지요', '나고야까지요', '도쿄역까지요', '신주쿠까지요', '공항까지요', '이거, 표예요'],
   'sokasa:1': ['몰랐어요!'], 'sokasa:3': ['똑같네요!', '굉장해요! 크네요!', '저도 좋아해요', '조금 그려요'], 'sokasa:5': ['앗, 기뻐요!', '덕분에 살았어요!', '네, 길어요', '똑 닮았네요!'], 'sokasa:7': ['부드럽네요', '잘 먹었습니다', '똑같네요!', '회가 좋아요', '좋은 추억이에요', '마시기 편하네요'], 'sokasa:9': ['신세 많이 졌어요!', '네, 또 올게요!', '네, 부탁해요!'],
@@ -805,6 +819,7 @@ const SOFT_MEAN = /맡길|모르|몰라|추천|아직|글쎄|괜찮/;
 /** 어디에나 맞을 수 있는 대답 머리 ("네, …" · "아니요, …" · "아, …"): 같은 대화의 다른 대답을 틀린 보기로 쓸 때 빼요 */
 const SOFT_START = /^(하이|핫|이-에|이이에|이에|에-|에\?|응|웅|우웅|소-|소데스|아,|아-|아\.|오-|혼또|다이죠-부|이이데스)/;
 
+const politeJa = perLine((natural) => POLITE.test(natural.ja));
 function chooseSets(talk, idx, options, near, q) {
   const rnd = seeded('me:' + talk.id + ':' + idx);
   const ok = options.map((o, i) => ({ kind: 'ok', option: i, ja: o.natural.ja, ko: o.natural.ko, mean: o.natural.mean }));
@@ -818,7 +833,7 @@ function chooseSets(talk, idx, options, near, q) {
   const gapTo = (x) => {
     const gs = options.map((o) => shapeGap(o.natural.ko, x.o.natural.ko));
     const best = gs.reduce((m, g) => (g.ratio < m.ratio ? g : m), gs[0]);
-    return { ...best, polite: POLITE.test(x.o.natural.ja) !== okPolite };
+    return { ...best, polite: politeJa(x.o.natural) !== okPolite };
   };
   const cands = ALL_ME.filter((x) => x.talk !== talk.id && !rideOnly(x.talk, talk) && !similar(q, x.q) && !x.o.words.some((w) => okKana.has(w.key)))
     .map((x) => {
@@ -960,11 +975,12 @@ function buildTalk(t) {
       const opener = !!t.opener && (idx === 0 || !!t.asks); // 먼저 말 걸기: 첫 차례가 내 차례 (concept 11-92). 내가 물어보는 대화는 내 차례 모두 (concept 11-150)
       steps.push({
         type: 'me', idx, options, near, yes: yes != null, when: turn.when || null, opener,
+        ...(turn.feel ? { feel: turn.feel } : {}), // 좋은 일 'good' · 속상한 일 'bad'을 듣고 한마디 받아 주는 차례 (concept 11-152)
         ...(turn.fixup ? { fixup: turn.fixup } : {}), // 상대가 잘못 안 것을 한마디로 바로잡는 차례 (concept 11-151)
         mine: opener || !!turn.mine, // 알아듣기 판에서도 내가 고르는 차례: 첫마디 · 뒤에서 다시 나오는 대답 (concept 11-149)
         hintWords: options.flatMap((o) => o.words.slice(0, 1)),
       });
-      lazy(steps[steps.length - 1], ['choose', 'spares'], () => (t.asks ? askSets(t, idx, options, turn.off) : (opener || turn.fixup) && turn.off ? openerSets(t, options, turn.off, turn.fixup ? ':' + idx : '') : chooseSets(t, idx, options, near, [...t.turns.slice(0, idx)].reverse().find((y) => y.them)?.them)));
+      lazy(steps[steps.length - 1], ['choose', 'spares'], () => (t.asks ? askSets(t, idx, options, turn.off) : (opener || turn.fixup || turn.feel) && turn.off ? openerSets(t, options, turn.off, turn.fixup || turn.feel ? ':' + idx : '') : chooseSets(t, idx, options, near, [...t.turns.slice(0, idx)].reverse().find((y) => y.them)?.them)));
     }
   });
   return { ...t, level, steps, casualTalk: !t.polite };
