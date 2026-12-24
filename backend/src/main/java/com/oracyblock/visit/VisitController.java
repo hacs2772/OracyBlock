@@ -85,7 +85,7 @@ public class VisitController {
         return Map.of("ok", true);
     }
 
-    static final Set<String> STEPS = Set.of("about", "cta", "guide", "sound");
+    static final Set<String> STEPS = Set.of("about", "try", "cta", "guide", "sound");
     public record StepIn(String step) {}
 
     /** 처음 온 사람이 지나간 단계 (concept 11-25). 정해진 이름만, 기기마다 한 번 */

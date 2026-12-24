@@ -147,7 +147,7 @@ export default function Talk() {
   // 대화 방식 (concept 11-72): hear 알아듣기 · reply 대답하기 · both 둘 다. 이어 하기는 하던 방식 그대로 (예전 기록은 둘 다)
   const modeQ = new URLSearchParams(useLocation().search).get('mode'); // 시작할 때 고른 방식 (concept 11-84)
   // 둘이 한 휴대폰으로 (concept 11-145): 늘 알아듣기 판. 이어 하기는 하던 그대로
-  const twoQ = qsLoc.get('duo') === '1' && !talk?.ride && !talk?.asks;
+  const twoQ = qsLoc.get('duo') === '1' && !talk?.ride && !talk?.asks && !talk?.mixup; // 바로잡는 말은 내가 직접 골라야 해서 둘이 번갈아는 안 해요
   const [two, setTwo] = useState(() => { const r = loadResume(id); return r ? !!r.stats.duo : twoQ; });
   const freshMode = () => (talk?.asks ? 'both' : twoQ ? 'hear' : MODE_NAME[modeQ] ? modeQ : talkModeFor(store.s.settings.talkMode, again));
   const [mode, setMode] = useState(() => { const r = loadResume(id); return r ? r.stats.mode || 'both' : freshMode(); });
@@ -275,6 +275,7 @@ export default function Talk() {
   }, []);
   useEffect(() => {
     if (!talk) return undefined;
+    if (resumeAsk && qsLoc.get('go') === '1') resume(); // 소개 화면에서 두 마디를 하고 온 대화 (concept 11-151): 묻지 않고 바로 이어서
     if (!resumeAsk) newPlay();
     return () => {
       timers.current.forEach(clearTimeout);
@@ -518,7 +519,7 @@ export default function Talk() {
   const both = duo ? `${talk.partner} · ${talk.partner2}` : talk.partner; // 대화 끝 문장
   const prevThem = step?.type === 'me' && !asks ? eff(steps[si - 1]) : null;
   // 둘 다 판 맞힌 카드 (MePanel과 같은 조건)
-  const hbOn = !done && step?.type === 'me' && !step.opener && !!ph.heard && !!prevThem?.keys?.length && !small;
+  const hbOn = !done && step?.type === 'me' && !step.opener && !step.fixup && !!ph.heard && !!prevThem?.keys?.length && !small;
 
   // 차례별 기록 (관리자 화면 "어려운 차례"): w 튕긴 횟수 · s 두 번 튕겨 넘어감 · h 힌트 · n 어색한 대답
   const mark = (idx, v) => {
@@ -548,7 +549,7 @@ export default function Talk() {
   const ready = () => ph.at === si;
   const pickMeaning = (m, i) => {
     if (!ready() || ph.solved || placedAt.current === si) return null;
-    if (m === step.line.mean) {
+    if (m === (step.mis ? step.mis.a : step.line.mean)) { // 말이 엇갈린 차례는 "나를 어떻게 알까요?"의 답 (concept 11-151)
       placedAt.current = si;
       const missed = ph.wrong > 0 && !two; // 둘이 할 때 구해 준 브릭은 온전해요
       if (two && duoIMissed(duoS, ph.wrong)) step.keys.forEach((w) => stats.current.missed.set(w.key, w)); // 복습에는 내가 놓친 것만
@@ -666,7 +667,7 @@ export default function Talk() {
       setPh({ ...ph, wrong, shake: i, n: ph.n + 1, fb: '', result: { kind: 'skip', picked: o.ko, placed: true } });
       return;
     }
-    setPh({ ...ph, wrong, shake: i, n: ph.n + 1, fb: asks ? '퉁! 그걸 묻는 말이 아니에요. 한 번 더 골라 보세요.' : step.opener ? '퉁! 이 장면엔 안 맞는 말이에요.' : '퉁! 이 대답은 튕겨 나가요. 한 번 더 골라 보세요.' });
+    setPh({ ...ph, wrong, shake: i, n: ph.n + 1, fb: asks ? '퉁! 그걸 묻는 말이 아니에요. 한 번 더 골라 보세요.' : step.fixup ? '퉁! 그러면 계속 잘못 알아요.' : step.opener ? '퉁! 이 장면엔 안 맞는 말이에요.' : '퉁! 이 대답은 튕겨 나가요. 한 번 더 골라 보세요.' });
   };
 
   const goNext = () => {
@@ -838,7 +839,7 @@ export default function Talk() {
   })();
   const nxM = nxMode || talkModeFor(st.settings.talkMode, 0);
   // 같은 얘깃거리 하나 더 (concept 11-149)
-  const more = done && endProg && !two && !talk.sorry && !t10 && !dayEnd && !rideEnd ? topicMore(talk.id, store.s.level || 1, endProg.plays) : null;
+  const more = done && endProg && !two && !talk.sorry && !talk.mixup && !t10 && !dayEnd && !rideEnd ? topicMore(talk.id, store.s.level || 1, endProg.plays) : null;
   const canSend = done && !talk.ride && (!chCode || chVs?.data.mine);
   // 불이 꺼진 이자카야 (concept 11-147): 꺼진 차례 동안 무대가 어둡고, 촛불이 온 다음에는 가운데가 조금 밝아요
   const darkNow = !done && talk.dark && step && step.idx >= talk.dark[0] && step.idx < talk.dark[1];
@@ -983,7 +984,7 @@ export default function Talk() {
       )}
 
       {!done && needTap && <p className="small tk-tap-note">소리가 안 나면 재생 버튼을 눌러요</p>}
-      {resumeAsk && (
+      {resumeAsk && qsLoc.get('go') !== '1' && (
         <Sheet title="이어서 할까요?" onClose={restart} labelId="resume-title">
           <p style={{ fontSize: 14, lineHeight: 1.6, marginTop: 6 }}>지난번에 {partner}{josa(partner, '과', '와')} 하던 대화가 있어요. 브릭 {resumeAsk.bricks.filter((b) => b && !b.gone).length}개를 쌓았어요.</p>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 6 }}>
@@ -1016,6 +1017,7 @@ export default function Talk() {
           </div>
           {asks && <AskFacts talk={talk} />}
           {talk.sorry && !two && <SorryWords />}
+          {talk.mixup && <FixWords rows={steps.filter((s) => s.fixup).map((s) => (s.options.find((o) => o.natural.ko === (stats.current.answers || {})[s.idx]) || s.options[0]).natural)} />}
           {talk.tip && <p className="tk-tip"><b>진짜 이럴 땐</b><span>{talk.tip}</span></p>}
           {two && (() => {
             const [a, b] = duoCount(stats.current.duo);
@@ -1199,8 +1201,26 @@ const duoTitle = (duo, si, wrong) => {
   return `딸깍! ${nm} ${wrong ? '구해 줬어요' : '끼웠어요'}`;
 };
 
+/** 말이 엇갈린 차례 (concept 11-151): 상대가 나를 어떻게 잘못 알고 있는지 한 줄 */
+function MisNow({ mis, partner }) {
+  return <p className="mx-now"><span>{partner}{josa(partner, '은', '는')} 이렇게 알아요</span><b>{mis.a}</b></p>;
+}
+
+/** 말이 엇갈렸을 때 대화 끝 (concept 11-151): 바로잡는 모양 하나 + 오늘 바로잡은 말 */
+function FixWords({ rows }) {
+  return (
+    <div className="mx-end">
+      <p className="mx-shape" aria-label="바로잡는 말은 이이에, 맞는 단어, 데스"><i>이이에</i>+<i className="w">맞는 단어</i>+<i>데스</i></p>
+      {rows.map((o) => (
+        <button key={o.ko} onClick={() => { unlock(); speak(o.ja, 0.9); }} aria-label={`${o.ko} 듣기`}><b>{o.ko}</b><span>{o.mean}</span></button>
+      ))}
+      <p>급하면 맞는 단어만 다시 말해도 통해요</p>
+    </div>
+  );
+}
+
 function ThemPanel({ duo, si, mode, say, talkId, step, ph, setPh, partner, rate, pick, next, nextText, auto, onHear }) {
-  const opts = step.meanings || [];
+  const opts = step.mis ? step.mis.opts : step.meanings || [];
   if (ph.solved) {
     return (
       <div className="result">
@@ -1211,6 +1231,7 @@ function ThemPanel({ duo, si, mode, say, talkId, step, ph, setPh, partner, rate,
             <div className="skip-ans"><div style={{ flex: 1, minWidth: 0, fontWeight: 700 }}>{step.line.mean}</div></div>
           </>
         )}
+        {step.mis && <MisNow mis={step.mis} partner={partner} />}
         {ph.wrong > 0 && !ph.skipped && !duo && <p className="small muted">놓친 단어는 구멍 난 돌기로 남아서 고치기에 다시 나와요.</p>}
         {ph.hint && !ph.wrong && <p className="small muted">힌트를 써서 브릭이 살짝 비뚤게 쌓였어요. 다음엔 힌트 없이 해 봐요!</p>}
         <div className="small" style={{ fontWeight: 700 }}>꼭 들어야 할 단어</div>
@@ -1223,7 +1244,7 @@ function ThemPanel({ duo, si, mode, say, talkId, step, ph, setPh, partner, rate,
   return (
     <div className="tk-ask-in" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {ph.hint && <div className="hint-box">힌트 단어: {step.keys.map((w) => `${w.ko}(${w.mean})`).join(' · ')} <span className="small muted">(브릭이 살짝 비뚤게 쌓여요)</span></div>}
-      {duo ? <DuoBand duo={duo} si={si} wrong={ph.wrong} ask={`${partner}${josa(partner, '이', '가')} 뭐라고 했을까요?`} /> : <h2 className="tk-qh" style={{ fontSize: 21, marginTop: 2 }}>{partner}{josa(partner, '이', '가')} 뭐라고 했을까요?</h2>}
+      {duo ? <DuoBand duo={duo} si={si} wrong={ph.wrong} ask={`${partner}${josa(partner, '이', '가')} 뭐라고 했을까요?`} /> : <h2 className="tk-qh" style={{ fontSize: 21, marginTop: 2 }}>{step.mis ? step.mis.q : <>{partner}{josa(partner, '이', '가')} 뭐라고 했을까요?</>}</h2>}
       {ph.fb && !duo && <p className="fb" aria-live="polite">{ph.fb}</p>}
       <div className={'opts' + (ph.shake === 99 ? ' shake-' + (ph.n % 2) : '')}>
         {opts.map((m, i) => (
@@ -1340,7 +1361,13 @@ function MePanel({ ask, duo, si, hand, handSky, talkId, prevKeys, small, opener,
           <LineReport key={talkId + step.idx} kind="me" talkId={talkId} turnIdx={step.idx} line={`(어색한 대답) ${r.picked}`} />
         </div>
       ) : (
-        ask ? <h2 className="tk-me-q">{ask.name} 물어보려면?</h2> : opener ? (
+        ask ? <h2 className="tk-me-q">{ask.name} 물어보려면?</h2> : step.fixup ? (
+          <>
+            {/* 바로잡기 (concept 11-151): 내가 하고 싶은 말을 알아야 고를 수 있어서 "진짜는" 한 줄 */}
+            <p className="mx-now"><span>진짜는</span><b>{step.fixup}</b></p>
+            <h2 className="tk-me-q">바로잡으려면?</h2>
+          </>
+        ) : opener ? (
           <>
             {/* 먼저 말 걸기 (concept 11-92): 장면을 보고 첫마디를 골라요 */}
             <div className="tk-open"><b>먼저 말 걸어 볼까요?</b><span>{opener}</span></div>

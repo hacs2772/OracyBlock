@@ -6,7 +6,7 @@
 export const SHELVES = [
   ['sound', '소리', ['fast', 'lng', 'gap', 'snd', 'tak', 'loan'], '빠르고 뭉개진 말'],
   ['mean', '뜻', ['two', 'hnt', 'end', 'cas', 'pic'], '헷갈리는 뜻'],
-  ['num', '숫자 · 이름', ['numbers', 'whn', 'name', 'myn'], '가격 · 시간 · 이름'],
+  ['num', '숫자 · 이름', ['numbers', 'cnt', 'whn', 'name', 'myn'], '가격 · 개수 · 시간'],
   ['place', '가게 · 역', ['plc', 'clk', 'menu', 'ann', 'road', 'warm'], '거기 가면 듣는 말'],
   ['reply', '대답', ['aiz', 'prs', 'fol', 'abk', 'one', 'bye', 'intro', 'phrases'], '짧게 받아 주기'],
   ['long', '길게 듣기', ['sty', 'ovh', 'where', 'listen', 'mix'], '이야기 따라가기'],
@@ -14,7 +14,7 @@ export const SHELVES = [
 /** 연습이 들어 있는 칸 */
 export const shelfOf = (key) => SHELVES.find(([, , ks]) => ks.includes(key))?.[0] || null;
 /** 처음 권하는 순서: 쉬운 것부터, 칸을 돌아가며 */
-const FIRST = ['plc', 'numbers', 'aiz', 'snd', 'cas', 'where', 'clk', 'whn', 'bye', 'gap', 'two', 'ovh', 'menu', 'name', 'prs', 'loan', 'end', 'sty', 'ann', 'myn', 'abk', 'intro', 'tak', 'pic', 'mix', 'road', 'one', 'fast', 'hnt', 'fol', 'lng'];
+const FIRST = ['plc', 'numbers', 'aiz', 'snd', 'cas', 'where', 'clk', 'whn', 'cnt', 'bye', 'gap', 'two', 'ovh', 'menu', 'name', 'prs', 'loan', 'end', 'sty', 'ann', 'myn', 'abk', 'intro', 'tak', 'pic', 'mix', 'road', 'one', 'fast', 'hnt', 'fol', 'lng'];
 /** 한 번도 안 간 칸은 열흘 안 간 것으로 쳐요 */
 const NEVER = 10;
 /** 섞어서 한 판 기록 이름 (lastDrill) */
@@ -28,7 +28,7 @@ export const DRILL_PAGE = {
   listen: ['소리로 듣기', '/listen'], warm: ['들어가기 전 1분', '/warm'], ann: ['안내 방송 귀', '/announce'], numbers: ['숫자 귀', '/numbers'],
   menu: ['메뉴 귀', '/menu'], clk: ['점원 말 귀', '/clerk'], aiz: ['맞장구', '/aizuchi'], prs: ['받아넘기기', '/praise'],
   fol: ['이어 묻기', '/follow'], one: ['단어 하나로 다시', '/oneword'], bye: ['헤어질 때', '/bye'], intro: ['내 소개', '/intro'],
-  abk: ['못 들은 데만 되묻기', '/askback'], end: ['말끝 귀', '/ending'], whn: ['언제 귀', '/when'], two: ['한 말 두 뜻', '/twomean'], hnt: ['속뜻 귀', '/hint'], cas: ['반말 귀', '/casual'], road: ['길 귀', '/road'], mix: ['섞어서', '/mix'], phrases: ['바로 쓰기', '/phrases'],
+  abk: ['못 들은 데만 되묻기', '/askback'], end: ['말끝 귀', '/ending'], whn: ['언제 귀', '/when'], cnt: ['세는 말 귀', '/count'], two: ['한 말 두 뜻', '/twomean'], hnt: ['속뜻 귀', '/hint'], cas: ['반말 귀', '/casual'], road: ['길 귀', '/road'], mix: ['섞어서', '/mix'], phrases: ['바로 쓰기', '/phrases'],
 };
 /** 점수가 이보다 낮으면 "많이 놓친 것"으로 권해요 */
 export const WEAK = 0.8;

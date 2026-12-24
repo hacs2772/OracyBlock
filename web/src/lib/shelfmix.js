@@ -20,6 +20,7 @@ import { roadRound, roadWords } from './road.js';
 import { AIZ, aizRound, aizWords } from './aizuchi.js';
 import { PRS_REPLY, prsRound, prsWords } from './praise.js';
 import { FOLLOW_Q, followRound, followWords } from './follow.js';
+import { countRound, countWords } from './count.js';
 import { abkRound, abkWords } from './askback.js';
 import { onewordRound, onewordWords } from './oneword.js';
 import { BYE_REPLY, byeRound, byeWords } from './bye.js';
@@ -41,6 +42,7 @@ const DR = {
   end: [(d, n) => endRound(d, n), endWords],
   cas: [(d, n) => casRound(d, n).map((q) => ({ ...q, casual: true })), casWords],
   numbers: [(d, n) => numRound('mix', d, n).map((q) => ({ ...q, mean: q.answer })), numWords],
+  cnt: [(d, n) => countRound(d, n), countWords],
   whn: [(d, n) => whenRound(d, n), whenWords],
   name: [(d, n) => nameRound(d, n), nameWords],
   myn: [(d, n, me) => mynameRound(me.call, d, n), mynameWords, 'call'],
@@ -63,7 +65,7 @@ const DR = {
 export const SHELF_MIX = {
   sound: ['fast', 'gap', 'snd', 'loan'],
   mean: ['two', 'hnt', 'end', 'cas'],
-  num: ['numbers', 'whn', 'name', 'myn'],
+  num: ['numbers', 'cnt', 'whn', 'name', 'myn'],
   place: ['clk', 'menu', 'ann', 'road'],
   reply: ['aiz', 'prs', 'fol', 'abk', 'one', 'bye', 'intro'],
   long: ['sty', 'where'],

@@ -99,7 +99,9 @@ jobs:
           for i in $(seq 1 60); do curl -sf localhost:8080/api/v1/ping && break; sleep 2; done
           curl -sf localhost:8080/api/v1/ping
           # docker compose 가 보는 상태 검사도 UP 이어야 해요 (메일 설정이 비어도)
-          curl -sf localhost:8080/actuator/health | grep -q '"status":"UP"'
+          # 막 켜진 순간에는 아직 UP 이 아닐 때가 있어서 몇 번 더 물어보고, 끝까지 아니면 답을 보여 줘요
+          for i in $(seq 1 15); do h=$(curl -s localhost:8080/actuator/health || true); case "$h" in *'"status":"UP"'*) break;; esac; sleep 2; done
+          echo "$h"; echo "$h" | grep '"status":"UP"' > /dev/null
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -118,7 +120,9 @@ jobs:
         # 내려받기가 가끔 멈춰요: 6분 안에 안 끝나면 한 번 더
         run: |
           npm i --no-save playwright@1.63.0
-          timeout 360 npx playwright install --with-deps chromium webkit || timeout 360 npx playwright install --with-deps chromium webkit
+          # 끊긴 설치가 뒤에 남아 있으면 두 번째가 못 들어가요. 남은 것을 정리하고 다시 해요
+          echo 'DPkg::Lock::Timeout "120";' | sudo tee /etc/apt/apt.conf.d/99wait-lock > /dev/null
+          timeout 360 npx playwright install --with-deps chromium webkit || { sudo pkill -x apt-get || true; sleep 3; sudo dpkg --configure -a; timeout 360 npx playwright install --with-deps chromium webkit; }
       - name: 아이폰 SE 화면에 뜻 보기 5개가 들어오는지 (크롬 엔진 · 글자 크게)
         if: startsWith(matrix.part, 'se')
         working-directory: web
@@ -330,6 +334,10 @@ jobs:
         if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next39.mjs
+      - name: 엇갈린 말 · 세는 말 · 소개에서 바로 해 보기 (시안 40)
+        if: matrix.part == 'a'
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/next40.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log

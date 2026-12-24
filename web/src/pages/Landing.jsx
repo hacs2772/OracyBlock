@@ -8,92 +8,9 @@ import { LogoMark, Tabs } from '../components/ui.jsx';
 import { openContact } from '../components/Contact.jsx';
 import { INTRO, Guide } from '../components/Guides.jsx';
 import { TALK_SLIDES, TOWER_SLIDES, REVIEW_SLIDES } from '../components/LandingSlides.jsx';
-import Face from '../components/Face.jsx';
-import { Stack } from '../components/ui.jsx';
+import TryTalk from '../components/TryTalk.jsx';
 import { markStep } from '../lib/steps.js';
 
-
-/**
- * 첫 화면 오른쪽: 진짜 대화 화면처럼 저절로 흘러가는 짧은 대화 (concept 11-15)
- * 상대 말 (?) → 뜻을 알아듣고 민트 브릭 → 내 차례 (?) → 대답하고 코랄 브릭 → 다음 말 … → 꼭대기
- */
-const LIVE = [
-  { them: { ko: '나니 논데루노?', ja: '何飲んでるの？', mean: '뭐 마시고 있어요?' }, me: '비-루데스!' },
-  { them: { ko: '이-네! 캄빠이 시요-!', ja: 'いいね！乾杯しよう！', mean: '좋네! 건배하자!' }, me: '캄빠이!' },
-];
-const LIVE_SIZE = { studs: 4, pitch: 20, h: 22, depth: 10, studH: 5 };
-function LiveTalk() {
-  const [n, setN] = useState(0); // 0~9 단계, 한 바퀴 돌면 처음부터
-  useEffect(() => {
-    const t = setTimeout(() => setN((x) => (x + 1) % 10), n === 9 ? 2600 : 1500);
-    return () => clearTimeout(t);
-  }, [n]);
-  const turn = Math.min(1, Math.floor(n / 4));
-  const k = n - turn * 4; // 0 상대 말(?) · 1 알아들음 · 2 내 차례(?) · 3 대답
-  const L = LIVE[turn];
-  const bricks = [];
-  for (let i = 0; i <= turn; i++) {
-    const kk = i < turn ? 4 : k;
-    if (kk >= 1) bricks.push({ tone: 'mint', key: 'm' + i, cls: i === turn && kk === 1 ? 'b-drop' : '' });
-    if (kk >= 3) bricks.push({ tone: 'coral', shine: true, key: 'c' + i, cls: i === turn && kk === 3 ? 'b-drop' : '' });
-  }
-  if (n >= 8) bricks.push({ tone: 'yellow', key: 'cap', cls: n === 8 ? 'b-drop' : '' });
-  const ghost = n < 8 ? [{ tone: k === 0 || k === 1 ? 'mint' : 'coral', ghost: true, key: 'g' }] : [];
-  const guess = k === 0 && n < 8;
-  const showMe = (k >= 2 && n < 8) || (turn === 1 && k === 0 && n < 8);
-  const meText = k >= 3 || (turn === 1 && k === 0) ? (turn === 1 && k === 0 ? LIVE[0].me : L.me) : null;
-  return (
-    <div className="lp-live" aria-label="대화 화면 미리 보기: 처음 만나면 상대 말 뜻을 맞혀 민트 브릭, 다시 만나면 대답을 골라 코랄 브릭이 쌓여요" role="img">
-      <div className="tk-chat lp-live-chat">
-        {turn === 1 && k === 0 && n < 8 && (
-          <div className="tk-row me" key={'pm' + n}>
-            <div className="tk-b me"><div className="tk-main">{LIVE[0].me}</div></div>
-            <Face kind="me" size={40} />
-          </div>
-        )}
-        {n < 8 ? (
-          <div className="tk-row them" key={'t' + turn}>
-            <Face kind="office" size={40} talking={guess} />
-            <div className={'tk-b them' + (guess ? ' guess' : '')}>
-              {k >= 2 ? (
-                <>
-                  <div className="tk-main">{L.them.mean}</div>
-                  <div className="tk-sub">{L.them.ko}</div>
-                </>
-              ) : (
-                <>
-                  <div className="tk-main">{L.them.ko}</div>
-                  <div className="ja">{L.them.ja}</div>
-                  {k === 1 && <div className="tk-mean fade-up">{L.them.mean}</div>}
-                </>
-              )}
-              {guess && <span className="tk-q">?</span>}
-            </div>
-          </div>
-        ) : (
-          <div className="tk-row them" key="end">
-            <Face kind="office" size={40} />
-            <div className="tk-b them"><div className="tk-main">대화 하나 완성!</div><div className="tk-sub">브릭 4개 + 꼭대기 1개</div></div>
-          </div>
-        )}
-        {showMe && !(turn === 1 && k === 0) && (
-          <div className="tk-row me" key={'me' + turn}>
-            <div className={'tk-b me' + (meText == null ? ' ask' : '')}>
-              {meText == null ? <span className="tk-ask">?</span> : <div className="tk-main">{meText}</div>}
-            </div>
-            <Face kind="me" size={40} />
-          </div>
-        )}
-      </div>
-      <div className="lp-live-stage plate">
-        <div style={{ position: 'absolute', left: '50%', top: 0, marginLeft: -(LIVE_SIZE.pitch * 2 + 14) }}>
-          <Stack bricks={[...bricks, ...ghost]} size={LIVE_SIZE} x0={20} baseY={176} height={190} width={160} plate={6} />
-        </div>
-        <span className="lp-live-say" key={'s' + n}>{k === 0 && n < 8 ? '무슨 뜻일까요?' : k === 1 && n < 8 ? '딸깍! 알아들었어요' : k === 2 && n < 8 ? '하고 싶은 대답을 골라요' : k === 3 && n < 8 ? '딸깍! 딱 맞아요' : ''}</span>
-      </div>
-    </div>
-  );
-}
 
 /** 처음 안내 6장을 아래로 쭉: 화면에 들어올 때마다 그림이 다시 움직여요 */
 function IntroRow({ s, i }) {
@@ -185,7 +102,7 @@ export default function Landing() {
             <h1 className="lp-h1">Hear it. Say it.<br />No reading required.</h1>
             <p className="lp-sub">듣고, 말하고, 읽기 공부는 생략.</p>
           </div>
-          <LiveTalk />
+          <TryTalk />
           <div className="lp-hero-bottom">
             <p className="lp-p" style={{ maxWidth: 520, fontSize: 17 }}>일본 여행에서 옆자리 사람이 말을 걸어올 때. 다 알아듣지 못해도 괜찮아요. 들리는 단어로 뜻을 맞히고, 하고 싶은 대답을 골라 쌓으면서 스몰토크를 이어 가요.</p>
             <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap', marginTop: 26 }}>

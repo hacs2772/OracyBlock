@@ -667,7 +667,7 @@ textarea.input { height: 120px; padding: 10px 12px; resize: vertical; line-heigh
 .lp-hero-bottom { grid-area: bottom; }
 .lp-hero-grid .lp-show { grid-area: show; align-self: center; width: 100%; }
 @media (max-width: 860px) {
-  .lp-hero.lp-hero-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'top' 'show' 'bottom'; row-gap: 18px; }
+  .lp-hero.lp-hero-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'show' 'top' 'bottom'; row-gap: 22px; padding-top: 6px; }
   .lp-hero-grid .lp-show-art { height: 230px; }
   .lp-hero-grid .lp-show-txt { min-height: 96px; }
 }
@@ -707,11 +707,6 @@ textarea.input { height: 120px; padding: 10px 12px; resize: vertical; line-heigh
 @media (prefers-reduced-motion: reduce) { .sl-wave i, .sl-pulse { animation: none; } .sl-pop, .sl-fade, .sl-drop, .sl-out { animation-duration: 1ms !important; animation-delay: 0s !important; } }
 
 /* 소개: 첫 화면 오른쪽 저절로 흘러가는 대화 */
-.lp-live { width: 100%; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; padding: 16px 14px 14px; border-radius: 28px; border: 3px solid var(--navy); box-shadow: 0 8px 0 var(--navy); background: var(--cream); }
-.lp-live-chat { min-height: 132px; justify-content: flex-start; }
-.lp-live-stage { position: relative; height: 196px; border-radius: 14px; overflow: hidden; padding: 0; box-shadow: none; }
-.lp-live-say { position: absolute; left: 12px; top: 10px; font-family: var(--display); font-size: 18px; animation: giLate 0.35s both ease-out; }
-.lp-hero-grid .lp-live { grid-area: show; align-self: center; }
 .lp-navbtn { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
 /* 소개: 처음 안내 6장을 아래로 */
 .lp-intro { display: flex; flex-direction: column; gap: clamp(28px, 5vw, 56px); }
@@ -2691,3 +2686,68 @@ button.aq-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--na
   .app-pc .tn-row.picked { background: var(--yellow-bg); box-shadow: 0 0 0 6px var(--yellow-bg); }
 }
 .tn-lot .art-todo .art-body, .tn-pic .art-todo .art-body, .tn-hpic .art-todo .art-body { stroke: var(--ink2); }
+
+/* ---------- 시안 40 A 말이 엇갈렸을 때 (concept 11-151) ---------- */
+.mx-now { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; padding: 6px 11px; border: 2px solid var(--navy); border-radius: 10px; background: var(--yellow-bg); }
+.mx-now span { font-size: 13px; color: var(--ink2); }
+.mx-now b { font-family: var(--display); font-weight: 400; font-size: 18px; line-height: 1.25; }
+.mx-end { display: flex; flex-direction: column; gap: 6px; }
+.mx-shape { margin: 0; display: flex; align-items: center; justify-content: center; gap: 7px; font-family: var(--display); font-size: 18px; line-height: 1.1; }
+.mx-shape i { font-style: normal; padding: 5px 9px; border: 2px solid var(--navy); border-radius: 8px; background: var(--surface); }
+.mx-shape i.w { background: var(--yellow); color: var(--on-bright); }
+.mx-end button { appearance: none; display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 10px; width: 100%; min-height: 38px; padding: 6px 11px; border: 2px solid var(--navy); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.mx-end button b { font-family: var(--display); font-weight: 400; font-size: 16.5px; line-height: 1.25; }
+.mx-end button span { font-size: 12.5px; color: var(--ink2); }
+.mx-end p:last-child { margin: 0; font-size: 12.5px; line-height: 1.3; text-align: center; color: var(--ink2); }
+
+/* ---------- 시안 40 B 세는 말 귀 (concept 11-151) ---------- */
+.ct-u { display: inline-flex; align-items: flex-end; gap: 7px; height: 32px; --ct-line: var(--navy); }
+.ct-u i { display: block; flex: none; border: 2px solid var(--ct-line); border-radius: 4px; }
+.ct-any i { width: 24px; height: 20px; background: var(--coral); }
+.ct-flat i { width: 32px; height: 11px; background: var(--sky); }
+.ct-long i { width: 13px; height: 31px; background: var(--yellow); }
+.ct-cup { padding-right: 7px; }
+.ct-cup i { position: relative; width: 21px; height: 24px; margin-right: 6px; border-radius: 3px 3px 8px 8px; background: var(--white, #fff); }
+.ct-cup i::after { content: ''; position: absolute; right: -9px; top: 3px; width: 6px; height: 9px; border: 2px solid var(--ct-line); border-left: 0; border-radius: 0 6px 6px 0; }
+.ct-man i { position: relative; width: 20px; height: 16px; border-radius: 7px 7px 3px 3px; background: var(--mint); }
+.ct-man i::before { content: ''; position: absolute; left: 2px; top: -15px; width: 8px; height: 8px; border: 2px solid var(--ct-line); border-radius: 50%; background: #f7d2b0; }
+.ct-opts { display: flex; flex-direction: column; gap: 8px; }
+.ct-opts .dr-opt { min-height: 50px; padding: 6px 14px; display: flex; align-items: center; justify-content: flex-start; }
+.ct-big { margin: 0; display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 0 10px; }
+.ct-big b { font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.15; }
+.ct-big span { font-size: 15px; color: var(--ink2); }
+.ct-near { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ct-near button { appearance: none; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px 7px; border: 2px solid var(--navy); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; cursor: pointer; }
+.ct-near button.on { background: var(--yellow-bg); box-shadow: 0 3px 0 var(--navy); }
+.ct-near .ct-u { gap: 3px; transform: scale(0.72); transform-origin: 50% 100%; }
+.ct-near b { font-family: var(--display); font-weight: 400; font-size: 18px; line-height: 1.2; }
+.ct-fams { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.ct-fams button { appearance: none; display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 52px; padding: 5px 12px; border: 2px solid var(--navy); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ct-fams button.slow { background: var(--yellow-bg); }
+.ct-fams .ct-u { justify-content: center; }
+.ct-fams b { display: block; font-family: var(--display); font-weight: 400; font-size: 17px; line-height: 1.25; }
+.ct-fams small { display: block; font-size: 12.5px; line-height: 1.35; color: var(--ink2); }
+.ct-fams em { font-style: normal; font-weight: 700; font-size: 14px; }
+.ct-fams p { margin: 2px 0 0; text-align: center; }
+
+/* ---------- 시안 40 C 소개 화면에서 바로 한 번 해 보기 (concept 11-151). 휴대폰은 맨 위, PC는 오른쪽 ---------- */
+.lp-try { grid-area: show; align-self: center; width: 100%; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 9px; }
+.lp-try h2 { font-size: 25px; line-height: 1.15; word-break: keep-all; }
+.lp-try h3 { font-size: 18px; line-height: 1.25; margin-top: 2px; }
+.lp-try > p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink2); word-break: keep-all; }
+.lp-try > .lp-try-fb { min-height: 20px; font-size: 13.5px; font-weight: 700; line-height: 20px; color: var(--coral-ink); }
+.lp-try .opts { gap: 11px; }
+.lp-try .opt { min-height: 44px; }
+.lp-try .opt.lp-try-no { opacity: 0.45; }
+.lp-try-stage { position: relative; flex: none; height: 104px; border-radius: 14px; overflow: hidden; padding: 0; box-shadow: none; }
+@media (min-width: 861px) { .lp-try { padding: 20px 18px 16px; border: 3px solid var(--navy); border-radius: 28px; box-shadow: 0 8px 0 var(--navy); background: var(--cream); min-height: 440px; justify-content: center; } }
+/* 아이폰 SE: 대답 다섯 개까지 한 화면에 */
+@media (max-width: 860px) and (max-height: 620px) {
+  .lp-try { gap: 7px; }
+  .lp-try-1 .lp-try-stage { height: 62px; }
+  .lp-try-1 .lp-try-stage > div { transform: scale(0.68); transform-origin: 50% 100%; }
+  .lp-try-1 h3 { font-size: 16.5px; margin: 0; }
+  .lp-try .tk-b.them { padding-top: 5px; padding-bottom: 5px; }
+  .lp-try .opts { gap: 9px; }
+  .lp-try .opt { min-height: 38px; padding-top: 3px; padding-bottom: 3px; }
+}

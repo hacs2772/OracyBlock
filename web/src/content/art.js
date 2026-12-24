@@ -40,6 +40,7 @@ const PLACE = {
   phinu: { d: 'shiba', swap: { y: 'd' } }, phmago: 'child', phsakana: { d: 'fish', swap: { s: 'p', n: 'r' } }, phyuki: { d: 'house', swap: { c: 'w', w: 'd' } }, phshinkon: { d: 'taxi', swap: { y: 'm', w: 'p' } }, // 휴대폰 사진 보여 줄 때
   qsphoto: 'bluebird', qstabi: { d: 'boat', swap: {} }, qsshami: 'shamisen', qskimono: 'kimono', qsmise: 'tamago', // 내가 물어보는 대화 (concept 11-150)
   socoffee: { d: 'cup', swap: { c: 'd' } }, soseat: { d: 'train', swap: { s: 'n' } }, sokasa: { d: 'umbrella', swap: { c: 'm' } }, sofoot: { d: 'train', swap: { s: 'g' } }, sopurin: { d: 'pudding', swap: {} }, // 미안할 때
+  mxbar: { d: 'beer', swap: { c: 's' } }, mxtrain: { d: 'train', swap: { s: 't' } }, mxpan: 'melonpan', mxtaxi: { d: 'taxi', swap: { y: 's' } }, mxguest: { d: 'house', swap: { r: 'v' } }, // 말이 엇갈렸을 때 (concept 11-151)
   longride1: 'cityview', longride2: 'fujiview', longride3: 'pagoda', // 신칸센 긴 대화: 구간마다 바뀌는 창밖
   kasa: { d: 'umbrella', swap: { c: 's' } }, sakuranbo: { d: 'fruit', swap: { c: 'r' } }, taifu: { d: 'train', swap: { s: 'n' } }, nashi: { d: 'fruit', swap: { c: 'y' } }, hiyaoroshi: { d: 'cup', swap: { c: 't' } },
   festival: 'lantern', dashi: 'lantern', illumi: { d: 'star', swap: { y: 'm' } }, hanabi: 'firework', tsukimi: 'moon', tenbo: 'tower', hotaru: { d: 'firework', swap: { y: 'm' } },
@@ -142,6 +143,21 @@ export const BUILDS = {
       [[0, 3, 4, 2, 'v'], [1, 5, 3, 2, 'v'], [1, 6, 1, 1, 'p.']],
       [[10, 3, 4, 2, 'v'], [10, 5, 3, 2, 'v'], [12, 5, 1, 1, 'p.']],
       [[5, 0, 4, 2, 'n'], [8, 0, 1, 1, 'ro.']],
+    ],
+  },
+  // 말이 엇갈렸을 때 (concept 11-151): 격자무늬 멜론빵
+  melonpan: {
+    name: '멜론빵', w: 14, h: 9,
+    parts: [
+      [[0, 8, 14, 1, 's']],
+      [[2, 7, 10, 1, 'd']],
+      [[1, 5, 4, 2, 'y'], [4, 5, 1, 1, 'd.']],
+      [[5, 5, 4, 2, 'y'], [8, 5, 1, 1, 'd.']],
+      [[9, 5, 4, 2, 'y'], [11, 6, 1, 1, 'd.']],
+      [[2, 3, 5, 2, 'y'], [3, 4, 1, 1, 'd.'], [6, 3, 1, 1, 'd.']],
+      [[7, 3, 5, 2, 'y'], [9, 4, 1, 1, 'd.'], [10, 3, 1, 1, 'd.']],
+      [[4, 2, 6, 1, 'y'], [5, 2, 1, 1, 'w.']],
+      [[5, 1, 4, 1, 'y']],
     ],
   },
   tamago: {

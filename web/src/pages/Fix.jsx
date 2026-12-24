@@ -207,6 +207,7 @@ function Remake({ group, onExit }) {
 
       {!ph.solved && (
         <>
+          {!asMean && step?.fixup && <p className="mx-now"><span>진짜는</span><b>{step.fixup}</b></p>}
           <h2 style={{ fontSize: 21 }}>{asMean ? '무슨 뜻일까요?' : curious ? `${curious.name} 물어보려면?` : item.kind === 'skip' ? '이번엔 맞는 대답을 골라 볼까요?' : '이번엔 딱 맞게 대답해 볼까요?'}</h2>
           {ph.fb && <p className="fb">{ph.fb}</p>}
           

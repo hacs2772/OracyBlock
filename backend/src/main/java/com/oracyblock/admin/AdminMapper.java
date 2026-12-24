@@ -65,6 +65,7 @@ public interface AdminMapper {
         WITH f AS (SELECT visitor_id, MIN(day) AS first FROM s_visit GROUP BY visitor_id HAVING MIN(day) > #{today} - 14)
         SELECT COUNT(*) AS came,
           COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM s_step s WHERE s.visitor_id = f.visitor_id AND s.step = 'about')) AS about,
+          COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM s_step s WHERE s.visitor_id = f.visitor_id AND s.step = 'try')) AS tried,
           COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM s_step s WHERE s.visitor_id = f.visitor_id AND s.step = 'cta')) AS cta,
           COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM s_step s WHERE s.visitor_id = f.visitor_id AND s.step = 'guide')) AS guide,
           COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM s_step s WHERE s.visitor_id = f.visitor_id AND s.step = 'sound')) AS sound,

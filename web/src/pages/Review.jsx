@@ -131,6 +131,7 @@ export default function Review() {
     bye: ['헤어질 때', '헤어질 때 한마디', '/bye'],
     intro: ['내 소개', st.settings.intro || last.intro ? '내 소개 질문 알아듣기' : '먼저 나를 골라 두기', '/intro'],
     end: ['말끝 귀', '먹었어 · 먹자 · 먹고 싶어 가르기', '/ending'],
+    cnt: ['세는 말 귀', '세 병, 두 장, 네 명. 듣고 개수 고르기', '/count'],
     whn: ['언제 귀', '어제야, 내일이야? 시간 줄에서 고르기', '/when'],
     two: ['한 말 두 뜻', '다이죠-부, 괜찮다는 걸까 됐다는 걸까', '/twomean'],
     abk: ['못 들은 데만 되묻기', '안 들린 한 자리만 콕 집어', '/askback'],

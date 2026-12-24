@@ -22,9 +22,9 @@ import java.util.regex.Pattern;
 @RequestMapping("/api/v1/drill")
 public class DrillController {
 
-    static final Set<String> GAMES = Set.of("intro", "aiz", "road", "cas", "bye", "mix", "shf", "vce", "abk", "clk", "menu", "fol", "ann", "prs", "plc", "sty", "loan", "where", "one", "fast", "gap", "name", "myn", "tak", "snd", "pic", "ovh", "lng", "hnt", "end", "whn", "hrd", "two");
+    static final Set<String> GAMES = Set.of("intro", "aiz", "road", "cas", "bye", "mix", "shf", "vce", "abk", "cnt", "clk", "menu", "fol", "ann", "prs", "plc", "sty", "loan", "where", "one", "fast", "gap", "name", "myn", "tak", "snd", "pic", "ovh", "lng", "hnt", "end", "whn", "hrd", "two");
     /** 단어 키 = 연습이름:가나 (섞어서 한 판은 숫자 귀 num · 되묻기 rep 단어도 와요). 한 말 두 뜻은 끝에 몇 번째 뜻인지 숫자 하나 */
-    static final Pattern KEY = Pattern.compile("^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|tak|snd|pic|ovh|lng|hnt|end|whn|hrd|vce|abk):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$");
+    static final Pattern KEY = Pattern.compile("^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|tak|snd|pic|ovh|lng|hnt|end|whn|hrd|vce|abk|cnt):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$");
 
     @Mapper
     public interface DrillMapper {
