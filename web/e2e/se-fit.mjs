@@ -9,7 +9,7 @@ const BASE = process.env.BASE || 'http://localhost:4173';
 // 대사·뜻 보기가 가장 긴 차례들 (대화 id, 차례 번호)
 // SHARD=1/3 이면 셋으로 나눠 그 몫만 (동시에 여럿 돌려 빨리 끝내기)
 const [SH_I, SH_N] = (process.env.SHARD || '1/1').split('/').map(Number);
-const ALL_CASES = [['sofoot', 8], ['sokasa', 0], ['longride1', 6], ['longride2', 4], ['longride2', 8], ['longride3', 8], ['longride3', 10], ['phshinkon', 8], ['phyuki', 2], ['phsakana', 6], ['phmago', 6], ['phinu', 0], ['onsen2', 6], ['shrine', 2], ['bar2', 4], ['sado', 4], ['nomikai', 0], ['yatai', 2], ['sakagura', 0], ['nomikai', 2], ['sado', 6], ['hatsumode', 0], ['shukubo', 0], ['kodo', 2], ['yozakura', 0], ['shincha', 4], ['taue', 10], ['hotaru', 0], ['budou', 2], ['umeshu', 2], ['umeshu', 8], ['shichigosan', 2], ['kissa', 4], ['tonari', 8], ['bento', 4], ['arckiyo2', 6], ['arcsato1', 6], ['arckiyo3', 4], ['arckiyo1', 4], ['xmasmarket', 6], ['xmascake', 2], ['toshikoshi', 6], ['joya', 4], ['yoiotoshi', 6], ['osechi', 6], ['yukimatsuri', 8], ['setsubun', 4], ['valentine', 8], ['umemi', 2], ['hinamatsuri', 4], ['kafun', 1], ['whiteday', 6], ['sotsugyo', 7], ['bashotori', 4], ['kashiwamochi', 4], ['hahanohi', 8], ['gwjiyuseki', 4], ['sanja', 5], ['shiohigari', 2], ['lavender', 4], ['otaru', 4], ['jingisukan', 0], ['dazaifu', 3], ['motsunabe', 0], ['kasa', 2], ['sakuranbo', 0], ['taifu', 6], ['nashi', 0], ['hiyaoroshi', 2], ['planework', 0], ['yuushoku', 0], ['sento', 2], ['kakueki', 4], ['minato', 4], ['izakayaduo', 4], ['takoline', 6], ['shinkansenfufu', 0], ['ramenfufu', 8], ['ryokanfufu', 8], ['yakiniku', 0], ['yakiniku', 4], ['yakiniku', 8], ['kankoku', 2], ['kankoku', 8], ['kdrama', 4], ['hanguru', 4], ['koban', 6], ['madoguchi', 4], ['kusuri', 4], ['hotelkey', 8], ['michi', 8], ['nyukoku', 5], ['airbus', 3], ['shisa', 5], ['minyo', 9], ['minyo', 2], ['teltaxi', 0], ['telyoyaku', 8], ['telyoyaku', 2], ['record', 10], ['bijutsu', 10], ['kidpark', 8], ['kidaqua', 8], ['kidinn', 8], ['kidfish', 8], ['goasa', 2], ['gophoto', 2], ['goshuden', 2], ['gomatsuri', 0], ['gomatsuri', 4], ['fvseat', 2], ['fvshelf', 2], ['fvroad', 8], ['fvcar', 2], ['fvcar', 10], ['mtkissa', 0], ['mttako', 0], ['mthair', 4], ['mtlaundry', 6], ['rltatami', 2], ['rltemple', 8], ['rltrash', 8], ['rlsento', 4], ['rltrain', 6], ['rltrain', 8], ['rltrain', 10], ['sqcafe', 10], ['sqcafe', 12], ['sqlift', 4], ['sqlift', 8], ['sqtrain', 4], ['sqtrain', 12], ['sqpub', 2], ['sqpub', 8], ['sqryokan', 8], ['sqryokan', 12]]; // 상대 말 · 내 대답이 긴 차례 (새 대화를 넣으면 가장 긴 곳을 더해요)
+const ALL_CASES = [['qskimono', 7], ['qsmise', 3], ['sofoot', 8], ['sokasa', 0], ['longride1', 6], ['longride2', 4], ['longride2', 8], ['longride3', 8], ['longride3', 10], ['phshinkon', 8], ['phyuki', 2], ['phsakana', 6], ['phmago', 6], ['phinu', 0], ['onsen2', 6], ['shrine', 2], ['bar2', 4], ['sado', 4], ['nomikai', 0], ['yatai', 2], ['sakagura', 0], ['nomikai', 2], ['sado', 6], ['hatsumode', 0], ['shukubo', 0], ['kodo', 2], ['yozakura', 0], ['shincha', 4], ['taue', 10], ['hotaru', 0], ['budou', 2], ['umeshu', 2], ['umeshu', 8], ['shichigosan', 2], ['kissa', 4], ['tonari', 8], ['bento', 4], ['arckiyo2', 6], ['arcsato1', 6], ['arckiyo3', 4], ['arckiyo1', 4], ['xmasmarket', 6], ['xmascake', 2], ['toshikoshi', 6], ['joya', 4], ['yoiotoshi', 6], ['osechi', 6], ['yukimatsuri', 8], ['setsubun', 4], ['valentine', 8], ['umemi', 2], ['hinamatsuri', 4], ['kafun', 1], ['whiteday', 6], ['sotsugyo', 7], ['bashotori', 4], ['kashiwamochi', 4], ['hahanohi', 8], ['gwjiyuseki', 4], ['sanja', 5], ['shiohigari', 2], ['lavender', 4], ['otaru', 4], ['jingisukan', 0], ['dazaifu', 3], ['motsunabe', 0], ['kasa', 2], ['sakuranbo', 0], ['taifu', 6], ['nashi', 0], ['hiyaoroshi', 2], ['planework', 0], ['yuushoku', 0], ['sento', 2], ['kakueki', 4], ['minato', 4], ['izakayaduo', 4], ['takoline', 6], ['shinkansenfufu', 0], ['ramenfufu', 8], ['ryokanfufu', 8], ['yakiniku', 0], ['yakiniku', 4], ['yakiniku', 8], ['kankoku', 2], ['kankoku', 8], ['kdrama', 4], ['hanguru', 4], ['koban', 6], ['madoguchi', 4], ['kusuri', 4], ['hotelkey', 8], ['michi', 8], ['nyukoku', 5], ['airbus', 3], ['shisa', 5], ['minyo', 9], ['minyo', 2], ['teltaxi', 0], ['telyoyaku', 8], ['telyoyaku', 2], ['record', 10], ['bijutsu', 10], ['kidpark', 8], ['kidaqua', 8], ['kidinn', 8], ['kidfish', 8], ['goasa', 2], ['gophoto', 2], ['goshuden', 2], ['gomatsuri', 0], ['gomatsuri', 4], ['fvseat', 2], ['fvshelf', 2], ['fvroad', 8], ['fvcar', 2], ['fvcar', 10], ['mtkissa', 0], ['mttako', 0], ['mthair', 4], ['mtlaundry', 6], ['rltatami', 2], ['rltemple', 8], ['rltrash', 8], ['rlsento', 4], ['rltrain', 6], ['rltrain', 8], ['rltrain', 10], ['sqcafe', 10], ['sqcafe', 12], ['sqlift', 4], ['sqlift', 8], ['sqtrain', 4], ['sqtrain', 12], ['sqpub', 2], ['sqpub', 8], ['sqryokan', 8], ['sqryokan', 12]]; // 상대 말 · 내 대답이 긴 차례 (새 대화를 넣으면 가장 긴 곳을 더해요)
 const CASES = ALL_CASES.filter((_, i) => i % SH_N === SH_I - 1);
 const TEXT = process.env.TEXT || 'normal'; // TEXT=big: 글자 크게로도 한 화면에 (concept 11-131)
 const SCREEN = ENGINE === 'webkit' ? { ...lib.devices['iPhone SE'] } : { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2 };
@@ -33,6 +33,12 @@ for (const [id, stop] of CASES) {
   let last = -1;
   let measured = false;
   for (let guard = 0; guard < 40 && !measured; guard++) {
+    // 내가 물어보는 대화 (concept 11-150): 궁금한 것 카드를 차례대로
+    if (await p.locator('button.aq-card').count()) {
+      const cb = await bottomOf('.aq-card');
+      if (cb > (await p.evaluate(() => window.innerHeight))) fail.push(`${id}: 궁금한 것 카드가 화면 밖 (${cb})`);
+      await p.locator('button.aq-card').first().click(); await p.waitForTimeout(600);
+    }
     if (await p.locator('.opt.mint').count()) {
       const said = (await p.locator('.tk-b.them.guess .tk-main').innerText()).replace(/반말|오사카 말/g, '').trim();
       const s = talk.steps.find((x) => x.idx > last && x.type === 'them' && (x.line.ko === said || x.alts.some((a) => a.ko === said)));
@@ -56,7 +62,7 @@ for (const [id, stop] of CASES) {
       const texts = (await p.locator('.opt.mint').allInnerTexts()).map((t) => t.trim());
       await p.locator('.opt.mint').nth(texts.indexOf(M)).click();
       await btnShows(`${id}:${s.idx} 뜻 맞힌 뒤`);
-      await p.getByRole('button', { name: '대답하러 가기' }).click();
+      await p.getByRole('button', { name: talk.asks ? '또 물어보기' : '대답하러 가기' }).click();
       await p.waitForTimeout(350);
       continue;
     }
@@ -66,7 +72,7 @@ for (const [id, stop] of CASES) {
     await p.waitForTimeout(400);
     const mb = await bottomOf('.opt');
     if (mb > (await p.evaluate(() => window.innerHeight))) fail.push(`${id}:${me.idx} 내 차례 다섯째 대답이 화면 밖 (${mb})`);
-    const shown = (await p.locator('.opt').allInnerTexts()).map((t) => t.trim());
+    const shown = (await p.locator('.opt').allInnerTexts()).map((t) => t.trim().split('\n')[0]);
     const ok = me.options.find((o) => shown.includes(o.natural.ko));
     if (!ok) { fail.push(`${id}: 맞는 대답이 보기에 없음`); break; }
     await p.locator('.opt').nth(shown.indexOf(ok.natural.ko)).click();

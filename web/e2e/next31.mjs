@@ -98,7 +98,7 @@ async function hearAll(id, { ear = false, peekAt = [] } = {}) {
 // ---------- B 아이가 말 걸 때 ----------
 const KIDS = ['kidpark', 'kidtrain', 'kidaqua', 'kidinn', 'kidfish'];
 ok(KIDS.every((id) => talkById(id).steps.filter((s) => s.type === 'them').some((s) => s.casual)), '아이 대화에 "반말" 표시가 붙는 줄이 없어요');
-await p.goto(BASE + '/learn'); await p.waitForTimeout(1200);
+await p.goto(BASE + '/learn?in=all'); await p.waitForTimeout(1200);
 ok((await p.locator('.spot .lr-arc', { hasText: '아이' }).count()) === 3, `Lv1 학습 판 "아이" 표시가 3개가 아니에요 (${await p.locator('.spot .lr-arc', { hasText: '아이' }).count()})`);
 for (const id of KIDS.slice(1)) {
   ok(talkById(id)?.kid, `${id} 대화가 없어요`);

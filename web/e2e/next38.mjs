@@ -92,7 +92,8 @@ async function through(p, bottom, id, want = [], hear = false) {
 async function topicBoard() {
   const { ctx, p, wide, saved, play } = await open('topic', { askMode: true });
   await p.goto(BASE + '/learn'); await p.waitForTimeout(1400);
-  ok((await p.locator('.lr-by .seg.on').innerText()) === '장소로' && (await p.locator('.spot').count()) > 20, '처음은 장소로 보여야 해요');
+  ok((await p.locator('.lr-by .seg.on').innerText()) === '장소로' && (await p.locator('.tn-lot').count()) === 6, '처음은 장소로(동네) 보여야 해요');
+  await p.goto(BASE + '/learn?in=all'); await p.locator('.spot').first().waitFor(); await p.waitForTimeout(500);
   ok(!(await p.locator('.lr-plate, .spot').allInnerTexts()).some((t) => t.includes('신칸센 긴')), '신칸센 구간이 장소 판에 있어요');
   await shot(p, 'a-learn');
   await p.locator('.lr-by .seg', { hasText: '얘깃거리로' }).click(); await p.waitForTimeout(300);
@@ -161,7 +162,7 @@ async function sorryTalk(id) {
 }
 async function sorryBoard() {
   const { ctx, p, wide } = await open('sboard', {}, { level: 2 });
-  await p.goto(BASE + '/learn'); await p.waitForTimeout(1400);
+  await p.goto(BASE + '/learn?in=all'); await p.waitForTimeout(1400);
   const seen = (await p.locator('.spot').allInnerTexts()).filter((t) => t.includes('미안할 때')).length;
   ok(seen >= 3, `학습 판에 "미안할 때" 표시가 ${seen}개`);
   ok(!(await wide()), '학습 판이 320 폭을 넘쳐요');

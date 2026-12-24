@@ -10,6 +10,7 @@ import { useStore } from '../lib/store.js';
 import { nextVoice, voicesWith } from '../lib/voicemail.js';
 import VoiceNote, { useVoicePlay } from '../components/VoiceNote.jsx';
 import { useStartTalk } from '../lib/useStartTalk.jsx';
+import AskFacts from '../components/AskFacts.jsx';
 import Face, { FACE_OF, FACE2_OF, faceFor } from '../components/Face.jsx';
 import { Back, AskBtn, Ja, Play } from '../components/ui.jsx';
 
@@ -72,6 +73,7 @@ export default function People() {
             {person.talks.map((x, i) => <button key={x.id} className={'seg' + (x.id === t.id ? ' on' : '')} aria-pressed={x.id === t.id} onClick={() => nav('/people?who=' + x.id, { replace: true })}>{x.ride ? STATIONS[x.ride - 1] : x.arc ? DAY_NAME[x.day] : x.meet ? '두 번째 만남' : person.talks.some((y) => y.meet) ? '첫 만남' : `${i + 1}번째 이야기`}</button>)}
           </div>
         )}
+        {t.asks && <AskFacts talk={t} />}
         <div className="card pp-lines">
           <h2>이 사람이 한 말</h2>
           {threeLines(t).map((l) => (

@@ -20,6 +20,7 @@ import { roadRound, roadWords } from './road.js';
 import { AIZ, aizRound, aizWords } from './aizuchi.js';
 import { PRS_REPLY, prsRound, prsWords } from './praise.js';
 import { FOLLOW_Q, followRound, followWords } from './follow.js';
+import { abkRound, abkWords } from './askback.js';
 import { onewordRound, onewordWords } from './oneword.js';
 import { BYE_REPLY, byeRound, byeWords } from './bye.js';
 import { introRound, introWords } from './intro.js';
@@ -50,6 +51,7 @@ const DR = {
   aiz: [(d, n) => aizRound(d, n).map((q) => ({ ...q, after: AIZ[q.react].ja })), aizWords],
   prs: [(d, n) => prsRound(d, n).map((q) => ({ ...q, after: PRS_REPLY[q.reply].ja })), prsWords],
   fol: [(d, n) => followRound(d, n).map((q) => ({ ...q, after: FOLLOW_Q[q.ask].ja })), followWords],
+  abk: [(d, n) => abkRound(d, n), abkWords],
   one: [(d, n) => onewordRound(d, n), onewordWords],
   bye: [(d, n) => byeRound(d, n).map((q) => ({ ...q, after: BYE_REPLY[q.reply].ja })), byeWords],
   intro: [(d, n, me) => introRound(me.intro, d, n).map((q) => ({ ...q, after: q.mine.ja })), introWords, 'intro'],
@@ -63,7 +65,7 @@ export const SHELF_MIX = {
   mean: ['two', 'hnt', 'end', 'cas'],
   num: ['numbers', 'whn', 'name', 'myn'],
   place: ['clk', 'menu', 'ann', 'road'],
-  reply: ['aiz', 'prs', 'fol', 'one', 'bye', 'intro'],
+  reply: ['aiz', 'prs', 'fol', 'abk', 'one', 'bye', 'intro'],
   long: ['sty', 'where'],
 };
 /** 지금 섞을 수 있는 연습 (내 이름 · 내 소개를 아직 안 넣었으면 빼요) */

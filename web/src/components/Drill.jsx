@@ -22,9 +22,10 @@ const fresh = { wrong: 0, shake: -1, n: 0, fb: '', solved: false, skipped: false
  * q.scene · q.place · q.me {ko, ja, mean}: 상대 말 위에 장면 상자와 내 말풍선 (단어 하나로 다시 · 속뜻 귀는 내 말 뜻도)
  * play(q, rate, solved): 상대 말을 들려주는 방법을 바꿔요 (빈칸 귀의 삐-), line(q, solved): 말풍선 글자를 바꿔요 { ko, ja }
  * saveAs: 지난번 기록 이름이 game과 다를 때 (칸마다 섞어서 한 판, concept 11-148). fold도 문제마다 다르게 줄 수 있어요
+ * endTitle(ok, total): 끝 화면 제목을 바꿔요 (못 들은 데만 되묻기)
  * speaker: 사람 얼굴 대신 스피커 (안내 방송 귀. 들은 말 한 판은 방송 문제만이라 함수로), q.face: 대화와 다른 얼굴 (어디서 들었을까: 얼굴로 장소가 드러나지 않게)
  */
-export default function Drill({ game, title, qs, ask, stage = true, optsClass = 'dr-opts', renderOpt, optLabel, result, words, nextLabel, endNote, onBack, onAgain, again2, tag, fold: foldIn, endExtra, speaker, play, line, saveAs }) {
+export default function Drill({ game, title, qs, ask, stage = true, optsClass = 'dr-opts', renderOpt, optLabel, result, words, nextLabel, endNote, onBack, onAgain, again2, tag, fold: foldIn, endExtra, speaker, play, line, saveAs, endTitle }) {
   const st = useStore();
   const [i, setI] = useState(0);
   const [ph, setPh] = useState(fresh);
@@ -107,7 +108,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
       <div className="page">
         {top}
         <div className="result" style={{ marginTop: 12 }}>
-          <h3>{total}개 중 {ok}개 알아들었어요</h3>
+          <h3>{endTitle ? endTitle(ok, total) : `${total}개 중 ${ok}개 알아들었어요`}</h3>
           <DrillDots marks={marks} total={total} />
           {endExtra && endExtra(marks)}
           {missed.length ? (

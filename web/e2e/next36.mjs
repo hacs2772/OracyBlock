@@ -258,7 +258,7 @@ async function startleTalk(id) {
 }
 async function startleBoard() {
   const { ctx, p, wide } = await open('board');
-  await p.goto(BASE + '/learn'); await p.waitForTimeout(1400);
+  await p.goto(BASE + '/learn?in=all'); await p.waitForTimeout(1400);
   let seen = 0;
   for (const c of await p.locator('.spot').all()) if ((await c.innerText()).includes('깜짝 놀랐을 때')) seen++;
   ok(seen > 0, '학습 판에 "깜짝 놀랐을 때" 표시가 없어요');

@@ -75,7 +75,7 @@ async function playTalk(id) {
 }
 
 // 1. 학습 판: 첫날만, "사흘 이야기" 표시
-await p.goto(BASE + '/learn');
+await p.goto(BASE + '/learn?in=all');
 await p.waitForTimeout(1500);
 const spot1 = p.locator('.spot', { hasText: '게스트하우스 첫날' });
 ok(await spot1.count() === 1, '학습 판에 게스트하우스 첫날이 없어요');
@@ -119,7 +119,7 @@ if (await row2.count()) {
   await p.waitForTimeout(1000);
   ok(/\/talk\/archaru2/.test(p.url()), '둘째 날 대화로 가지 않아요: ' + p.url());
 }
-await p.goto(BASE + '/learn');
+await p.goto(BASE + '/learn?in=all');
 await p.waitForTimeout(1500);
 ok(await p.locator('.spot', { hasText: '게스트하우스 둘째 날' }).count() === 1, '열린 둘째 날이 학습 판에 없어요');
 ok(await p.locator('.spot', { hasText: '게스트하우스 셋째 날' }).count() === 0, '안 열린 셋째 날이 학습 판에 보여요');

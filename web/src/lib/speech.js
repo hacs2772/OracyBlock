@@ -131,6 +131,7 @@ export const READ_AS = {
   描き: 'かき', 描く: 'かく', 来られ: 'こられ', 角のコンビニ: 'かどのコンビニ', 二名様: 'にめいさま', お二人: 'おふたり', お泊まりの方: 'おとまりのかた', // 좋아하는 것 · 전화 (concept 11-141)
   雪が降り: 'ゆきがふり', 三匹: 'さんびき', 五時間: 'ごじかん', 約束: 'やくそく', // 음성 메시지 (concept 11-148)
   四時: 'よじ', 何の魚: 'なんのさかな', 新潟: 'にいがた', // 휴대폰 사진 보여 줄 때 (concept 11-148)
+  年に二回: 'ねんににかい', 三十個: 'さんじゅっこ', 二千円: 'にせんえん', 一階: 'いっかい', 描いた: 'かいた', まで降ります: 'までふります', だけ開きます: 'だけあきます', // 물어보는 대화 · 못 들은 데만 되묻기 (concept 11-150)
   // 사흘 동안 같은 사람 (concept 11-117)
   辛かった: 'からかった', 辛すぎ: 'からすぎ', 去年行った: 'きょねんいった', 入ろう: 'はいろう',
   昨夜: 'ゆうべ', 夕食: 'ゆうしょく', 六時半: 'ろくじはん', 山菜: 'さんさい', 裏の山: 'うらのやま', 三日間: 'みっかかん', 三本: 'さんぼん', 何色: 'なにいろ', 一日中: 'いちにちじゅう', お腹: 'おなか', 常連: 'じょうれん', 晩ごはん: 'ばんごはん', 夜ごはん: 'よるごはん', 朝市: 'あさいち', 家で: 'いえで', 辛さ: 'からさ', 嵐山: 'あらしやま', 伏見稲荷: 'ふしみいなり', 地元: 'じもと',
@@ -358,8 +359,42 @@ export function bleep(dur = 0.42) {
   }
 }
 const HAS_SOUND = /[ぁ-んァ-ヶー一-龯々a-zA-Z0-9０-９]/;
-/** 앞 말 → 삐- → 뒷말 (빈칸 귀, concept 11-121). 중간에 다른 소리가 시작되면 멈춰요 */
-export async function speakGap(before, after, rate = 1, face = null) {
+/**
+ * 단어를 덮는 소리 (못 들은 데만 되묻기, concept 11-150): 'train' 전철 · 'dish' 접시 · 'wind' 바람. 파일 없이 그때그때 만들어요
+ */
+export function coverNoise(kind, dur = 0.75) {
+  try {
+    const a = ac();
+    if (!a) return;
+    const t = a.currentTime;
+    const src = a.createBufferSource();
+    const buf = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    src.buffer = buf;
+    const f = a.createBiquadFilter();
+    const g = a.createGain();
+    const [type, f1, f2, q, vol] = { train: ['lowpass', 420, 900, 0.8, 0.5], dish: ['highpass', 2600, 3200, 0.7, 0.07], wind: ['bandpass', 380, 1100, 0.9, 0.5] }[kind] || ['bandpass', 700, 900, 0.8, 0.3];
+    f.type = type;
+    f.Q.value = q;
+    f.frequency.setValueAtTime(f1, t);
+    f.frequency.linearRampToValueAtTime(f2, t + dur * 0.55);
+    f.frequency.linearRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.08);
+    g.gain.setValueAtTime(vol, t + dur - 0.14);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    src.connect(f).connect(g).connect(a.destination);
+    src.start(t);
+    src.stop(t + dur);
+    if (kind === 'dish') [[2350, 0.02], [3100, 0.16], [2700, 0.33], [3500, 0.41]].forEach(([hz, at]) => beep(hz, hz * 0.97, 0.22, 'triangle', 0.13, at));
+    if (kind === 'train') [0.06, 0.2, 0.44, 0.58].forEach((at) => beep(130, 70, 0.1, 'triangle', 0.4, at)); // 덜컹덜컹
+  } catch {
+    /* 무시 */
+  }
+}
+/** 앞 말 → 삐- → 뒷말 (빈칸 귀, concept 11-121). cover를 주면 삐- 대신 그 소리로 덮어요. 중간에 다른 소리가 시작되면 멈춰요 */
+export async function speakGap(before, after, rate = 1, face = null, cover = null) {
   if (HAS_SOUND.test(before)) {
     const p = speakAs(before, rate, face);
     const mine = seq;
@@ -368,8 +403,9 @@ export async function speakGap(before, after, rate = 1, face = null) {
   }
   const mine = ++seq;
   if (canSpeak) synth.cancel();
-  bleep();
-  await new Promise((r) => setTimeout(r, 560));
+  if (cover) coverNoise(cover);
+  else bleep();
+  await new Promise((r) => setTimeout(r, cover ? 780 : 560));
   if (mine !== seq) return false;
   return HAS_SOUND.test(after) ? speakAs(after, rate, face) : true;
 }

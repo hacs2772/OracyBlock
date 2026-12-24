@@ -80,7 +80,7 @@ async function favor(id, side) {
 // ---------- A 하루 여행 ----------
 async function dayTrip() {
   const { ctx, p, wide, bottom, saved } = await open('day');
-  await p.goto(BASE + '/learn'); await p.locator('.spot').first().waitFor(); await p.waitForTimeout(900);
+  await p.goto(BASE + '/learn?in=all'); await p.locator('.spot').first().waitFor(); await p.waitForTimeout(900);
   ok((await p.locator('.spot .lr-arc', { hasText: '부탁' }).count()) === 3, 'Lv1 학습 판 "부탁" 표시가 3개가 아니에요');
   await p.locator('.dt-door:not(.rd-door)').click(); await p.waitForTimeout(1300);
   ok(p.url().endsWith('/day'), '학습 탭에서 하루 여행으로 안 갔어요');

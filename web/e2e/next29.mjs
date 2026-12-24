@@ -137,7 +137,7 @@ ok(!(await p.locator('.hm-course').count()) && await p.getByRole('button', { nam
 // ---------- B 일본에 내리자마자 대화 5개 ----------
 const ARRIVE = ['nyukoku', 'baggage', 'zeikan', 'charge', 'airbus'];
 await setStore({ level: 1 });
-await p.goto(BASE + '/learn'); await p.waitForTimeout(1200);
+await p.goto(BASE + '/learn?in=all'); await p.waitForTimeout(1200);
 ok((await p.locator('.spot .lr-arc', { hasText: '도착 날' }).count()) === 3, `Lv1 학습 판 "도착 날" 표시가 3개가 아니에요 (${await p.locator('.spot .lr-arc', { hasText: '도착 날' }).count()})`);
 await setStore({ trip: { date: today, area: '' } });
 await p.goto(BASE + '/'); await p.waitForTimeout(1500);

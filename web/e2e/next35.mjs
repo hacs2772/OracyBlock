@@ -165,7 +165,7 @@ async function ruleTalk(id) {
 }
 async function ruleBoard() {
   const { ctx, p, wide } = await open('rboard');
-  await p.goto(BASE + '/learn'); await p.waitForTimeout(1400);
+  await p.goto(BASE + '/learn?in=all'); await p.waitForTimeout(1400);
   let seen = 0;
   for (const c of await p.locator('.spot').all()) if ((await c.innerText()).includes('살짝 알려 줌')) seen++;
   ok(seen > 0, '학습 판에 "살짝 알려 줌" 표시가 없어요');

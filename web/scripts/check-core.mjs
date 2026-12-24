@@ -76,6 +76,8 @@ export const CORE = [
   'lib/overhear.js', // 옆 테이블 엿듣기
   'lib/today10.js', // 오늘 10분
   'lib/topics.js', // 얘깃거리로 대화 찾기
+  'lib/askback.js', // 못 들은 데만 되묻기
+  'lib/town.js', // 학습 판 = 동네 한 장
   'lib/ride.js', // 신칸센 긴 대화
 ];
 const BANNED = /\b(window|document|localStorage|sessionStorage|navigator|fetch|speechSynthesis|SpeechSynthesisUtterance|Intl|toLocale\w*|import\.meta)\b/;
@@ -951,8 +953,8 @@ for (const [b] of PLACE_BOARDS) {
 // 연습장 정리 (concept 11-112 · 11-148: 여섯 칸)
 const { SHELVES, NO_SCORE, todayPick, shelfOf, shelfWeak, shelfMixKey } = await import('../src/lib/shelf.js');
 const shelfKeys = SHELVES.flatMap(([, , ks]) => ks);
-if (SHELVES.length !== 6 || shelfKeys.length < 33) fail.push(`연습장: 칸 ${SHELVES.length}개 · 연습 ${shelfKeys.length}개 (여섯 칸 · 33개 이상이어야 해요)`);
-for (const [, name, ks, hint] of SHELVES) if (ks.length > 7 || !hint) fail.push(`연습장: ${name} 칸이 일곱 줄을 넘거나 설명이 없어요 (한 화면에 안 보여요)`);
+if (SHELVES.length !== 6 || shelfKeys.length < 34) fail.push(`연습장: 칸 ${SHELVES.length}개 · 연습 ${shelfKeys.length}개 (여섯 칸 · 34개 이상이어야 해요)`);
+for (const [, name, ks, hint] of SHELVES) if (ks.length > 8 || !hint) fail.push(`연습장: ${name} 칸이 여덟 줄을 넘거나 설명이 없어요 (한 화면에 안 보여요)`);
 if (new Set(shelfKeys).size !== shelfKeys.length) fail.push('연습장: 칸에 같은 연습이 두 번');
 const DAY = '2026-12-08';
 const tp = (last, o = {}) => todayPick(last, { today: DAY, ...o });
@@ -1672,6 +1674,72 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
   const both = mg({ done: [1], mem: ['busan'], day: '2026-12-25', trips: 0 }, l2);
   if (both.done.join() !== '1,2' || both.mem.join() !== 'busan') fail.push('keep: 신칸센 구간이 안 합쳐져요 ' + JSON.stringify(both));
   if (mg(ag, l2).trips !== 1) fail.push('keep: 더 많이 탄 쪽이 남아야 해요');
+}
+// ---------- 시안 39 (concept 11-150) ----------
+{
+  // A 내가 궁금한 걸 물어보는 대화
+  const asks = GAME_TALKS.filter((t) => t.asks);
+  if (asks.length !== 5) fail.push(`물어보는 대화가 ${asks.length}개예요 (다섯)`);
+  const norm = (x) => x.replace(/[^가-힣0-9]/g, '');
+  for (const t of asks) {
+    if (t.asks.length !== 4 || t.steps.length !== 8) fail.push(`${t.id}: 궁금한 것 넷 · 차례 여덟이어야 해요`);
+    if (new Set(t.asks.map((a) => a.fact)).size !== 4) fail.push(`${t.id}: 알아낸 것이 겹쳐요`);
+    t.asks.forEach((a, k) => {
+      const q = t.steps[2 * k]; const r = t.steps[2 * k + 1];
+      if (q?.type !== 'me' || !q.opener || r?.type !== 'them') { fail.push(`${t.id}:${k} 질문 → 대답 짝이 아니에요`); return; }
+      if (!a.name || !a.hint || !/[요죠]$/.test(a.fact)) fail.push(`${t.id}:${k} 카드 글이 이상해요 (${a.fact})`);
+      if (norm(a.fact).includes(norm(q.options[0].natural.mean || '?'))) fail.push(`${t.id}:${k} 알아낸 것이 질문 그대로예요`);
+      // 질문 보기: 맞는 질문 하나 + 이 대화의 다른 질문 셋 + 안 맞는 말 하나
+      const others = t.asks.map((_, j) => t.steps[2 * j].options[0].natural.ko);
+      const kos = q.choose.map((o) => o.ko);
+      if (q.choose.length !== 5 || new Set(kos).size !== 5 || !others.every((x) => kos.includes(x))) fail.push(`${t.id}:${k} 질문 보기가 이상해요 (${kos.join(' / ')})`);
+      if (r.meanings.length !== 5 || new Set(r.meanings).size !== 5 || !r.meanings.includes(r.line.mean)) fail.push(`${t.id}:${k} 뜻 보기가 이상해요 (${r.meanings.join(' / ')})`);
+    });
+    const ls = (await import('../src/lib/listen.js')).listenLines?.(t);
+    if (ls && (ls.length !== 4 || ls.some((l) => !l.lead || l.me))) fail.push(`${t.id}: 소리로 듣기는 내 질문 → 대답 넷이어야 해요`);
+  }
+  // B 못 들은 데만 되묻기
+  const A = await import('../src/lib/askback.js');
+  if (A.ABK_LINES.length !== 42 || A.ABK_KINDS.some((k) => A.ABK_LINES.filter((l) => l.kind === k).length !== 7)) fail.push('되묻기: 되묻는 말마다 일곱 줄이어야 해요');
+  const kanaKo = new Map();
+  for (const l of A.ABK_LINES) {
+    if (!talkById(l.talk)) fail.push(`되묻기 ${l.id}: 없는 대화 ${l.talk}`);
+    if (!A.ABK_NOISE[l.noise]) fail.push(`되묻기 ${l.id}: 없는 소리 ${l.noise}`);
+    if (!/^[ぁ-んァ-ヶー]{1,16}$/.test(l.hid.kana)) fail.push(`되묻기 ${l.id}: 복습 이름(${l.hid.kana})이 서버 규칙과 안 맞아요`);
+    if (l.ko.join('').includes(l.hid.ko) || l.ja.join('').includes(l.hid.ja)) fail.push(`되묻기 ${l.id}: 묻힌 말이 앞뒤에 보여요`);
+    if (!l.mean.replace(/\s/g, '').includes(l.hid.mean.replace(/\s/g, ''))) fail.push(`되묻기 ${l.id}: 뜻에 묻힌 말(${l.hid.mean})이 없어요 (${l.mean})`);
+    if (/뭐|무엇/.test(l.mean)) fail.push(`되묻기 ${l.id}: "난데스까?"로도 물을 수 있어요`);
+    if (kanaKo.has(l.hid.kana) && kanaKo.get(l.hid.kana) !== l.hid.ko) fail.push(`되묻기: ${l.hid.kana} 발음이 두 가지`);
+    kanaKo.set(l.hid.kana, l.hid.ko);
+  }
+  const rest = new Set();
+  for (let d = 0; d < 60; d++) {
+    const qs = A.abkRound('d' + d, d % 3);
+    const by = {}; qs.forEach((q) => { by[q.kind] = (by[q.kind] || 0) + 1; });
+    if (qs.length !== 10 || Object.values(by).some((n) => n !== 2) || new Set(qs.map((q) => q.id)).size !== 10) { fail.push('되묻기: 한 판이 다섯 가지 둘씩이 아니에요'); break; }
+    if (qs.some((q, i) => i && q.kind === qs[i - 1].kind)) { fail.push('되묻기: 같은 되묻는 말이 이어서 나와요'); break; }
+    if (qs.some((q) => q.options.length !== 5 || new Set(q.options).size !== 5 || !q.options.includes(q.answer) || (q.options.includes('time') && q.options.includes('when')))) { fail.push('되묻기: 보기가 다섯이 아니거나 몇 시 · 언제가 같이 있어요'); break; }
+    rest.add(A.ABK_KINDS.find((k) => !by[k]));
+    const sc = A.abkScore(qs, qs.map((q) => (q.kind === qs[0].kind ? 'miss' : 'ok')));
+    if (sc.length !== 5 || sc[4].kind !== qs[0].kind || sc[4].ok !== 0) { fail.push('되묻기: 끝 표가 이상해요'); break; }
+    const ag = A.abkAgain(qs.slice(0, 2), d); if (ag.length !== 2 || !ag.every((q) => qs.slice(0, 2).some((x) => x.id === q.id))) { fail.push('되묻기: 놓친 말만 한 판이 이상해요'); break; }
+  }
+  if (rest.size !== 6) fail.push('되묻기: 여섯 가지가 돌아가며 쉬어야 해요');
+  // C 동네 한 장
+  const T = await import('../src/lib/town.js');
+  const { BUILDS } = await import('../src/content/art.js');
+  for (let lv = 1; lv <= 5; lv++) {
+    const talks = talksAtLevel(lv).filter((t) => !t.ride);
+    const tw = T.townOf(talks, [talks[0].id]);
+    if (tw.length !== 6 || tw.reduce((a, b) => a + b.total, 0) !== talks.length || tw.reduce((a, b) => a + b.done, 0) !== 1) fail.push(`동네 Lv${lv}: 건물 여섯에 대화가 다 안 들어가요`);
+    if (tw.some((b) => !BUILDS[b.art])) fail.push(`동네 Lv${lv}: 없는 건물 그림`);
+  }
+  for (const n of [5, 9, 14]) for (const total of [1, 3, 23]) for (let d = 0; d <= total; d++) {
+    const up = T.townCells(n, d, total).filter((c) => c === 'ok').length;
+    if ((d === 0) !== (up === 0) || (d === total) !== (up === n)) { fail.push(`동네: ${total}곳 중 ${d}곳인데 ${n}조각 중 ${up}조각`); break; }
+  }
+  const l3 = talksAtLevel(1).slice(0, 4);
+  if (T.townOrder(l3, [l3[0].id], [l3[2].id], l3[3].id).map((t) => l3.indexOf(t)).join() !== '2,3,1,0') fail.push('동네: 안 목록 차례는 하던 것 → 다음 → 안 한 곳 → 끝낸 곳');
 }
 if (fail.length) {
   console.log(`✗ 나눠 쓰는 규칙 묶음 ${fail.length}곳\n` + fail.map((x) => '  ' + x).join('\n'));

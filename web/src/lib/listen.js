@@ -13,6 +13,13 @@ export function listenLines(talk) {
   const out = [];
   const steps = (talk?.steps || []).filter((s) => !s.when);
   // 먼저 말 걸기 (concept 11-92): 내 첫마디(lead)를 첫 줄 상대 말 앞에 붙여요
+  // 내가 물어보는 대화 (concept 11-150): 줄마다 내 질문(lead)이 먼저, 대답만 들어요
+  if (talk?.asks) {
+    return steps.filter((s) => s.type === 'them').map((s) => {
+      const q = steps.find((x) => x.idx === s.idx - 1).options[0].natural;
+      return { talkId: talk.id, turn: s.idx, them: { ja: s.line.ja, ko: s.line.ko, mean: s.line.mean }, who: 1, me: null, lead: { ja: q.ja, ko: q.ko, mean: q.mean } };
+    });
+  }
   const open = steps[0]?.opener ? steps[0].options[0]?.natural : null;
   steps.forEach((s, i) => {
     if (s.type !== 'them') return;

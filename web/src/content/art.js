@@ -38,6 +38,7 @@ const PLACE = {
   rltatami: { d: 'ryokan', swap: { y: 'g' } }, rltemple: { d: 'lantern', swap: { r: 'g' } }, rltrash: { d: 'kitchen', swap: { s: 'g' } }, rlsento: { d: 'onsen', swap: { c: 'v' } }, rltrain: { d: 'train', swap: { s: 'w' } }, // 살짝 알려 줄 때
   sqcafe: { d: 'cup', swap: { c: 'p' } }, sqlift: { d: 'elevator', swap: { r: 'y' } }, sqtrain: { d: 'train', swap: { s: 'y', y: 's' } }, sqpub: { d: 'lantern', swap: { r: 'n' } }, sqryokan: { d: 'ryokan', swap: { c: 'y' } }, // 깜짝 놀랐을 때
   phinu: { d: 'shiba', swap: { y: 'd' } }, phmago: 'child', phsakana: { d: 'fish', swap: { s: 'p', n: 'r' } }, phyuki: { d: 'house', swap: { c: 'w', w: 'd' } }, phshinkon: { d: 'taxi', swap: { y: 'm', w: 'p' } }, // 휴대폰 사진 보여 줄 때
+  qsphoto: 'bluebird', qstabi: { d: 'boat', swap: {} }, qsshami: 'shamisen', qskimono: 'kimono', qsmise: 'tamago', // 내가 물어보는 대화 (concept 11-150)
   socoffee: { d: 'cup', swap: { c: 'd' } }, soseat: { d: 'train', swap: { s: 'n' } }, sokasa: { d: 'umbrella', swap: { c: 'm' } }, sofoot: { d: 'train', swap: { s: 'g' } }, sopurin: { d: 'pudding', swap: {} }, // 미안할 때
   longride1: 'cityview', longride2: 'fujiview', longride3: 'pagoda', // 신칸센 긴 대화: 구간마다 바뀌는 창밖
   kasa: { d: 'umbrella', swap: { c: 's' } }, sakuranbo: { d: 'fruit', swap: { c: 'r' } }, taifu: { d: 'train', swap: { s: 'n' } }, nashi: { d: 'fruit', swap: { c: 'y' } }, hiyaoroshi: { d: 'cup', swap: { c: 't' } },
@@ -101,6 +102,61 @@ export function designRuns(design, swap = {}) {
 // 부품 이름 뒤 '.'은 덧붙인 무늬(눈 · 창문): 부품 위에 그려지고, 칸을 차지하지 않아요 · 'o'는 둥근 바퀴
 // 끼우는 방향은 적지 않아요. 먼저 끼운 부품 위치를 보고 저절로 정해져요 (artDir)
 export const BUILDS = {
+  // 내가 물어보는 대화 (concept 11-150)
+  bluebird: {
+    name: '연못가 파란 새', w: 12, h: 11,
+    parts: [
+      [[0, 10, 12, 1, 'd']],
+      [[0, 9, 2, 1, 'g']],
+      [[4, 9, 1, 1, 'y'], [6, 9, 1, 1, 'y']],
+      [[3, 7, 5, 2, 'w']],
+      [[2, 5, 7, 2, 's'], [3, 5, 3, 1, 'n.']],
+      [[0, 4, 2, 2, 'n', 'R']],
+      [[6, 4, 3, 1, 'r']],
+      [[6, 2, 4, 2, 's'], [8, 2, 1, 1, 'nf.']],
+      [[10, 3, 2, 1, 'y', 'L']],
+    ],
+  },
+  shamisen: {
+    name: '샤미센', w: 18, h: 9,
+    parts: [
+      [[1, 7, 6, 1, 'd']],
+      [[0, 4, 8, 3, 'w'], [2, 5, 3, 1, 'y.']],
+      [[1, 3, 6, 1, 'd']],
+      [[8, 5, 4, 1, 'd']],
+      [[12, 5, 4, 1, 'd']],
+      [[16, 4, 2, 2, 'n'], [16, 5, 1, 1, 'w.']],
+      [[16, 3, 1, 1, 'y'], [17, 3, 1, 1, 'y']],
+      [[10, 7, 4, 1, 'c'], [11, 6, 2, 1, 'c']],
+    ],
+  },
+  kimono: {
+    name: '연보라 기모노', w: 14, h: 11,
+    parts: [
+      [[4, 9, 6, 2, 'v'], [5, 10, 1, 1, 'w.']],
+      [[4, 7, 6, 2, 'v'], [8, 7, 1, 1, 'p.']],
+      [[4, 5, 6, 2, 'y'], [4, 6, 6, 1, 'r.']],
+      [[4, 2, 2, 3, 'v']],
+      [[8, 2, 2, 3, 'v']],
+      [[6, 2, 2, 3, 'w'], [6, 4, 2, 1, 'v.']],
+      [[0, 3, 4, 2, 'v'], [1, 5, 3, 2, 'v'], [1, 6, 1, 1, 'p.']],
+      [[10, 3, 4, 2, 'v'], [10, 5, 3, 2, 'v'], [12, 5, 1, 1, 'p.']],
+      [[5, 0, 4, 2, 'n'], [8, 0, 1, 1, 'ro.']],
+    ],
+  },
+  tamago: {
+    name: '계란말이', w: 16, h: 8,
+    parts: [
+      [[1, 7, 14, 1, 'n']],
+      [[0, 6, 16, 1, 's']],
+      [[1, 3, 3, 3, 'y'], [2, 4, 1, 1, 'd.']],
+      [[4, 3, 3, 3, 'y'], [5, 4, 1, 1, 'd.']],
+      [[7, 3, 3, 3, 'y'], [8, 4, 1, 1, 'd.']],
+      [[11, 4, 4, 2, 'w']],
+      [[12, 3, 2, 1, 'w']],
+      [[4, 2, 3, 1, 'g']],
+    ],
+  },
   // 미안할 때 · 신칸센 긴 대화 (concept 11-149)
   pudding: {
     name: '푸딩', w: 12, h: 9,

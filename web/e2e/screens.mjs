@@ -89,18 +89,20 @@ if (await peek.count()) {
   ok(await p.locator('.wk-card').count() === 1, '지난주 한 줄을 눌렀는데 기록 칸 카드가 없어요');
 }
 
-// 5) 시안 14: 학습 여섯 묶음 · 내 정보 한 장 목록
-await p.goto(BASE + '/learn'); await p.waitForTimeout(1500);
+// 5) 시안 39: 학습 = 동네 한 장(건물 여섯 · 안 목록 · 모든 장소) · 시안 14: 내 정보 한 장 목록
+await p.goto(BASE + '/learn?in=all'); await p.waitForTimeout(1500);
 const all = await p.locator('.spot').count();
 ok(!(await p.locator('.spot', { hasText: '아직' }).count()), '학습 장소에 "아직" 글씨가 남아 있어요');
-const chips = await p.locator('.lr-chip').allInnerTexts();
-ok(chips[0].startsWith('전체') && chips.length >= 4, '학습 묶음 칩이 없어요: ' + chips.join(','));
-const sum = chips.slice(1).reduce((a, c) => a + Number(c.match(/\d+$/)?.[0] || 0), 0);
-ok(sum === all, `묶음 칩 수 합(${sum})이 전체(${all})와 달라요`);
-await p.locator('.lr-chip').nth(1).click(); await p.waitForTimeout(300);
-ok((await p.locator('.spot').count()) === Number(chips[1].match(/\d+$/)[0]), '묶음을 골라도 장소가 걸러지지 않아요');
-ok(!(await wide()), '학습 묶음이 320 폭을 넘쳐요');
-await p.locator('.lr-chip').first().click();
+await p.goto(BASE + '/learn'); await p.locator('.tn-map').waitFor(); await p.waitForTimeout(700);
+const nOf = (c) => Number((c.match(/(\d+)\D*$/) || [])[1] || 0); // "4/10" · "완성 16곳"
+const lots = await p.locator('.tn-lot small').allInnerTexts();
+ok(lots.length === 6, '동네 건물이 여섯이 아니에요: ' + lots.join(','));
+const sum = lots.reduce((a, c) => a + nOf(c), 0);
+ok(sum === all, `건물 수 합(${sum})이 모든 장소(${all})와 달라요`);
+ok(!(await wide()), '동네가 320 폭을 넘쳐요');
+await p.locator('.tn-lot').nth(1).click(); await p.locator('.tn-in').waitFor(); await p.waitForTimeout(300);
+ok((await p.locator('.tn-row').count()) === nOf(lots[1]), '건물 안 목록 수가 달라요');
+ok(!(await wide()), '건물 안이 320 폭을 넘쳐요');
 await p.goto(BASE + '/me'); await p.waitForTimeout(1200);
 ok((await p.locator('.me-li').count()) === 11, '내 정보 목록이 열한 줄이 아니에요');
 ok(!(await p.locator('.set-h2').count()), '내 정보에 묶음 제목이 남아 있어요 (창으로 옮김)');

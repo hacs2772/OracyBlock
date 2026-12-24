@@ -29,7 +29,7 @@ for (const [w, h] of [[1280, 800], [1024, 768], [1600, 900]]) {
   await p.goto(BASE + '/'); await p.waitForTimeout(900);
   ok(await p.locator('.pcb .pcb-next').count() === 1, `${w}: 홈에 다음 작품 판이 없어요`);
 
-  await p.goto(BASE + '/learn'); await p.waitForTimeout(900);
+  await p.goto(BASE + '/learn?in=all'); await p.waitForTimeout(900);
   const third = p.locator('.spot').nth(2);
   const place = (await third.locator('.spot-name').innerText()).trim();
   await third.click(); await p.waitForTimeout(300);
@@ -52,7 +52,7 @@ const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
 await ctx.addInitScript(seed);
 const p = await ctx.newPage();
 p.on('pageerror', (e) => errs.push(`390: ${e.message}`));
-await p.goto(BASE + '/learn'); await p.waitForTimeout(900);
+await p.goto(BASE + '/learn?in=all'); await p.waitForTimeout(900);
 ok(await p.locator('.tabs:not(.tabs-top)').isVisible(), '390: 아래 탭이 안 보여요');
 ok(!(await p.locator('.tabs-top').isVisible()), '390: 머리줄 메뉴가 보여요');
 ok(await p.locator('.pcb').count() === 0, '390: 휴대폰에 오른쪽 판이 생겼어요');

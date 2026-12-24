@@ -130,11 +130,19 @@ export function useStartTalk(prog) {
                 </div>
               </div>
             )}
+            {/* 내가 물어보는 대화 (concept 11-150)는 방식이 하나예요 */}
+            {askTalk.asks ? (
+              <>
+                <p className="aq-ask">궁금한 걸 골라 물어보고, 대답의 뜻을 맞혀요. 순서는 마음대로예요.</p>
+                <button className="ob-btn coral" onClick={() => pickMode('both')}><span className="t">물어보러 가기</span></button>
+              </>
+            ) : (<>
             {modeCard('hear', '상대 말의 뜻만 맞혀요. 내 대답은 저절로 나가요')}
             {modeCard('reply', '상대 말 뜻은 보여 줘요. 내 대답만 골라요')}
             <button className={'link-btn msk-both' + (ask.rec === 'both' ? ' rec' : '')} onClick={() => pickMode('both')}>둘 다 하기{ask.rec === 'both' ? ' (추천)' : ''}</button>
+            </>)}
             {/* 둘이 한 휴대폰으로 (시안 34 A, concept 11-145): 누르면 이름만 적고 시작 */}
-            {!askTalk.ride && <button className="du-row" onClick={() => setDuoOpen(!duoOpen)} aria-expanded={duoOpen}>
+            {!askTalk.ride && !askTalk.asks && <button className="du-row" onClick={() => setDuoOpen(!duoOpen)} aria-expanded={duoOpen}>
               <b>둘이 번갈아</b>
               <span>{duoOpen ? '접기' : '옆 사람과 휴대폰 하나로'}</span>
               <Chevron />
@@ -192,10 +200,10 @@ export function useStartTalk(prog) {
                 <button className={'switch' + (st.settings.earOnly ? ' on' : '')} role="switch" aria-checked={!!st.settings.earOnly} aria-labelledby="msk-ear-h" onClick={() => store.setSettings({ earOnly: !st.settings.earOnly })}><i /></button>
               </div>
             )}
-            <label className="msk-check">
+            {!askTalk.asks && <label className="msk-check">
               <input type="checkbox" checked={noAsk} onChange={(e) => setNoAsk(e.target.checked)} />
               다음부터 묻지 않고 추천대로
-            </label>
+            </label>}
           </div>
         </Sheet>
       )}

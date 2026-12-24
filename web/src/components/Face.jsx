@@ -66,6 +66,7 @@ export const FACE_OF = {
   rltatami: 'auntie3', rltemple: 'grandpa', rltrash: 'youngM', rlsento: 'grandma', rltrain: 'office2', // 살짝 알려 줄 때
   sqcafe: 'youngW', sqlift: 'auntie2', sqtrain: 'office', sqpub: 'master', sqryokan: 'office2', // 깜짝 놀랐을 때
   phinu: 'auntie', phmago: 'grandpa', phsakana: 'driver', phyuki: 'office2', phshinkon: 'master', // 휴대폰 사진 보여 줄 때
+  qsphoto: 'grandpa', qstabi: 'youngM', qsshami: 'youngW', qskimono: 'youngW2', qsmise: 'master', // 내가 물어보는 대화
   socoffee: 'auntie3', soseat: 'driver', sokasa: 'student', sofoot: 'grandma', sopurin: 'youngW', // 미안할 때
   longride1: 'office2', longride2: 'office2', longride3: 'office2', // 신칸센 긴 대화
   sakura: 'grandma', kakigori: 'youngW2', yakiimo: 'driver', ichigo: 'youngW', tsukimi: 'auntie3', asaichi: 'auntie', seaside: 'grandpa', illumi: 'youngM', kotatsu: 'grandma', kushikatsu: 'office',

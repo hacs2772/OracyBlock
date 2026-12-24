@@ -84,7 +84,10 @@ function Remake({ group, onExit }) {
   const step = item ? talk.steps[item.turnIdx] : null;
   // 뜻 맞히기를 두 번 튕겨 빠진 자리(them + skip)는 "무슨 뜻일까요?"로 다시 끼워요
   const asMean = item && (item.kind === 'hole' || step?.type === 'them');
-  const them = step?.type === 'them' ? step : talk.steps[(item?.turnIdx || 1) - 1];
+  // 내가 먼저 하는 말(첫마디 · 물어보는 대화, concept 11-92 · 11-150)은 앞에 상대 말이 없어요: 장면이나 궁금한 것을 보여 줘요
+  const first = step?.type === 'me' && step.opener;
+  const them = step?.type === 'them' ? step : first ? null : talk.steps[(item?.turnIdx || 1) - 1];
+  const curious = first && talk.asks ? talk.asks[item.turnIdx >> 1] : null;
 
   useEffect(() => {
     const t = them ? setTimeout(() => speakAs(them.line.ja, 0.9, faceFor(talk, them.who)), 300) : null;
@@ -187,6 +190,9 @@ function Remake({ group, onExit }) {
           <span>{ph.solved ? { hole: '채워졌어요', tilt: '바로 섰어요', skip: '끼워졌어요' }[item.kind] : (asMean && item.kind === 'skip' ? '빠진 뜻' : { hole: '놓친 단어', tilt: '어긋난 대답', skip: '빠진 대답' }[item.kind])}</span>
         </div>
       </div>
+      {first ? (
+        <div className="tk-open fx-bubble"><b>{curious ? '궁금한 것 물어보기' : '먼저 말 걸기'}</b><span>{talk.opener}</span></div>
+      ) : (
       <div className="bubble fx-bubble">
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="small muted">{talk.partner}</div>
@@ -196,11 +202,12 @@ function Remake({ group, onExit }) {
         </div>
         <button className="icon-btn" onClick={() => speakAs(them.line.ja, 0.9, faceFor(talk, them.who))} aria-label="다시 듣기"><span className="play-dot"><Play /></span></button>
       </div>
+      )}
       {!asMean && item.prev && <p className="small muted">{item.kind === 'skip' ? '지난번에 튕긴 대답' : '지난번 내 대답'}: <b style={{ color: 'var(--navy)' }}>{item.prev}</b></p>}
 
       {!ph.solved && (
         <>
-          <h2 style={{ fontSize: 21 }}>{asMean ? '무슨 뜻일까요?' : item.kind === 'skip' ? '이번엔 맞는 대답을 골라 볼까요?' : '이번엔 딱 맞게 대답해 볼까요?'}</h2>
+          <h2 style={{ fontSize: 21 }}>{asMean ? '무슨 뜻일까요?' : curious ? `${curious.name} 물어보려면?` : item.kind === 'skip' ? '이번엔 맞는 대답을 골라 볼까요?' : '이번엔 딱 맞게 대답해 볼까요?'}</h2>
           {ph.fb && <p className="fb">{ph.fb}</p>}
           
           <div className="opts">
@@ -214,7 +221,7 @@ function Remake({ group, onExit }) {
                       if (Date.now() - shownAt.current < 400) return;
                       if (asMean) return o === them.line.mean ? solve('hear') : miss(i, '아쉬워요. 한 번 더 들어 보고 골라 보세요.');
                       if (o.kind === 'ok' || o.kind === 'also') return solve('choose'); // 이것도 통하는 말 (concept 11-129)
-                      return miss(i, o.kind === 'near' ? '이것도 비뚤게 얹혀요. 다른 걸 골라 보세요.' : '이 대답은 튕겨 나가요. 다시 골라 보세요.');
+                      return miss(i, o.kind === 'near' ? '이것도 비뚤게 얹혀요. 다른 걸 골라 보세요.' : first ? '여기엔 안 맞는 말이에요. 다시 골라 보세요.' : '이 대답은 튕겨 나가요. 다시 골라 보세요.');
                     }}
                   >
                     {text}

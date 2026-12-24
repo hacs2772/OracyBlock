@@ -37,7 +37,7 @@ ok(await p.locator('.opt.mint').count() === 0, '대답하기 판인데 뜻 보�
 ok(await p.locator('.opt').count() >= 5, '대답하기 판인데 대답 보기가 안 나와요');
 
 // 묻지 않기
-await p.goto(BASE + '/learn'); await p.waitForTimeout(1200);
+await p.goto(BASE + '/learn?in=all'); await p.waitForTimeout(1200);
 await p.locator('.spot').nth(3).click(); await p.waitForTimeout(500);
 const s2 = p.getByRole('dialog', { name: '어떻게 할까요?' });
 ok(await s2.count() === 1, '학습 장소에서도 창이 떠야 해요');
@@ -45,7 +45,7 @@ await s2.locator('.msk-check input').check();
 await s2.locator('.msk-card.rec').click(); await p.waitForTimeout(900);
 ok(/\/talk\//.test(p.url()), '고른 뒤 대화로 안 감');
 ok(await p.evaluate(() => JSON.parse(localStorage.getItem('oracy.v1')).settings.askMode === false), '묻지 않기가 저장 안 됨');
-await p.goto(BASE + '/learn'); await p.waitForTimeout(1200);
+await p.goto(BASE + '/learn?in=all'); await p.waitForTimeout(1200);
 await p.locator('.spot').nth(5).click(); await p.waitForTimeout(900);
 ok(/\/talk\//.test(p.url()) && !(await p.getByRole('dialog', { name: '어떻게 할까요?' }).count()), '묻지 않기인데 창이 떠요');
 

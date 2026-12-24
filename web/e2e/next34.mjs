@@ -36,7 +36,7 @@ const text = (p, sel) => p.locator(sel).first().innerText().catch(() => '');
 // ---------- A 둘이 한 휴대폰으로 ----------
 async function duo() {
   const { ctx, p, wide, bottom, api, saved } = await open('duo', { askMode: true, autoNext: true });
-  await p.goto(BASE + '/learn'); await p.waitForTimeout(1300);
+  await p.goto(BASE + '/learn?in=all'); await p.waitForTimeout(1300);
   await p.locator('.spot', { hasText: '공원 벤치' }).first().click(); await p.waitForTimeout(700);
   await p.getByRole('button', { name: /둘이 번갈아/ }).click(); await p.waitForTimeout(200);
   await p.locator('#du-name').fill('민지');
@@ -150,7 +150,7 @@ async function meetHome() {
       const res = await r.fetch(); const j = await res.json();
       await r.fulfill({ response: res, json: { ...j, plays: [{ talkId: 'park', day: ago(days), crooked: false, mode: 'hear' }], finishedTotal: 1 } });
     });
-    await p.goto(BASE + '/learn'); await p.waitForTimeout(1300);
+    await p.goto(BASE + '/learn?in=all'); await p.waitForTimeout(1300);
     ok((await p.locator('.spot', { hasText: '공원 벤치, 두 번째' }).count()) === (open3 ? 1 : 0), `학습 판: 첫 만남 ${days}일 뒤 두 번째 만남이 ${open3 ? '안 보여요' : '벌써 보여요'}`);
     await p.goto(BASE + '/'); await p.waitForTimeout(1500);
     ok((await p.locator('.mt2-row').count()) === (open3 ? 1 : 0), `홈: 첫 만남 ${days}일 뒤 "나를 알아봐요" 줄이 이상해요`);

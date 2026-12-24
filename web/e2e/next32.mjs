@@ -128,7 +128,7 @@ async function people() {
   await p.locator('.tw-pp').click(); await p.waitForTimeout(700);
   ok(p.url().includes('/people'), '기록 카드에서 만난 사람으로 안 갔어요');
   // 처음 만나는 사람에게는 "지난번에"가 없어요
-  await p.goto(BASE + '/learn'); await p.waitForTimeout(1300);
+  await p.goto(BASE + '/learn?in=all'); await p.waitForTimeout(1300);
   ok((await p.locator('.spot .lr-arc', { hasText: '같이 가요' }).count()) === 2, 'Lv1 학습 판 "같이 가요" 표시가 2개가 아니에요');
   await ctx.close();
 }

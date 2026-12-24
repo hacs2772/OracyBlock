@@ -130,7 +130,7 @@ await setStore({ trip: null });
 
 // ---------- B 좋아하는 것 이야기 ----------
 const HOBBY = ['karaoke2', 'panda', 'seichi', 'bijutsu', 'record'];
-await p.goto(BASE + '/learn'); await p.waitForTimeout(1200);
+await p.goto(BASE + '/learn?in=all'); await p.waitForTimeout(1200);
 ok((await p.locator('.spot .lr-arc', { hasText: '좋아하는 것' }).count()) === 2, `Lv1 학습 판 "좋아하는 것" 표시가 2개가 아니에요 (${await p.locator('.spot .lr-arc', { hasText: '좋아하는 것' }).count()})`);
 for (const id of HOBBY) {
   ok(talkById(id)?.hobby, `${id} 대화가 없어요`);
@@ -140,7 +140,7 @@ for (const id of HOBBY) {
 
 // ---------- C 전화로 듣기 ----------
 const PHONE = ['telgh', 'telfront', 'telyoyaku', 'telwasure', 'teltaxi'];
-await p.goto(BASE + '/learn'); await p.waitForTimeout(1200);
+await p.goto(BASE + '/learn?in=all'); await p.waitForTimeout(1200);
 ok((await p.locator('.spot .lr-arc', { hasText: '전화' }).count()) === 2, `Lv1 학습 판 "전화" 표시가 2개가 아니에요 (${await p.locator('.spot .lr-arc', { hasText: '전화' }).count()})`);
 ok(PHONE.every((id) => noiseKind(id) === 'phone'), '전화 대화의 주변 소리가 전화 잡음이 아니에요');
 await setStore({ myName: { name: '김지훈' } });

@@ -29,6 +29,7 @@ import { ROAD_KIT } from './Road.jsx';
 import { AIZ_KIT } from './Aizuchi.jsx';
 import { PRS_KIT } from './Praise.jsx';
 import { FOLLOW_KIT } from './Follow.jsx';
+import { ABK_KIT } from './AskBack.jsx';
 import { ONE_KIT } from './OneWord.jsx';
 import { BYE_KIT } from './Bye.jsx';
 import { INTRO_KIT } from './Intro.jsx';
@@ -38,7 +39,7 @@ import { WHERE_KIT } from './Where.jsx';
 const KITS = {
   numbers: NUM_KIT, snd: SND_KIT, fast: FAST_KIT, gap: GAP_KIT, loan: LOAN_KIT, two: TWO_KIT, hnt: HNT_KIT, end: END_KIT, cas: CAS_KIT,
   whn: WHEN_KIT, name: NAME_KIT, myn: MYN_KIT, clk: CLERK_KIT, menu: MENU_KIT, ann: ANN_KIT, road: ROAD_KIT,
-  aiz: AIZ_KIT, prs: PRS_KIT, fol: FOLLOW_KIT, one: ONE_KIT, bye: BYE_KIT, intro: INTRO_KIT, sty: STORY_KIT, where: WHERE_KIT,
+  aiz: AIZ_KIT, prs: PRS_KIT, fol: FOLLOW_KIT, abk: ABK_KIT, one: ONE_KIT, bye: BYE_KIT, intro: INTRO_KIT, sty: STORY_KIT, where: WHERE_KIT,
 };
 /** 문제마다 그 연습의 모양을 꺼내요 */
 const of = (name, other) => (q, ...rest) => {

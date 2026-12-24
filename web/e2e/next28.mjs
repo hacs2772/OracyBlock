@@ -41,7 +41,7 @@ const meanOf = (talk, ko) => {
 
 // ---------- B 곤란할 때 대화 5개 ----------
 const TROUBLE = ['koban', 'madoguchi', 'kusuri', 'hotelkey', 'michi'];
-await p.goto(BASE + '/learn'); await p.waitForTimeout(1200);
+await p.goto(BASE + '/learn?in=all'); await p.waitForTimeout(1200);
 // Lv1 판에는 Lv1 대화 셋(약국 · 호텔 프런트 · 골목)
 ok((await p.locator('.spot .lr-arc', { hasText: '곤란할 때' }).count()) === 3, `Lv1 학습 판 "곤란할 때" 표시가 3개가 아니에요 (${await p.locator('.spot .lr-arc', { hasText: '곤란할 때' }).count()})`);
 ok(!(await wide()), '학습 판이 320 폭을 넘쳐요');

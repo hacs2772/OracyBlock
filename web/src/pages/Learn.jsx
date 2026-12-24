@@ -1,7 +1,7 @@
 // 학습: 대화 고르기(레벨 + 장소 판). 오늘 할 일은 홈으로 옮겼어요 (concept 11-16)
-// 시안 14 A (concept 11-125): 레벨 한 줄 · 판 위에 묶음 칩 여섯(내 귀 지도와 같은 판) · 칸 아래 글씨는 뜻이 있을 때만
+// 시안 39 C (concept 11-150): 장소로 = 동네 한 장. 건물 여섯이 끝낸 만큼 지어지고, 누르면 안으로 (?in=food). ?in=all 은 모든 장소를 그림 판으로
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { talksAtLevel, talkById, READY_LEVELS, ALL_LEVELS, LEVEL_DESC, LEVEL_SCALE } from '../content/build.js';
 import { quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
@@ -9,8 +9,8 @@ import { countCorrect, tooHard, latestByTalk, parseBricks, freshFixes, nextTalk 
 import { arcLocked } from '../lib/arcs.js';
 import { localDay } from '../lib/day.js';
 import Brick from '../components/Brick.jsx';
-import { TopBar, Question, Sheet, Tabs, Chevron } from '../components/ui.jsx';
-import ArtPic, { artFor } from '../components/Art.jsx';
+import { TopBar, Question, Sheet, Tabs, Chevron, Back } from '../components/ui.jsx';
+import ArtPic, { artFor, artByKey } from '../components/Art.jsx';
 import { artCells } from '../content/art.js';
 import { loadResume, resumeIds } from '../lib/resume.js';
 import { useStartTalk } from '../lib/useStartTalk.jsx';
@@ -19,12 +19,17 @@ import { TALK_SLIDES } from '../components/LandingSlides.jsx';
 import { markStep } from '../lib/steps.js';
 import { usePC } from '../lib/pc.js';
 import { SpotBoard } from '../components/PcBoard.jsx';
-import { PLACE_BOARDS, boardOf } from '../lib/place.js';
+import { boardOf } from '../lib/place.js';
+import { townOf, townCells, townOrder } from '../lib/town.js';
 import { rideOf, rideLine, RIDE_NAME, STATIONS } from '../lib/ride.js';
 import { TOPICS } from '../lib/topics.js';
 import { dayOf, dayTitle, dayLine, DAY_SLOTS } from '../lib/daytrip.js';
 import { lastCheck, daysSinceCheck, LC_AGAIN_DAYS } from '../lib/levelcheck.js';
 
+/** 대화에 붙는 작은 표시 */
+const TAGS = [['trouble', '곤란할 때'], ['arrive', '도착 날'], ['hobby', '좋아하는 것'], ['phone', '전화'], ['kid', '아이'], ['invite', '같이 가요'], ['favor', '부탁'], ['meet', '또 만남'],
+  ['rule', '살짝 알려 줌'], ['startle', '깜짝 놀랐을 때'], ['sorry', '미안할 때'], ['photo', '사진 보여 줄 때'], ['asks', '내가 물어봐요']];
+const tagsOf = (t) => [...(t.day === 1 ? ['사흘 이야기'] : []), ...TAGS.filter(([k]) => t[k]).map(([, name]) => name)];
 const LV_TONE = ['#29B6A5', '#FF7967', '#FFC857', '#6BB8E8', '#A792E0'];
 
 export default function Learn() {
@@ -49,16 +54,22 @@ export default function Learn() {
   const plays = prog?.plays || [];
   const today = localDay();
   const talks = talksAtLevel(level).filter((t) => !arcLocked(t.id, plays, today) && !t.ride); // 사흘 이야기 뒷날은 열린 다음에 (concept 11-117)
-  // 묶음 칩: 이 레벨에 있는 판만, 고른 판은 기기에 기억해요 (없어진 판이면 전체)
-  const boards = PLACE_BOARDS.map(([k, name]) => [k, name, talks.filter((t) => boardOf(t.id) === k).length]).filter((b) => b[2] > 0);
-  const board = boards.some((b) => b[0] === st.settings.learnBoard) ? st.settings.learnBoard : 'all';
-  const shownTalks = board === 'all' ? talks : talks.filter((t) => boardOf(t.id) === board);
   const latest = latestByTalk(plays.filter((p) => p.level === level));
   const correct = countCorrect(plays, level);
   const hard = tooHard(plays, level);
   const maxReady = Math.max(...READY_LEVELS);
   const resumable = new Set(resumeIds());
   const next = nextTalk(level, plays, [...resumable]);
+  // 동네 (concept 11-150): 주소에 어느 건물 안인지 적어서, 휴대폰 뒤로 가기로 동네에 돌아와요
+  const [sp] = useSearchParams();
+  const doneIds = talks.filter((t) => latest.has(t.id)).map((t) => t.id);
+  const town = townOf(talks, doneIds);
+  const inKey = sp.get('in') || '';
+  const inside = byTopic ? null : town.find((b) => b.key === inKey) || null;
+  const allView = !byTopic && inKey === 'all';
+  const nextNew = next && !latest.has(next.id) ? next.id : null;
+  const flagAt = next && (nextNew || resumable.has(next.id)) ? boardOf(next.id) : null;
+  const toTown = () => (window.history.state?.idx > 0 && inKey ? nav(-1) : nav('/learn', { replace: true }));
   const { start: startTalk, overlays } = useStartTalk(prog);
   // 처음 들어오면 사용 방법 팝업 (다 보면 대화 시작 전 게임 방법은 건너뛰어요)
   const [help, setHelp] = useState(() => !st.seenHelp?.learn);
@@ -69,7 +80,7 @@ export default function Learn() {
   };
   const fixCount = new Map();
   for (const g of fixes) fixCount.set(g.talkId, (fixCount.get(g.talkId) || 0) + g.items.length);
-  const doneCount = talks.filter((t) => latest.has(t.id)).length;
+  const doneCount = doneIds.length;
   const rec = hard && level > 1 ? level - 1 : correct >= 3 && level < maxReady ? level + 1 : null;
 
   const progressText = `올바른 탑 ${Math.min(correct, 3)}/3`;
@@ -152,15 +163,27 @@ export default function Learn() {
             <button key={t.key} onClick={() => nav('/topic/' + t.key)}><b>{t.name}</b><small>{t.about}</small></button>
           ))}
         </div>
-      ) : (<>
-      <div className="lr-chips" role="group" aria-label="장소 묶음">
-        {[['all', '전체', talks.length], ...boards].map(([k, name, n]) => (
-          <button key={k} className={'lr-chip' + (board === k ? ' on' : '')} aria-pressed={board === k} onClick={() => store.setSettings({ learnBoard: k })}>{name} {n}</button>
-        ))}
-      </div>
+      ) : inside ? (
+        <InTown b={inside} level={level} onBack={toTown}>
+          {townOrder(talks.filter((t) => boardOf(t.id) === inside.key), doneIds, [...resumable], nextNew).map((t) => {
+            const { p, saved, ac, now, status, color } = spotInfo(t);
+            const tag = tagsOf(t)[0];
+            const picked = shown && t.id === shown.id;
+            const st2 = saved ? '하던 대화' : now ? '다음 차례' : status; // 만들던 탑이 있으면 그것부터
+            return (
+              <button key={t.id} className={'tn-row' + (picked ? ' picked' : '')} onClick={() => tapSpot(t.id)} aria-pressed={pc ? picked : undefined}>
+                <span className="tn-pic"><ArtPic art={artFor(t)} cells={ac.cells} next={now || saved ? ac.next : -1} height="100%" width="100%" label={`${t.place} 그림`} /></span>
+                <span className="tn-row-t"><b>{t.place}</b><small>{t.partner}{tag ? ` · ${tag}` : ''}</small></span>
+                {fixCount.get(t.id) > 0 && !saved ? <i className="fix">고칠 곳 {fixCount.get(t.id)}</i> : st2 && <i style={{ color: p && !saved ? color : 'var(--coral-ink)' }}>{st2}</i>}
+              </button>
+            );
+          })}
+        </InTown>
+      ) : allView ? (<>
+      <div className="tn-allh"><button className="icon-btn" onClick={toTown} aria-label="동네로 돌아가기"><Back /></button><h2>모든 장소</h2></div>
       <div className="plate">
         <div className="spots">
-          {shownTalks.map((t) => {
+          {talks.map((t) => {
             const { p, saved, ac, now, status, color } = spotInfo(t);
             const picked = shown && t.id === shown.id;
             return (
@@ -168,25 +191,16 @@ export default function Learn() {
                 <span className="spot-art"><ArtPic art={artFor(t)} cells={ac.cells} next={now || saved ? ac.next : -1} height="100%" width="100%" label={`${t.place} 그림`} /></span>
                 <span className="spot-name">{t.place}</span>
                 {status && <span className="spot-st" style={{ color, fontWeight: 700 }}>{status}</span>}
-                {t.day === 1 && <span className="lr-arc">사흘 이야기</span>}
-                {t.trouble && <span className="lr-arc">곤란할 때</span>}
-                {t.arrive && <span className="lr-arc">도착 날</span>}
-                {t.hobby && <span className="lr-arc">좋아하는 것</span>}
-                {t.phone && <span className="lr-arc">전화</span>}
-                {t.kid && <span className="lr-arc">아이</span>}
-                {t.invite && <span className="lr-arc">같이 가요</span>}
-                {t.favor && <span className="lr-arc">부탁</span>}
-                {t.meet && <span className="lr-arc">또 만남</span>}
-                {t.rule && <span className="lr-arc">살짝 알려 줌</span>}
-                {t.startle && <span className="lr-arc">깜짝 놀랐을 때</span>}
-                {t.sorry && <span className="lr-arc">미안할 때</span>}
-                {t.photo && <span className="lr-arc">사진 보여 줄 때</span>}
+                {tagsOf(t).map((x) => <span key={x} className="lr-arc">{x}</span>)}
                 {fixCount.get(t.id) > 0 && <span className="chip" style={{ fontSize: 11, padding: '0 6px', background: 'var(--pink-bg)', borderColor: 'var(--coral)' }}>고칠 곳 {fixCount.get(t.id)}</span>}
               </button>
             );
           })}
         </div>
       </div>
+      </>) : (<>
+      <Town town={town} flagAt={flagAt} onOpen={(k) => nav('/learn?in=' + k)} />
+      <button className="link-btn tn-all" onClick={() => nav('/learn?in=all')}>모든 장소 한 번에 보기</button>
       </>)}
       </div>
       {shown && (
@@ -260,4 +274,40 @@ function lvFindNote(checks) {
   const days = daysSinceCheck(checks, localDay());
   const [, m, d] = last.day.split('-').map(Number);
   return `지난번 ${m}월 ${d}일 Lv${last.rec}` + (days >= LC_AGAIN_DAYS ? ' · 한 달이 지났어요. 다시 재 볼까요?' : ' · 다시 재 보기');
+}
+
+/** 동네 한 장: 돌길 위에 건물 여섯. 끝낸 만큼 지어져요 (concept 11-150) */
+function Town({ town, flagAt, onOpen }) {
+  return (
+    <div className="tn-map">
+      {town.map((b) => {
+        const art = artByKey(b.art);
+        return (
+          <button key={b.key} className={'tn-lot tn-' + b.key} onClick={() => onOpen(b.key)} aria-label={`${b.name}, ${b.total}곳 중 ${b.done}곳 끝냄${flagAt === b.key ? ', 다음 대화가 여기 있어요' : ''}`}>
+            <span className="tn-im"><ArtPic art={art} cells={townCells(art.pieces.length, b.done, b.total)} height="100%" width="100%" label={`${b.name} 건물`} /></span>
+            <b>{b.name}</b>
+            <small>{b.done === b.total ? `완성 ${b.total}곳` : `${b.done}/${b.total}`}</small>
+            {flagAt === b.key && <em>다음</em>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** 건물 안: 지어진 모습 + 그 묶음의 장소 목록 */
+function InTown({ b, level, onBack, children }) {
+  const art = artByKey(b.art);
+  // 휴대폰은 목록이 바로 보이게 건물 머리줄을 위로
+  useEffect(() => { if (window.innerWidth < 1024) document.querySelector('.tn-in')?.scrollIntoView({ block: 'start' }); }, [b.key]);
+  return (
+    <div className="tn-in">
+      <div className="tn-head">
+        <button className="icon-btn" onClick={onBack} aria-label="동네로 돌아가기"><Back /></button>
+        <span className="tn-hpic"><ArtPic art={art} cells={townCells(art.pieces.length, b.done, b.total)} height="100%" width="100%" label={`${b.name} 건물`} /></span>
+        <span className="tn-ht"><b>{b.name}</b><small>{b.done === b.total ? `Lv${level} ${b.total}곳을 다 지었어요` : b.done ? `${b.done}곳 끝냈어요 · ${b.total - b.done}곳 더 하면 완성돼요` : `아직 빈 땅이에요 · ${b.total}곳이 있어요`}</small></span>
+      </div>
+      <div className="card tn-list">{children}</div>
+    </div>
+  );
 }
