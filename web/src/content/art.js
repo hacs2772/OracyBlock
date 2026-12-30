@@ -40,6 +40,7 @@ const PLACE = {
   phinu: { d: 'shiba', swap: { y: 'd' } }, phmago: 'child', phsakana: { d: 'fish', swap: { s: 'p', n: 'r' } }, phyuki: { d: 'house', swap: { c: 'w', w: 'd' } }, phshinkon: { d: 'taxi', swap: { y: 'm', w: 'p' } }, // 휴대폰 사진 보여 줄 때
   qsphoto: 'bluebird', qstabi: { d: 'boat', swap: {} }, qsshami: 'shamisen', qskimono: 'kimono', qsmise: 'tamago', // 내가 물어보는 대화 (concept 11-150)
   socoffee: { d: 'cup', swap: { c: 'd' } }, soseat: { d: 'train', swap: { s: 'n' } }, sokasa: { d: 'umbrella', swap: { c: 'm' } }, sofoot: { d: 'train', swap: { s: 'g' } }, sopurin: { d: 'pudding', swap: {} }, // 미안할 때
+  jktako: 'takoyaki', jksento: { d: 'fujiview', swap: { d: 's' } }, jktaxi: { d: 'taxi', swap: { y: 'v' } }, jkbar: { d: 'cup', swap: { c: 'y' } }, jkcamp: 'tent', // 농담할 때 (concept 11-157)
   gsage: { d: 'cup', swap: { c: 'v' } }, gstrain: { d: 'train', swap: { s: 'c' } }, gsclock: 'wallclock', gsfish: { d: 'fish', swap: { s: 'c', n: 'm' } }, gskid: { d: 'chestnut', swap: {} }, // 맞혀 보라고 할 때 (concept 11-156)
   hwunagi: 'unaju', hwmatcha: { d: 'teabowl', swap: { t: 'n', m: 'g' } }, hwmonja: { d: 'teppan', swap: { d: 'y' } }, hwkingyo: 'poi', hwtsuru: 'crane', // 차례로 알려 줄 때 (concept 11-155)
   rckoro: 'korokke', rcdai: { d: 'mountain', swap: { s: 'c' } }, rcsoba: { d: 'bowl', swap: { c: 'n' } }, rckawa: 'riverlamp', rcjinja: { d: 'torii', swap: { r: 'm' } }, // 추천해 줄 때 (concept 11-153)
@@ -178,6 +179,37 @@ export const BUILDS = {
       [[5, 4, 4, 2, 'r'], [7, 4, 1, 1, 'nf.']],
       [[3, 3, 6, 1, 'w']],
       [[3, 2, 6, 1, 'c']],
+    ],
+  },
+  // 농담할 때 (concept 11-157): 타코야키 배 · 캠핑 텐트
+  takoyaki: {
+    name: '타코야키', w: 16, h: 9,
+    parts: [
+      [[1, 8, 14, 1, 'd']],
+      [[0, 7, 16, 1, 'd']],
+      [[1, 5, 4, 2, 'y'], [2, 5, 2, 1, 'd.']],
+      [[6, 5, 4, 2, 'y'], [7, 5, 2, 1, 'd.']],
+      [[11, 5, 4, 2, 'y'], [12, 5, 2, 1, 'd.']],
+      [[3, 3, 4, 2, 'y'], [4, 3, 2, 1, 'd.']],
+      [[9, 3, 4, 2, 'y'], [10, 3, 2, 1, 'd.']],
+      [[4, 2, 2, 1, 'g']],
+      [[10, 2, 2, 1, 'g']],
+      [[7, 0, 1, 5, 'w'], [7, 0, 1, 1, 'r.']],
+    ],
+  },
+  tent: {
+    name: '캠핑 텐트', w: 18, h: 11,
+    parts: [
+      [[0, 10, 18, 1, 'g-']],
+      [[1, 8, 11, 2, 'c'], [5, 8, 3, 2, 'nf.']],
+      [[2, 6, 9, 2, 'c'], [5, 6, 3, 2, 'nf.']],
+      [[3, 4, 7, 2, 'c'], [6, 5, 1, 1, 'nf.']],
+      [[4, 3, 5, 1, 'c']],
+      [[5, 2, 3, 1, 'y']],
+      [[14, 8, 3, 2, 'd'], [15, 9, 1, 1, 'y.']],
+      [[14, 6, 3, 2, 'd'], [14, 6, 1, 1, 'nf.'], [16, 6, 1, 1, 'nf.']],
+      [[13, 5, 1, 1, 'd'], [17, 5, 1, 1, 'd']],
+      [[13, 1, 2, 1, 'y']],
     ],
   },
   // 맞혀 보라고 할 때 (concept 11-156): 찻집 벽시계

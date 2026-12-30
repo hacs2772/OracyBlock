@@ -82,6 +82,8 @@ export const CORE = [
   'lib/who.js', // 누구 귀
   'lib/which.js', // 어느 쪽 귀
   'lib/gave.js', // 누가 줬나 귀
+  'lib/may.js', // 해도 되나 귀
+  'lib/then.js', // 그때와 지금
   'lib/recap.js', // 한 달, 한 해 돌아보기
   'lib/guess.js', // 맞혀 보라고 할 때 (힌트 고르기)
   'lib/oneline.js', // 저녁 알림의 한마디
@@ -456,7 +458,7 @@ if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', '
 }
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd|cnt|amt|who|wch|gve):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd|cnt|amt|who|wch|gve|may):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -1517,7 +1519,7 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
 {
   // 탑 지키기 (concept 11-147): 두 휴대폰에서 따로 바뀐 것 합치기
   const K = await import('../src/lib/keep.js');
-  const D = K.pickKeep({ level: 1, seenIntro: false, seenTour: false, seenGame: false, introDay: '', levelCheckOffer: true, seenHelp: {}, trip: null, ear: { f: 1, hist: [] }, today10: null, dayTrip: null, ride: null, dayDone: {}, lastDrill: {}, levelChecks: [], tripMemos: [], heard: [], whenEar: null, endEar: null, voices: {}, settings: { speed: 'normal', theme: 'auto', kana: true, voice: '' } });
+  const D = K.pickKeep({ level: 1, seenIntro: false, seenTour: false, seenGame: false, introDay: '', levelCheckOffer: true, seenHelp: {}, trip: null, ear: { f: 1, hist: [] }, today10: null, dayTrip: null, ride: null, dayDone: {}, lastDrill: {}, levelChecks: [], tripMemos: [], heard: [], whenEar: null, endEar: null, voices: {}, thenNow: [], settings: { speed: 'normal', theme: 'auto', kana: true, voice: '' } });
   const mk = (x) => ({ ...D, ...x, settings: { ...D.settings, ...(x.settings || {}) } });
   const picked = K.pickKeep({ visitorId: 'v', token: 't', user: { id: 1 }, myName: { name: '김지훈' }, duoName: '민지', offline: 1, looks: ['x'], trip: { date: '2027-01-01' }, settings: { voice: 'a', push: { on: true }, theme: 'dark' } });
   if (Object.keys(picked).sort().join() !== 'settings,trip' || Object.keys(picked.settings).join() !== 'theme') fail.push('keep: 휴대폰에만 있어야 할 것이 섞였어요 ' + JSON.stringify(picked));
@@ -1914,6 +1916,82 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
     if (seen.size !== 40) { fail.push(`누가 줬나 귀: 네 판에 ${seen.size}줄만 나와요`); break; }
     const ag = GV.gaveAgain(['mora', 'cho'], 'd' + d); if (ag.length < 5 || new Set(ag.map((q) => q.ja)).size !== ag.length || !['mora', 'cho'].every((k) => ag.some((q) => q.kind === k))) { fail.push('누가 줬나 귀: 놓친 말만 한 판이 이상해요'); break; }
   }
+  // 시안 45 (concept 11-157) A 농담할 때: 받아치는 차례 셋(농담 둘 + 진짜 하나), 안 믿는 말도 속아 주는 말도 다 맞아요
+  const jokes = GAME_TALKS.filter((t) => t.joke);
+  if (jokes.length !== 5) fail.push(`농담할 때 대화가 ${jokes.length}개예요`);
+  for (const t of jokes) {
+    const at = t.steps.filter((s) => s.joke);
+    if (at.length !== 3 || at.filter((s) => s.joke.real).length !== 1) fail.push(`${t.id}: 농담 둘과 진짜 하나여야 해요`);
+    if (at[0]?.joke.real) fail.push(`${t.id}: 첫 번째는 농담이어야 해요 ("또 농담?"이 말이 되게)`);
+    for (const s of at) {
+      if (!s.mine || s.choose.length !== 5 || new Set(s.choose.map((c) => c.ko)).size !== 5 || s.choose.filter((c) => c.kind === 'ok').length !== 2) fail.push(`${t.id}:${s.idx} 받아치기 보기가 이상해요`);
+      if (s.options.map((o) => o.take).join() !== 'doubt,believe' || new Set(s.options.map((o) => o.react?.ko)).size !== 2) fail.push(`${t.id}:${s.idx} 두 말에 상대가 다르게 웃어야 해요`);
+      if (!s.joke.truth || s.joke.truth.length > 20) fail.push(`${t.id}:${s.idx} 실은 한 줄이 없거나 길어요`);
+      const said = s.options.map((o) => /죠-단|바레따|에다까라|에다요|고훔|키노-|하찌쥬-/.test(o.react.ko) && !/혼또-(다요|난다|데스)|코레와 혼또-/.test(o.react.ko));
+      if (said.some((x) => x === s.joke.real)) fail.push(`${t.id}:${s.idx} 맞받는 말에서 농담인지 진짜인지 안 밝혀요`);
+      if (t.steps[s.idx - 1].line.others?.length !== 4) fail.push(`${t.id}:${s.idx} 농담 차례의 다른 말이 넷이어야 해요`);
+    }
+  }
+  // B 해도 되나 귀
+  const MY = await import('../src/lib/may.js');
+  if (MY.MAY_LINES.length !== 40 || new Set(MY.MAY_LINES.map((l) => l[2])).size !== 40) fail.push('해도 되나 귀: 서로 다른 마흔 줄이어야 해요');
+  const TAIL = { ok: /(てもいい|ていい|てもだいじょうぶ)$/, no: /(ちゃだめ|ないで)$/, free: /なくて(もいい|だいじょうぶ)$/, must: /(ないと|なきゃ)$/, good: /ほうがいい$/ };
+  for (const k of MY.MAY_KINDS) if (MY.MAY_LINES.filter((l) => l[0] === k.key).length !== 8) fail.push(`해도 되나 귀: ${k.answer} 여덟 줄이 아니에요`);
+  for (const [kind, talk, ja, ko, , [say, wko]] of MY.MAY_LINES) {
+    if (!talkById(talk)) fail.push(`해도 되나 귀: 없는 대화 ${talk}`);
+    if (!/^[ぁ-んー]{1,16}$/.test(say) || !ko.includes(wko)) fail.push(`해도 되나 귀: 꼭 들을 덩어리가 이상해요 (${ja})`);
+    if (!TAIL[kind]?.test(say) || (kind === 'ok' && /なくて/.test(say))) fail.push(`해도 되나 귀: 말끝과 갈래가 안 맞아요 (${ja})`);
+  }
+  for (let d = 0; d < 40; d++) {
+    const seen = new Set();
+    for (let n = 0; n < 4; n++) {
+      const qs = MY.mayRound('d' + d, n); qs.forEach((q) => seen.add(q.ja));
+      if (qs.length !== 10 || MY.MAY_KINDS.some((k) => qs.filter((q) => q.kind === k.key).length !== 2) || qs.some((q, i) => (i && q.kind === qs[i - 1].kind) || q.options.join() !== qs[0].options.join() || !q.options.includes(q.answer))) { fail.push('해도 되나 귀: 한 판이 이상해요'); break; }
+    }
+    if (seen.size !== 40) { fail.push(`해도 되나 귀: 네 판에 ${seen.size}줄만 나와요`); break; }
+    const ag = MY.mayAgain(['free', 'must'], 'd' + d); if (ag.length < 5 || new Set(ag.map((q) => q.ja)).size !== ag.length || !['free', 'must'].every((k) => ag.some((q) => q.kind === k))) { fail.push('해도 되나 귀: 놓친 말만 한 판이 이상해요'); break; }
+  }
+  // C 그때와 지금 (concept 11-157)
+  {
+    const T = await import('../src/lib/then.js');
+    const K = await import('../src/lib/keep.js');
+    const today = '2027-01-20';
+    const rowOf = (t, day, w = 2, v = 0) => ({ talkId: t.id, day, turns: t.steps.map((s, i) => `${i}:${s.type === 'them' ? w : 1}:${v}`).join(',') });
+    let n = 0;
+    for (const t of GAME_TALKS) {
+      const turns = T.hearTurns(t, rowOf(t, '2026-12-01').turns);
+      if (!turns) continue;
+      n += 1;
+      const qs = T.thenQuestions(t.id, turns, today);
+      for (const q of qs) {
+        const src = T.lineAt(t, q.i, 0);
+        if (q.options.length !== 5 || new Set(q.options).size !== 5 || !q.options.includes(q.answer)) fail.push(`then ${t.id}:${q.i}: 보기 다섯이 이상해요 ${q.options.join(' / ')}`);
+        if (q.options.join() === src.meanings.join()) fail.push(`then ${t.id}:${q.i}: 보기 차례가 그때와 같아요`);
+        if (!q.keys?.length) fail.push(`then ${t.id}:${q.i}: 단어가 없어요`);
+      }
+      for (const [i, s] of t.steps.entries()) if (s.type === 'them') (s.alts || []).forEach((a, k) => { const l = T.lineAt(t, i, k + 1); if (l.ja !== a.ja || !l.meanings.includes(l.mean)) fail.push(`then ${t.id}:${i}: 다른 말투의 뜻이 보기에 없어요`); });
+    }
+    if (n < GAME_TALKS.length - 12) fail.push(`then: 견줄 수 있는 대화가 ${n}개뿐이에요`);
+    const [A, B] = GAME_TALKS.filter((t) => T.hearTurns(t, rowOf(t, today).turns));
+    const p = T.thenPick([rowOf(A, '2026-12-01', 1), rowOf(B, '2026-12-10', 2)], [], today);
+    if (p?.id !== B.id) fail.push('then: 가장 많이 튕긴 사람이 먼저여야 해요');
+    if (T.thenPick([rowOf(A, '2026-12-22')], [], today) || !T.thenPick([rowOf(A, '2026-12-21')], [], today)) fail.push('then: 30일이 지난 것만이어야 해요');
+    if (T.thenPick([rowOf(A, '2026-12-01', 0)], [], today)) fail.push('then: 안 튕긴 대화는 권하지 않아요');
+    if (T.thenPick([rowOf(A, '2026-12-01', 2, -1)], [], today) || T.thenPick([rowOf(A, '2026-12-01', 2, 9)], [], today)) fail.push('then: 둘이서 한 판 · 없어진 말투는 빼요');
+    if (T.thenPick([rowOf(B, '2026-12-01')], [{ id: A.id, was: '2026-11-01', day: '2027-01-14', t: [] }], today) || !T.thenPick([rowOf(B, '2026-12-01')], [{ id: A.id, was: '2026-11-01', day: '2027-01-13', t: [] }], today)) fail.push('then: 일주일에 한 사람이어야 해요');
+    if (T.thenPick([rowOf(A, '2026-12-01')], [{ id: A.id, was: '2026-12-01', day: '2027-01-05', t: [] }], today)) fail.push('then: 벌써 견준 판은 또 안 나와야 해요');
+    if (T.thenPick([rowOf(A, '2026-12-01')], [], today, [{ talkId: A.id, day: '2027-01-18' }])) fail.push('then: 며칠 전에 만난 사람은 쉬어야 해요');
+    const pk = { id: A.id, day: '2026-12-01', turns: [[0, 0, 2], [2, 0, 1], [4, 0, 1]] };
+    const up = T.thenResult(pk, [0, 0, 1], today);
+    const low = T.thenResult(pk, [2, 2, 1], today);
+    if (up.low || !low.low || T.sumOf(up.t, 3) !== 1 || T.thenTitle(up) !== '튕김이 4번에서 1번으로 줄었어요') fail.push('then: 견주기가 이상해요 ' + JSON.stringify([up, low, T.thenTitle(up)]));
+    if (T.thenTitle(T.thenResult(pk, [0, 0, 0], today)) !== '네 번 튕기던 말이 이제 다 들려요') fail.push('then: 제목 ' + T.thenTitle(T.thenResult(pk, [0, 0, 0], today)));
+    if (T.thenShown([up, low]).length !== 1) fail.push('then: 더 튕긴 날은 기록 칸에 안 나와야 해요');
+    if (T.agoText('2026-12-10', today) !== '한 달 전에' || T.agoText('2026-10-20', today) !== '석 달 전에' || T.agoText('2025-12-01', today) !== '일 년도 더 전에' || T.timesText(5) !== '다섯 번' || T.timesText(13) !== '13번') fail.push('then: 말 ' + [T.agoText('2026-12-10', today), T.agoText('2026-10-20', today), T.timesText(5), T.timesText(13)].join(' · '));
+    const m = K.mergeKeep({ thenNow: [] }, { thenNow: [up] }, { thenNow: [{ ...low, id: B.id }] }, { thenNow: [], settings: {} });
+    if (m.thenNow.length !== 2) fail.push('then: 두 휴대폰의 기록이 안 합쳐져요');
+  }
+
   // C 한 달, 한 해 돌아보기
   const RC = await import('../src/lib/recap.js');
   for (const [day, want] of [['2026-12-24', null], ['2026-12-25', '2026'], ['2027-01-10', '2026'], ['2027-01-11', null], ['2027-02-01', '2027-01'], ['2027-02-05', '2027-01'], ['2027-02-06', null], ['2026-12-03', '2026-11']]) if (RC.recapNow(day) !== want) fail.push(`돌아보기: ${day}에는 ${want}여야 해요 (${RC.recapNow(day)})`);

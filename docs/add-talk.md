@@ -30,6 +30,7 @@
 - 여기 꼭 가 보라고 추천해 주는 대화(concept 11-153): `reco: true`. 상대 말 세 차례에 `memo: { slot: '무엇' | '어디' | '언제', text: 쪽지에 적을 말, ko: 대사에 나오는 핵심 단어 발음, note }`, `them.others: [[일본어, 한글, 뜻] × 4]`(같은 칸에 들어갈 다른 말, 뜻이 비슷하면 안 돼요). '언제' 다음 대답은 `go: 'yes'`와 `go: 'no'`, 그 뒤는 `when: 'yes' | 'no'`로 두 차례씩
 - 하는 법을 차례로 알려 주는 대화(concept 11-155): `how: true`. 상대 말 세 차례에 `memo: { slot: '먼저' | '그다음' | '마지막', text, ko, note }`와 `them.others` 넷(추천 대화와 같은 모양), 작은 그림 넷(처음 + 차례마다 하나)을 `web/src/content/howpic.js`에
 - 맞혀 보라고 하는 대화(concept 11-156): `guess: true`. 부르는 차례(둘째 차례) 하나에만 `guess: { ask, labels: [다섯], pic: 'tall' | 'map' | 'thing', ... }`와 `me` 다섯(차례는 labels와 같게, `react`는 맞혔을 때 말). 크기 순서가 있으면 `lo`(더 아래) · `hi`(더 위) 힌트 둘, 물건이면 `hints: [{ line, keep: [맞는 번호] }]`. 어떻게 불러도 힌트 둘을 받고 세 번째에 맞아야 해요(`check-core.mjs`가 125가지를 다 불러 봐요). 물건은 `web/src/content/guesspic.js`에 그림 다섯.
+- 농담하는 대화(concept 11-157): `joke: true`. 농담(또는 농담 같은 진짜) 차례의 상대 말에는 `others` 넷(같은 것을 두고 하는 딴 이야기), 내 차례는 `{ mine: true, joke: { real, truth }, me: [안 믿는 말 take: 'doubt', 속아 주는 말 take: 'believe'], off: [셋] }`. 셋 중 하나는 `real: true`. `off`는 그 자리에서 할 수 없는 말만(다녀왔습니다 · 잘 자요 같은). 놀리거나 겁주는 농담은 쓰지 않아요
 - 틀린 뜻 보기는 튕기면 그 말의 소리로 바뀌어요(`lib/tell.js`). 다른 대화의 뜻을 보기로 쓰면 저절로 되고, 새로 지은 뜻이면 소리도 `others`처럼 함께 적어요
 - 내가 먼저 말 거는 대화(concept 11-92): 대화에 `opener: '장면 한두 줄'`, 첫 차례를 `{ me: [...], off: [[일본어, 한글 발음, 뜻] × (5 − 맞는 첫마디 수)] }`로. `off`는 이 장면에 확실히 안 맞는 인사·말(어서 오세요, 안녕히 주무세요 같은)만. 첫 차례 말고는 `off`를 쓰지 않아요
 

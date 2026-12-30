@@ -39,9 +39,10 @@ public interface PlayMapper {
     @Select("SELECT COUNT(*) FROM play WHERE owner = #{owner} AND finished_at IS NOT NULL")
     int finishedTotal(@Param("owner") String owner);
 
-    @Insert("INSERT INTO turn_stat (play_id, talk_id, turn_idx, wrong, skipped, hint, near) VALUES (#{playId}, #{talkId}, #{turnIdx}, #{wrong}, #{skipped}, #{hint}, #{near})")
+    @Insert("INSERT INTO turn_stat (play_id, talk_id, turn_idx, wrong, skipped, hint, near, variant) VALUES (#{playId}, #{talkId}, #{turnIdx}, #{wrong}, #{skipped}, #{hint}, #{near}, #{variant})")
     void insertTurn(@Param("playId") long playId, @Param("talkId") String talkId, @Param("turnIdx") int turnIdx,
-                    @Param("wrong") int wrong, @Param("skipped") boolean skipped, @Param("hint") boolean hint, @Param("near") boolean near);
+                    @Param("wrong") int wrong, @Param("skipped") boolean skipped, @Param("hint") boolean hint, @Param("near") boolean near,
+                    @Param("variant") Integer variant);
 
     @Insert("INSERT INTO fix_item (owner, play_id, turn_idx, kind, prev) VALUES (#{owner}, #{playId}, #{turnIdx}, #{kind}, #{prev})")
     void insertFix(@Param("owner") String owner, @Param("playId") long playId, @Param("turnIdx") int turnIdx,
@@ -81,6 +82,16 @@ public interface PlayMapper {
         ) x ORDER BY finished_at
         """)
     List<Map<String, Object>> recap(@Param("owner") String owner);
+
+    /** 그때와 지금 (concept 11-157): 오래 지났고 많이 튕긴 판과 차례마다 튕긴 수 "차례:튕김:말투,…" (많이 튕긴 것부터) */
+    @Select("""
+        SELECT p.talk_id AS "talkId", to_char(p.day, 'YYYY-MM-DD') AS day,
+          string_agg(ts.turn_idx || ':' || ts.wrong || ':' || COALESCE(ts.variant, 0), ',' ORDER BY ts.turn_idx) AS turns
+        FROM play p JOIN turn_stat ts ON ts.play_id = p.id
+        WHERE p.owner = #{owner} AND p.finished_at IS NOT NULL AND p.day <= #{until} AND p.bounces > 3
+        GROUP BY p.id ORDER BY SUM(ts.wrong) DESC, p.day LIMIT 60
+        """)
+    List<Map<String, Object>> then(@Param("owner") String owner, @Param("until") LocalDate until);
 
     @Select("SELECT COUNT(*) FROM fix_item WHERE owner = #{owner} AND fixed_at IS NULL")
     int openFixes(@Param("owner") String owner);

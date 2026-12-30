@@ -36,8 +36,8 @@ public class PlayController {
     public record FixIn(int turnIdx, String kind, String prev) {
     }
 
-    /** 차례별 기록: i = 차례 번호, w = 튕긴 횟수, s = 두 번 튕겨 넘어감, h = 힌트, n = 어색한 대답 */
-    public record TurnIn(int i, int w, int s, int h, int n) {
+    /** 차례별 기록: i = 차례 번호, w = 튕긴 횟수, s = 두 번 튕겨 넘어감, h = 힌트, n = 어색한 대답, v = 들은 말투(0 기본, 1~ 다른 말투, -1 둘이 한 휴대폰으로) */
+    public record TurnIn(int i, int w, int s, int h, int n, Integer v) {
     }
 
     public record FinishRequest(boolean crooked, int bounces, int hints, int speakN, int writeN, int chooseN,
@@ -101,7 +101,8 @@ public class PlayController {
         if (body.turns() != null) {
             String talkId = String.valueOf(row.get("talkId"));
             body.turns().stream().limit(60).filter(t -> t.i() >= 0 && t.i() <= 60)
-                    .forEach(t -> plays.insertTurn(id, talkId, t.i(), Math.max(0, Math.min(9, t.w())), t.s() > 0, t.h() > 0, t.n() > 0));
+                    .forEach(t -> plays.insertTurn(id, talkId, t.i(), Math.max(0, Math.min(9, t.w())), t.s() > 0, t.h() > 0, t.n() > 0,
+                            t.v() == null ? null : Math.max(-1, Math.min(9, t.v()))));
         }
         if (body.words() != null) {
             for (WordIn w : body.words().stream().limit(60).toList()) {
@@ -118,6 +119,12 @@ public class PlayController {
     @GetMapping("/recap")
     public java.util.List<Map<String, Object>> recap(@AuthenticationPrincipal Long userId, HttpServletRequest req) {
         return plays.recap(Who.of(userId, req).owner());
+    }
+
+    /** 그때와 지금 (concept 11-157): 30일 넘게 지났고 세 번 넘게 튕긴 판들. 누구를 권할지는 화면 쪽 규칙(web/src/lib/then.js)이 골라요 */
+    @GetMapping("/then")
+    public java.util.List<Map<String, Object>> then(@AuthenticationPrincipal Long userId, HttpServletRequest req) {
+        return plays.then(Who.of(userId, req).owner(), Who.today().minusDays(30));
     }
 
     @GetMapping("/progress")

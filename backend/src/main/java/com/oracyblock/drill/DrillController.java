@@ -22,9 +22,9 @@ import java.util.regex.Pattern;
 @RequestMapping("/api/v1/drill")
 public class DrillController {
 
-    static final Set<String> GAMES = Set.of("intro", "aiz", "road", "cas", "bye", "mix", "shf", "vce", "abk", "cnt", "amt", "who", "wch", "gve", "clk", "menu", "fol", "ann", "prs", "plc", "sty", "loan", "where", "one", "fast", "gap", "name", "myn", "tak", "snd", "pic", "ovh", "lng", "hnt", "end", "whn", "hrd", "two");
+    static final Set<String> GAMES = Set.of("intro", "aiz", "road", "cas", "bye", "mix", "shf", "vce", "abk", "cnt", "amt", "who", "wch", "gve", "may", "thn", "clk", "menu", "fol", "ann", "prs", "plc", "sty", "loan", "where", "one", "fast", "gap", "name", "myn", "tak", "snd", "pic", "ovh", "lng", "hnt", "end", "whn", "hrd", "two");
     /** 단어 키 = 연습이름:가나 (섞어서 한 판은 숫자 귀 num · 되묻기 rep 단어도 와요). 한 말 두 뜻은 끝에 몇 번째 뜻인지 숫자 하나 */
-    static final Pattern KEY = Pattern.compile("^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|tak|snd|pic|ovh|lng|hnt|end|whn|hrd|vce|abk|cnt|amt|who|wch|gve):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$");
+    static final Pattern KEY = Pattern.compile("^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|tak|snd|pic|ovh|lng|hnt|end|whn|hrd|vce|abk|cnt|amt|who|wch|gve|may):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$");
 
     @Mapper
     public interface DrillMapper {
@@ -71,6 +71,11 @@ public class DrillController {
         drills.add(who.owner(), who.visitorId(), body.game(), total, ok, today);
         if (body.words() != null) {
             for (DrillWord w : body.words().stream().limit(30).toList()) {
+                // 그때와 지금 (concept 11-157)은 대화에 나온 단어라 대화처럼 이름 없는 키 그대로예요
+                if (body.game().equals("thn") && w != null && w.key() != null && !w.key().isBlank() && !w.key().contains(":") && w.key().length() <= 80) {
+                    plays.upsertWord(who.owner(), new PlayController.WordIn(w.key(), cut(w.ko(), 80), cut(w.mean(), 120), cut(w.say(), 80), true), 0, today, 1);
+                    continue;
+                }
                 if (w == null || w.key() == null || !KEY.matcher(w.key()).matches() || !(body.game().equals("shf") || (body.game().equals("mix") ? !w.key().startsWith("bye:") : w.key().startsWith(body.game() + ":")))) continue;
                 plays.upsertWord(who.owner(), new PlayController.WordIn(w.key(), cut(w.ko(), 40), cut(w.mean(), 40), cut(w.say(), 40), true), 0, today, 1);
             }

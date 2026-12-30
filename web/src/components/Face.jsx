@@ -67,6 +67,7 @@ export const FACE_OF = {
   sqcafe: 'youngW', sqlift: 'auntie2', sqtrain: 'office', sqpub: 'master', sqryokan: 'office2', // 깜짝 놀랐을 때
   phinu: 'auntie', phmago: 'grandpa', phsakana: 'driver', phyuki: 'office2', phshinkon: 'master', // 휴대폰 사진 보여 줄 때
   qsphoto: 'grandpa', qstabi: 'youngM', qsshami: 'youngW', qskimono: 'youngW2', qsmise: 'master', // 내가 물어보는 대화
+  jktako: 'host', jksento: 'grandpa', jktaxi: 'driver', jkbar: 'office2', jkcamp: 'youngW2', // 농담할 때 (concept 11-157)
   gsage: 'grandpa', gstrain: 'driver', gsclock: 'grandma', gsfish: 'auntie', gskid: 'kidG', // 맞혀 보라고 할 때 (concept 11-156)
   hwunagi: 'chef', hwmatcha: 'auntie3', hwmonja: 'office2', hwkingyo: 'host', hwtsuru: 'grandma', // 차례로 알려 줄 때 (concept 11-155)
   rckoro: 'grandma', rcdai: 'master', rcsoba: 'driver', rckawa: 'youngW2', rcjinja: 'grandpa', // 추천해 줄 때 (concept 11-153)

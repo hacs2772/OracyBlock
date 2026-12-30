@@ -18,6 +18,7 @@ const DEFAULTS = {
   whenEar: null, // 언제 귀: 내 시간 줄 { 말 id: 1 알아들음 | 0 놓침 } (concept 11-146)
   heard: [], // 들은 말 모음 [{ ko, mean, day, area, rv: 'ok' | 'wait' } | { raw, day, area }] (concept 11-146, lib/heard.js)
   voices: {}, // 들은 음성 메시지 { 메시지 id: { day, r: 고른 대답, miss } } (concept 11-148, lib/voicemail.js)
+  thenNow: [], // 그때와 지금 [{ id: 대화, was: 그날, day: 오늘, t: [[차례, 말투, 그때 튕김, 오늘 튕김]], low }] (concept 11-157, lib/then.js)
   duoName: '', // 둘이 한 휴대폰으로: 옆 사람 이름 (이 기기에만, concept 11-145)
   dayTrip: null, // 하루 여행 진행 { area, ids, done, day } (concept 11-144, lib/daytrip.js)
   ride: null, // 신칸센 긴 대화 { done, mem, day, trips } (concept 11-149, lib/ride.js)

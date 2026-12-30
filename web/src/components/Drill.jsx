@@ -26,13 +26,15 @@ const fresh = { wrong: 0, shake: -1, n: 0, fb: '', solved: false, skipped: false
  * saveAs: 지난번 기록 이름이 game과 다를 때 (칸마다 섞어서 한 판, concept 11-148). fold도 문제마다 다르게 줄 수 있어요
  * q.tell: { 보기: { kind, ko, ja, mean } } 튕긴 보기가 어떻게 들리는지 · 무슨 뜻인지 (concept 11-153). 소리나 뜻이 있는 보기만
  * endTitle(ok, total): 끝 화면 제목을 바꿔요 (못 들은 데만 되묻기)
+ * end(문제마다 튕긴 수): 끝 화면을 통째로 바꿔요 (그때와 지금, concept 11-157)
  * speaker: 사람 얼굴 대신 스피커 (안내 방송 귀. 들은 말 한 판은 방송 문제만이라 함수로), q.face: 대화와 다른 얼굴 (어디서 들었을까: 얼굴로 장소가 드러나지 않게)
  */
-export default function Drill({ game, title, qs, ask, stage = true, optsClass = 'dr-opts', optsExtra, renderOpt, optLabel, result, words, nextLabel, endNote, onBack, onAgain, again2, tag, fold: foldIn, endExtra, speaker, play, line, saveAs, endTitle }) {
+export default function Drill({ game, title, qs, ask, stage = true, optsClass = 'dr-opts', optsExtra, renderOpt, optLabel, result, words, nextLabel, endNote, onBack, onAgain, again2, tag, fold: foldIn, endExtra, speaker, play, line, saveAs, endTitle, end }) {
   const st = useStore();
   const [i, setI] = useState(0);
   const [ph, setPh] = useState(fresh);
   const [marks, setMarks] = useState([]);
+  const wrongs = useRef([]); // 문제마다 튕긴 수
   const sent = useRef(false);
   const resultAt = useRef(0);
   const telling = useRef(0);
@@ -72,6 +74,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
       resultAt.current = Date.now();
       setPh({ ...ph, solved: true, fb: '' });
       setMarks((m) => [...m, ph.wrong ? 'miss' : 'ok']);
+      wrongs.current[i] = ph.wrong;
       // 맞힌 뒤 말: 상대가 하는 말(afterThem)이면 그 얼굴 목소리, 내 대답이면 보통 목소리
       setTimeout(() => (q.after ? (q.afterThem ? speakAs(q.after, sayRate(q.afterRate), voiceOf()) : speak(q.after, sayRate(q.afterRate))) : say(sayRate(q.rate))), 300);
       return;
@@ -84,6 +87,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
       resultAt.current = Date.now();
       setPh({ ...ph, wrong, shake: idx, n: ph.n + 1, solved: true, skipped: true, fb: '', told: t ? { k: idx, t } : ph.told });
       setMarks((m) => [...m, 'miss']);
+      wrongs.current[i] = wrong;
       return;
     }
     setPh({ ...ph, wrong, shake: idx, n: ph.n + 1, fb: t ? TELL_FB[t.kind] : '퉁! 한 번 더 들어 보세요.', told: t ? { k: idx, t } : null });
@@ -114,6 +118,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
     </div>
   );
 
+  if (done && end) return end(wrongs.current.slice(0, total));
   if (done) {
     const ok = marks.filter((m) => m === 'ok').length;
     const missed = words(qs.filter((_, k) => marks[k] === 'miss'));

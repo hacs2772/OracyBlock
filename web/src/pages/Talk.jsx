@@ -44,6 +44,7 @@ import RideLine from '../components/RideLine.jsx';
 import { fillDay, dayFull, daySlot, dayTitle, DAY_SLOTS } from '../lib/daytrip.js';
 import { CourseNext } from '../components/CourseLine.jsx';
 import { GuessPanel, GuessTrail } from '../components/Guess.jsx';
+import { JokeTrail } from '../components/Joke.jsx';
 import { callGuess, giveUp, newGuess } from '../lib/guess.js';
 
 /** 대화 끝 화면에 처음 보여 주는 단어 수 */
@@ -155,7 +156,7 @@ export default function Talk() {
   // 대화 방식 (concept 11-72): hear 알아듣기 · reply 대답하기 · both 둘 다. 이어 하기는 하던 방식 그대로 (예전 기록은 둘 다)
   const modeQ = new URLSearchParams(useLocation().search).get('mode'); // 시작할 때 고른 방식 (concept 11-84)
   // 둘이 한 휴대폰으로 (concept 11-145): 늘 알아듣기 판. 이어 하기는 하던 그대로
-  const twoQ = qsLoc.get('duo') === '1' && !talk?.ride && !talk?.asks && !talk?.mixup && !talk?.cheer && !talk?.guess; // 바로잡는 말은 내가 직접 골라야 해서 둘이 번갈아는 안 해요
+  const twoQ = qsLoc.get('duo') === '1' && !talk?.ride && !talk?.asks && !talk?.mixup && !talk?.cheer && !talk?.guess && !talk?.joke; // 바로잡는 말은 내가 직접 골라야 해서 둘이 번갈아는 안 해요
   const [two, setTwo] = useState(() => { const r = loadResume(id); return r ? !!r.stats.duo : twoQ; });
   const freshMode = () => (talk?.asks ? 'both' : twoQ ? 'hear' : MODE_NAME[modeQ] ? modeQ : talkModeFor(store.s.settings.talkMode, again));
   const [mode, setMode] = useState(() => { const r = loadResume(id); return r ? r.stats.mode || 'both' : freshMode(); });
@@ -751,7 +752,7 @@ export default function Talk() {
       return;
     }
     if (t) { const at = ++telling.current; later(600, () => { if (telling.current === at) speak(t.ja, rate * 0.95); }); }
-    setPh({ ...ph, told: t ? { i, t } : null, wrong, shake: i, n: ph.n + 1, fb: asks ? '퉁! 그걸 묻는 말이 아니에요. 한 번 더 골라 보세요.' : step.fixup ? '퉁! 그러면 계속 잘못 알아요.' : step.feel ? '퉁! 지금 마음에는 안 맞는 말이에요.' : step.opener ? '퉁! 이 장면엔 안 맞는 말이에요.' : t ? TELL_FB.mean : '퉁! 이 대답은 튕겨 나가요. 한 번 더 골라 보세요.' });
+    setPh({ ...ph, told: t ? { i, t } : null, wrong, shake: i, n: ph.n + 1, fb: asks ? '퉁! 그걸 묻는 말이 아니에요. 한 번 더 골라 보세요.' : step.fixup ? '퉁! 그러면 계속 잘못 알아요.' : step.joke ? '퉁! 여기서 할 말이 아니에요. 한 번 더 골라 보세요.' : step.feel ? '퉁! 지금 마음에는 안 맞는 말이에요.' : step.opener ? '퉁! 이 장면엔 안 맞는 말이에요.' : t ? TELL_FB.mean : '퉁! 이 대답은 튕겨 나가요. 한 번 더 골라 보세요.' });
   };
 
   const goNext = () => {
@@ -833,7 +834,7 @@ export default function Talk() {
         ...Object.keys(s.repairs || {}).filter((k) => REPAIR[k]).map((k) => ({ ...REPAIR[k].word, missed: false })), // 써 본 되묻기 (concept 11-99)
       ],
       fixes: s.fixes,
-      turns: Object.entries(s.turns || {}).map(([i, v]) => ({ i: Number(i), w: v.w || 0, s: v.s || 0, h: v.h || 0, n: v.n || 0 })),
+      turns: Object.entries(s.turns || {}).map(([i, v]) => ({ i: Number(i), w: v.w || 0, s: v.s || 0, h: v.h || 0, n: v.n || 0, v: two ? -1 : s.variant?.[i] || 0 })), // v: 들은 말투 (그때와 지금, concept 11-157)
       noise: noiseLevel(s.noise),
       ...(s.ear ? { ear: s.earN || 0, earPeek: s.earPeek || 0 } : {}), // 귀로만 판 (concept 11-142)
     };
@@ -1116,6 +1117,7 @@ export default function Talk() {
           </div>
           {asks && <AskFacts talk={talk} />}
           {talk.guess && <GuessTrail step={steps.find((s) => s.guess)} got={stats.current.guess} />}
+          {talk.joke && <JokeTrail talk={talk} answers={stats.current.answers || {}} />}
           {talk.sorry && !two && <SorryWords />}
           {(talk.reco || talk.how) && <MemoCard talk={talk} last={[...steps].reverse().find((s) => s.type === 'them' && (!s.when || (stats.current.tags || []).includes(s.when)))} />}
           {talk.cheer && <CheerWords talk={talk} />}
@@ -1514,11 +1516,11 @@ function MePanel({ ask, duo, si, hand, handSky, talkId, prevKeys, small, opener,
                 ))}
               </div>
             </div>
-            <h2 className="tk-me-q">뭐라고 대답할까요?</h2>
+            <h2 className="tk-me-q">{step.joke ? '뭐라고 받아칠까요?' : '뭐라고 대답할까요?'}</h2>
           </>
         ) : (
           <>
-            <h2 className="tk-me-q">{partner}에게 뭐라고 대답할까요?</h2>
+            <h2 className="tk-me-q">{step.joke ? '뭐라고 받아칠까요?' : `${partner}에게 뭐라고 대답할까요?`}</h2>
             {!(ph.told && ph.fb) && <p className="small muted tk-me-help">두 번 튕기면 답을 보여 줘요</p>}
           </>
         )

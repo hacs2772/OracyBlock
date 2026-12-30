@@ -99,7 +99,13 @@ def kyap():  # 캽 = 캅의 ㅋ + 얍의 ㅑ·ㅂ 받침
     ya = [c for bb, c in contours('얍') if bb[1] < 100]
     return pathops.op(path_of(k), path_of(ya), pathops.PathOp.UNION)
 
-RECIPES = {'귯': gyut, '챳': chyat, '먄': myan, '캽': kyap}
+def hyak():  # 햑 = 학의 ㅎ + 약의 ㅑ·ㄱ 받침 (모음과 받침이 한 덩어리예요)
+    import pathops
+    h = [c for bb, c in contours('학') if bb[1] >= 300]
+    ya = [c for bb, c in contours('약') if bb[1] < 0]
+    return pathops.op(path_of(h), path_of(ya), pathops.PathOp.UNION)
+
+RECIPES = {'햑': hyak, '귯': gyut, '챳': chyat, '먄': myan, '캽': kyap}
 
 # 앱에서 쓰는 한글 중 도현체에 없는 글자
 used = set()

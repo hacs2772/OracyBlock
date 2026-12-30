@@ -5,13 +5,14 @@
 // 여기는 규칙만. 저장하고 보내는 일은 lib/keepSync.js
 
 /** 값 하나씩 */
-export const KEEP_FIELDS = ['level', 'seenIntro', 'seenTour', 'seenGame', 'introDay', 'levelCheckOffer', 'seenHelp', 'trip', 'ear', 'today10', 'dayTrip', 'ride', 'dayDone', 'lastDrill', 'levelChecks', 'tripMemos', 'heard', 'whenEar', 'endEar', 'voices'];
+export const KEEP_FIELDS = ['level', 'seenIntro', 'seenTour', 'seenGame', 'introDay', 'levelCheckOffer', 'seenHelp', 'trip', 'ear', 'today10', 'dayTrip', 'ride', 'dayDone', 'lastDrill', 'levelChecks', 'tripMemos', 'heard', 'whenEar', 'endEar', 'voices', 'thenNow'];
 /** 보내지 않는 설정: 휴대폰마다 달라요 */
 export const KEEP_NOT_SETTINGS = ['voice', 'push'];
 /** 로그아웃하면 이 휴대폰에서 비우는 것 (다음에 로그인하면 계정에서 다시 와요) */
-export const KEEP_MINE = ['trip', 'ear', 'today10', 'dayTrip', 'ride', 'dayDone', 'lastDrill', 'levelChecks', 'tripMemos', 'heard', 'whenEar', 'endEar', 'voices', 'levelCheckOffer'];
+export const KEEP_MINE = ['trip', 'ear', 'today10', 'dayTrip', 'ride', 'dayDone', 'lastDrill', 'levelChecks', 'tripMemos', 'heard', 'whenEar', 'endEar', 'voices', 'thenNow', 'levelCheckOffer'];
 export const KEEP_MINE_SETTINGS = ['intro', 'chNick'];
 const HEARD_KEEP = 60;
+const THEN_KEEP = 30; // lib/then.js와 같게
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 /** 속까지 같은지 (없는 칸과 undefined는 같아요) */
@@ -121,6 +122,7 @@ const RULES = {
   tripMemos: (b, m, t) => mergeList(b, m, t, (x) => x.date, later('at'), newer('date')),
   heard: (b, m, t) => mergeList(b, m, t, heardKey, (x, y) => (x.rv === 'ok' ? x : y.rv === 'ok' ? { ...x, rv: 'ok' } : x), newer('day')).slice(0, HEARD_KEEP),
   voices: (b, m, t) => mergeMap(b, m, t, later('day')),
+  thenNow: (b, m, t) => mergeList(b, m, t, (x) => x.id + ':' + x.day, (x) => x, newer('day')).slice(0, THEN_KEEP),
   whenEar: (b, m, t) => orNull(mergeMap(b, m, t, (x) => x), m, t),
   endEar: (b, m, t) => orNull(mergeMap(b, m, t, countRule), m, t),
 };

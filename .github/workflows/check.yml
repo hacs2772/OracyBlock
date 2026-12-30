@@ -59,7 +59,7 @@ jobs:
   # 실제로 켜서 해 보기: DB · 서버 · 웹을 띄우고 브라우저로 대화 하나를 끝까지 (web/e2e/smoke.mjs)
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     needs: [web, backend]
     # 한 줄로 돌리면 한 시간이 넘어서 나눠서 동시에 돌려요: a·b·c = 기능 시험, se = SE 화면(크롬), wk = SE 화면(WebKit)
     strategy:
@@ -116,13 +116,15 @@ jobs:
           for i in $(seq 1 30); do curl -sf localhost:4173/about > /dev/null && break; sleep 1; done
       - name: 브라우저 준비
         working-directory: web
-        timeout-minutes: 14
-        # 내려받기가 가끔 멈춰요: 6분 안에 안 끝나면 한 번 더
+        timeout-minutes: 20
+        # 내려받기가 가끔 멈춰요: 9분 안에 안 끝나면 한 번 더
         run: |
           npm i --no-save playwright@1.63.0
           # 끊긴 설치가 뒤에 남아 있으면 두 번째가 못 들어가요. 남은 것을 정리하고 다시 해요
           echo 'DPkg::Lock::Timeout "120";' | sudo tee /etc/apt/apt.conf.d/99wait-lock > /dev/null
-          timeout 360 npx playwright install --with-deps chromium webkit || { sudo pkill -x apt-get || true; sleep 3; sudo dpkg --configure -a; timeout 360 npx playwright install --with-deps chromium webkit; }
+          # 사파리 엔진은 딸린 꾸러미가 많아요(내려받기 서버가 느리면 10분 넘게). 쓰는 묶음(a · wk)만 받아요
+          case "$MATRIX_PART" in a|wk*) ENGINES="chromium webkit";; *) ENGINES=chromium;; esac
+          timeout 540 npx playwright install --with-deps $ENGINES || { sudo pkill -x apt-get || true; sleep 3; sudo dpkg --configure -a; timeout 540 npx playwright install --with-deps $ENGINES; }
       - name: 아이폰 SE 화면에 뜻 보기 5개가 들어오는지 (크롬 엔진 · 글자 크게)
         if: startsWith(matrix.part, 'se')
         working-directory: web
@@ -354,6 +356,10 @@ jobs:
         if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next44.mjs
+      - name: 시안 45 (농담할 때 · 해도 되나 귀 · 그때와 지금)
+        if: matrix.part == 'b'
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/next45.mjs
       - name: 앱처럼 설치하기
         if: matrix.part == 'b'
         working-directory: web

@@ -41,6 +41,7 @@ import { courseOf, courseDone, planCourse, courseDrill, courseWords, stepPath, n
 import { useOpen } from '../lib/useOpen.js';
 import { openNews } from '../lib/openup.js';
 import CourseLine from '../components/CourseLine.jsx';
+import { agoText, thenMaybe, thenPick, timesText } from '../lib/then.js';
 import { recapName, recapNow, recapReady } from '../lib/recap.js';
 
 /** "오늘 더"에 처음 보이는 줄 수 (나머지는 "모두 보기") */
@@ -76,6 +77,7 @@ export default function Home() {
   const nav = useNavigate();
   const pc = usePC();
   const [prog, setProg] = useState(null);
+  const [thenRows, setThenRows] = useState([]);
   const [fixes, setFixes] = useState([]);
   const [tower, setTower] = useState(null);
   const [shop, setShop] = useState(null);
@@ -89,7 +91,11 @@ export default function Home() {
   const news = prog ? openNews(opened.stage, opened.why, st.settings.openSeen) : 0;
 
   useEffect(() => {
-    quiet('/progress').then((p) => p && setProg(p));
+    quiet('/progress').then((p) => {
+      if (!p) return;
+      setProg(p);
+      if (thenMaybe(p.plays, localDay())) quiet('/then').then((r) => setThenRows(r || [])); // 그때와 지금 (concept 11-157)
+    });
     quiet('/fixes').then((f) => f && setFixes(freshFixes(f)));
     quiet('/tower').then((x) => { setTower(x); if (x?.looks) store.set({ looks: x.looks }); });
     quiet('/shop').then(setShop);
@@ -203,7 +209,13 @@ export default function Home() {
     rows.push(<MoreRow key="voice" cls="hm-voice" face={FACE_OF[voice.talk]} title={`${talkById(voice.talk).partner}의 음성 메시지`}
       sub={`${voiceSecs(voice)}초 · ${voicePlace(voice)}`} go="듣기" onClick={() => { unlock(); nav('/voice'); }} />);
   }
-  meets.forEach((m) => {
+  // 그때와 지금 (concept 11-157): 한 달 넘게 전에 많이 튕긴 사람. 일주일에 한 사람만
+  const back = prog ? thenPick(thenRows, st.thenNow, today, prog.plays) : null;
+  if (back) {
+    rows.push(<MoreRow key="then" cls="hm-then" face={FACE_OF[back.id]} title={talkById(back.id).partner} hidden="그때와 지금"
+      sub={`${agoText(back.day, today)} ${timesText(back.n)} 튕겼어요`} go="다시" onClick={() => { unlock(); nav('/then/' + back.id); }} />);
+  }
+  meets.filter((m) => m.talk.id !== back?.id).forEach((m) => {
     const mw = missedWord(m.talk, words);
     const mode = talkModeFor(st.settings.talkMode, m.meets + 1);
     rows.push(<MoreRow key={m.talk.id} face={FACE_OF[m.talk.id]} title={m.talk.place} hidden="다시 만나기"
