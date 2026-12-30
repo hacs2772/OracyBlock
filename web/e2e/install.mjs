@@ -45,7 +45,7 @@ const PARTS = {
   /** 사파리 18: 홈 카드 → 방법 창(공유 단추) → 번호 만들기 → 새 아이콘(앱)에서 번호로 탑 가져오기 */
   async safari18() {
     const { ctx, p, wide, go } = await open('s18', { ua: 'safari18' });
-    await go('/'); ok(await p.locator('.is-card').count() === 1 && !(await wide()), '아이폰 홈에 설치 카드가 없어요'); await p.locator('.is-card').scrollIntoViewIfNeeded(); await shot(p, 'i-home');
+    await go('/'); await p.locator('.is-card').waitFor({ timeout: 9000 }).catch(() => {}); ok(await p.locator('.is-card').count() === 1 && !(await wide()), '아이폰 홈에 설치 카드가 없어요'); await p.locator('.is-card').scrollIntoViewIfNeeded(); await shot(p, 'i-home');
     await p.getByRole('button', { name: '방법 보기', exact: true }).click(); await p.locator('.is-steps').waitFor(); await p.waitForTimeout(400); await shot(p, 'i-s18');
     ok(await p.locator('.is-steps li').count() === 3 && (await p.locator('.is-steps').innerText()).includes('홈 화면에 추가') && await fits(p), '사파리 방법 창이 이상해요');
     await p.getByRole('button', { name: '번호 만들기' }).click(); await p.locator('.is-code').waitFor(); await p.waitForTimeout(300); await shot(p, 'i-code'); ok(await fits(p), '번호가 창을 넘쳐요');

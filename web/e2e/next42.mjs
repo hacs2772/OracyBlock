@@ -179,8 +179,8 @@ async function tell() {
     const start = p.getByRole('button', { name: /시작/ }); if (!(await p.locator('.dr-opt').count()) && await start.count()) await start.first().click();
     await until(async () => (await p.locator('.dr-opt').count()) === 5); await p.waitForTimeout(500);
     let hit = false;
-    for (let k = 0; k < 2 && !hit; k++) {
-      await p.locator('.dr-opt').nth(k).click(); await p.waitForTimeout(500);
+    for (let k = 0; k < 8 && !hit; k++) { // 문제는 날마다 달라서 누른 보기가 연달아 정답일 수도 있어요
+      await p.locator('.dr-opt').nth(k % 5).click(); await p.waitForTimeout(500);
       if (await p.locator('.opt.told').count()) {
         hit = true;
         ok((await p.locator('.fb').innerText()).includes(name), `${path}: 튕김 한 줄이 이상해요`);
