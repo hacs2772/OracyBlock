@@ -31,7 +31,7 @@ import { lastCheck, daysSinceCheck, LC_AGAIN_DAYS } from '../lib/levelcheck.js';
 
 /** 대화에 붙는 작은 표시 */
 const TAGS = [['trouble', '곤란할 때'], ['arrive', '도착 날'], ['hobby', '좋아하는 것'], ['phone', '전화'], ['kid', '아이'], ['invite', '같이 가요'], ['favor', '부탁'], ['meet', '또 만남'],
-  ['rule', '살짝 알려 줌'], ['startle', '깜짝 놀랐을 때'], ['sorry', '미안할 때'], ['mixup', '말이 엇갈렸을 때'], ['cheer', '기쁘거나 속상할 때'], ['reco', '추천해 줄 때'], ['how', '차례 알려 줄 때'], ['photo', '사진 보여 줄 때'], ['asks', '내가 물어봐요']];
+  ['rule', '살짝 알려 줌'], ['startle', '깜짝 놀랐을 때'], ['sorry', '미안할 때'], ['mixup', '말이 엇갈렸을 때'], ['cheer', '기쁘거나 속상할 때'], ['reco', '추천해 줄 때'], ['how', '차례 알려 줄 때'], ['guess', '맞혀 볼래요'], ['photo', '사진 보여 줄 때'], ['asks', '내가 물어봐요']];
 const tagsOf = (t) => [...(t.day === 1 ? ['사흘 이야기'] : []), ...TAGS.filter(([k]) => t[k]).map(([, name]) => name)];
 const LV_TONE = ['#29B6A5', '#FF7967', '#FFC857', '#6BB8E8', '#A792E0'];
 

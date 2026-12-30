@@ -43,6 +43,8 @@ import { topicMore } from '../lib/topics.js';
 import RideLine from '../components/RideLine.jsx';
 import { fillDay, dayFull, daySlot, dayTitle, DAY_SLOTS } from '../lib/daytrip.js';
 import { CourseNext } from '../components/CourseLine.jsx';
+import { GuessPanel, GuessTrail } from '../components/Guess.jsx';
+import { callGuess, giveUp, newGuess } from '../lib/guess.js';
 
 /** 대화 끝 화면에 처음 보여 주는 단어 수 */
 const END_WORDS = 4;
@@ -153,7 +155,7 @@ export default function Talk() {
   // 대화 방식 (concept 11-72): hear 알아듣기 · reply 대답하기 · both 둘 다. 이어 하기는 하던 방식 그대로 (예전 기록은 둘 다)
   const modeQ = new URLSearchParams(useLocation().search).get('mode'); // 시작할 때 고른 방식 (concept 11-84)
   // 둘이 한 휴대폰으로 (concept 11-145): 늘 알아듣기 판. 이어 하기는 하던 그대로
-  const twoQ = qsLoc.get('duo') === '1' && !talk?.ride && !talk?.asks && !talk?.mixup && !talk?.cheer; // 바로잡는 말은 내가 직접 골라야 해서 둘이 번갈아는 안 해요
+  const twoQ = qsLoc.get('duo') === '1' && !talk?.ride && !talk?.asks && !talk?.mixup && !talk?.cheer && !talk?.guess; // 바로잡는 말은 내가 직접 골라야 해서 둘이 번갈아는 안 해요
   const [two, setTwo] = useState(() => { const r = loadResume(id); return r ? !!r.stats.duo : twoQ; });
   const freshMode = () => (talk?.asks ? 'both' : twoQ ? 'hear' : MODE_NAME[modeQ] ? modeQ : talkModeFor(store.s.settings.talkMode, again));
   const [mode, setMode] = useState(() => { const r = loadResume(id); return r ? r.stats.mode || 'both' : freshMode(); });
@@ -534,7 +536,7 @@ export default function Talk() {
   const both = duo ? `${talk.partner} · ${talk.partner2}` : talk.partner; // 대화 끝 문장
   const prevThem = step?.type === 'me' && !asks ? eff(steps[si - 1]) : null;
   // 둘 다 판 맞힌 카드 (MePanel과 같은 조건)
-  const hbOn = !done && step?.type === 'me' && !step.opener && !step.fixup && !step.feel && !!ph.heard && !!prevThem?.keys?.length && !small;
+  const hbOn = !done && step?.type === 'me' && !step.opener && !step.fixup && !step.feel && !step.guess && !!ph.heard && !!prevThem?.keys?.length && !small;
 
   // 차례별 기록 (관리자 화면 "어려운 차례"): w 튕긴 횟수 · s 두 번 튕겨 넘어감 · h 힌트 · n 어색한 대답
   const mark = (idx, v) => {
@@ -613,6 +615,53 @@ export default function Talk() {
     if (stats.current.ear) stats.current.earAll = (stats.current.earAll || 0) + 1;
     putBrick({ tone: 'mint', gone: true });
     setPh({ ...ph, wrong: ph.wrong + 1, shake: i, n: ph.n + 1, fb: '', solved: true, skipped: true, told: t ? { i, t } : ph.told });
+  };
+
+  // ---------- 맞혀 보라고 할 때 (concept 11-156): 부르고, 힌트를 듣고, 힌트에 맞게 다시 불러요 ----------
+  const gNow = ph.g || newGuess();
+  /** 맞혔거나 졌다고 했을 때: 코랄 브릭을 놓고 답을 들어요 */
+  const guessEnd = (g, i, give) => {
+    placedAt.current = si;
+    stats.current.chooseN++;
+    stats.current.okN++;
+    stats.current.guess = { calls: g.calls, hints: g.hints, ...(give ? { give: i } : {}) };
+    mark(step.idx, { w: ph.wrong || 0 });
+    place({ tone: 'coral', shine: !give });
+    setPh({ ...ph, g, wrong: ph.wrong || 0, fb: '', result: { kind: 'ok', option: i, picked: give ? '코-상!' : step.options[i].natural.ko, placed: true, title: give ? '답을 들어 볼까요' : `딸깍! ${g.calls.length}번 만에 맞혔어요`, ...(give ? { own: { ja: '降参！', mean: '졌어요!' } } : {}) } });
+    if (autoOn) later(400, () => speak(give ? '降参！' : step.options[i].natural.ja, rate));
+  };
+  const pickGuess = (i) => {
+    if (!ready() || ph.result?.placed || placedAt.current === si) return;
+    const r = callGuess(step.guess, gNow, i);
+    if (r.kind === 'hit') { telling.current++; guessEnd(r.g, i, false); return; }
+    const at = ++telling.current;
+    if (r.kind === 'miss') {
+      if (sameWrongTap(`g${si}:${i}`)) { telling.current--; return; }
+      fly('coral', true);
+      stats.current.missed.set(r.line.key.key, r.line.key);
+      const miss = (gNow.miss || 0) + 1;
+      setPh({ ...ph, g: { ...gNow, told: r.line, miss, dim: miss > 1 }, wrong: (ph.wrong || 0) + 1, shake: i, n: ph.n + 1, fb: '퉁! 힌트와 안 맞아요.' });
+      later(700, () => { if (telling.current === at) say(r.line.ja, rate * 0.8, false, prevThem?.who); });
+      return;
+    }
+    const line = r.g.hints[r.g.hints.length - 1].line;
+    setPh({ ...ph, g: { ...r.g, told: null, miss: 0, dim: false }, shake: -1, fb: '' });
+    speak(step.options[i].natural.ja, rate).then(() => later(200, () => { if (telling.current === at) say(line.ja, rate, false, prevThem?.who); }));
+  };
+  /** 힌또!: 튕김 없이 힌트의 뜻을 봐요. 복습에는 넣어요 */
+  const askHint = () => {
+    const line = gNow.hints[gNow.hints.length - 1]?.line;
+    if (!ready() || !line || ph.result?.placed) return;
+    telling.current++;
+    stats.current.missed.set(line.key.key, line.key);
+    stats.current.hints++;
+    setPh({ ...ph, g: { ...gNow, told: line }, fb: '' });
+    say(line.ja, rate * 0.75, false, prevThem?.who);
+  };
+  const giveGuess = () => {
+    if (!ready() || ph.result?.placed || placedAt.current === si) return;
+    telling.current++;
+    guessEnd(gNow, giveUp(gNow), true);
   };
 
   // ---------- 내 차례: 하고 싶은 대답을 골라요 (말하기·글자 입력은 뺐어요, concept 11-5) ----------
@@ -845,7 +894,8 @@ export default function Talk() {
       // 알아듣기 판은 보기를 안 보고 저절로 한 대답 하나만 들었으니 그 대답의 단어만
       const said = (stats.current.answers || {})[i];
       const heard = mode === 'hear' && s0.type === 'me' ? s0.options.filter((o) => o.natural.ko === said) : null;
-      const list = s0.type === 'them' ? s0.keys : (heard?.length ? heard : s0.options).flatMap((o) => o.words);
+      const gs = s0.guess ? stats.current.guess : null;
+      const list = gs ? [...gs.hints.map((x) => x.line.key), ...[...gs.calls, gs.give].filter((k) => k != null).flatMap((k) => s0.options[k].words)] : s0.type === 'them' ? s0.keys : (heard?.length ? heard : s0.options).flatMap((o) => o.words);
       for (const w of list) if (!map.has(w.key)) map.set(w.key, w);
     }
     return map.size ? [...map.values()] : talkWords(talk);
@@ -857,7 +907,7 @@ export default function Talk() {
     const out = [];
     for (const i of stats.current.path || []) {
       const s0 = steps[i];
-      if (s0?.type !== 'me' || !said[i]) continue;
+      if (s0?.type !== 'me' || s0.guess || !said[i]) continue;
       const oi = s0.options.findIndex((o) => o.natural.ko === said[i]);
       if (oi >= 0) out.push({ key: `${talk.id}:${i}:${oi}`, talkId: talk.id, place: talk.place, turn: i, ...s0.options[oi].natural });
     }
@@ -896,15 +946,23 @@ export default function Talk() {
       }
       chat.push({ key: 't' + step.idx, side: 'them', who: step.who, line: step.line, casual: step.casual, dialect: step.dialect, std: step.std, guess: !ph.solved });
     } else if (prevThem) {
-      const r = ph.result;
+      const r = ph.at === si ? ph.result : null; // 새 차례로 넘어온 직후 한순간은 앞 차례 상태가 남아 있어요 (부르기는 보기가 다섯이라 번호가 넘쳐요)
       // 대답하기 판은 상대 말을 한글 발음 · 일본어 · 뜻 모두 (뜻은 처음부터), 나머지는 맞힌 뜻을 크게
-      const rOpt = ph.reacted && r?.option != null ? step.options[r.option] : null;
+      // 맞혀 보라고 할 때 (concept 11-156): 내가 부른 말 → 돌아온 힌트. 뜻은 튕기거나 힌또!를 누른 다음에
+      const gl = step.guess && ph.g && ph.at === si ? ph.g.told || ph.g.hints[ph.g.hints.length - 1]?.line : null;
+      const gc = gl && !r ? step.options[ph.g.calls[ph.g.calls.length - 1]].natural : null;
+      const rOpt = r && ph.reacted && r?.option != null ? step.options[r.option] : null;
       const ro = rOpt?.react || null;
       // 상대 반응은 상대 말풍선으로 (시안 24 A). 낮은 화면 · 두 사람이 다 맞받을 때는 앞 상대 말을 빼요
-      if (!(ro && (small || rOpt.react2))) chat.push({ key: 't' + prevThem.idx, side: 'them', who: prevThem.who, line: prevThem.line, casual: prevThem.casual, dialect: prevThem.dialect, translated: mode !== 'reply' });
+      if (gc) {
+        if (!small) chat.push({ key: 'g' + ph.g.calls.length, side: 'me', text: gc.ko, ja: gc.ja, mean: gc.mean });
+        chat.push({ key: 'h' + gl.ja, side: 'them', who: prevThem.who, line: gl, casual: false, guess: !ph.g.told });
+      } else if (gl) {
+        if (!(ro && small)) chat.push({ key: 'h' + gl.ja, side: 'them', who: prevThem.who, line: gl, translated: true });
+      } else if (!(ro && (small || rOpt.react2))) chat.push({ key: 't' + prevThem.idx, side: 'them', who: prevThem.who, line: prevThem.line, casual: prevThem.casual, dialect: prevThem.dialect, translated: mode !== 'reply' });
       // 맞힌 뒤에는 내 말풍선 안에 일본어 · 뜻 (결과 칸에 같은 문장을 다시 쓰지 않아요, 시안 15 B)
-      const said1 = (r?.kind === 'ok' || r?.kind === 'fixed') && r.option != null ? step.options[r.option].natural : r?.kind === 'also' ? r.own : null;
-      chat.push({ key: 'm' + step.idx, side: 'me', text: r?.kind === 'skip' ? null : r?.placed ? r.picked : null, skipped: r?.kind === 'skip', ja: said1?.ja, mean: said1?.mean });
+      const said1 = r?.own && r.kind === 'ok' ? r.own : (r?.kind === 'ok' || r?.kind === 'fixed') && r.option != null ? step.options[r.option].natural : r?.kind === 'also' ? r.own : null;
+      if (!gc) chat.push({ key: 'm' + step.idx, side: 'me', text: r?.kind === 'skip' ? null : r?.placed ? r.picked : null, skipped: r?.kind === 'skip', ja: said1?.ja, mean: said1?.mean });
       if (ro) {
         const w1 = reactWho(rOpt, prevThem.who);
         chat.push({ key: 'r' + step.idx, side: 'them', who: w1, line: ro, react: true });
@@ -1037,7 +1095,11 @@ export default function Talk() {
         <ThemPanel duo={duoS} si={si} mode={mode} say={say} talkId={talk.id} step={step} ph={ph} setPh={setPh} partner={nameOf(step.who)} rate={rate} pick={pickMeaning} next={advance} nextText={asks ? ((stats.current.asked || []).length + 1 < asks.length ? '또 물어보기' : '다 물어봤어요') : ''} auto={autoOn} onHear={() => setNeedTap(false)} />
       )}
 
-      {!done && ph.at === si && step?.type === 'me' && (
+      {!done && ph.at === si && step?.guess && !ph.result && (
+        <GuessPanel talkId={talk.id} step={step} g={gNow} fb={ph.fb} shake={ph.shake} n={ph.n} onCall={pickGuess} onHint={askHint} onGive={giveGuess} />
+      )}
+
+      {!done && ph.at === si && step?.type === 'me' && (!step.guess || ph.result) && (
         <MePanel duo={duoS} si={si} hand={handOn ? (duoTurn(duoS) ? `${duoS.name}에게 건네기` : '나에게 건네기') : ''} handSky={handOn && duoTurn(duoS) === 1} talkId={talk.id} ask={asks && step?.type === 'me' ? asks[si >> 1] : null} prevKeys={prevThem?.keys} small={small} opener={step.opener ? talk.opener : null} step={step} ph={ph} partner={nameOf(prevThem?.who)} nextName={nameOf(steps[nextIdx(si)]?.who)} reactName={(o) => (o.react2 ? '두 사람' : nameOf(reactWho(o, prevThem?.who)))} pickAnswer={pickAnswer} goNext={goNext} auto={autoOn && !handOn} isLast={nextIdx(si) === -1 && !step.options.some((o) => o.go)} nextIsThem={steps[nextIdx(si)]?.type === 'them' || step.options.some((o) => o.go)} />
       )}
 
@@ -1053,6 +1115,7 @@ export default function Talk() {
             {earChange && <p className="tk-ear-note">{earNote(earChange)}</p>}
           </div>
           {asks && <AskFacts talk={talk} />}
+          {talk.guess && <GuessTrail step={steps.find((s) => s.guess)} got={stats.current.guess} />}
           {talk.sorry && !two && <SorryWords />}
           {(talk.reco || talk.how) && <MemoCard talk={talk} last={[...steps].reverse().find((s) => s.type === 'them' && (!s.when || (stats.current.tags || []).includes(s.when)))} />}
           {talk.cheer && <CheerWords talk={talk} />}
@@ -1376,7 +1439,7 @@ function MePanel({ ask, duo, si, hand, handSky, talkId, prevKeys, small, opener,
 
   if (r && (r.kind === 'ok' || r.kind === 'fixed')) {
     const opt = r.option != null ? step.options[r.option] : null;
-    const title = r.auto ? '이렇게 대답해요' : { ok: '딸깍! 딱 맞아요', fixed: '스르륵, 바로 섰어요' }[r.kind];
+    const title = r.title || r.auto ? r.title || '이렇게 대답해요' : { ok: '딸깍! 딱 맞아요', fixed: '스르륵, 바로 섰어요' }[r.kind];
     // 내 대답 문장과 뜻은 위 내 말풍선에 있어요. 여기는 단어만 크게 (시안 15 B, concept 11-126)
     return (
       <div className="result">
@@ -1384,7 +1447,7 @@ function MePanel({ ask, duo, si, hand, handSky, talkId, prevKeys, small, opener,
         {r.auto && !auto && !duo && <p className="small muted">알아듣기 판이라 대답은 저절로 해요.</p>}
         {opt && (
           <>
-            <div className="small" style={{ fontWeight: 700 }}>{r.auto ? '대답에 쓴 단어' : '통한 단어'}</div>
+            <div className="small" style={{ fontWeight: 700 }}>{r.auto ? '대답에 쓴 단어' : r.picked === '코-상!' ? '답은 이거예요' : '통한 단어'}</div>
             {opt.words.filter((w) => w.ko !== '하이').slice(0, 2).map((w) => <BigWord key={w.key} w={w} />)}
           </>
         )}

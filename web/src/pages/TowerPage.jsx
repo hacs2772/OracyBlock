@@ -29,6 +29,7 @@ import DrawerCard from '../components/DrawerCard.jsx';
 import PeopleCard from '../components/PeopleCard.jsx';
 import TopicCard from '../components/TopicCard.jsx';
 import WeekEar from '../components/WeekEar.jsx';
+import RecapCard from '../components/RecapCard.jsx';
 import { weekSummary } from '../lib/week.js';
 import { localDay } from '../lib/day.js';
 import { checkTrend } from '../lib/levelcheck.js';
@@ -152,6 +153,7 @@ export default function TowerPage() {
             </div>
           </div>
           <WeekEar week={week} onShare={() => setSharing('week')} />
+          <RecapCard days={(tower?.bricks || prog?.plays || []).map((b) => b.day)} />
           {prog && <EarMap plays={prog.plays} />}
           {prog && <PeopleCard plays={prog.plays} />}
           {prog && <TopicCard plays={prog.plays} />}

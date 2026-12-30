@@ -5,7 +5,7 @@ import { SAID } from '../content/said.js';
 import { latestByTalk, meetPlan, dueMeets } from './progress.js';
 import { arcState, MEETS, meetState } from './arcs.js';
 
-const keyOf = (t0) => {
+export const personKey = (t0) => {
   const t = t0.meet ? talkById(t0.meet) || t0 : t0; // 두 번째 만남은 첫 만남과 한 줄로 (concept 11-145)
   if (t.ride) return 'ride'; // 신칸센 세 구간은 한 사람 (concept 11-149)
   return t.arc ? 'arc:' + t.arc : t.place + '|' + t.partner;
@@ -25,7 +25,7 @@ export function metPeople(plays, today) {
   for (const [id, p] of latestByTalk(plays)) { // 최근 것부터
     const t = talkById(id);
     if (!t) continue;
-    const k = keyOf(t);
+    const k = personKey(t);
     const g = map.get(k);
     if (g) g.talks.unshift(t);
     else map.set(k, { key: k, talk: t, talks: [t], day: p.day || '' });

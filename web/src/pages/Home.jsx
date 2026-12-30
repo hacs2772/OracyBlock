@@ -41,6 +41,7 @@ import { courseOf, courseDone, planCourse, courseDrill, courseWords, stepPath, n
 import { useOpen } from '../lib/useOpen.js';
 import { openNews } from '../lib/openup.js';
 import CourseLine from '../components/CourseLine.jsx';
+import { recapName, recapNow, recapReady } from '../lib/recap.js';
 
 /** "오늘 더"에 처음 보이는 줄 수 (나머지는 "모두 보기") */
 const MORE_PEEK = 3;
@@ -171,6 +172,14 @@ export default function Home() {
       sub={`${mixKinds(st.settings.intro).map((k) => MIX_KINDS[k].name).slice(0, 3).join(' · ')} 섞어서 10문제${lm ? ` · 지난번 ${lm.ok}/${lm.total}` : ''}`}
       go="시작" onClick={() => { unlock(); nav('/mix?go=home'); }} />);
   }
+  // 한 해 · 지난달 돌아보기 (concept 11-156): 때가 되면 한 줄. 한 번 본 다음에는 맨 뒤로
+  const recapId = prog ? recapNow(today) : null;
+  const recapRow = recapId && recapReady((tower?.bricks || prog.plays).map((b) => b.day), recapId) ? (
+    <MoreRow key="recap" cls="hm-recap" icon={<Brick tone="coral" studs={2} pitch={9} h={12} depth={5} studH={3} />} title={`${recapName(recapId, today)} 돌아보기`}
+      sub={recapId.length === 4 ? '달마다 쌓은 층과 만난 사람' : '쌓은 층 · 만난 사람 · 자주 들은 말'} go="보기" onClick={() => { unlock(); nav('/recap?of=' + recapId); }} />
+  ) : null;
+  const recapOld = st.settings.recapSeen === recapId;
+  if (recapRow && !recapOld) rows.push(recapRow);
   // 2분 듣고 내 레벨 찾기 (concept 11-137): 첫 대화를 끝낸 사람에게 (대화 5개까지), 한 번 재면 사라져요
   const played = new Set((prog?.plays || []).map((p) => p.talkId)).size;
   if (played <= 5 && offerCheck({ checks: st.levelChecks, finished: played, dismissed: st.levelCheckOffer === false })) {
@@ -211,6 +220,7 @@ export default function Home() {
   arcs.filter((a) => a.wait).forEach((a) => rows.push(
     <MoreRow key={a.arc} cls="ar-row ar-wait" face={FACE_OF[a.talk.id]} title={a.talk.partner} sub={`${DAY_NAME[a.day]}은 내일 열려요`} />,
   ));
+  if (recapRow && recapOld) rows.push(recapRow);
   if (!opened.stage) rows.splice(0, rows.length, ...rows.filter((r) => FIRST_ROWS.includes(r.props.cls)));
   const shown = allMore ? rows : rows.slice(0, MORE_PEEK);
 

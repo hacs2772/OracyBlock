@@ -99,10 +99,10 @@ export function ShareCardWeek({ week }) {
   );
 }
 
-async function toPng(node, name) {
+export async function toPng(node, name, height = 360) {
   const { toBlob } = await import('html-to-image');
   if (document.fonts?.ready) await document.fonts.ready;
-  const blob = await toBlob(node, { pixelRatio: 3, cacheBust: true, width: 360, height: 360, style: { transform: 'none', margin: '0' } });
+  const blob = await toBlob(node, { pixelRatio: 3, cacheBust: true, width: 360, height, style: { transform: 'none', margin: '0' } });
   if (!blob) throw new Error('사진을 만들지 못했어요');
   return new File([blob], name, { type: 'image/png' });
 }

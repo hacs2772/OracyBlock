@@ -40,6 +40,7 @@ const PLACE = {
   phinu: { d: 'shiba', swap: { y: 'd' } }, phmago: 'child', phsakana: { d: 'fish', swap: { s: 'p', n: 'r' } }, phyuki: { d: 'house', swap: { c: 'w', w: 'd' } }, phshinkon: { d: 'taxi', swap: { y: 'm', w: 'p' } }, // 휴대폰 사진 보여 줄 때
   qsphoto: 'bluebird', qstabi: { d: 'boat', swap: {} }, qsshami: 'shamisen', qskimono: 'kimono', qsmise: 'tamago', // 내가 물어보는 대화 (concept 11-150)
   socoffee: { d: 'cup', swap: { c: 'd' } }, soseat: { d: 'train', swap: { s: 'n' } }, sokasa: { d: 'umbrella', swap: { c: 'm' } }, sofoot: { d: 'train', swap: { s: 'g' } }, sopurin: { d: 'pudding', swap: {} }, // 미안할 때
+  gsage: { d: 'cup', swap: { c: 'v' } }, gstrain: { d: 'train', swap: { s: 'c' } }, gsclock: 'wallclock', gsfish: { d: 'fish', swap: { s: 'c', n: 'm' } }, gskid: { d: 'chestnut', swap: {} }, // 맞혀 보라고 할 때 (concept 11-156)
   hwunagi: 'unaju', hwmatcha: { d: 'teabowl', swap: { t: 'n', m: 'g' } }, hwmonja: { d: 'teppan', swap: { d: 'y' } }, hwkingyo: 'poi', hwtsuru: 'crane', // 차례로 알려 줄 때 (concept 11-155)
   rckoro: 'korokke', rcdai: { d: 'mountain', swap: { s: 'c' } }, rcsoba: { d: 'bowl', swap: { c: 'n' } }, rckawa: 'riverlamp', rcjinja: { d: 'torii', swap: { r: 'm' } }, // 추천해 줄 때 (concept 11-153)
   chbar: { d: 'beer', swap: { c: 'm' } }, chpark: 'milkbottle', chlake: { d: 'mountain', swap: { s: 'v' } }, chbus: 'wallet', chcat: 'cat', // 기쁘거나 속상할 때 (concept 11-152)
@@ -177,6 +178,20 @@ export const BUILDS = {
       [[5, 4, 4, 2, 'r'], [7, 4, 1, 1, 'nf.']],
       [[3, 3, 6, 1, 'w']],
       [[3, 2, 6, 1, 'c']],
+    ],
+  },
+  // 맞혀 보라고 할 때 (concept 11-156): 찻집 벽시계
+  wallclock: {
+    name: '찻집 벽시계', w: 10, h: 14,
+    parts: [
+      [[1, 12, 8, 2, 'd']],
+      [[2, 9, 6, 3, 'd'], [3, 9, 4, 3, 'w.']],
+      [[4, 9, 2, 2, 'yo.'], [4.5, 8.4, 1, 1, 'y.']],
+      [[1, 7, 8, 2, 'd']],
+      [[1, 3, 8, 4, 'd'], [2, 3, 6, 4, 'w.']],
+      [[4, 3, 1, 3, 'n.'], [4, 5, 3, 1, 'n.']],
+      [[2, 1, 6, 2, 'd']],
+      [[4, 0, 2, 1, 'y']],
     ],
   },
   crane: {

@@ -72,6 +72,16 @@ public interface PlayMapper {
     /** 끝낸 대화: 최근 300개 + 대화마다 가장 최근 하나 (오래 쓴 사람도 예전에 한 장소의 작품·학습 판이 사라지지 않게) */
     List<Map<String, Object>> finished(@Param("owner") String owner);
 
+    /** 돌아보기 (concept 11-156): 끝낸 대화를 처음부터, 오래된 것부터. 브릭 기록은 달마다 맨 처음 둘만 (처음 알아들은 말) */
+    @Select("""
+        SELECT talk_id AS "talkId", to_char(day, 'YYYY-MM-DD') AS day, CASE WHEN rn <= 2 THEN bricks END AS bricks FROM (
+          SELECT talk_id, day, bricks, finished_at, ROW_NUMBER() OVER (PARTITION BY date_trunc('month', day) ORDER BY finished_at) AS rn
+          FROM play WHERE owner = #{owner} AND finished_at IS NOT NULL AND day IS NOT NULL
+          ORDER BY finished_at DESC LIMIT 6000
+        ) x ORDER BY finished_at
+        """)
+    List<Map<String, Object>> recap(@Param("owner") String owner);
+
     @Select("SELECT COUNT(*) FROM fix_item WHERE owner = #{owner} AND fixed_at IS NULL")
     int openFixes(@Param("owner") String owner);
 

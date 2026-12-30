@@ -28,6 +28,7 @@ for (const t of GAME_TALKS) {
         if (o.react2) rows.push([++n, t.level, t.place, turn, nm(t, o.react2.who), '상대 반응', o.react2.ja, o.react2.ko, o.react2.mean, br, '', '']);
       }
       for (const nr of s.near || []) if (nr.say) rows.push([++n, t.level, t.place, turn, '나', '어색한 대답 (일부러)', nr.say[0], nr.say[1], nr.say[2], br, '', '']);
+      if (s.guess) for (const l of s.guess.lo ? [s.guess.lo, s.guess.hi] : s.guess.hints.map((h) => h.line)) rows.push([++n, t.level, t.place, turn, nm(t), '상대 힌트 (맞혀 보기)', l.ja, l.ko, l.mean, br, '', '']);
       if (s.opener) for (const o of t.turns[0].off || []) rows.push([++n, t.level, t.place, turn, '나', '장면에 안 맞는 첫마디 (일부러)', o.ja, o.ko, o.mean, br, '', '']);
     }
   }

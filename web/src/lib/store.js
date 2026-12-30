@@ -56,6 +56,7 @@ const DEFAULTS = {
     faceVoice: 'face', // 상대 목소리 face(얼굴마다) | one(한 목소리) (concept 11-123)
     autoNext: true, // 맞히면 저절로 다음 차례로 (concept 11-129)
     openAll: false, // 화면을 처음부터 모두 열기 (concept 11-152)
+    recapSeen: '', // 돌아보기를 어디까지 봤는지 (concept 11-156): 본 다음에는 홈 줄이 뒤로 가요
     openSeen: 0, // 홈 "열렸어요" 줄을 어느 칸까지 봤는지
     tellMiss: true, // 튕긴 보기가 어떻게 들리는지 · 무슨 뜻인지 알려 주기 (concept 11-153)
     earOnly: false, // 귀로만 판: 상대 말 글자를 가리고 소리로만 (concept 11-142)

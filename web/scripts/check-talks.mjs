@@ -48,7 +48,7 @@ for (const t of GAME_TALKS) {
       }
       const okN = s.choose.filter((c) => c.kind === 'ok').length;
       if (okN !== s.options.length) errors.push(`${at} 보기 4개에 맞는 대답이 다 들어가지 않았어요`);
-      if (!s.choose.some((c) => c.kind === 'off')) errors.push(`${at} 보기에 상관없는 대답이 없어요`);
+      if (!s.guess && !s.choose.some((c) => c.kind === 'off')) errors.push(`${at} 보기에 상관없는 대답이 없어요`);
       if (s.choose.length < 5) errors.push(`${at} 대답 보기가 5개보다 적어요 (${s.choose.length})`);
     }
   }

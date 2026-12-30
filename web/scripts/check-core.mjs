@@ -81,8 +81,12 @@ export const CORE = [
   'lib/amount.js', // 얼마나 귀
   'lib/who.js', // 누구 귀
   'lib/which.js', // 어느 쪽 귀
+  'lib/gave.js', // 누가 줬나 귀
+  'lib/recap.js', // 한 달, 한 해 돌아보기
+  'lib/guess.js', // 맞혀 보라고 할 때 (힌트 고르기)
   'lib/oneline.js', // 저녁 알림의 한마디
   'content/howpic.js', // 차례로 알려 줄 때 작은 그림
+  'content/guesspic.js', // 맞혀 보라고 할 때 작은 그림 (concept 11-156)
   'lib/tell.js', // 튕긴 말 알려 주기
   'lib/openup.js', // 화면을 조금씩 열기
   'lib/firstbrick.js', // 소개 화면에서 첫 브릭 둘
@@ -452,7 +456,7 @@ if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', '
 }
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd|cnt|amt|who|wch):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd|cnt|amt|who|wch|gve):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -1864,6 +1868,66 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
   }
   const pushFile = new URL('../../backend/src/main/resources/push-lines.json', import.meta.url);
   if (existsSync(pushFile) && JSON.stringify(JSON.parse(readFileSync(pushFile, 'utf8'))) !== JSON.stringify(table)) fail.push('알림 한마디 표가 대사와 달라요: node scripts/push-lines.mjs');
+  // 시안 44 (concept 11-156): A 맞혀 보라고 할 때. 어떤 차례로 불러도 힌트 둘 · 세 번째에 맞고, 힌트와 안 맞게 부르면 튕겨요
+  const GS = await import('../src/lib/guess.js');
+  const { GUESS_PIC } = await import('../src/content/guesspic.js');
+  const gts = GAME_TALKS.filter((t) => t.guess);
+  if (gts.length !== 5) fail.push(`맞혀 보라고 할 때 대화가 ${gts.length}개예요`);
+  for (const t of gts) {
+    const list = t.steps.filter((s) => s.guess);
+    const G = list[0]?.guess;
+    if (list.length !== 1 || list[0].options.length !== 5 || G.labels.length !== 5 || !list[0].mine || list[0].options.some((o) => !o.react)) { fail.push(`${t.id}: 부르는 차례가 이상해요`); continue; }
+    if (t.steps.some((s) => s.type === 'me' && !s.guess && s.choose.some((c) => c.kind === 'off' && list[0].options.some((o) => o.natural.mean === c.mean)))) fail.push(`${t.id}: 부르는 말이 다른 차례 보기에 나와요`);
+    if (G.pic === 'thing' && GUESS_PIC[t.id]?.length !== 5) fail.push(`${t.id}: 그림 다섯이 없어요`);
+    for (const l of G.lo ? [G.lo, G.hi] : G.hints.map((x) => x.line)) if (!l.ko.includes(l.key.ko) || !/[!.]$|[가-힣]$/.test(l.mean)) fail.push(`${t.id}: 힌트 "${l.ko}"에 핵심 단어가 없어요`);
+    const rs = [0, 0.35, 0.7, 0.999];
+    for (let a = 0; a < 5; a++) for (const r1 of rs) {
+      const x = GS.callGuess(G, GS.newGuess(), a, () => r1);
+      if (x.kind !== 'hint' || x.g.cand.includes(a) || x.g.cand.length < 2) { fail.push(`${t.id}: ${G.labels[a]} 다음 힌트가 이상해요`); continue; }
+      for (let c = 0; c < 5; c++) {
+        if (!x.g.cand.includes(c)) { const m = GS.callGuess(G, x.g, c); if (m.kind !== 'miss' || !m.line) fail.push(`${t.id}: 안 맞게 불렀는데 안 튕겨요`); continue; }
+        for (const r2 of rs) {
+          const y = GS.callGuess(G, x.g, c, () => r2);
+          if (y.kind !== 'hint' || !y.g.cand.length || y.g.cand.some((k) => k === c || !x.g.cand.includes(k))) { fail.push(`${t.id}: ${G.labels[a]} → ${G.labels[c]} 다음 힌트가 이상해요`); continue; }
+          if (y.g.cand.some((k) => GS.callGuess(G, y.g, k).kind !== 'hit') || !y.g.cand.includes(GS.giveUp(y.g, () => r2))) fail.push(`${t.id}: 세 번째에 안 맞아요`);
+        }
+      }
+    }
+  }
+  // B 누가 줬나 귀
+  const GV = await import('../src/lib/gave.js');
+  if (GV.GAVE_LINES.length !== 40 || new Set(GV.GAVE_LINES.map((l) => l[3])).size !== 40) fail.push('누가 줬나 귀: 서로 다른 마흔 줄이어야 해요');
+  GV.GAVE_LINES.forEach((l, i) => {
+    const [kind, talk, other, ja, ko, , [say, wko]] = l;
+    const way = Math.floor(i / 8);
+    if (!talkById(talk) || !GV.GAVE_WORDS[kind] || !GV.GAVE_FACE[other]) fail.push(`누가 줬나 귀: 없는 이름 (${ja})`);
+    if (!/^[ぁ-んー]{1,16}$/.test(say) || !ko.includes(wko)) fail.push(`누가 줬나 귀: 꼭 들을 덩어리가 이상해요 (${ja})`);
+    if ((kind === 'kou') !== (way === 4) || (kind === 'cho' && way !== 3) || (kind === 'mora' && ![0, 3].includes(way)) || (kind === 'age' && ![1, 2].includes(way))) fail.push(`누가 줬나 귀: 방향이 이상해요 (${ja})`);
+    if (way < 2 && !/[にが]/.test(ja)) fail.push(`누가 줬나 귀: 누구인지 안 나와요 (${ja})`);
+  });
+  for (let d = 0; d < 40; d++) {
+    const seen = new Set();
+    for (let n = 0; n < 4; n++) {
+      const qs = GV.gaveRound('d' + d, n); qs.forEach((q) => seen.add(q.ja));
+      if (qs.length !== 10 || [0, 1, 2, 3, 4].some((w) => qs.filter((q) => q.at === w).length !== 2) || qs.some((q, i) => (i && q.at === qs[i - 1].at) || new Set(q.options).size !== 5 || q.options[q.at] !== q.answer)) { fail.push('누가 줬나 귀: 한 판이 이상해요'); break; }
+    }
+    if (seen.size !== 40) { fail.push(`누가 줬나 귀: 네 판에 ${seen.size}줄만 나와요`); break; }
+    const ag = GV.gaveAgain(['mora', 'cho'], 'd' + d); if (ag.length < 5 || new Set(ag.map((q) => q.ja)).size !== ag.length || !['mora', 'cho'].every((k) => ag.some((q) => q.kind === k))) { fail.push('누가 줬나 귀: 놓친 말만 한 판이 이상해요'); break; }
+  }
+  // C 한 달, 한 해 돌아보기
+  const RC = await import('../src/lib/recap.js');
+  for (const [day, want] of [['2026-12-24', null], ['2026-12-25', '2026'], ['2027-01-10', '2026'], ['2027-01-11', null], ['2027-02-01', '2027-01'], ['2027-02-05', '2027-01'], ['2027-02-06', null], ['2026-12-03', '2026-11']]) if (RC.recapNow(day) !== want) fail.push(`돌아보기: ${day}에는 ${want}여야 해요 (${RC.recapNow(day)})`);
+  {
+    const ids = GAME_TALKS.slice(0, 30).map((t) => t.id);
+    const rows = ['2026-05-03', '2026-05-20', '2026-07-01', '2026-07-02', '2026-12-28'].flatMap((day, i) => ids.slice(i * 4, i * 4 + 6).map((talkId) => ({ talkId, day })));
+    const y = RC.recapOf(rows, [...rows, ...rows], '2026', '2026-12-30');
+    if (y.cols.map((c) => c.label).join() !== '5,6,7,8,9,10,11,12') fail.push('돌아보기: 처음 쓴 달부터 이번 달까지여야 해요');
+    if (y.floors !== rows.length * 2 || y.cols.reduce((a, c) => a + c.people, 0) !== y.people) fail.push('돌아보기: 층이나 사람 수가 안 맞아요');
+    if (y.cols.some((c) => c.h > RC.RECAP_TALL || (c.floors > 0) !== (c.h > 0)) || y.cols[1].talks !== 0) fail.push('돌아보기: 브릭 높이가 이상해요');
+    const ws = y.cols.map((c) => c.word?.ko).filter(Boolean); if (new Set(ws).size !== ws.length) fail.push('돌아보기: 자주 들은 말이 겹쳐요');
+    const m = RC.recapOf(rows, rows, '2026-05', '2026-12-30'); if (m.cols.length !== 5 || m.cols[0].floors !== 6 || m.cols[2].floors !== 6) fail.push('돌아보기: 한 달이 주로 안 나뉘어요');
+    if (RC.recapOf(rows, rows, '2025', '2026-12-30') !== null) fail.push('돌아보기: 없는 해가 나와요');
+  }
   // B 누구 귀
   const W = await import('../src/lib/who.js');
   if (W.WHO_LINES.length !== 40 || new Set(W.WHO_LINES.map((l) => l[2])).size !== 40) fail.push('누구 귀: 서로 다른 마흔 줄이어야 해요');

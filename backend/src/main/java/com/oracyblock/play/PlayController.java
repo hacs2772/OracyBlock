@@ -114,6 +114,12 @@ public class PlayController {
         return Map.of("ok", true);
     }
 
+    /** 한 달, 한 해 돌아보기 (concept 11-156): 세는 건 화면 쪽 규칙(web/src/lib/recap.js)이 해요 */
+    @GetMapping("/recap")
+    public java.util.List<Map<String, Object>> recap(@AuthenticationPrincipal Long userId, HttpServletRequest req) {
+        return plays.recap(Who.of(userId, req).owner());
+    }
+
     @GetMapping("/progress")
     public Map<String, Object> progress(@AuthenticationPrincipal Long userId, HttpServletRequest req) {
         String owner = Who.of(userId, req).owner();
