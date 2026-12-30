@@ -18,6 +18,7 @@ import { pushState, enablePush, shouldAskPush } from '../lib/push.js';
 import { loadResume, saveResume, clearResume } from '../lib/resume.js';
 import { finishPlay } from '../lib/outbox.js';
 import LineReport from '../components/LineReport.jsx';
+import InstallSheet from '../components/InstallSheet.jsx';
 import { MemoStrip, MemoCard } from '../components/Memo.jsx';
 import FeelNow from '../components/FeelNow.jsx';
 import { saidOf } from '../lib/people.js';
@@ -1568,6 +1569,7 @@ function CallBar({ talking }) {
 function PushAsk({ reply, partner, face, gap, onClose }) {
   const [busy, setBusy] = useState(false);
   const ios = pushState() === 'ios-home';
+  const [how, setHow] = useState(false);
   const later = () => {
     store.set({ pushLater: Date.now() });
     onClose();
@@ -1591,8 +1593,12 @@ function PushAsk({ reply, partner, face, gap, onClose }) {
       </div>
       {ios ? (
         <>
-          <p className="small">아이폰은 이 사이트를 홈 화면에 추가하면 알림을 받을 수 있어요. (아래 공유 버튼 › 홈 화면에 추가)</p>
-          <button className="ob-btn sm wide" style={{ marginTop: 10 }} onClick={later}><span className="t">알겠어요</span></button>
+          <p className="small">아이폰은 앱처럼 설치하면 알림을 받을 수 있어요.</p>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
+            <button className="ob-btn sm" onClick={() => setHow(true)}><span className="t">방법 보기</span></button>
+            <button className="ob-btn sm" onClick={later}><span className="t">나중에</span></button>
+          </div>
+          {how && <InstallSheet onClose={() => setHow(false)} />}
         </>
       ) : (
         <>

@@ -1,3 +1,4 @@
+import './lib/install.js'; // 안드로이드 크롬의 설치 창은 화면이 뜨기 전에 와서 일찍 받아 둬요 (concept 11-154)
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';

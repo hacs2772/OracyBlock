@@ -9,6 +9,7 @@ import { openContact } from '../components/Contact.jsx';
 import { INTRO, Guide } from '../components/Guides.jsx';
 import { TALK_SLIDES, TOWER_SLIDES, REVIEW_SLIDES } from '../components/LandingSlides.jsx';
 import TryTalk from '../components/TryTalk.jsx';
+import InstallSheet from '../components/InstallSheet.jsx';
 import { markStep } from '../lib/steps.js';
 
 
@@ -63,6 +64,7 @@ export default function Landing() {
     };
   }, []);
   const nav = useNavigate();
+  const [how, setHow] = useState(false);
   const [pop, setPop] = useState(null); // 'talk' | 'review' | 'tower'
   const st = useStore();
   useEffect(() => {
@@ -111,7 +113,7 @@ export default function Landing() {
               {!st.user && <Link to="/move" className="lp-move">쓰던 탑이 있어요</Link>}
             </div>
             <HelpBricks onOpen={setPop} />
-            <p className="small muted" style={{ marginTop: 22, fontSize: 13, lineHeight: 1.6 }}>휴대폰 브라우저에서 oracyblock.com을 열고 홈 화면에 추가하면 앱처럼 쓸 수 있어요. 지금은 일본어부터, 영어와 중국어는 준비 중이에요.</p>
+            <p className="small muted" style={{ marginTop: 22, fontSize: 13, lineHeight: 1.6 }}>앱 가게 없이 휴대폰 홈 화면에 바로 설치해서 앱처럼 쓸 수 있어요. <button className="link-btn small is-how" onClick={() => setHow(true)}>설치하는 법</button><br />지금은 일본어부터, 영어와 중국어는 준비 중이에요.</p>
           </div>
         </section>
 
@@ -156,6 +158,7 @@ export default function Landing() {
         </footer>
       </div>
       <Tabs className="lp-tabs" />
+      {how && <InstallSheet onClose={() => setHow(false)} />}
       {pop === 'talk' && <Guide slides={TALK_SLIDES} label="사용 방법" doneLabel="직접 해 보기" skipLabel="닫기" onSkip={() => setPop(null)} onDone={() => { setPop(null); start(); }} />}
       {pop === 'review' && <Guide slides={REVIEW_SLIDES} label="복습 방법" doneLabel="알겠어요" skipLabel="닫기" onDone={() => setPop(null)} />}
       {pop === 'tower' && <Guide slides={TOWER_SLIDES} label="내 탑과 순위" doneLabel="알겠어요" skipLabel="닫기" onDone={() => setPop(null)} />}

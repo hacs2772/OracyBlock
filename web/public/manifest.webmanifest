@@ -2,6 +2,8 @@
   "name": "OracyBlock",
   "short_name": "OracyBlock",
   "description": "일본 여행 스몰토크를 브릭 쌓기로 연습해요",
+  "id": "/",
+  "scope": "/",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FFF9F0",

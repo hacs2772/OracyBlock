@@ -22,6 +22,8 @@ import PushSettings from '../components/PushSettings.jsx';
 import { nameFont } from '../lib/font.js';
 import TripSheet from '../components/TripSheet.jsx';
 import MyNameSheet from '../components/MyNameSheet.jsx';
+import InstallSheet from '../components/InstallSheet.jsx';
+import { installKind } from '../lib/install.js';
 import KeepSheet from '../components/KeepSheet.jsx';
 import { forgetAccount, leaveAccount } from '../lib/keepSync.js';
 import { myCall } from '../lib/myname.js';
@@ -179,6 +181,7 @@ export default function Me() {
         <MeRow name="화면" value={{ auto: '휴대폰 따라', light: '밝게', dark: '어둡게' }[s.theme || 'auto'] + (textIsBig(s.textSize) ? ' · 글자 크게' : '')} onClick={() => setOpen('screen')} />
         {opened.stage < 2 && <MeRow name="화면 모두 열기" value={`대화 ${opened.count}개 했어요`} onClick={() => setOpen('all')} />}
         <MeRow name="기록 지키기" value={user ? '계정에 저장' : '가입 없이도 저장'} onClick={() => setOpen('keep')} />
+        {['ios', 'android', 'inapp'].includes(installKind()) && <MeRow name="앱처럼 설치하기" value="홈 화면에" onClick={() => setOpen('install')} />}
         <MeRow name="도움말 · 문의" value="" onClick={() => setOpen('help')} />
       </div>
 
@@ -195,6 +198,7 @@ export default function Me() {
       {open === 'name' && <MyNameSheet onClose={close} />}
       {open === 'all' && <OpenAllSheet onClose={close} />}
       {open === 'keep' && <KeepSheet onClose={close} />}
+      {open === 'install' && <InstallSheet onClose={close} />}
       {open === 'mode' && (
         <Sheet title="대화 방식" onClose={close} labelId="me-sh-mode">
           <div className="set-card">

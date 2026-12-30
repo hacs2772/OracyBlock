@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, quiet } from '../lib/api.js';
+import { standalone } from '../lib/push.js';
 import { store, useStore } from '../lib/store.js';
 import { buildTower } from '../lib/tower.js';
 import { adoptVisitor, syncKeep } from '../lib/keepSync.js';
@@ -200,7 +201,7 @@ function Open() {
       <form className="mv-form" onSubmit={(e) => { e.preventDefault(); bring(codeDigits(text)); }}>
         <label className="mv-ctr" htmlFor="mv-in">
           <b>쓰던 탑이 있나요?</b>
-          <span>쓰던 휴대폰의 내 정보 › 기록 지키기에서 만든 번호 여섯 자리를 적어요</span>
+          <span>{standalone() ? '사파리의 내 정보 › 앱처럼 설치하기에서 만든 번호 여섯 자리를 적어요' : '쓰던 휴대폰의 내 정보 › 기록 지키기에서 만든 번호 여섯 자리를 적어요'}</span>
         </label>
         <input id="mv-in" className="mv-in" inputMode="numeric" autoComplete="one-time-code" maxLength={7} placeholder="000 000" value={text} onChange={change} aria-describedby="mv-err" aria-invalid={!!err} />
         <p id="mv-err" className="mv-err" role="alert">{err}</p>

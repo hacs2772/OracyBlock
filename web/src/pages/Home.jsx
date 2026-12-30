@@ -1,6 +1,7 @@
 // 홈 (시안 13 A, concept 11-16 · 11-124): 한 화면에 셋만
 // 노란 상태 한 줄 → 다음 대화(장소 그림 + 큰 버튼 하나) → "오늘 더" 3줄 (사흘 이야기 · 다시 만날 사람 · 고칠 곳 · 계절 대화)
 // 여행 날짜는 내 정보, 도움말은 위 ? 버튼, 탑은 내 탑 탭으로 옮겼어요
+import { InstallCard } from '../components/InstallSheet.jsx';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { quiet } from '../lib/api.js';
@@ -271,6 +272,8 @@ export default function Home() {
           </div>
         );
       })()}
+
+      <InstallCard plays={prog?.plays?.length} />
 
       {(rows.length > 0 || warmOpen(trip)) && (
         <div className="card hm-more mt-again">

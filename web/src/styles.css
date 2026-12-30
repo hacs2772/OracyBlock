@@ -2864,3 +2864,27 @@ button.aq-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--na
 .mm-t b { display: block; font-family: var(--display); font-weight: 400; font-size: 18px; line-height: 1.2; word-break: keep-all; }
 .mm-t small { display: block; font-size: 13px; line-height: 1.35; color: var(--ink2); }
 .mm-tag { margin-right: 6px; padding: 1px 6px; border: 1.5px solid var(--navy); border-radius: 6px; background: var(--yellow-bg); font-style: normal; font-size: 12px; color: var(--text); }
+
+/* 앱처럼 설치하기 (concept 11-154): 홈 한 줄 카드 · 방법 창 */
+.is-app { flex: none; display: block; width: 44px; height: 44px; border-radius: 10px; border: 2px solid var(--navy); }
+.sheet .is-carry, .sheet .is-lead + .segs, .sheet .is-lead + .ob-btn, .sheet .is-carry + .segs { margin-top: 10px; }
+.is-card { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 8px 12px; padding: 12px 14px; }
+.is-card-t { min-width: 0; }
+.is-card-t b { display: block; font-family: var(--display); font-weight: 400; font-size: 19px; line-height: 1.2; word-break: keep-all; }
+.is-card-t small { display: block; font-size: 13.5px; color: var(--ink2); word-break: keep-all; }
+.is-card-b { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }
+.is-card-b .ob-btn { flex: 1; }
+.is-lead { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink2); word-break: keep-all; }
+.is-steps { list-style: none; margin: 0; padding: 0; }
+.is-steps li { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 14px; min-height: 64px; padding: 8px 0; border-top: 2px solid var(--stone); }
+.is-steps li:first-child { border-top: 0; }
+.is-pic { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 2px solid var(--navy); border-radius: 10px; background: var(--surface); }
+.is-steps b { display: block; font-family: var(--display); font-weight: 400; font-size: 19px; line-height: 1.25; word-break: keep-all; }
+.is-steps small { display: block; font-size: 13px; line-height: 1.4; color: var(--ink2); word-break: keep-all; }
+.is-carry { display: flex; flex-direction: column; gap: 8px; padding: 11px 13px; border: 2px solid var(--yellow-line); border-radius: 12px; background: var(--yellow-bg); }
+.is-carry p { margin: 0; font-size: 13.5px; line-height: 1.45; word-break: keep-all; }
+.is-carry p b { display: block; font-size: 15px; }
+.is-code { appearance: none; display: flex; align-items: baseline; justify-content: center; gap: 10px; min-height: 52px; border: 2px solid var(--navy); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; cursor: pointer; }
+.is-code b { font-family: var(--display); font-weight: 400; font-size: 28px; }
+.is-code small { font-size: 13px; color: var(--ink2); }
+.is-how { font-size: 13px; padding: 0; min-height: 0; }
