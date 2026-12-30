@@ -391,14 +391,15 @@ export default function Talk() {
   };
   // 낮은 화면: 탑부터 맞춘 뒤에도 마지막 보기가 화면 밖이면 (글꼴이 큰 휴대폰, 긴 질문) 그만큼 더 내려가요.
   // 탑은 조금 가려져도 되지만 상대 말풍선은 가리지 않아요
-  const fitOpts = () => {
+  const fitOpts = (told) => {
     const all = document.querySelectorAll('.opts > *');
     const last = all[all.length - 1];
     if (!small || !last) return;
     const gap = last.getBoundingClientRect().bottom - (window.innerHeight - 8);
     const chat = document.querySelector('.tk-chat');
     const room = chat ? chat.getBoundingClientRect().top - 4 : 0;
-    if (gap > 0 && room > 0) window.scrollBy(0, Math.min(gap, room));
+    // 튕긴 보기가 두세 줄이면 말풍선 윗부분까지는 가려도 돼요 (방금 읽은 말이고, 소리가 이어서 다시 나와요)
+    if (gap > 0 && (room > 0 || told)) window.scrollBy(0, told ? Math.min(gap, Math.max(0, room) + 48) : Math.min(gap, room));
     autoY.current = window.scrollY;
   };
   /** 새 차례 화면 맞추기. 사람이 그새 직접 움직였으면 그대로 둬요 */
@@ -458,6 +459,11 @@ export default function Talk() {
     if (!resultKey) settle();
     else later(1300, () => showNext(window.scrollY, false)); // 버튼이 화면 밖일 때만 내려가요
   }, [needTap]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 튕기면 "퉁!" 한 줄이 생기고, 튕긴 보기가 두세 줄로 바뀌면 그만큼 밀려요. 낮은 화면은 다섯째 보기가 보이게 다시 맞춰요 (concept 11-153)
+  useEffect(() => {
+    if (small && ph.n > 0 && !resultKey) { toTop(); fitOpts(true); }
+  }, [ph.n]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 새 차례가 되면 상대 말을 들려줘요
   useEffect(() => {
@@ -1284,8 +1290,8 @@ function ThemPanel({ duo, si, mode, say, talkId, step, ph, setPh, partner, rate,
         {ph.hint && !ph.wrong && <p className="small muted">힌트를 써서 브릭이 살짝 비뚤게 쌓였어요. 다음엔 힌트 없이 해 봐요!</p>}
         <div className="small" style={{ fontWeight: 700 }}>꼭 들어야 할 단어</div>
         {step.keys.map((w) => <BigWord key={w.key} w={w} />)}
-        <Mixed t={ph.told?.t} />
         {(!auto || ph.skipped) && <button className="ob-btn coral" onClick={next}><span className="t">{nextText || (mode === 'hear' ? '내 대답 듣기' : '대답하러 가기')}</span></button>}
+        <Mixed t={ph.told?.t} />
         <LineReport key={talkId + step.idx} talkId={talkId} turnIdx={step.idx} line={`${step.line.ko} / ${step.line.ja} / ${step.line.mean}`} />
       </div>
     );
@@ -1315,8 +1321,8 @@ function MePanel({ ask, duo, si, hand, handSky, talkId, prevKeys, small, opener,
         <h3>퉁. 이번 {ask ? '질문' : '대답'} 브릭은 못 쌓았어요</h3>
         <p className="small muted">빠진 자리는 고치기에서 다시 끼워요</p>
         <SkipAnswer key={step.idx} step={step} ask={!!ask} />
-        <Mixed t={ph.told?.t} />
         <button className={btnCls} onClick={goNext}><span className="t">{nextLabel}</span></button>
+        <Mixed t={ph.told?.t} />
         <LineReport key={talkId + step.idx} kind="me" talkId={talkId} turnIdx={step.idx} line={`(두 번 튕김) 고른 대답: ${r.picked}`} />
       </div>
     );
@@ -1353,7 +1359,6 @@ function MePanel({ ask, duo, si, hand, handSky, talkId, prevKeys, small, opener,
             </button>
           ))}
         </div>
-        <Mixed t={ph.told?.t} />
         {opt && (
           <div className="tk-hr-more">
             {!auto && !duo && <p className="small muted">알아듣기 판이라 대답은 저절로 해요.</p>}
@@ -1362,6 +1367,7 @@ function MePanel({ ask, duo, si, hand, handSky, talkId, prevKeys, small, opener,
           </div>
         )}
         {!auto && <button className={btnCls} onClick={goNext}><span className="t">{nextLabel}</span></button>}
+        <Mixed t={ph.told?.t} />
         <LineReport key={talkId + step.idx} kind="me" talkId={talkId} turnIdx={step.idx} line={opt ? `${opt.natural.ko} / ${opt.natural.ja} / ${opt.natural.mean}` : r.picked} />
       </div>
     );
@@ -1381,7 +1387,6 @@ function MePanel({ ask, duo, si, hand, handSky, talkId, prevKeys, small, opener,
             {opt.words.filter((w) => w.ko !== '하이').slice(0, 2).map((w) => <BigWord key={w.key} w={w} />)}
           </>
         )}
-        <Mixed t={ph.told?.t} />
         {/* 상대 반응은 위 상대 말풍선으로 (시안 24 A). 위에 대화창이 없는 첫마디 차례만 여기에 */}
         {ph.reacted && opt?.react && !prevKeys && (
           <div className="bubble">
@@ -1393,6 +1398,7 @@ function MePanel({ ask, duo, si, hand, handSky, talkId, prevKeys, small, opener,
           </div>
         )}
         {!auto && <button className={btnCls} onClick={goNext}><span className="t">{ph.reacted || !opt?.react ? nextLabel : `${reactName(opt)} 반응 듣기`}</span></button>}
+        <Mixed t={ph.told?.t} />
         <LineReport key={talkId + step.idx} kind="me" talkId={talkId} turnIdx={step.idx} line={opt ? `${opt.natural.ko} / ${opt.natural.ja} / ${opt.natural.mean}` : r.picked} />
       </div>
     );

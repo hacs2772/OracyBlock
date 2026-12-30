@@ -164,7 +164,7 @@ async function tryTalk(name, miss, say, vp) {
   ok(new URL(p.url()).pathname === '/about', '처음 온 사람이 소개로 안 갔어요');
   ok((await optTexts(p, '.lp-try .opt')).join() === FIRST.means.join(), '소개 뜻 보기가 달라요');
   ok(await bottom('.lp-try .opt') <= H && !(await wide()), `소개 다섯째 보기가 화면 밖 (${await bottom('.lp-try .opt')} > ${H})`); await shot(p, `c-${name}-0`);
-  if (miss) { await tryOpt(p, '어디서 왔어').click(); await p.waitForTimeout(300); ok(await tryOpt(p, '어디서 왔어').isDisabled() && (await p.locator('.lp-try-fb').innerText()).includes('튕겼'), '소개에서 튕긴 게 안 보여요'); }
+  if (miss) { await tryOpt(p, '어디서 왔어').click(); await p.waitForTimeout(300); ok((await p.locator('.lp-try .opt.told').innerText()).includes('도꼬까라 키따노') && (await p.locator('.lp-try-fb').innerText()).includes('이렇게 들려요'), '소개에서 튕긴 게 안 보여요'); }
   await tryOpt(p, '혼자 왔어').click(); await p.waitForTimeout(700);
   ok(await bottom('.lp-try .opt') <= H, `소개 다섯째 대답이 화면 밖 (${await bottom('.lp-try .opt')} > ${H})`);
   await tryOpt(p, '히또쯔데스').click(); await p.waitForTimeout(300); ok((await p.locator('.lp-try-fb').innerText()).includes('물건 한 개'), '히또쯔가 왜 아닌지 안 알려 줘요'); await shot(p, `c-${name}-1`);

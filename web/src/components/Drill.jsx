@@ -176,8 +176,8 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
         <div className="result dr-ok" onPointerDown={() => setHold(i)}>
           <h3>{ph.skipped ? '퉁. 이번에는 놓쳤어요' : ph.wrong ? '딸깍! 다시 듣고 알아들었어요' : '딸깍! 알아들었어요'}</h3>
           {result(q, ph, talk)}
-          {ph.told && <Mixed t={ph.told.t} />}
           {(!auto || ph.skipped) && <button className="ob-btn coral" onClick={next}><span className="t">{i + 1 < total ? per(nextLabel) : '결과 보기'}</span></button>}
+          {ph.told && <Mixed t={ph.told.t} />}
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

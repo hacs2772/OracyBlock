@@ -44,7 +44,7 @@ async function play(name, qs, nextLabel) {
     if (i === 2) {
       const bad = shown.filter((t) => t !== q.answer);
       await p.locator(`.dr-opt[data-k="${cssq(bad[0])}"]`).click(); await p.waitForTimeout(500);
-      ok(await p.getByText('퉁! 한 번 더 들어 보세요.').count(), `${name}: 틀렸는데 안내가 없어요`);
+      ok(await p.getByText(/퉁! (한 번 더 들어 보세요|그건 이런 뜻이에요|그 말은 이렇게 들려요)\./).count(), `${name}: 틀렸는데 안내가 없어요`);
       await p.locator(`.dr-opt[data-k="${cssq(bad[1])}"]`).click(); await p.waitForTimeout(600);
       ok(await p.getByRole('heading', { name: '퉁. 이번에는 놓쳤어요' }).count(), `${name}: 두 번 틀렸는데 답을 안 보여 줘요`);
       missed++;

@@ -68,7 +68,7 @@ async function play(p, { bottom, wide }, t, { hear = false, skipAt = -1 } = {}) 
       ok(await bottom('.opts .opt') <= 568, `${t.id}:${s.idx} 다섯째 대답이 SE 밖 (${await bottom('.opts .opt')})`);
       if (s.feel) { ok((await p.locator('.ch-now').innerText()).includes(s.feel === 'good' ? '좋은 일이에요' : '속상한 일이에요'), `${t.id}:${s.idx} 좋은 일인지 줄이 없어요`); await shot(p, `a-${t.id}-${s.idx}`); }
       if (s.idx === skipAt) {
-        for (let i = 0; i < 2; i++) { const now = await optTexts(p); const bad = now.findIndex((x, j) => !right.includes(x) && j >= i * 2); await p.locator('.opt').nth(bad).click(); await p.waitForTimeout(900); if (!i) ok((await p.locator('.fb').innerText()).includes('마음에는 안 맞는'), '튕김 말이 달라요'); }
+        let first = -1; for (let i = 0; i < 2; i++) { const now = await optTexts(p); const bad = now.findIndex((x, j) => !right.includes(x) && (!i || (!x.startsWith('"') && s.choose.some((o) => o.ko === x) && j > first))); first = bad; await p.locator('.opt').nth(bad).click(); await p.waitForTimeout(900); if (!i) ok((await p.locator('.fb').innerText()).includes('마음에는 안 맞는'), '튕김 말이 달라요'); }
         ok(right.some((x) => true) && (await p.locator('.result').count()) > 0, '두 번 튕겼는데 답을 안 보여 줘요');
       } else await p.locator('.opt').nth(shown.indexOf(right[s.idx % right.length])).click();
       await next(p);

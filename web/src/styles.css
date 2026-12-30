@@ -2840,6 +2840,13 @@ button.aq-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--na
 .td-mix b { font-family: var(--display); font-weight: 400; font-size: 17px; line-height: 1.2; }
 .td-mix small { font-size: 13px; color: var(--ink2); }
 .td-mix .play-dot { position: absolute; right: 8px; top: 50%; margin-top: -11px; }
+/* 낮은 화면: 튕긴 보기가 두 줄로 바뀌어도 다섯이 다 보이게. 물어보는 줄은 "퉁!" 한 줄이 대신해요 */
+@media (max-height: 599px) {
+  .tk-page:has(.opt.told) .tk-qh, .tk-page:has(.opt.told) .tk-me-q, .dr-page:has(.opt.told) .tk-qh { display: none; }
+  .td-in small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
+  .td-in b { font-size: 15.5px; line-height: 1.12; }
+  .opt.told, .opt.mint.told { padding-top: 1px; padding-bottom: 2px; }
+}
 
 /* 추천해 줄 때 대화의 쪽지 (concept 11-153) */
 .mm-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; flex: none; }
