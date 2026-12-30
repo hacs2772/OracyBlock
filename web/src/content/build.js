@@ -464,6 +464,7 @@ export function similar(a, b) {
   let v = similarCache.get(key);
   if (v === undefined) {
     v = similarMeans(a.mean, b.mean);
+    if (similarCache.size >= 1000000) similarCache.clear(); // 끝없이 커지면 자리를 넓히느라 한 번씩 멈춰요. 대화 하나에는 이만큼이면 넉넉해요
     similarCache.set(key, v);
   }
   return v;
