@@ -22,6 +22,7 @@ import { PRS_REPLY, prsRound, prsWords } from './praise.js';
 import { FOLLOW_Q, followRound, followWords } from './follow.js';
 import { countRound, countWords } from './count.js';
 import { amountRound, amountWords } from './amount.js';
+import { whichRound, whichWords } from './which.js';
 import { whoRound, whoWords } from './who.js';
 import { abkRound, abkWords } from './askback.js';
 import { onewordRound, onewordWords } from './oneword.js';
@@ -47,6 +48,7 @@ const DR = {
   cnt: [(d, n) => countRound(d, n), countWords],
   amt: [(d, n) => amountRound(d, n), amountWords],
   who: [(d, n) => whoRound(d, n), whoWords],
+  wch: [(d, n) => whichRound(d, n), whichWords],
   whn: [(d, n) => whenRound(d, n), whenWords],
   name: [(d, n) => nameRound(d, n), nameWords],
   myn: [(d, n, me) => mynameRound(me.call, d, n), mynameWords, 'call'],
@@ -68,7 +70,7 @@ const DR = {
 /** 칸마다 섞이는 연습 (손으로 하는 연습 · 지도 말고 화면이 다른 것은 따로 해요) */
 export const SHELF_MIX = {
   sound: ['fast', 'gap', 'snd', 'loan'],
-  mean: ['two', 'hnt', 'end', 'cas'],
+  mean: ['two', 'wch', 'hnt', 'end', 'cas'],
   num: ['numbers', 'who', 'cnt', 'amt', 'whn', 'name', 'myn'],
   place: ['clk', 'menu', 'ann', 'road'],
   reply: ['aiz', 'prs', 'fol', 'abk', 'one', 'bye', 'intro'],

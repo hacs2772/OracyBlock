@@ -56,6 +56,10 @@ public interface PushMapper {
     @Delete("DELETE FROM push_sub WHERE owner = #{owner}")
     void deleteOwner(@Param("owner") String owner);
 
+    /** 오늘 복습할 단어 수 (앱 그림의 숫자) */
+    @Select("SELECT COUNT(*) FROM word WHERE owner = #{owner} AND due_day <= #{today}")
+    int wordsDue(@Param("owner") String owner, @Param("today") LocalDate today);
+
     /** 다시 만나기 계산용: 끝낸 대화의 날짜와 비뚤어짐 (오래된 것부터) */
     @Select("SELECT talk_id AS \"talkId\", to_char(day, 'YYYY-MM-DD') AS day, crooked FROM play WHERE owner = #{owner} AND finished_at IS NOT NULL AND day IS NOT NULL ORDER BY finished_at")
     List<Map<String, Object>> plays(@Param("owner") String owner);

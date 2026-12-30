@@ -18,6 +18,9 @@ public interface ReviewMapper {
     @Select("SELECT stage FROM word WHERE owner = #{owner} AND word_key = #{key}")
     Integer stageOf(@Param("owner") String owner, @Param("key") String key);
 
+    @Select("SELECT due_day <= #{today} FROM word WHERE owner = #{owner} AND word_key = #{key}")
+    boolean isDue(@Param("owner") String owner, @Param("key") String key, @Param("today") LocalDate today);
+
     @Update("UPDATE word SET stage = #{stage}, due_day = #{due}, missed = missed + #{missInc}, updated_at = now() WHERE owner = #{owner} AND word_key = #{key}")
     void schedule(@Param("owner") String owner, @Param("key") String key, @Param("stage") int stage,
                   @Param("due") LocalDate due, @Param("missInc") int missInc);

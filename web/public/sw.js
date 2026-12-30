@@ -74,6 +74,8 @@ self.addEventListener('push', (e) => {
   } catch {
     d = { title: 'OracyBlock', body: e.data ? e.data.text() : '' };
   }
+  // 앱 그림의 숫자 (concept 11-155): 오늘 복습할 단어 수. 이 기능이 없는 휴대폰은 그냥 넘어가요
+  if (typeof d.badge === 'number' && self.navigator.setAppBadge) e.waitUntil((d.badge > 0 ? self.navigator.setAppBadge(d.badge) : self.navigator.clearAppBadge()).catch(() => {}));
   e.waitUntil(self.registration.showNotification(d.title || 'OracyBlock', {
     body: d.body || '',
     icon: '/icons/icon-192.png',

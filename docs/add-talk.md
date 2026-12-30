@@ -28,6 +28,7 @@
 - 말이 엇갈리는 대화(concept 11-151): `mixup: true`. 상대 차례에 `mis: { q: '○○는 내가 어디서 온 줄 알까요?', a: '가나가와', no: [다른 답 넷] }`(뜻 대신 이걸 물어요), 바로 다음 내 차례에 `mine: true, fixup: '한국에서 왔어요'("진짜는" 줄), off: [[일본어, 한글, 뜻] × 3]` + 맞는 대답 둘(`이이에, …` · `…쟈 나꾸떼, …`). 한 대화에 세 번. 안 맞는 말 셋은 "진짜는" 줄과 분명히 어긋나야 해요
 - 좋은 일, 속상한 일을 털어놓는 대화(concept 11-152): `cheer: true`. 받아 주는 내 차례에 `mine: true, feel: 'good' | 'bad'`, 맞는 대답 둘 + `off: [안 맞는 말 셋]`(반대 마음의 말을 꼭 하나). 대화마다 셋, 좋은 일과 속상한 일이 다 있게. 들려준 얘기 한 줄은 `content/said.js`
 - 여기 꼭 가 보라고 추천해 주는 대화(concept 11-153): `reco: true`. 상대 말 세 차례에 `memo: { slot: '무엇' | '어디' | '언제', text: 쪽지에 적을 말, ko: 대사에 나오는 핵심 단어 발음, note }`, `them.others: [[일본어, 한글, 뜻] × 4]`(같은 칸에 들어갈 다른 말, 뜻이 비슷하면 안 돼요). '언제' 다음 대답은 `go: 'yes'`와 `go: 'no'`, 그 뒤는 `when: 'yes' | 'no'`로 두 차례씩
+- 하는 법을 차례로 알려 주는 대화(concept 11-155): `how: true`. 상대 말 세 차례에 `memo: { slot: '먼저' | '그다음' | '마지막', text, ko, note }`와 `them.others` 넷(추천 대화와 같은 모양), 작은 그림 넷(처음 + 차례마다 하나)을 `web/src/content/howpic.js`에
 - 틀린 뜻 보기는 튕기면 그 말의 소리로 바뀌어요(`lib/tell.js`). 다른 대화의 뜻을 보기로 쓰면 저절로 되고, 새로 지은 뜻이면 소리도 `others`처럼 함께 적어요
 - 내가 먼저 말 거는 대화(concept 11-92): 대화에 `opener: '장면 한두 줄'`, 첫 차례를 `{ me: [...], off: [[일본어, 한글 발음, 뜻] × (5 − 맞는 첫마디 수)] }`로. `off`는 이 장면에 확실히 안 맞는 인사·말(어서 오세요, 안녕히 주무세요 같은)만. 첫 차례 말고는 `off`를 쓰지 않아요
 
@@ -53,6 +54,7 @@
 | 할 일 | 명령 |
 | --- | --- |
 | 장소별 공유 그림 | `cd web && node scripts/og-places.mjs 새id …` 뒤 색 96개로 줄이기 (스크립트 맨 위 설명) |
+| 저녁 알림 한마디 표 | `cd web && node scripts/push-lines.mjs` → `backend/src/main/resources/push-lines.json` (대사를 고쳤을 때도, concept 11-155) |
 | AI 검수 파일 | `cd web && node scripts/export-talks.mjs` → `docs/review/ai/new-*.txt` (옛 `new-*ofN.txt`는 지워요) |
 | 기록 | `docs/concept.md`에 새 절 (몇 개 · 어떤 장소 · 고친 읽기 · 보기 예외) |
 

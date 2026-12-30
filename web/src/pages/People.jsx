@@ -75,7 +75,7 @@ export default function People() {
           </div>
         )}
         {t.asks && <AskFacts talk={t} />}
-        {t.reco && <MemoCard talk={t} />}
+        {(t.reco || t.how) && <MemoCard talk={t} />}
         <div className="card pp-lines">
           <h2>이 사람이 한 말</h2>
           {threeLines(t).map((l) => (
@@ -113,7 +113,7 @@ export default function People() {
                 <Face kind={FACE_OF[p.talk.id]} size={42} />
                 <span className="mt-row-t">
                   <span className="pp-row-h"><b>{p.talk.partner}</b><small>{p.talk.ride ? '신칸센 긴 대화' : p.talk.arc ? `${p.talk.place.replace(/ (첫날|둘째 날|셋째 날)$/, '')} · 사흘 이야기` : p.talk.meet ? `${p.talk.place.split(',')[0]} · 두 번 만남` : p.talk.place}</small>{voice && p.talks.some((t) => t.id === voice.talk) ? <span className="chip">음성</span> : p.due ? <span className="chip">오늘</span> : <span className="pp-day">{p.day === today ? '오늘 만남' : `${Number(p.day.slice(5, 7))}/${Number(p.day.slice(8))}`}</span>}</span>
-                  <span className="pp-row-s">{p.talk.reco ? <><i className="mm-tag">쪽지</i>{memoSteps(p.talk).map((s) => s.memo.text).join(' · ')}</> : p.said}</span>
+                  <span className="pp-row-s">{p.talk.reco || p.talk.how ? <><i className="mm-tag">{p.talk.how ? '차례' : '쪽지'}</i>{memoSteps(p.talk).map((s) => s.memo.text).join(' · ')}</> : p.said}</span>
                 </span>
               </button>
             ))}

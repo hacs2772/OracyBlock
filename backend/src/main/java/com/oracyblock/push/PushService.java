@@ -28,7 +28,7 @@ import java.util.*;
 
 /**
  * 휴대폰 알림 (concept 11-32). 무료 웹 푸시(VAPID). 하루 한 번, 고른 시간(한국)에, 그날 아직 공부하지 않은 사람에게만.
- * 무엇을 보낼지(먼저 오는 것 하나): 오늘 밤 브릭이 떨어짐 → 금이 감 → 다시 만날 사람 → 그날 탑이 비어 있음
+ * 무엇을 보낼지(먼저 오는 것 하나): 오늘 밤 브릭이 떨어짐 → 금이 감 → 만난 사람의 한마디(concept 11-155) → 다시 만날 사람 → 그날 탑이 비어 있음
  * 탑 계산은 웹(lib/speed.js의 restEffect·tonight, lib/progress.js의 meetPlan)과 같은 규칙
  */
 @Service
@@ -143,13 +143,16 @@ public class PushService {
         return n;
     }
 
-    /** 보낼 알림 (제목, 내용) 또는 null */
+    /** 보낼 알림 (제목, 내용, 한마디면 누를 때 열 주소) 또는 null */
     Map<String, String> messageFor(String owner, Set<String> kinds, LocalDate today) {
         List<String> active = tower.activeDays(owner);
         if (active.contains(today.toString())) return null; // 오늘 이미 공부했으면 안 보내요
         String t = kinds.contains("crack") ? tonight(owner, active, today) : null;
         if ("fall".equals(t)) return Map.of("title", "오늘 밤 브릭이 떨어져요", "body", "대화나 복습 하나만 하면 지킬 수 있어요.");
         if ("crack".equals(t)) return Map.of("title", "내 탑 꼭대기에 금이 가려고 해요", "body", "오늘 안에 대화나 복습 하나면 단단하게 지켜져요.");
+        // 한마디: 알림에 그 말의 한글 발음을 실어요. 뜻은 눌러서 맞힌 다음에
+        PushLines.Line l = kinds.contains("line") ? PushLines.of(owner, push.plays(owner).stream().map(p -> String.valueOf(p.get("talkId"))).toList(), today) : null;
+        if (l != null) return Map.of("title", l.name(), "body", "\"" + l.ko() + "\"\n무슨 말일까요?", "url", "/line/" + l.talkId() + "/" + l.turn());
         int meets = kinds.contains("meet") ? meetsDue(owner, today) : 0;
         if (meets > 0) return Map.of("title", "오늘 다시 만날 사람이 " + meets + "명 있어요", "body", "이번엔 내가 대답할 차례예요. 상대도 지난번과 조금 다르게 말을 걸어요.");
         if (kinds.contains("day")) return Map.of("title", "오늘 탑이 아직 비어 있어요", "body", "대화 하나면 1층이 쌓여요.");
@@ -172,7 +175,7 @@ public class PushService {
                 Set<String> kinds = new HashSet<>(Arrays.asList(String.valueOf(s.get("kinds")).split(",")));
                 Map<String, String> msg = messageFor(String.valueOf(s.get("owner")), kinds, today);
                 log.info("알림 {}: {}", id, msg == null ? "보낼 것 없음" : msg.get("title"));
-                if (msg != null) send(s, msg.get("title"), msg.get("body"));
+                if (msg != null) send(s, msg.get("title"), msg.get("body"), msg.getOrDefault("url", "/"), push.wordsDue(String.valueOf(s.get("owner")), today));
                 push.done(id, today);
             } catch (Gone g) {
                 push.removeId(id); // 휴대폰에서 알림을 끄거나 지운 경우
@@ -186,8 +189,13 @@ public class PushService {
 
     static class Gone extends Exception {}
 
-    void send(Map<String, Object> s, String title, String body) throws Exception {
-        String json = "{\"title\":" + q(title) + ",\"body\":" + q(body) + ",\"url\":\"/\"}";
+    /** badge: 앱 그림에 붙일 숫자 = 오늘 복습할 단어 수 (앱처럼 설치한 휴대폰만 보여요) */
+    static String json(String title, String body, String url, int badge) {
+        return "{\"title\":" + q(title) + ",\"body\":" + q(body) + ",\"url\":" + q(url) + ",\"badge\":" + badge + "}";
+    }
+
+    void send(Map<String, Object> s, String title, String body, String url, int badge) throws Exception {
+        String json = json(title, body, url, badge);
         Subscription sub = new Subscription(String.valueOf(s.get("endpoint")), new Subscription.Keys(String.valueOf(s.get("p256dh")), String.valueOf(s.get("auth"))));
         HttpResponse res = sender.send(new Notification(sub, json), Encoding.AES128GCM);
         int code = res.getStatusLine().getStatusCode();
@@ -198,10 +206,10 @@ public class PushService {
     /** 시험 보내기 (알림을 켠 바로 그때 "이렇게 와요") */
     public void sendTest(Map<String, Object> s) throws Exception {
         publicKey();
-        send(s, "알림이 켜졌어요", "이렇게 하루 한 번만 알려 드릴게요.");
+        send(s, "알림이 켜졌어요", "이렇게 하루 한 번만 알려 드릴게요.", "/", 0);
     }
 
     private static String q(String s) {
-        return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+        return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\"";
     }
 }

@@ -9,7 +9,7 @@ const table = () => {
   byMean = new Map();
   for (const t of TALKS) for (const x of t.turns) {
     if (!x.them) continue;
-    // 상대 말 + 쪽지 차례의 다른 말 넷(others, 추천해 줄 때)
+    // 상대 말 + 쪽지 차례의 다른 말 넷(others, 추천해 줄 때 · 차례로 알려 줄 때)
     for (const [ja, ko, mean] of [[x.them.ja, x.them.ko, x.them.mean], ...(x.them.others || [])]) {
       const row = { talk: t.id, ja, ko };
       if (byMean.has(mean)) byMean.get(mean).push(row);

@@ -33,7 +33,7 @@ export async function currentSub() {
   }
 }
 
-export const DEFAULT_PUSH = { hour: 21, kinds: ['day', 'crack', 'meet'] };
+export const DEFAULT_PUSH = { hour: 21, kinds: ['line', 'crack', 'meet', 'day'] };
 
 /** 알림 켜기: 허락 묻기 → 구독 → 서버에 저장 (서버가 시험 알림을 하나 보내요) */
 export async function enablePush(pref = DEFAULT_PUSH) {
@@ -63,6 +63,7 @@ export async function disablePush() {
     await sub.unsubscribe().catch(() => {});
   }
   store.setSettings({ push: { ...(store.s.settings.push || DEFAULT_PUSH), on: false } });
+  navigator.clearAppBadge?.().catch(() => {}); // 앱 그림의 숫자도 지워요 (concept 11-155)
 }
 
 /** 대화 끝 "알림 받기" 카드를 보여 줄지: 아직 안 켰고, "나중에"를 누른 지 7일이 지났을 때 */

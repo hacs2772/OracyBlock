@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
+import { syncBadge } from '../lib/badge.js';
 import { freshFixes, nextTalk, dueMeets, talkModeFor, MODE_NAME, latestByTalk, parseBricks } from '../lib/progress.js';
 import { talkWords, talkById } from '../content/build.js';
 import { speedOf } from '../lib/speed.js';
@@ -91,7 +92,7 @@ export default function Home() {
     quiet('/fixes').then((f) => f && setFixes(freshFixes(f)));
     quiet('/tower').then((x) => { setTower(x); if (x?.looks) store.set({ looks: x.looks }); });
     quiet('/shop').then(setShop);
-    quiet('/words').then((w) => setWords(w || []));
+    quiet('/words').then((w) => { setWords(w || []); syncBadge(w); });
   }, [st.user?.id]);
 
   const { start, showGuide, overlays } = useStartTalk(prog);

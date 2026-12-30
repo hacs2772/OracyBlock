@@ -364,7 +364,7 @@ export default function Talk() {
   const steps = talk?.steps || [];
   // 화면이 낮은 휴대폰(아이폰 SE 등)은 무대를 조금 낮게
   const bigText = typeof document !== 'undefined' && document.documentElement.dataset.text === 'big'; // 글자 크게 (concept 11-131): 무대를 낮춰 보기 5개가 한 화면에
-  const stageH = talk?.reco && !done && typeof window !== 'undefined' && window.innerHeight < 600 ? 56 : typeof window === 'undefined' ? 200 : window.innerHeight < 600 ? (bigText ? 60 : 88) : window.innerHeight < 700 ? (bigText ? 84 : 118) : bigText ? 150 : 200; // 아주 낮은 화면(SE 1세대)은 탑 무대를 더 낮게
+  const stageH = (talk?.reco || talk?.how) && !done && typeof window !== 'undefined' && window.innerHeight < 600 ? 56 : typeof window === 'undefined' ? 200 : window.innerHeight < 600 ? (bigText ? 60 : 88) : window.innerHeight < 700 ? (bigText ? 84 : 118) : bigText ? 150 : 200; // 아주 낮은 화면(SE 1세대)은 탑 무대를 더 낮게
   const small = stageH < 200;
 
   // 차례가 바뀔 때마다 이 기기에 기억해 둬요 (나갔다 와도 이어 하기)
@@ -930,7 +930,7 @@ export default function Talk() {
 
       {/* 대화 끝에 다음 대화 카드가 있으면 무대를 낮춰 한 화면에 (concept 11-130).
           둘 다 판에서 맞힌 카드가 남은 대답 차례도 무대를 낮춰 보기 5개가 한 화면에 (시안 24 A) */}
-      <div className={'stage plate' + (small ? '' : ' tk-tall') + (hbOn && !done ? ' tk-low' : '') + (talk.photo ? ' tk-ph' : '')} style={{ boxShadow: 'none', padding: 0, height: done && t10 ? Math.min(stageH, 92) : done && (nx || dayEnd || rideEnd) ? Math.min(stageH, 108) : hbOn ? Math.min(stageH, 96) : stageH }}>
+      <div className={'stage plate' + (small ? '' : ' tk-tall') + (stageH < 60 ? ' tk-thin' : '') + (hbOn && !done ? ' tk-low' : '') + (talk.photo ? ' tk-ph' : '')} style={{ boxShadow: 'none', padding: 0, height: done && t10 ? Math.min(stageH, 92) : done && (nx || dayEnd || rideEnd) ? Math.min(stageH, 108) : hbOn ? Math.min(stageH, 96) : stageH }}>
         {!done && step?.type === 'them' && !ph.solved && !rep && (
           <div className="tk-tools">
             <button className="pill tk-rp" onClick={() => doRepair('again')} aria-label={`${nameOf(step.who)}에게 한 번 더 말해 달라고 하기 (${REPAIR.again.ko})`}><span className="play-dot sm"><Play size={10} /></span>{REPAIR.again.short}</button>
@@ -971,7 +971,7 @@ export default function Talk() {
       </div>
 
       {/* 추천해 줄 때 (concept 11-153): 알아들을 때마다 쪽지 한 칸 */}
-      {!done && talk.reco && <MemoStrip talk={talk} si={si} solved={ph.at === si && (ph.solved || mode === 'reply')} small={small} />}
+      {!done && (talk.reco || talk.how) && <MemoStrip talk={talk} si={si} solved={ph.at === si && (ph.solved || mode === 'reply')} small={small} />}
       {!done && chat.length > 0 && (
         <div className="tk-chat" aria-live="polite">
           {chat.map((m) => (m.side === 'them' ? (
@@ -1054,7 +1054,7 @@ export default function Talk() {
           </div>
           {asks && <AskFacts talk={talk} />}
           {talk.sorry && !two && <SorryWords />}
-          {talk.reco && <MemoCard talk={talk} last={[...steps].reverse().find((s) => s.type === 'them' && (!s.when || (stats.current.tags || []).includes(s.when)))} />}
+          {(talk.reco || talk.how) && <MemoCard talk={talk} last={[...steps].reverse().find((s) => s.type === 'them' && (!s.when || (stats.current.tags || []).includes(s.when)))} />}
           {talk.cheer && <CheerWords talk={talk} />}
           {talk.mixup && <FixWords rows={steps.filter((s) => s.fixup).map((s) => (s.options.find((o) => o.natural.ko === (stats.current.answers || {})[s.idx]) || s.options[0]).natural)} />}
           {talk.tip && <p className="tk-tip"><b>진짜 이럴 땐</b><span>{talk.tip}</span></p>}

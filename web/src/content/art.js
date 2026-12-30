@@ -40,6 +40,7 @@ const PLACE = {
   phinu: { d: 'shiba', swap: { y: 'd' } }, phmago: 'child', phsakana: { d: 'fish', swap: { s: 'p', n: 'r' } }, phyuki: { d: 'house', swap: { c: 'w', w: 'd' } }, phshinkon: { d: 'taxi', swap: { y: 'm', w: 'p' } }, // 휴대폰 사진 보여 줄 때
   qsphoto: 'bluebird', qstabi: { d: 'boat', swap: {} }, qsshami: 'shamisen', qskimono: 'kimono', qsmise: 'tamago', // 내가 물어보는 대화 (concept 11-150)
   socoffee: { d: 'cup', swap: { c: 'd' } }, soseat: { d: 'train', swap: { s: 'n' } }, sokasa: { d: 'umbrella', swap: { c: 'm' } }, sofoot: { d: 'train', swap: { s: 'g' } }, sopurin: { d: 'pudding', swap: {} }, // 미안할 때
+  hwunagi: 'unaju', hwmatcha: { d: 'teabowl', swap: { t: 'n', m: 'g' } }, hwmonja: { d: 'teppan', swap: { d: 'y' } }, hwkingyo: 'poi', hwtsuru: 'crane', // 차례로 알려 줄 때 (concept 11-155)
   rckoro: 'korokke', rcdai: { d: 'mountain', swap: { s: 'c' } }, rcsoba: { d: 'bowl', swap: { c: 'n' } }, rckawa: 'riverlamp', rcjinja: { d: 'torii', swap: { r: 'm' } }, // 추천해 줄 때 (concept 11-153)
   chbar: { d: 'beer', swap: { c: 'm' } }, chpark: 'milkbottle', chlake: { d: 'mountain', swap: { s: 'v' } }, chbus: 'wallet', chcat: 'cat', // 기쁘거나 속상할 때 (concept 11-152)
   mxbar: { d: 'beer', swap: { c: 's' } }, mxtrain: { d: 'train', swap: { s: 't' } }, mxpan: 'melonpan', mxtaxi: { d: 'taxi', swap: { y: 's' } }, mxguest: { d: 'house', swap: { r: 'v' } }, // 말이 엇갈렸을 때 (concept 11-151)
@@ -145,6 +146,52 @@ export const BUILDS = {
       [[0, 3, 4, 2, 'v'], [1, 5, 3, 2, 'v'], [1, 6, 1, 1, 'p.']],
       [[10, 3, 4, 2, 'v'], [10, 5, 3, 2, 'v'], [12, 5, 1, 1, 'p.']],
       [[5, 0, 4, 2, 'n'], [8, 0, 1, 1, 'ro.']],
+    ],
+  },
+  // 차례로 알려 줄 때 (concept 11-155): 장어덮밥 · 금붕어 뜰채 · 종이학
+  unaju: {
+    name: '장어덮밥', w: 12, h: 9,
+    parts: [
+      [[1, 8, 10, 1, 'n']],
+      [[0, 6, 6, 2, 'r']],
+      [[6, 6, 6, 2, 'r']],
+      [[1, 5, 5, 1, 'w']],
+      [[6, 5, 5, 1, 'w']],
+      [[1, 3, 5, 2, 'd'], [2, 3, 1, 1, 'yf.'], [4, 4, 1, 1, 'yf.']],
+      [[6, 3, 5, 2, 'd'], [7, 4, 1, 1, 'yf.'], [9, 3, 1, 1, 'yf.']],
+      [[3, 2, 3, 1, 'g']],
+      [[7, 2, 2, 1, 'm']],
+      [[4, 1, 1, 1, 'g']],
+    ],
+  },
+  poi: {
+    name: '금붕어 뜰채', w: 12, h: 13,
+    parts: [
+      [[5, 11, 2, 2, 'c']],
+      [[5, 9, 2, 2, 'c']],
+      [[3, 8, 6, 1, 'c']],
+      [[2, 3, 1, 5, 'c']],
+      [[9, 3, 1, 5, 'c']],
+      [[3, 6, 6, 2, 'w']],
+      [[3, 4, 2, 2, 'r']],
+      [[5, 4, 4, 2, 'r'], [7, 4, 1, 1, 'nf.']],
+      [[3, 3, 6, 1, 'w']],
+      [[3, 2, 6, 1, 'c']],
+    ],
+  },
+  crane: {
+    name: '종이학', w: 14, h: 10,
+    parts: [
+      [[5, 8, 4, 2, 'p']],
+      [[4, 6, 6, 2, 'p']],
+      [[2, 5, 2, 2, 'p']],
+      [[1, 3, 1, 3, 'p']],
+      [[10, 5, 2, 2, 'p']],
+      [[11, 3, 1, 2, 'p']],
+      [[12, 3, 2, 1, 'r']],
+      [[5, 4, 4, 2, 'w']],
+      [[6, 2, 3, 2, 'w']],
+      [[7, 0, 2, 2, 'w']],
     ],
   },
   // 추천해 줄 때 (concept 11-153): 갓 튀긴 고로케 · 강가 가로등

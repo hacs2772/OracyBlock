@@ -346,6 +346,10 @@ jobs:
         if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next42.mjs
+      - name: 시안 43 (차례로 알려 줄 때 · 어느 쪽 귀 · 저녁 알림 한마디)
+        if: matrix.part == 'b'
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/next43.mjs
       - name: 앱처럼 설치하기
         if: matrix.part == 'b'
         working-directory: web

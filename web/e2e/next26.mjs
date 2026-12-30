@@ -32,7 +32,7 @@ async function page(extra, w = 375, h = 700) {
 // A-1: 처음 온 사람 홈에 "내 레벨 찾기" 한 줄 (한 번 재면 사라짐)
 {
   const [ctx, p] = await page({});
-  await p.goto(BASE + '/'); await p.waitForTimeout(1300);
+  await p.goto(BASE + '/'); await p.locator('.hm-lvc').waitFor({ timeout: 8000 }).catch(() => {}); await p.waitForTimeout(400);
   ok(await p.locator('.hm-lvc').count(), 'A: 처음 온 사람 홈에 "내 레벨 찾기"가 없어요');
   await shot(p, 'a-home');
   await p.locator('.hm-lvc').click();

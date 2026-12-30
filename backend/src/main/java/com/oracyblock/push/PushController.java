@@ -19,7 +19,7 @@ import java.util.*;
 public class PushController {
     /** 브라우저 회사의 알림 서버로만 보내요 (아무 주소로나 보내지 않게) */
     private static final List<String> HOSTS = List.of(".googleapis.com", ".mozilla.com", ".push.apple.com", ".notify.windows.com", ".mozaws.net");
-    private static final Set<String> KINDS = Set.of("day", "crack", "meet");
+    private static final Set<String> KINDS = Set.of("day", "crack", "meet", "line");
 
     public record Keys(String p256dh, String auth) {}
     public record SubIn(String endpoint, Keys keys, Integer hour, List<String> kinds) {}
@@ -56,7 +56,7 @@ public class PushController {
     }
 
     private static String kinds(List<String> ks) {
-        if (ks == null) return "day,crack,meet";
+        if (ks == null) return "day,crack,meet,line";
         List<String> ok = ks.stream().filter(KINDS::contains).distinct().sorted().toList();
         return String.join(",", ok);
     }

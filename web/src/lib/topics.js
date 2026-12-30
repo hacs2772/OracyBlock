@@ -8,11 +8,11 @@ import { talkById, talkWords, isReviewWord } from '../content/build.js';
 /** [열쇠, 이름, 무슨 얘기, 자주 나오는 단어 넷 [한글 발음, 뜻], 대화] */
 export const TOPICS = [
   ['food', '먹는 얘기', '라멘 · 초밥 · 고기', [['오이시-', '맛있다'], ['카라이', '맵다'], ['오스스메', '추천'], ['스끼', '좋아하다']],
-    'izakaya rckoro rcsoba okisoba ramen udon asaichi jingisukan motsunabe makishi bento gyouretsu takoline sokasa sushi yakiniku okonomiyaki tonari kushikatsu ekiben osaka'],
+    'izakaya hwunagi hwmonja rckoro rcsoba okisoba ramen udon asaichi jingisukan motsunabe makishi bento gyouretsu takoline sokasa sushi yakiniku okonomiyaki tonari kushikatsu ekiben osaka'],
   ['weather', '날씨 얘기', '비 · 눈 · 더위', [['아메', '비'], ['유끼', '눈'], ['아쯔이', '덥다'], ['사무이', '춥다']],
     'snowbus kasa kakigori himawari yukimatsuri elevator rain ajisai taifu umemi phyuki guesthouse2 fvcar fukubukuro yuki skilift'],
   ['animal', '동물 얘기', '강아지 · 사슴 · 물고기', [['이누', '개'], ['난사이', '몇 살'], ['나마에', '이름'], ['카와이-', '귀엽다']],
-    'phinu chcat inu nara panda kidaqua park shisa catcafe phsakana aquarium'],
+    'phinu chcat inu nara panda kidaqua park shisa catcafe phsakana aquarium hwkingyo'],
   ['family', '가족 얘기', '아이 · 손주 · 부부', [['마고', '손주'], ['카조꾸', '가족'], ['코도모', '아이'], ['오이와이', '축하']],
     'phmago chpark hahanohi hinamatsuri shichigosan koinobori ichigo fvroad ryokanfufu ramenfufu onsen2 phshinkon shinkansenfufu qskimono'],
   ['music', '노래 · 드라마', '콘서트 · 음반 · 배우', [['우따', '노래'], ['닝끼', '인기'], ['도라마', '드라마'], ['아이도루', '아이돌']],

@@ -22,6 +22,8 @@ export function artFor(talk, studs) {
 /** 대화가 아닌 곳에 쓰는 그림 (신칸센 도착 화면, concept 11-149) */
 export const artByKey = (key) => artPieces(key, BUILDS[key].parts.length);
 
+/** 색 이름 → 그 색 토큰 (작은 그림이 같이 써요) */
+export const toneVar = (tone) => fillOf(tone);
 const fillOf = (tone) => `var(${VAR[tone] || '--coral'})`;
 
 /**

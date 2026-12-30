@@ -3,7 +3,7 @@
 //  1) CORE 파일은 CORE 파일만 가져와요 (화면 · 서버 연결 · 저장 파일 금지)
 //  2) 브라우저에만 있는 것(window · document · localStorage · navigator · fetch · 음성)과 Intl · toLocale…를 쓰지 않아요
 // 새 규칙 파일을 CORE에 넣거나 CORE 파일에 import를 더할 때 이 검사가 지켜 줘요
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -80,6 +80,9 @@ export const CORE = [
   'lib/count.js', // 세는 말 귀
   'lib/amount.js', // 얼마나 귀
   'lib/who.js', // 누구 귀
+  'lib/which.js', // 어느 쪽 귀
+  'lib/oneline.js', // 저녁 알림의 한마디
+  'content/howpic.js', // 차례로 알려 줄 때 작은 그림
   'lib/tell.js', // 튕긴 말 알려 주기
   'lib/openup.js', // 화면을 조금씩 열기
   'lib/firstbrick.js', // 소개 화면에서 첫 브릭 둘
@@ -449,7 +452,7 @@ if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', '
 }
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd|cnt|amt|who):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd|cnt|amt|who|wch):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -1808,6 +1811,59 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
   for (const s of reco.flatMap((t) => t.steps.filter((x) => x.type === 'them').map((x) => [t.id, x]))) for (const x of s[1].meanings) if (!TL.meanLine(x, s[0])) fail.push(`${s[0]}:${s[1].idx} "${x}"의 소리가 없어요`);
   const FB = await import('../src/lib/firstbrick.js');
   for (const x of FB.FIRST.means) if (x !== FB.FIRST.them.mean) { const l = TL.meanLine(x, FB.FIRST.id); const w = FB.FIRST.sounds[x]; if (!l || !w || l.ja !== w[0] || l.ko !== w[1]) fail.push(`소개 첫 마디: "${x}"의 소리가 대사와 달라요`); }
+  // 시안 43 (concept 11-155) A 차례로 알려 줄 때: 먼저 · 그다음 · 마지막, 하나 알아들을 때마다 그림 하나
+  const how = GAME_TALKS.filter((t) => t.how);
+  const { HOW_PIC } = await import('../src/content/howpic.js');
+  if (how.length !== 5) fail.push(`차례로 알려 줄 때 대화가 ${how.length}개예요`);
+  for (const t of how) {
+    const m = t.steps.filter((s) => s.memo);
+    if (m.map((s) => s.memo.slot).join() !== '먼저,그다음,마지막') fail.push(`${t.id}: 차례는 먼저 · 그다음 · 마지막이에요`);
+    if (HOW_PIC[t.id]?.length !== 4) fail.push(`${t.id}: 그림은 처음 + 셋이에요`);
+    for (const s of m) {
+      if (![s.line, ...s.alts].every((l) => flatKo(l.ko).includes(flatKo(s.memo.ko)))) fail.push(`${t.id}:${s.idx} 차례 말 "${s.memo.ko}"이 대사에 없어요`);
+      for (const x of [s, ...s.alts]) if (x.meanings.length !== 5 || new Set(x.meanings).size !== 5) fail.push(`${t.id}:${s.idx} 뜻 보기가 다섯이 아니에요`);
+      for (const x of s.meanings) if (!TL.meanLine(x, t.id)) fail.push(`${t.id}:${s.idx} "${x}"의 소리가 없어요`);
+    }
+  }
+  // B 어느 쪽 귀
+  const WC = await import('../src/lib/which.js');
+  if (WC.WHICH_LINES.length !== 40 || new Set(WC.WHICH_LINES.map((l) => l[6])).size !== 40) fail.push('어느 쪽 귀: 서로 다른 마흔 줄이어야 해요');
+  const kindsWant = ['yori', 'hoga', 'hodo', 'both'];
+  WC.WHICH_LINES.forEach((l, i) => {
+    const [kind, talk, a, b, at, , ja, ko, , [say, wko]] = l;
+    if (!talkById(talk)) fail.push(`어느 쪽 귀: 없는 대화 ${talk}`);
+    if (kind !== (i < 32 ? kindsWant[Math.floor(i / 8)] : i < 36 ? 'both' : 'open')) fail.push(`어느 쪽 귀: 줄 차례가 달라요 (${ja})`);
+    if (!/^[ぁ-んー]{1,16}$/.test(say)) fail.push(`어느 쪽 귀: 복습 이름이 서버 규칙과 안 맞아요 (${say})`);
+    if (!ko.includes(wko)) fail.push(`어느 쪽 귀: 꼭 들을 덩어리 "${wko}"가 발음에 없어요 (${ko})`);
+    if (a === b || a.length > 8 || b.length > 8) fail.push(`어느 쪽 귀: 견주는 둘이 이상해요 (${ja})`);
+    // 갈라 주는 말이 정말 그 말이고, 답이 그 말과 맞는지
+    const mark = { yori: 'より', hoga: '方', hodo: 'ほど', both: 'どっちも', open: /迷|まだ/ }[kind];
+    if (!(mark instanceof RegExp ? mark.test(ja) : ja.includes(mark))) fail.push(`어느 쪽 귀: 갈라 주는 말이 없어요 (${ja})`);
+    if (kind === 'both' ? (at !== (i < 32 ? 2 : 3)) : kind === 'open' ? at !== 4 : at > 1) fail.push(`어느 쪽 귀: 답이 이상해요 (${ja})`);
+    if (kind === 'hodo' && (!/ない/.test(ja) || at !== 1)) fail.push(`어느 쪽 귀: 호도는 뒤에 나이, 답은 나중 것 (${ja})`);
+  });
+  for (let d = 0; d < 40; d++) {
+    const seen = new Set();
+    for (let n = 0; n < 4; n++) {
+      const qs = WC.whichRound('d' + d, n);
+      qs.forEach((q) => seen.add(q.ja));
+      if (qs.length !== 10 || kindsWant.slice(0, 3).some((k) => qs.filter((q) => q.kind === k).length !== 2) || qs.filter((q) => q.kind === 'both').length !== 3) { fail.push('어느 쪽 귀: 한 판의 섞임이 이상해요'); break; }
+      if (qs.some((q, i) => i && q.kind === qs[i - 1].kind)) { fail.push(`어느 쪽 귀: 같은 말이 이어서 나와요 (d${d} ${n})`); break; }
+      if (qs.some((q) => q.options.length !== 5 || new Set(q.options).size !== 5 || !q.options.includes(q.answer) || q.options.slice(2).join() !== WC.WHICH_REST.join())) { fail.push('어느 쪽 귀: 보기가 이상해요'); break; }
+    }
+    if (seen.size !== 40) { fail.push(`어느 쪽 귀: 네 판에 ${seen.size}줄만 나와요`); break; }
+    const ag = WC.whichAgain(['hodo', 'open'], 'd' + d); if (ag.length < 5 || new Set(ag.map((q) => q.ja)).size !== ag.length || !['hodo', 'open'].every((k) => ag.some((q) => q.kind === k))) { fail.push('어느 쪽 귀: 놓친 말만 한 판이 이상해요'); break; }
+  }
+  // C 저녁 알림의 한마디: 서버가 읽는 표가 지금 대사와 같은지, 대화마다 한 줄은 있는지
+  const OL = await import('../src/lib/oneline.js');
+  const table = OL.pushTable();
+  if (Object.keys(table).length !== GAME_TALKS.length) fail.push(`알림 한마디: ${GAME_TALKS.filter((t) => !table[t.id]).map((t) => t.id).join(', ')}에 실을 말이 없어요`);
+  for (const [id, [name, ls]] of Object.entries(table)) {
+    if (name.length > 24) fail.push(`알림 한마디 ${id}: 이름이 길어요 (${name})`);
+    for (const [i, ko] of ls) { const l = OL.oneLine(talkById(id), i); if (!l || l.ko !== ko || new Set(l.options).size !== 5 || !l.options.includes(l.mean)) fail.push(`알림 한마디 ${id}:${i}: 문제를 만들지 못해요`); }
+  }
+  const pushFile = new URL('../../backend/src/main/resources/push-lines.json', import.meta.url);
+  if (existsSync(pushFile) && JSON.stringify(JSON.parse(readFileSync(pushFile, 'utf8'))) !== JSON.stringify(table)) fail.push('알림 한마디 표가 대사와 달라요: node scripts/push-lines.mjs');
   // B 누구 귀
   const W = await import('../src/lib/who.js');
   if (W.WHO_LINES.length !== 40 || new Set(W.WHO_LINES.map((l) => l[2])).size !== 40) fail.push('누구 귀: 서로 다른 마흔 줄이어야 해요');

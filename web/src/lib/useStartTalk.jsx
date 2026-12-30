@@ -139,6 +139,7 @@ export function useStartTalk(prog) {
             ) : (<>
             {askTalk.mixup && <p className="aq-ask">상대가 나를 잘못 알아들어요. 어떻게 알고 있는지 찾아서 한마디로 바로잡아요.</p>}
             {askTalk.cheer && <p className="aq-ask">좋은 일도, 속상한 일도 털어놓아요. 무슨 일인지 듣고 한마디 받아 줘요.</p>}
+            {askTalk.how && <p className="aq-ask">먼저, 다음, 마지막. 하는 법을 차례로 알려 줘요. 알아들을 때마다 그림이 하라는 대로 바뀌어요.</p>}
             {askTalk.reco && <p className="aq-ask">여기 꼭 가 보라고 알려 줘요. 알아들을 때마다 쪽지가 한 칸씩 채워져요.</p>}
             {modeCard('hear', askTalk.mixup ? '상대 말을 알아듣고, 엇갈렸을 때만 내가 골라요' : askTalk.cheer ? '상대 말을 알아듣고, 받아 주는 한마디만 내가 골라요' : '상대 말의 뜻만 맞혀요. 내 대답은 저절로 나가요')}
             {modeCard('reply', '상대 말 뜻은 보여 줘요. 내 대답만 골라요')}

@@ -1,15 +1,16 @@
 // 내 정보 › 알림 (concept 11-32): 켜기·끄기, 시간(7~10시), 받을 알림 종류. 하루 한 번까지만
 import { useEffect, useState } from 'react';
-import { useStore } from '../lib/store.js';
+import { store, useStore } from '../lib/store.js';
 import { quiet } from '../lib/api.js';
 import { pushState, currentSub, enablePush, disablePush, updatePush, DEFAULT_PUSH } from '../lib/push.js';
 import { toast } from './ui.jsx';
 
 const HOURS = [19, 20, 21, 22];
 const KINDS = [
-  ['day', '그날 아직 안 쌓았을 때'],
+  ['line', '만난 사람이 한 말 하나 듣기'],
   ['crack', '탑에 금이 가거나 브릭이 떨어지기 전'],
   ['meet', '다시 만날 사람이 있을 때'],
+  ['day', '그날 아직 안 쌓았을 때'],
 ];
 
 export default function PushSettings({ bare = false }) {
@@ -23,7 +24,10 @@ export default function PushSettings({ bare = false }) {
   useEffect(() => {
     currentSub().then((sub) => {
       if (!sub) return setOn(false);
-      quiet('/push/mine', { method: 'POST', body: { endpoint: sub.endpoint } }).then((m) => setOn(!!m?.on));
+      quiet('/push/mine', { method: 'POST', body: { endpoint: sub.endpoint } }).then((m) => {
+        setOn(!!m?.on);
+        if (m?.on) store.setSettings({ push: { on: true, hour: Number(m.hour), kinds: m.kinds.filter(Boolean) } }); // 서버에 적힌 그대로 (한마디가 새로 켜졌을 수 있어요, concept 11-155)
+      });
     });
   }, []);
 
@@ -78,6 +82,7 @@ export default function PushSettings({ bare = false }) {
                   </label>
                 ))}
               </div>
+              <p className="small muted" style={{ margin: '6px 0 0' }}>앱처럼 설치했으면 앱 그림에 오늘 복습할 단어 수도 보여요. 다 하면 사라져요.</p>
             </div>
           </>
         )}
