@@ -15,14 +15,14 @@ export const NOISE_KIND = {
 };
 
 const OF = {
-  shop: ['chbar', 'chcat', 'mxbar', 'mxpan', 'qskimono', 'qsmise', 'socoffee', 'sokasa', 'phinu', 'phsakana', 'sqcafe', 'sqpub', 'mtkissa', 'fvbag', 'fvshelf', 'ramenfufu', 'izakayaduo', 'kankoku', 'yakiniku', 'hiyaoroshi', 'yoiotoshi', 'toshikoshi', 'izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'ramen', 'nomikai', 'sushi', 'okonomiyaki', 'kushikatsu', 'yatai', 'birthday', 'cafe', 'udon', 'karaoke', 'sakagura', 'konbini', 'drugstore', 'omiyage', 'yukata', 'umeshu', 'shinmai', 'tonari', 'kashiwamochi', 'hahanohi', 'jingisukan', 'motsunabe', 'okisoba', 'minyo', 'karaoke2', 'gonijikai'],
+  shop: ['rcsoba', 'chbar', 'chcat', 'mxbar', 'mxpan', 'qskimono', 'qsmise', 'socoffee', 'sokasa', 'phinu', 'phsakana', 'sqcafe', 'sqpub', 'mtkissa', 'fvbag', 'fvshelf', 'ramenfufu', 'izakayaduo', 'kankoku', 'yakiniku', 'hiyaoroshi', 'yoiotoshi', 'toshikoshi', 'izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'ramen', 'nomikai', 'sushi', 'okonomiyaki', 'kushikatsu', 'yatai', 'birthday', 'cafe', 'udon', 'karaoke', 'sakagura', 'konbini', 'drugstore', 'omiyage', 'yukata', 'umeshu', 'shinmai', 'tonari', 'kashiwamochi', 'hahanohi', 'jingisukan', 'motsunabe', 'okisoba', 'minyo', 'karaoke2', 'gonijikai'],
   crowd: ['takoline', 'mttako', 'kpop', 'nashi', 'xmasmarket', 'xmascake', 'joya', 'festival', 'hanabi', 'baseball', 'themepark', 'hatsumode', 'osaka', 'flea', 'asaichi', 'yuki', 'illumi', 'dashi', 'fukubukuro', 'kakigori', 'arcade', 'photo', 'shrine', 'nara', 'aquarium', 'ekiben', 'kuri', 'yakiimo', 'tsukimi', 'shichigosan', 'matsutake', 'ropeway', 'yozakura', 'lost', 'gyouretsu', 'yukimatsuri', 'setsubun', 'valentine', 'whiteday', 'sotsugyo', 'sanja', 'otaru', 'dazaifu', 'michi', 'makishi', 'panda', 'kidaqua', 'kidfish'],
-  station: ['chbus', 'mxtrain', 'qsshami', 'soseat', 'sofoot', 'longride1', 'longride2', 'longride3', 'phyuki', 'sqtrain', 'rltrain', 'shinkansenfufu', 'taifu', 'platform', 'train', 'shinkansen', 'shinkansen2', 'seaside', 'gate', 'busstop', 'snowbus', 'elevator', 'bento', 'kafun', 'gwjiyuseki', 'madoguchi', 'koban', 'nyukoku', 'baggage', 'zeikan', 'charge', 'airbus', 'kidtrain', 'goshuden', 'fvseat', 'fvroad'],
-  engine: ['mxtaxi', 'kdrama', 'plane', 'taxi', 'highway', 'ferry', 'skilift', 'planework', 'kakueki'],
+  station: ['rckoro', 'chbus', 'mxtrain', 'qsshami', 'soseat', 'sofoot', 'longride1', 'longride2', 'longride3', 'phyuki', 'sqtrain', 'rltrain', 'shinkansenfufu', 'taifu', 'platform', 'train', 'shinkansen', 'shinkansen2', 'seaside', 'gate', 'busstop', 'snowbus', 'elevator', 'bento', 'kafun', 'gwjiyuseki', 'madoguchi', 'koban', 'nyukoku', 'baggage', 'zeikan', 'charge', 'airbus', 'kidtrain', 'goshuden', 'fvseat', 'fvroad'],
+  engine: ['rckawa', 'mxtaxi', 'kdrama', 'plane', 'taxi', 'highway', 'ferry', 'skilift', 'planework', 'kakueki'],
   rain: ['kasa', 'rain', 'ajisai', 'taue'],
   outdoor: ['qsphoto', 'rltemple', 'sakuranbo', 'park', 'mtpark', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'cosmos', 'himawari', 'nemophila', 'kodo', 'takenoko', 'shincha', 'budou', 'ichigo', 'tenbo', 'guesthouse3', 'koinobori', 'fuji', 'skirental', 'askphoto', 'inu', 'bashotori', 'lavender', 'seichi', 'kidpark', 'gophoto', 'gomatsuri', 'fvcar'],
   phone: ['telgh', 'telfront', 'telyoyaku', 'telwasure', 'teltaxi'],
-  water: ['rlsento', 'onsen', 'onsen2', 'ashiyu', 'beach', 'sauna', 'hotaru', 'somen', 'boat', 'shiohigari', 'sento', 'minato', 'snorkel'],
+  water: ['rcdai', 'rcjinja', 'rlsento', 'onsen', 'onsen2', 'ashiyu', 'beach', 'sauna', 'hotaru', 'somen', 'boat', 'shiohigari', 'sento', 'minato', 'snorkel'],
 };
 const KIND_OF = {};
 for (const [k, ids] of Object.entries(OF)) for (const id of ids) KIND_OF[id] = k;

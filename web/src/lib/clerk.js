@@ -3,6 +3,7 @@
 //  - 틀린 보기는 같은 장소의 다른 질문 뜻 (같은 이야기 거리는 같이 안 나와요)
 //  - 맞힌 뒤: 핵심 단어 크게 + "이렇게 대답해요" (CLERK_ANS). 놓친 핵심 단어는 복습 (clk:가나)
 // 웹 · 앱이 같이 쓰는 규칙 파일이라 브라우저 기능을 쓰지 않아요 (check-core)
+import { hearMap } from './tell.js';
 
 /** 장소: [키, 이름, 무대 그림 대화] */
 export const CLERK_PLACES = [
@@ -118,6 +119,7 @@ export function clerkQuestion(line, seed) {
     key: { key: 'clk:' + kw[0], ko: kw[1], mean: kw[2], say: kw[0] },
     answers: ans.map((k) => CLERK_ANS[k]),
     options: shuffleR([mean, ...wrong.map((l) => l[2])], r),
+    tell: hearMap(wrong.map((l) => [l[2], l[0], l[1]])),
     answer: mean,
   };
 }

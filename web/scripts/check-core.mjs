@@ -79,6 +79,8 @@ export const CORE = [
   'lib/askback.js', // 못 들은 데만 되묻기
   'lib/count.js', // 세는 말 귀
   'lib/amount.js', // 얼마나 귀
+  'lib/who.js', // 누구 귀
+  'lib/tell.js', // 튕긴 말 알려 주기
   'lib/openup.js', // 화면을 조금씩 열기
   'lib/firstbrick.js', // 소개 화면에서 첫 브릭 둘
   'lib/town.js', // 학습 판 = 동네 한 장
@@ -447,7 +449,7 @@ if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', '
 }
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd|cnt|amt):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd|cnt|amt|who):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -1782,6 +1784,52 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
       const wrongSide = s.feel === 'good' ? /잔넨|타이헨|심빠이|사미시/ : /오메데또|요깟따/;
       if (oks.some((c) => wrongSide.test(c.ko)) || !s.choose.some((c) => c.kind !== 'ok' && wrongSide.test(c.ko))) fail.push(`${t.id}:${s.idx} 반대 마음의 말이 틀린 보기에 하나는 있어야 해요`);
     }
+  }
+  // 시안 42 (concept 11-153) A 추천해 줄 때: 쪽지 세 칸(무엇 · 어디 · 언제), 같은 칸에 들어갈 다른 말 넷, 가 볼게요 · 시간이 없어요 둘 다
+  const reco = GAME_TALKS.filter((t) => t.reco);
+  if (reco.length !== 5) fail.push(`추천해 줄 때 대화가 ${reco.length}개예요`);
+  const flatKo = (x) => x.replace(/[\s,.!?~…]/g, '');
+  for (const t of reco) {
+    const m = t.steps.filter((s) => s.memo);
+    if (m.map((s) => s.memo.slot).join() !== '무엇,어디,언제') fail.push(`${t.id}: 쪽지는 무엇 · 어디 · 언제 세 칸이에요`);
+    for (const s of m) {
+      if (![s.line, ...s.alts].every((l) => flatKo(l.ko).includes(flatKo(s.memo.ko)))) fail.push(`${t.id}:${s.idx} 쪽지 말 "${s.memo.ko}"이 대사에 없어요`);
+      for (const x of [s, ...s.alts]) if (x.meanings.length !== 5 || new Set(x.meanings).size !== 5) fail.push(`${t.id}:${s.idx} 뜻 보기가 다섯이 아니에요`);
+    }
+    const go = t.steps.find((s) => s.options?.some((o) => o.go));
+    if (!go || go.options.map((o) => o.go).sort().join() !== 'no,yes') fail.push(`${t.id}: 가 볼게요 · 시간이 없어요가 둘 다 있어야 해요`);
+    if (t.steps[t.steps.length - 1].type !== 'me' || t.steps.filter((s) => s.when === 'yes').length !== 2 || t.steps.filter((s) => s.when === 'no').length !== 2) fail.push(`${t.id}: 갈림 뒤가 두 차례씩이 아니에요`);
+  }
+  // C 튕긴 말 알려 주기: 뜻 보기는 거의 다 소리가 있어야 해요, 소개 첫 두 마디의 소리는 대사와 같게
+  const TL = await import('../src/lib/tell.js');
+  let has = 0, all = 0; const noSound = new Set();
+  for (const t of GAME_TALKS) for (const s of t.steps) if (s.type === 'them' && !s.mis) for (const x of s.meanings) if (x !== s.line.mean) { all++; if (TL.meanLine(x, t.id)) has++; else noSound.add(x); }
+  if (has / all < 0.97) fail.push(`튕긴 뜻의 소리가 ${all - has}/${all}개 없어요 (${[...noSound].slice(0, 5).join(' / ')})`);
+  for (const s of reco.flatMap((t) => t.steps.filter((x) => x.type === 'them').map((x) => [t.id, x]))) for (const x of s[1].meanings) if (!TL.meanLine(x, s[0])) fail.push(`${s[0]}:${s[1].idx} "${x}"의 소리가 없어요`);
+  const FB = await import('../src/lib/firstbrick.js');
+  for (const x of FB.FIRST.means) if (x !== FB.FIRST.them.mean) { const l = TL.meanLine(x, FB.FIRST.id); const w = FB.FIRST.sounds[x]; if (!l || !w || l.ja !== w[0] || l.ko !== w[1]) fail.push(`소개 첫 마디: "${x}"의 소리가 대사와 달라요`); }
+  // B 누구 귀
+  const W = await import('../src/lib/who.js');
+  if (W.WHO_LINES.length !== 40 || new Set(W.WHO_LINES.map((l) => l[2])).size !== 40) fail.push('누구 귀: 서로 다른 마흔 줄이어야 해요');
+  W.WHO_LINES.forEach((l, i) => {
+    const w = W.whoWord(l[0]); const P = W.WHO_PEOPLE[w.person];
+    if (!talkById(l[1])) fail.push(`누구 귀: 없는 대화 ${l[1]}`);
+    if (l[3].split('{}').length !== 2) fail.push(`누구 귀: 자리표가 하나가 아니에요 (${l[3]})`);
+    if (!/^[ぁ-んー]{1,16}$/.test(w.say)) fail.push(`누구 귀 ${l[0]}: 복습 이름이 서버 규칙과 안 맞아요`);
+    if ((i >= 32) !== !!P.out || (i >= 24 && i < 32) !== l[5].includes('y') || !!w.pair === !!P.out) fail.push(`누구 귀: 자기 가족 24 · 나에게 묻는 말 8 · 집 밖 8 차례가 달라요 (${l[2]})`);
+    if (w.pair && W.whoWord(w.pair).person !== w.person) fail.push(`누구 귀 ${l[0]}: 짝이 다른 사람이에요`);
+  });
+  for (let d = 0; d < 40; d++) {
+    const seen = new Set();
+    for (let n = 0; n < 4; n++) {
+      const qs = W.whoRound('d' + d, n);
+      qs.forEach((q) => seen.add(q.ja));
+      if (qs.length !== 10 || qs.filter((q) => q.you).length !== 2 || qs.filter((q) => !q.pair).length !== 2) { fail.push('누구 귀: 한 판의 섞임이 이상해요'); break; }
+      if (qs.some((q, i) => i && q.answer === qs[i - 1].answer)) { fail.push(`누구 귀: 같은 답이 이어서 나와요 (d${d} ${n})`); break; }
+      if (qs.some((q) => q.options.length !== 5 || new Set(q.options).size !== 5 || !q.options.includes(q.answer) || q.rows.map((r) => r.length).join().replace(/^1,2,2$|^2,2,1$/, '') || (q.options.includes('husband') && q.options.includes('wife')))) { fail.push('누구 귀: 그림이 이상해요'); break; }
+    }
+    if (seen.size !== 40) { fail.push(`누구 귀: 네 판에 ${seen.size}줄만 나와요`); break; }
+    const ag = W.whoAgain(['shujin', 'senpai'], 'd' + d); if (ag.length < 5 || new Set(ag.map((q) => q.ja)).size !== ag.length || !['shujin', 'senpai'].every((id) => ag.some((q) => q.id === id))) { fail.push('누구 귀: 놓친 말만 한 판이 이상해요'); break; }
   }
   // C 조금씩 열기
   const O = await import('../src/lib/openup.js');

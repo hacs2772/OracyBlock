@@ -8,7 +8,7 @@ import { talkById, talkWords, isReviewWord } from '../content/build.js';
 /** [열쇠, 이름, 무슨 얘기, 자주 나오는 단어 넷 [한글 발음, 뜻], 대화] */
 export const TOPICS = [
   ['food', '먹는 얘기', '라멘 · 초밥 · 고기', [['오이시-', '맛있다'], ['카라이', '맵다'], ['오스스메', '추천'], ['스끼', '좋아하다']],
-    'izakaya okisoba ramen udon asaichi jingisukan motsunabe makishi bento gyouretsu takoline sokasa sushi yakiniku okonomiyaki tonari kushikatsu ekiben osaka'],
+    'izakaya rckoro rcsoba okisoba ramen udon asaichi jingisukan motsunabe makishi bento gyouretsu takoline sokasa sushi yakiniku okonomiyaki tonari kushikatsu ekiben osaka'],
   ['weather', '날씨 얘기', '비 · 눈 · 더위', [['아메', '비'], ['유끼', '눈'], ['아쯔이', '덥다'], ['사무이', '춥다']],
     'snowbus kasa kakigori himawari yukimatsuri elevator rain ajisai taifu umemi phyuki guesthouse2 fvcar fukubukuro yuki skilift'],
   ['animal', '동물 얘기', '강아지 · 사슴 · 물고기', [['이누', '개'], ['난사이', '몇 살'], ['나마에', '이름'], ['카와이-', '귀엽다']],

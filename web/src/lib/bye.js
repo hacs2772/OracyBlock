@@ -2,6 +2,7 @@
 //  - 상대의 작별 인사를 듣고 어울리는 대답을 골라요 (보기는 한글 발음만)
 //  - 대답 여섯 가지. 틀린 보기는 이 순간에 안 맞는 인사 4개 (다른 작별 대답은 같이 안 나와요: 둘 다 맞을 수 있어서)
 // 웹 · 앱이 같이 쓰는 규칙 파일이라 브라우저 기능을 쓰지 않아요 (check-core)
+import { meanMap } from './tell.js';
 
 /** 대답 여섯 가지: 키 → { ja, kana, ko, mean, when } */
 export const BYE_REPLY = {
@@ -70,6 +71,7 @@ export function byeQuestion(line, seed, talk) {
     key: { key: 'bye:' + kw[0], ko: kw[1], mean: kw[2], say: kw[0] },
     word: { key: 'bye:' + R.kana, ko: R.ko.replace(/!$/, ''), mean: R.mean.replace(/!$/, ''), say: R.ja },
     options: shuffleR([R.ko, ...shuffleR(BYE_OFF, r).slice(0, 4).map((o) => o.ko)], r),
+    tell: meanMap(BYE_OFF),
     answer: R.ko,
   };
 }

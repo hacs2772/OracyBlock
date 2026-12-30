@@ -8,6 +8,7 @@ import { store } from '../lib/store.js';
 import { markStep } from '../lib/steps.js';
 import Face from './Face.jsx';
 import { Ja, Play, Stack } from './ui.jsx';
+import { ToldIn, toldLabel } from './Told.jsx';
 
 const SIZE = { studs: 4, pitch: 20, h: 22, depth: 10, studH: 5 };
 
@@ -19,7 +20,21 @@ export default function TryTalk() {
   const [going, setGoing] = useState(false);
   const hear = () => { unlock(); speakAs(FIRST.them.ja, 0.9, 'office'); };
   const last = at === 1 && FIRST.says[miss[miss.length - 1]]?.[4]; // 비슷해서 헷갈린 말은 왜 아닌지
-  const bounce = (k) => { unlock(); sfx('bounce'); setMiss([...miss, k]); };
+  /** 튕긴 보기 → 뜻이면 소리, 대답이면 뜻 (concept 11-153) */
+  const told = (k) => {
+    if (!miss.includes(k)) return null;
+    if (at === 0) { const m = FIRST.means[k]; const s = FIRST.sounds[m]; return { kind: 'hear', ja: s[0], ko: s[1], mean: m }; }
+    const o = FIRST.says[k];
+    return { kind: 'mean', ja: o[0], ko: o[1], mean: o[2] };
+  };
+  const bounce = (k) => {
+    unlock();
+    const ja = at === 0 ? FIRST.sounds[FIRST.means[k]][0] : FIRST.says[k][0];
+    if (miss.includes(k)) { speak(ja, 0.9); return; } // 이미 바뀐 보기는 다시 들려주기만
+    sfx('bounce');
+    setTimeout(() => speak(ja, 0.9), 450);
+    setMiss([...miss, k]);
+  };
   const pickMean = (m, k) => {
     if (m !== FIRST.them.mean) return bounce(k);
     unlock(); sfx('snap');
@@ -85,12 +100,13 @@ export default function TryTalk() {
       {at === 1 && <h3>딸깍! 알아들었어요. 뭐라고 대답할까요?</h3>}
       {at < 2 && (
         <div className="opts" key={at}>
-          {(at === 0 ? FIRST.means : FIRST.says).map((o, k) => (
-            <button key={k} className={'opt' + (at === 0 ? ' mint' : '') + (miss.includes(k) ? ' lp-try-no' : '')} disabled={miss.includes(k)} onClick={() => (at === 0 ? pickMean(o, k) : pickSay(o, k))}>{at === 0 ? o : o[1]}</button>
-          ))}
+          {(at === 0 ? FIRST.means : FIRST.says).map((o, k) => {
+            const t = told(k);
+            return <button key={k} className={'opt' + (at === 0 ? ' mint' : '') + (t ? ' told' : '')} aria-label={t ? toldLabel(t) : undefined} onClick={() => (at === 0 ? pickMean(o, k) : pickSay(o, k))}>{t ? <ToldIn t={t} /> : at === 0 ? o : o[1]}</button>;
+          })}
         </div>
       )}
-      {at < 2 && <p className="lp-try-fb" aria-live="polite">{miss.length > 0 ? last || '퉁! 튕겼어요. 다른 걸 골라 보세요.' : ''}</p>}
+      {at < 2 && <p className="lp-try-fb" aria-live="polite">{miss.length > 0 ? last || (at === 0 ? '퉁! 그 말은 이렇게 들려요.' : '퉁! 그건 이런 뜻이에요.') : ''}</p>}
       {at === 2 && <button className="ob-btn coral" onClick={goOn} disabled={going}><span className="t">이 탑 이어서 쌓기</span></button>}
     </section>
   );

@@ -1,5 +1,6 @@
 // 말끝 귀 (시안 34 C, concept 11-145): 같은 단어인데 끝소리만 다른 짧은 말을 듣고 뜻을 골라요 (먹었어 · 안 먹어 · 먹고 싶어 · 먹어 봐 · 먹자)
 // 웹·앱이 같이 쓰는 규칙 파일이라 브라우저 기능을 쓰지 않아요. 문법 이름은 쓰지 않고 뜻으로만 말해요
+import { hearMap } from './tell.js';
 
 /** 끝소리 다섯 [키, 끝소리(한글), 하고 싶은 말, 일본어] */
 export const END_KINDS = [
@@ -77,6 +78,7 @@ export function endQuestion(v, i, seed) {
   return {
     ...f, verb: v.id, talk: v.talk, ja: v.pre[0] + f.word, pre: v.pre[1], ko: `${v.pre[1]} ${f.ko}`, short: f.ko, line: `${v.pre[2]} ${f.mean}`,
     options: shuffleR(v.forms.map((x) => x[5]), rng('eq:' + seed)), answer: f.mean,
+    tell: hearMap(v.forms.map((x, k) => [x[5], formOf(v, k).say, `${v.pre[1]} ${formOf(v, k).ko}`]).filter((_, k) => k !== i)),
     others: v.forms.map((_, k) => k).filter((k) => k !== i).map((k) => formOf(v, k)),
   };
 }

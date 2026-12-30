@@ -4,6 +4,7 @@
 //  - 틀린 보기는 같은 묶음 다른 메뉴 (뜻이 비슷한 메뉴는 같은 이야기 거리로 묶어서 같이 안 나와요)
 //  - 맞힌 뒤: 메뉴 이름 크게 + 비슷하게 들리는 말. 놓친 메뉴는 복습 (menu:가나)
 // 웹 · 앱이 같이 쓰는 규칙 파일이라 브라우저 기능을 쓰지 않아요 (check-core)
+import { hearMap } from './tell.js';
 
 /** 묶음: [키, 이름, 무대 그림 대화] */
 export const MENU_GROUPS = [
@@ -100,6 +101,7 @@ export function menuQuestion(item, seed) {
     near: near ? { ko: near[1], mean: near[2], say: near[0] } : null,
     word: { key: 'menu:' + kana, ko, mean, say: kana },
     options: shuffleR([mean, ...wrong.map((w) => w[3])], r),
+    tell: hearMap(wrong.map((w) => [w[3], w[0], w[2]])),
     answer: mean,
   };
 }

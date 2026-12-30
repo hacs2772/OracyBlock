@@ -21,6 +21,7 @@ import { END_KIT } from './Ending.jsx';
 import { CAS_KIT } from './Casual.jsx';
 import { COUNT_KIT } from './Count.jsx';
 import { AMOUNT_KIT } from './Amount.jsx';
+import { WHO_KIT } from './Who.jsx';
 import { WHEN_KIT } from './When.jsx';
 import { NAME_KIT } from './Names.jsx';
 import { MYN_KIT } from './MyName.jsx';
@@ -40,7 +41,7 @@ import { WHERE_KIT } from './Where.jsx';
 
 const KITS = {
   numbers: NUM_KIT, snd: SND_KIT, fast: FAST_KIT, gap: GAP_KIT, loan: LOAN_KIT, two: TWO_KIT, hnt: HNT_KIT, end: END_KIT, cas: CAS_KIT,
-  cnt: COUNT_KIT, amt: AMOUNT_KIT, whn: WHEN_KIT, name: NAME_KIT, myn: MYN_KIT, clk: CLERK_KIT, menu: MENU_KIT, ann: ANN_KIT, road: ROAD_KIT,
+  cnt: COUNT_KIT, amt: AMOUNT_KIT, who: WHO_KIT, whn: WHEN_KIT, name: NAME_KIT, myn: MYN_KIT, clk: CLERK_KIT, menu: MENU_KIT, ann: ANN_KIT, road: ROAD_KIT,
   aiz: AIZ_KIT, prs: PRS_KIT, fol: FOLLOW_KIT, abk: ABK_KIT, one: ONE_KIT, bye: BYE_KIT, intro: INTRO_KIT, sty: STORY_KIT, where: WHERE_KIT,
 };
 /** 문제마다 그 연습의 모양을 꺼내요 */
@@ -51,6 +52,7 @@ const of = (name, other) => (q, ...rest) => {
 const askOf = of('ask');
 const stageOf = of('stage', true);
 const optsOf = of('optsClass', 'dr-opts');
+const extraOf = of('optsExtra', null);
 const foldOf = of('fold', false);
 const speakerOf = of('speaker', false);
 const resultOf = of('result');
@@ -87,6 +89,7 @@ export default function ShelfMix() {
       ask={askOf}
       stage={stageOf}
       optsClass={optsOf}
+      optsExtra={extraOf}
       fold={foldOf}
       speaker={speakerOf}
       renderOpt={optOf}

@@ -3,6 +3,7 @@
 //  - 옆자리 사람이 여러 말투로 물어보면 내 대답 중에서 맞는 걸 골라요 (보기 = 내 대답 5줄, 한글 발음만)
 //  - 내 소개 더 (concept 11-100): 좋아하는 일본 음식 · 좋았던 것 · 한국 추천 · 칭찬 받으면
 // 웹 · 앱이 같이 쓰는 규칙 파일이라 브라우저 기능을 쓰지 않아요 (check-core)
+import { meanMap } from './tell.js';
 
 /** 사실 칸: [키, 이름, 고를 것들 [값, 이름, 내 대답 {ja, ko, mean}]] */
 export const INTRO_FACTS = [
@@ -164,6 +165,7 @@ export function introRound(saved, day, n = 0) {
         const others = shuffleR(lines.filter((l) => l.fact !== fact && !(INTRO_CLASH[fact] || []).includes(l.fact)), ro).slice(0, 4);
         return shuffleR([mine, ...others].map((l) => l.ko), ro);
       })(),
+      tell: meanMap(lines),
       answer: mine.ko,
       mine,
     };

@@ -342,6 +342,10 @@ jobs:
         if: matrix.part == 'c'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next41.mjs
+      - name: 시안 42 (추천 쪽지 · 누구 귀 · 튕긴 말 알려 주기)
+        if: matrix.part == 'b'
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/next42.mjs
       - name: 실패하면 서버 기록 보기
         if: failure()
         run: tail -n 80 server.log; tail -n 20 web.log

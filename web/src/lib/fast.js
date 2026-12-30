@@ -1,6 +1,7 @@
 // 빠른 말 귀 (concept 11-119): 친구끼리 하는 빠른 말은 소리가 줄어요 ("타베떼 시맛따" → "타베챳따")
 // 줄어든 소리로 빠르게 듣고 뜻 5개 중 고르기. 맞힌 뒤 빠른 소리 · 천천히 한 소리를 나란히
 // 웹·앱이 같이 써요: 브라우저 기능을 쓰지 않아요 (check-core)
+import { hearMap } from './tell.js';
 
 /** 줄어드는 소리: [키, 이름, 원래 소리, 뜻] */
 export const FAST_RULES = [
@@ -87,14 +88,15 @@ export function fastQuestion(line, seed) {
   const wrong = [];
   const pool = [...shuffleR(FAST_LINES.filter((l) => l[0] === rule), r), ...shuffleR(FAST_LINES.filter((l) => l[0] !== rule), r)];
   for (const l of pool) {
-    if (wrong.length < 4 && l[2] !== topic && l[5] !== mean && !wrong.includes(l[5])) wrong.push(l[5]);
+    if (wrong.length < 4 && l[2] !== topic && l[5] !== mean && !wrong.some((w) => w[5] === l[5])) wrong.push(l);
   }
   return {
     ja: fast[0], ko: fast[1], say: fast[0], mean, casual: true,
     slow: { ja: slow[0], ko: slow[1] },
     rule, piece: { key: 'fast:' + piece[0], ko: piece[1], slowKo: piece[2], mean: piece[3], say: piece[0] },
     talk,
-    options: shuffleR([mean, ...wrong], r),
+    options: shuffleR([mean, ...wrong.map((l) => l[5])], r),
+    tell: hearMap(wrong.map((l) => [l[5], l[3][0], l[3][1]])),
     answer: mean,
     rate: FAST_RATE,
     after: slow[0], afterRate: SLOW_RATE, afterThem: true,

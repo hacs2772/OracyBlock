@@ -2,6 +2,7 @@
 //  - 맞장구 7개. 틀린 보기는 분위기가 반대인 맞장구 2개 + 이 자리에 안 맞는 인사 2개 (뜻이 비슷한 맞장구는 같이 안 나와요)
 //  - 헤- · 소-난데스까는 거의 어디에나 맞아서 틀린 보기로 쓰지 않아요
 // 웹 · 앱이 같이 쓰는 규칙 파일이라 브라우저 기능을 쓰지 않아요 (check-core)
+import { meanMap } from './tell.js';
 
 /** 맞장구: 키 → { ja, kana, ko, mean, when } */
 export const AIZ = {
@@ -97,6 +98,7 @@ export function aizQuestion(story, seed, talk) {
     key: { key: 'aiz:' + kw[0], ko: kw[1], mean: kw[2], say: kw[0] },
     word: { key: 'aiz:' + AIZ[react].kana, ko: AIZ[react].ko, mean: AIZ[react].mean, say: AIZ[react].ja },
     options: shuffleR([AIZ[react].ko, ...opp, ...off], r),
+    tell: meanMap([...Object.values(AIZ), ...AIZ_OFF]),
     answer: AIZ[react].ko,
   };
 }

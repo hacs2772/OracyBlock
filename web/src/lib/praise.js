@@ -3,6 +3,7 @@
 //  - 틀린 보기 = 이 말엔 분명히 틀린 다른 한마디 1개 + 그 자리에서 들을 법하지만 대답은 아닌 인사 3개 (concept 11-108)
 //    둘 다 맞을 수 있는 한마디는 같이 안 나와요 ("고마워요"에 이에이에 · 코찌라꼬소)
 // 웹 · 앱이 같이 쓰는 규칙 파일이라 브라우저 기능을 쓰지 않아요 (check-core)
+import { meanMap } from './tell.js';
 
 /** 한마디: 키 → { ja, kana, ko, mean, when, wrong: 틀린 보기로 써도 되는 다른 한마디 } */
 export const PRS_REPLY = {
@@ -78,6 +79,7 @@ export function prsQuestion(line, seed) {
     key: { key: 'prs:' + kw[0], ko: kw[1], mean: kw[2], say: kw[0] },
     word: { key: 'prs:' + R.kana, ko: R.ko, mean: R.mean, say: R.ja },
     options: shuffleR([R.ko, other.ko, ...shuffleR(PRS_OFF, r).slice(0, 3).map((o) => o.ko)], r),
+    tell: meanMap([...Object.values(PRS_REPLY), ...PRS_OFF]),
     answer: R.ko,
   };
 }

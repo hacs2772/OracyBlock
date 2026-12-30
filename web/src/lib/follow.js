@@ -3,6 +3,7 @@
 //  - 보기: 맞는 질문 1 + 이미 말한 것을 다시 묻는 질문 2 + 이 자리에 안 맞는 말 2 (아직 안 말한 다른 질문은 보기에 넣지 않아요: 둘 다 맞을 수 있어서)
 //  - 맞힌 뒤: "이미 들었어요" 단어 / "아직 몰라요" 단어. 놓친 것은 복습 (fol:가나)
 // 웹 · 앱이 같이 쓰는 규칙 파일이라 브라우저 기능을 쓰지 않아요 (check-core)
+import { meanMap } from './tell.js';
 
 /** 이어 묻는 말: 키 → { ja, ko, mean, word: [가나, 한글, 뜻] } */
 export const FOLLOW_Q = {
@@ -67,6 +68,7 @@ export function followQuestion(story, seed, talk) {
     heard: Object.values(said).map(toWord),
     unknown: toWord(FOLLOW_Q[ask].word),
     options: shuffleR([FOLLOW_Q[ask].ko, ...again, ...off], r),
+    tell: meanMap([...Object.values(FOLLOW_Q), ...FOLLOW_OFF]),
     answer: FOLLOW_Q[ask].ko,
   };
 }

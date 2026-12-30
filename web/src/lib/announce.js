@@ -3,6 +3,7 @@
 //  - 탈 것을 고르면 그곳 방송만, 섞어서는 10문제. 틀린 보기는 같은 곳의 다른 방송 (concept 11-108, 같은 이야기 거리는 같이 안 나와요)
 //  - 놓친 방송은 첫 핵심 단어를 복습으로 (ann:가나)
 // 웹 · 앱이 같이 쓰는 규칙 파일이라 브라우저 기능을 쓰지 않아요 (check-core)
+import { hearMap } from './tell.js';
 
 /** 탈 것: [키, 이름, 무대 그림 대화] */
 export const ANN_PLACES = [
@@ -88,6 +89,7 @@ export function annQuestion(line, seed) {
     talk: ANN_PLACES.find((p) => p[0] === place)[2],
     keys: kws.map(toWord),
     options: shuffleR([mean, ...wrong.map((l) => l[2])], r),
+    tell: hearMap(wrong.map((l) => [l[2], l[0], l[1]])),
     answer: mean,
   };
 }

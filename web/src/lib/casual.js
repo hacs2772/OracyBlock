@@ -3,6 +3,7 @@
 //  - 맞히면 줄인 말 = 원래 말을 나란히. 놓친 줄인 말은 복습으로 (키 cas:가나)
 //  - 틀린 보기는 다른 줄인 말 · 다른 이야기의 뜻만 (같은 이야기 거리는 같이 안 나와요)
 // 웹 · 앱이 같이 쓰는 규칙 파일이라 브라우저 기능을 쓰지 않아요 (check-core)
+import { hearMap } from './tell.js';
 
 /** 줄인 말 열두 가지: 키 → { cut, full, mean } */
 export const CAS_CUTS = {
@@ -95,6 +96,7 @@ export function casQuestion(line, seed, talk) {
     more: casMore(line),
     word: { key: 'cas:' + short[0], ko: short[1], mean: short[2], say: short[0] },
     options: shuffleR([mean, ...wrong.map((l) => l[2])], r),
+    tell: hearMap(wrong.map((l) => [l[2], l[0], l[1]])),
     answer: mean,
   };
 }

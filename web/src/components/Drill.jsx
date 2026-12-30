@@ -11,8 +11,10 @@ import Face, { FACE_OF } from './Face.jsx';
 import ArtPic, { artFor } from './Art.jsx';
 import { Back, Play, Ja, AskBtn } from './ui.jsx';
 import useAutoNext from '../lib/useAutoNext.js';
+import { ToldIn, toldLabel, Mixed } from './Told.jsx';
+import { TELL_FB } from '../lib/tell.js';
 
-const fresh = { wrong: 0, shake: -1, n: 0, fb: '', solved: false, skipped: false };
+const fresh = { wrong: 0, shake: -1, n: 0, fb: '', solved: false, skipped: false, told: null };
 
 /**
  * game: 'intro' | 'aiz' | 'road' | 'cas' | 'bye' | 'mix', qs: 문제들 { ja, ko, say, talk, options, answer, after: 맞힌 뒤 들려줄 말(afterThem: 상대가 하는 말), rate · afterRate: 빠르기, casual: 반말 표시, quiet: 저절로 읽지 않음 }
@@ -22,16 +24,18 @@ const fresh = { wrong: 0, shake: -1, n: 0, fb: '', solved: false, skipped: false
  * q.scene · q.place · q.me {ko, ja, mean}: 상대 말 위에 장면 상자와 내 말풍선 (단어 하나로 다시 · 속뜻 귀는 내 말 뜻도)
  * play(q, rate, solved): 상대 말을 들려주는 방법을 바꿔요 (빈칸 귀의 삐-), line(q, solved): 말풍선 글자를 바꿔요 { ko, ja }
  * saveAs: 지난번 기록 이름이 game과 다를 때 (칸마다 섞어서 한 판, concept 11-148). fold도 문제마다 다르게 줄 수 있어요
+ * q.tell: { 보기: { kind, ko, ja, mean } } 튕긴 보기가 어떻게 들리는지 · 무슨 뜻인지 (concept 11-153). 소리나 뜻이 있는 보기만
  * endTitle(ok, total): 끝 화면 제목을 바꿔요 (못 들은 데만 되묻기)
  * speaker: 사람 얼굴 대신 스피커 (안내 방송 귀. 들은 말 한 판은 방송 문제만이라 함수로), q.face: 대화와 다른 얼굴 (어디서 들었을까: 얼굴로 장소가 드러나지 않게)
  */
-export default function Drill({ game, title, qs, ask, stage = true, optsClass = 'dr-opts', renderOpt, optLabel, result, words, nextLabel, endNote, onBack, onAgain, again2, tag, fold: foldIn, endExtra, speaker, play, line, saveAs, endTitle }) {
+export default function Drill({ game, title, qs, ask, stage = true, optsClass = 'dr-opts', optsExtra, renderOpt, optLabel, result, words, nextLabel, endNote, onBack, onAgain, again2, tag, fold: foldIn, endExtra, speaker, play, line, saveAs, endTitle }) {
   const st = useStore();
   const [i, setI] = useState(0);
   const [ph, setPh] = useState(fresh);
   const [marks, setMarks] = useState([]);
   const sent = useRef(false);
   const resultAt = useRef(0);
+  const telling = useRef(0);
   const total = qs.length;
   const q = qs[i];
   const done = i >= total;
@@ -49,7 +53,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
     const t = setTimeout(() => say(sayRate(q.rate)), 350);
     return () => clearTimeout(t);
   }, [done, q]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => stopSpeaking(), []);
+  useEffect(() => () => { telling.current = -1; stopSpeaking(); }, []);
 
   useEffect(() => {
     if (!done || sent.current) return;
@@ -63,6 +67,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
   const pick = (opt, idx) => {
     if (ph.solved || Date.now() - resultAt.current < 300) return;
     if (opt === q.answer) {
+      telling.current++;
       sfx('snap');
       resultAt.current = Date.now();
       setPh({ ...ph, solved: true, fb: '' });
@@ -71,16 +76,24 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
       setTimeout(() => (q.after ? (q.afterThem ? speakAs(q.after, sayRate(q.afterRate), voiceOf()) : speak(q.after, sayRate(q.afterRate))) : say(sayRate(q.rate))), 300);
       return;
     }
+    if (ph.told?.k === idx) { speakAs(ph.told.t.ja, rate, voiceOf()); return; } // 이미 바뀐 보기를 누르면 그 말만 다시
     sfx('bounce');
     const wrong = ph.wrong + 1;
+    const t = st.settings.tellMiss !== false ? q.tell?.[opt] || null : null;
     if (wrong >= 2) {
       resultAt.current = Date.now();
-      setPh({ ...ph, wrong, shake: idx, n: ph.n + 1, solved: true, skipped: true, fb: '' });
+      setPh({ ...ph, wrong, shake: idx, n: ph.n + 1, solved: true, skipped: true, fb: '', told: t ? { k: idx, t } : ph.told });
       setMarks((m) => [...m, 'miss']);
       return;
     }
-    setPh({ ...ph, wrong, shake: idx, n: ph.n + 1, fb: '퉁! 한 번 더 들어 보세요.' });
-    setTimeout(() => say(0.75), 450);
+    setPh({ ...ph, wrong, shake: idx, n: ph.n + 1, fb: t ? TELL_FB[t.kind] : '퉁! 한 번 더 들어 보세요.', told: t ? { k: idx, t } : null });
+    // 뜻을 골랐으면 그 말의 소리부터, 이어서 원래 말을 천천히. 그새 맞혔거나 다른 걸 눌렀으면 그만
+    const at = ++telling.current;
+    setTimeout(async () => {
+      if (telling.current !== at) return;
+      if (t?.kind === 'hear') { await speakAs(t.ja, rate, voiceOf()); await new Promise((r) => { setTimeout(r, 350); }); }
+      if (telling.current === at) say(0.75);
+    }, 450);
   };
   const next = () => {
     if (Date.now() - resultAt.current < 400) return;
@@ -163,6 +176,7 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
         <div className="result dr-ok" onPointerDown={() => setHold(i)}>
           <h3>{ph.skipped ? '퉁. 이번에는 놓쳤어요' : ph.wrong ? '딸깍! 다시 듣고 알아들었어요' : '딸깍! 알아들었어요'}</h3>
           {result(q, ph, talk)}
+          {ph.told && <Mixed t={ph.told.t} />}
           {(!auto || ph.skipped) && <button className="ob-btn coral" onClick={next}><span className="t">{i + 1 < total ? per(nextLabel) : '결과 보기'}</span></button>}
         </div>
       ) : (
@@ -170,11 +184,15 @@ export default function Drill({ game, title, qs, ask, stage = true, optsClass = 
           <h2 className="tk-qh" style={{ fontSize: 21, marginTop: 2 }}>{per(ask)}</h2>
           {ph.fb && <p className="fb" aria-live="polite">{ph.fb}</p>}
           <div className={per(optsClass)}>
-            {q.options.map((m, k) => (
-              <button key={m} data-k={m} className={'opt dr-opt' + (ph.shake === k ? ' shake-' + (ph.n % 2) : '')} onClick={() => pick(m, k)} aria-label={optLabel ? optLabel(m, q) : undefined}>
-                {renderOpt ? renderOpt(m, q) : m}
-              </button>
-            ))}
+            {per(optsExtra)}
+            {q.options.map((m, k) => {
+              const t = ph.told?.k === k ? ph.told.t : null;
+              return (
+                <button key={m} data-k={m} className={'opt dr-opt' + (t ? ' told' : '') + (ph.shake === k ? ' shake-' + (ph.n % 2) : '')} onClick={() => pick(m, k)} aria-label={t ? toldLabel(t) : optLabel ? optLabel(m, q) : undefined}>
+                  {t ? <ToldIn t={t} /> : renderOpt ? renderOpt(m, q) : m}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}

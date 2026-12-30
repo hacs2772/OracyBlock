@@ -2738,6 +2738,39 @@ button.aq-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--na
 .am-bar i.on { background: var(--coral); border-right: 2px solid var(--navy); }
 .am-bar i.on:last-child { border-right: 0; }
 .am-opts { display: flex; flex-direction: column; gap: 8px; }
+/* 누구 귀 (concept 11-153): 가족 그림. 위 한둘 · 가운데 말하는 사람 양옆 · 아래 한둘 */
+.wh-tree { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px 8px; position: relative; padding: 4px 0; }
+.wh-tree::before { content: ''; position: absolute; left: 50%; top: 20px; bottom: 20px; width: 0; border-left: 2.5px solid var(--navy); transform: translateX(-50%); }
+.wh-tree::after { content: ''; position: absolute; left: 12%; right: 12%; top: 50%; border-top: 2.5px solid var(--navy); }
+.wh-tree .dr-opt { grid-column: span 2; min-height: 60px; padding: 4px 3px; display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--display); font-weight: 400; font-size: 17px; line-height: 1.2; word-break: keep-all; z-index: 1; }
+.wh-tree .wh-me { grid-column: 3 / span 2; grid-row: 2; z-index: 1; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dashed var(--navy); border-radius: 12px; background: var(--cream); }
+.wh-tree .wh-me small { font-size: 12px; line-height: 1.3; color: var(--ink2); white-space: nowrap; }
+.wh-tree.up1 .dr-opt:nth-of-type(1) { grid-column: 3 / span 2; }
+.wh-tree.up1 .dr-opt:nth-of-type(2), .wh-tree.up2 .dr-opt:nth-of-type(3) { grid-column: 1 / span 2; grid-row: 2; }
+.wh-tree.up1 .dr-opt:nth-of-type(3), .wh-tree.up2 .dr-opt:nth-of-type(4) { grid-column: 5 / span 2; grid-row: 2; }
+.wh-tree.up1 .dr-opt:nth-of-type(4), .wh-tree.up2 .dr-opt:nth-of-type(1) { grid-column: 2 / span 2; }
+.wh-tree.up1 .dr-opt:nth-of-type(5), .wh-tree.up2 .dr-opt:nth-of-type(2) { grid-column: 4 / span 2; }
+.wh-tree.up2 .dr-opt:nth-of-type(5) { grid-column: 3 / span 2; }
+.wh-tree.up1 .dr-opt:nth-of-type(n+4), .wh-tree.up2 .dr-opt:nth-of-type(5) { grid-row: 3; }
+.wh-tree .dr-opt:nth-of-type(1), .wh-tree.up2 .dr-opt:nth-of-type(2) { grid-row: 1; }
+.wh-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wh-duo button { appearance: none; min-width: 0; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 5px; border: 2px solid var(--navy); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; cursor: pointer; }
+.wh-duo button.on { background: var(--yellow-bg); box-shadow: 0 3px 0 var(--navy); }
+.wh-duo small { font-size: 12.5px; color: var(--ink2); }
+.wh-duo b { font-family: var(--display); font-weight: 400; font-size: 19px; line-height: 1.2; word-break: keep-all; }
+.wh-pairs { width: 100%; margin-top: 10px; border: 2px solid var(--navy); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.wh-pairs > div { display: grid; grid-template-columns: 76px repeat(2, minmax(0, 1fr)); align-items: center; border-top: 2px solid var(--stone); }
+.wh-pairs > div:first-child { border-top: 0; }
+.wh-pairs > div > span { font-size: 13px; line-height: 1.25; padding: 0 4px 0 10px; text-align: left; word-break: keep-all; }
+.wh-pairs .wh-head { min-height: 32px; background: var(--cream); }
+.wh-pairs .wh-head span { padding: 0 6px; text-align: center; font-size: 13px; color: var(--ink2); }
+.wh-pairs button { appearance: none; border: 0; background: none; color: inherit; min-width: 0; min-height: 44px; padding: 3px; font-family: var(--display); font-weight: 400; font-size: 17px; line-height: 1.2; cursor: pointer; }
+.wh-pairs .miss { background: var(--yellow-bg); }
+.wh-out { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; justify-content: center; }
+.wh-out button { appearance: none; display: flex; align-items: baseline; gap: 6px; min-height: 44px; padding: 8px 12px; border: 2px solid var(--navy); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; cursor: pointer; }
+.wh-out button.miss { background: var(--yellow-bg); }
+.wh-out b { font-family: var(--display); font-weight: 400; font-size: 17px; }
+.wh-out small { font-size: 13px; color: var(--ink2); }
 .am-opts .dr-opt { min-height: 50px; padding: 6px 14px; display: flex; align-items: center; justify-content: center; }
 .am-opts .am-bar { width: 100%; max-width: 230px; height: 28px; }
 .am-near { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
@@ -2762,7 +2795,6 @@ button.aq-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--na
 .lp-try > .lp-try-fb { min-height: 20px; font-size: 13.5px; font-weight: 700; line-height: 20px; color: var(--coral-ink); }
 .lp-try .opts { gap: 11px; }
 .lp-try .opt { min-height: 44px; }
-.lp-try .opt.lp-try-no { opacity: 0.45; }
 .lp-try-stage { position: relative; flex: none; height: 104px; border-radius: 14px; overflow: hidden; padding: 0; box-shadow: none; }
 @media (min-width: 861px) { .lp-try { padding: 20px 18px 16px; border: 3px solid var(--navy); border-radius: 28px; box-shadow: 0 8px 0 var(--navy); background: var(--cream); min-height: 440px; justify-content: center; } }
 /* 아이폰 SE: 대답 다섯 개까지 한 화면에 */
@@ -2795,3 +2827,33 @@ button.aq-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--na
 .ch-four span { display: block; font-size: 12.5px; line-height: 1.3; color: var(--ink2); }
 .ch-end .ch-said { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
 .ch-said b { font-size: 14.5px; color: var(--text); }
+
+/* 튕긴 보기 (concept 11-153): 그 자리에서 점선 카드로. 뜻을 골랐으면 소리를, 대답을 골랐으면 뜻을 크게 */
+.opt.told, .opt.mint.told { border-style: dashed; background: var(--cream); box-shadow: none; padding-top: 3px; padding-bottom: 4px; }
+.opt.told::before, .opt.told::after { border-style: dashed; }
+.td-in { display: block; min-width: 0; line-height: 1.2; }
+.td-in small { display: block; font-size: 12.5px; font-weight: 400; line-height: 1.3; color: var(--ink2); }
+.td-in b { display: block; font-family: var(--display); font-weight: 400; font-size: 17px; line-height: 1.18; word-break: keep-all; }
+.td-in i { margin-left: 7px; font-family: var(--body); font-style: normal; font-size: 12.5px; color: var(--ink2); white-space: nowrap; }
+.td-mix { appearance: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; position: relative; width: 100%; min-height: 40px; padding: 6px 40px 6px 10px; border: 1.5px dashed var(--card-line); border-radius: 10px; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.td-mix > span:first-child { font-size: 12.5px; color: var(--ink2); }
+.td-mix b { font-family: var(--display); font-weight: 400; font-size: 17px; line-height: 1.2; }
+.td-mix small { font-size: 13px; color: var(--ink2); }
+.td-mix .play-dot { position: absolute; right: 8px; top: 50%; margin-top: -11px; }
+
+/* 추천해 줄 때 대화의 쪽지 (concept 11-153) */
+.mm-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; flex: none; }
+.mm-strip > div { display: flex; align-items: center; justify-content: center; min-height: 42px; padding: 3px 6px; border: 2px dashed var(--stone); border-radius: 9px; font-size: 13px; line-height: 1.2; text-align: center; color: var(--ink2); }
+.mm-strip > div.on { border: 2px solid var(--navy); background: var(--yellow-bg); color: var(--text); animation: fadeUp 0.3s both ease-out; }
+.mm-strip b { font-family: var(--display); font-weight: 400; font-size: 15px; line-height: 1.15; word-break: keep-all; }
+.mm-strip.small > div { min-height: 34px; padding: 1px 4px; }
+.mm-strip.small b { font-size: 13.5px; line-height: 1.1; }
+@media (prefers-reduced-motion: reduce) { .mm-strip > div.on { animation: none; } }
+.mm-card { padding: 10px 14px 4px; background: var(--yellow-bg); }
+.mm-card h2 { font-size: 19px; }
+.mm-row { appearance: none; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 0; border: 0; border-top: 1.5px solid var(--card-line); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.mm-card h2 + .mm-row { border-top: 0; }
+.mm-row > span:first-child { font-size: 13px; color: var(--ink2); }
+.mm-t b { display: block; font-family: var(--display); font-weight: 400; font-size: 18px; line-height: 1.2; word-break: keep-all; }
+.mm-t small { display: block; font-size: 13px; line-height: 1.35; color: var(--ink2); }
+.mm-tag { margin-right: 6px; padding: 1px 6px; border: 1.5px solid var(--navy); border-radius: 6px; background: var(--yellow-bg); font-style: normal; font-size: 12px; color: var(--text); }

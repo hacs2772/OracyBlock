@@ -40,6 +40,7 @@ const PLACE = {
   phinu: { d: 'shiba', swap: { y: 'd' } }, phmago: 'child', phsakana: { d: 'fish', swap: { s: 'p', n: 'r' } }, phyuki: { d: 'house', swap: { c: 'w', w: 'd' } }, phshinkon: { d: 'taxi', swap: { y: 'm', w: 'p' } }, // 휴대폰 사진 보여 줄 때
   qsphoto: 'bluebird', qstabi: { d: 'boat', swap: {} }, qsshami: 'shamisen', qskimono: 'kimono', qsmise: 'tamago', // 내가 물어보는 대화 (concept 11-150)
   socoffee: { d: 'cup', swap: { c: 'd' } }, soseat: { d: 'train', swap: { s: 'n' } }, sokasa: { d: 'umbrella', swap: { c: 'm' } }, sofoot: { d: 'train', swap: { s: 'g' } }, sopurin: { d: 'pudding', swap: {} }, // 미안할 때
+  rckoro: 'korokke', rcdai: { d: 'mountain', swap: { s: 'c' } }, rcsoba: { d: 'bowl', swap: { c: 'n' } }, rckawa: 'riverlamp', rcjinja: { d: 'torii', swap: { r: 'm' } }, // 추천해 줄 때 (concept 11-153)
   chbar: { d: 'beer', swap: { c: 'm' } }, chpark: 'milkbottle', chlake: { d: 'mountain', swap: { s: 'v' } }, chbus: 'wallet', chcat: 'cat', // 기쁘거나 속상할 때 (concept 11-152)
   mxbar: { d: 'beer', swap: { c: 's' } }, mxtrain: { d: 'train', swap: { s: 't' } }, mxpan: 'melonpan', mxtaxi: { d: 'taxi', swap: { y: 's' } }, mxguest: { d: 'house', swap: { r: 'v' } }, // 말이 엇갈렸을 때 (concept 11-151)
   longride1: 'cityview', longride2: 'fujiview', longride3: 'pagoda', // 신칸센 긴 대화: 구간마다 바뀌는 창밖
@@ -144,6 +145,38 @@ export const BUILDS = {
       [[0, 3, 4, 2, 'v'], [1, 5, 3, 2, 'v'], [1, 6, 1, 1, 'p.']],
       [[10, 3, 4, 2, 'v'], [10, 5, 3, 2, 'v'], [12, 5, 1, 1, 'p.']],
       [[5, 0, 4, 2, 'n'], [8, 0, 1, 1, 'ro.']],
+    ],
+  },
+  // 추천해 줄 때 (concept 11-153): 갓 튀긴 고로케 · 강가 가로등
+  korokke: {
+    name: '갓 튀긴 고로케', w: 12, h: 10,
+    parts: [
+      [[1, 9, 10, 1, 't']],
+      [[2, 7, 4, 2, 'w'], [3, 7, 1, 2, 'r.']],
+      [[6, 7, 4, 2, 'w'], [8, 7, 1, 2, 'r.']],
+      [[1, 5, 5, 2, 'd']],
+      [[6, 5, 5, 2, 'd']],
+      [[1, 4, 5, 1, 'y']],
+      [[6, 4, 5, 1, 'y']],
+      [[3, 2, 6, 2, 'd']],
+      [[4, 1, 4, 1, 'y']],
+      [[5, 0, 2, 1, 'g']],
+    ],
+  },
+  riverlamp: {
+    name: '강가 가로등', w: 12, h: 14,
+    parts: [
+      [[0, 13, 12, 1, 's']],
+      [[1, 12, 10, 1, 'g']],
+      [[1, 10, 2, 2, 't']],
+      [[9, 10, 2, 2, 't']],
+      [[5, 10, 2, 2, 'n']],
+      [[5, 8, 2, 2, 'n']],
+      [[5, 6, 2, 2, 'n']],
+      [[3, 5, 6, 1, 'n']],
+      [[4, 3, 4, 2, 'y']],
+      [[4, 2, 4, 1, 'n']],
+      [[5, 1, 2, 1, 'n']],
     ],
   },
   // 기쁘거나 속상할 때 (concept 11-152): 아기 젖병 · 찾은 지갑 · 단골손님의 고양이

@@ -1,6 +1,7 @@
 // 장소 한 판 (concept 11-111): 장소 판을 하나 고르면 그곳 대화들에서 상대 말만 뽑아 10문제
 // 끝낸 대화의 말이 먼저 나와요 (다시 들어도 알아듣는지). 틀린 보기는 대화 화면과 같은 것 (같은 장소에서 들을 법한 말, concept 11-108)
 // 웹·앱이 같이 쓰는 규칙 파일이라 브라우저 기능을 쓰지 않아요
+import { meanLine } from './tell.js';
 import { GAME_TALKS, sceneOf, SEASON_TALKS } from '../content/build.js';
 
 /** [키, 이름, 장소 묶음(build.js SCENES), 묶음 밖 대화] */
@@ -46,6 +47,7 @@ export function placeQuestion(talk, step) {
     talk: talk.id, place: talk.place, casual: step.casual,
     keys: toWords(step.keys),
     options: step.meanings,
+    tell: Object.fromEntries(step.meanings.filter((m) => m !== line.mean).map((m) => [m, meanLine(m, talk.id)])),
     answer: line.mean,
   };
 }

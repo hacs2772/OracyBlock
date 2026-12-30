@@ -215,6 +215,10 @@ export default function Me() {
               <span className="set-name">맞히면 저절로 넘기기<small>{s.autoNext !== false ? '대화 · 연습장 · 단어 복습 모두 맞히면 다음으로 넘어가요' : '맞힌 뒤 버튼을 눌러 넘어가요 (천천히 읽고 싶을 때)'}</small></span>
               <Switch on={s.autoNext !== false} label="맞히면 저절로 넘기기" onClick={() => store.setSettings({ autoNext: s.autoNext === false })} />
             </div>
+            <div className="set-row">
+              <span className="set-name">튕긴 말 알려 주기<small>{s.tellMiss !== false ? '잘못 고른 말이 어떻게 들리는지, 무슨 뜻인지 바로 보여 줘요' : '튕겼다고만 알려 줘요'}</small></span>
+              <Switch on={s.tellMiss !== false} label="튕긴 말 알려 주기" onClick={() => store.setSettings({ tellMiss: s.tellMiss === false })} />
+            </div>
             <div className="set-col">
               <span className="set-name" id="set-noise">주변 소리<small>{noiseLevel(s.noise) ? '대화하는 동안 그 장소 소리(가게 웅성거림, 역 소리)를 깔아 줘요' : '조용한 곳에서 대화해요. 다시 만난 사람부터 켜 보면 좋아요'}</small></span>
               <Segs labelId="set-noise" value={noiseLevel(s.noise)} options={NOISE_LEVELS} onPick={(v) => store.setSettings({ noise: v })} />

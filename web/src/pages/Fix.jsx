@@ -11,6 +11,9 @@ import ArtPic, { artFor } from '../components/Art.jsx';
 import { artCells } from '../content/art.js';
 import { BigWord } from './Talk.jsx';
 import { faceFor } from '../components/Face.jsx';
+import { ToldIn, toldLabel, Mixed } from '../components/Told.jsx';
+import { meanLine, sayMean, TELL_FB } from '../lib/tell.js';
+import { useStore } from '../lib/store.js';
 
 
 export default function Fix() {
@@ -72,12 +75,13 @@ export default function Fix() {
 }
 
 function Remake({ group, onExit }) {
+  const st = useStore();
   const talk = talkById(group.talkId);
   const art = useMemo(() => artFor(talk), [talk]);
   const [bricks, setBricks] = useState(() => parseBricks(group.bricks));
   const [items] = useState(group.items);
   const [k, setK] = useState(0);
-  const [ph, setPh] = useState({ fb: '', n: 0, shake: -1, solved: null });
+  const [ph, setPh] = useState({ fb: '', n: 0, shake: -1, solved: null, told: null });
   const solvedK = useRef(-1); // 빠르게 두 번 눌러도 한 번만 고쳐요 (서버에 두 번 보내지 않게)
   const movedFrom = useRef(-1); // "다음 고칠 곳"을 두 번 눌러도 한 칸만
   const shownAt = useRef(0); // 새 고칠 곳이 뜬 직후 0.4초는 보기를 안 받아요 (다음 버튼을 누른 손가락이 보기를 눌러 버리지 않게)
@@ -156,9 +160,12 @@ function Remake({ group, onExit }) {
       toast(e.message);
     }
   };
-  const miss = (i, text) => {
+  const miss = (i, text, o) => {
     sfx('thud');
-    setPh({ ...ph, shake: i, n: ph.n + 1, fb: text });
+    // 내가 고른 말이 어떻게 들리는지 · 무슨 뜻인지 (concept 11-153). 여기서는 마지막에 튕긴 보기 하나만 바뀌어요
+    const t = st.settings.tellMiss === false ? null : asMean ? meanLine(o, talk.id) : sayMean(o);
+    setPh({ ...ph, shake: i, n: ph.n + 1, fb: t && o.kind !== 'near' ? TELL_FB[t.kind] : text, told: t ? { i, t } : null });
+    if (t) setTimeout(() => speak(t.ja, 0.9), 450);
   };
   const next = () => {
     if (movedFrom.current === k) return;
@@ -166,7 +173,7 @@ function Remake({ group, onExit }) {
     shownAt.current = Date.now();
     setK(k + 1);
     setBricks((b) => b.map((x) => ({ ...x, cls: '' })));
-    setPh({ fb: '', n: 0, shake: -1, solved: null });
+    setPh({ fb: '', n: 0, shake: -1, solved: null, told: null });
   };
 
   // 대화 화면과 같은 보기 (맞는 대답은 모두 들어 있어요)
@@ -216,18 +223,21 @@ function Remake({ group, onExit }) {
           <div className="opts">
             {options.map((o, i) => {
               const text = asMean ? o : o.ko;
+              const t = ph.told?.i === i ? ph.told.t : null;
               return (
                 <div className="opt-row" key={text}>
                   <button
-                    className={'opt ' + (asMean ? 'mint' : '') + (ph.shake === i ? ' shake-' + (ph.n % 2) : '')}
+                    aria-label={t ? toldLabel(t) : undefined}
+                    className={'opt ' + (asMean ? 'mint' : '') + (t ? ' told' : '') + (ph.shake === i ? ' shake-' + (ph.n % 2) : '')}
                     onClick={() => {
                       if (Date.now() - shownAt.current < 400) return;
-                      if (asMean) return o === them.line.mean ? solve('hear') : miss(i, '아쉬워요. 한 번 더 들어 보고 골라 보세요.');
+                      if (t) return speak(t.ja, 0.9);
+                      if (asMean) return o === them.line.mean ? solve('hear') : miss(i, '아쉬워요. 한 번 더 들어 보고 골라 보세요.', o);
                       if (o.kind === 'ok' || o.kind === 'also') return solve('choose'); // 이것도 통하는 말 (concept 11-129)
-                      return miss(i, o.kind === 'near' ? '이것도 비뚤게 얹혀요. 다른 걸 골라 보세요.' : first ? '여기엔 안 맞는 말이에요. 다시 골라 보세요.' : '이 대답은 튕겨 나가요. 다시 골라 보세요.');
+                      return miss(i, o.kind === 'near' ? '이것도 비뚤게 얹혀요. 다른 걸 골라 보세요.' : first ? '여기엔 안 맞는 말이에요. 다시 골라 보세요.' : '이 대답은 튕겨 나가요. 다시 골라 보세요.', o);
                     }}
                   >
-                    {text}
+                    {t ? <ToldIn t={t} /> : text}
                   </button>
                   {!asMean && <button className="icon-btn" onClick={() => speak(o.ja, 0.9)} aria-label={`${o.ko} 들어 보기`}><span className="play-dot sm"><Play size={10} /></span></button>}
                 </div>
@@ -241,6 +251,7 @@ function Remake({ group, onExit }) {
           <h3>{{ hole: '딸깍! 돌기가 채워졌어요', tilt: '스르륵, 바로 섰어요', skip: '딸깍! 빠진 자리에 끼웠어요' }[item.kind]}</h3>
           <p className="small muted">이 단어는 며칠 뒤에 한 번 더 들려 드려요.</p>
           {optWords.slice(0, 2).map((w) => <BigWord key={w.key} w={w} />)}
+          {ph.told && <Mixed t={ph.told.t} />}
           <button className="ob-btn coral" onClick={next}><span className="t">{k + 1 < items.length ? '다음 고칠 곳' : '다 고쳤어요'}</span></button>
         </div>
       )}

@@ -2,6 +2,7 @@
 //  - 숫자 귀 · 길 귀 · 내 소개(아직 안 골랐으면 반말 귀) · 맞장구 · 되묻기
 //  - 문제마다 kind가 있어서 화면이 원래 연습 모양 그대로 보여 줘요
 // 웹 · 앱이 같이 쓰는 규칙 파일이라 브라우저 기능을 쓰지 않아요 (check-core)
+import { meanMap } from './tell.js';
 import { numRound, numWords } from './numbers.js';
 import { roadRound, roadWords } from './road.js';
 import { introRound, introWords } from './intro.js';
@@ -47,6 +48,7 @@ export function repQuestion(rep, seed, talk, skip = []) {
     ask: REP_ASK[rep],
     after: R.ack.ja + ja, afterRate: rep === 'slow' ? 0.65 : undefined, afterThem: true,
     options: shuffleR([R.ko, ...shuffleR(BYE_OFF, r).slice(0, 4).map((o) => o.ko)], r),
+    tell: meanMap(BYE_OFF),
     answer: R.ko,
   };
 }
