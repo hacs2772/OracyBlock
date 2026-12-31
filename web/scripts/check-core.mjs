@@ -88,6 +88,9 @@ export const CORE = [
   'lib/comeback.js', // 오랜만에 왔을 때
   'content/pickpic.js', // 골라 달라고 할 때 그림
   'lib/taste.js', // 맛 귀
+  'lib/mimic.js', // 흉내말 귀
+  'lib/karaoke.js', // 소리 따라 발음이 칠해지기
+  'content/oldpic.js', // 옛날 얘기를 들려줄 때 그림
   'lib/wordwho.js', // 단어 하나 들여다보기
   'content/lostpic.js', // 말이 안 떠오를 때 그림
   'lib/recap.js', // 한 달, 한 해 돌아보기
@@ -464,7 +467,7 @@ if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', '
 }
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd|cnt|amt|who|wch|gve|may|pos|tst):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd|cnt|amt|who|wch|gve|may|pos|tst|mim):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -2029,6 +2032,69 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
       if (!W.wordKnown(w)) { fail.push(`단어 들여다보기: ${t.id} ${w.ko}를 못 찾아요`); continue; }
       const x = who(w, every); if (x.more || !(x.met.length || x.mine.length)) fail.push(`단어 들여다보기: ${t.id} ${w.ko}에 보여 줄 말이 없어요`);
     }
+  }
+  // 시안 48 (concept 11-160) A 옛날 얘기를 들려줄 때: 알아들은 단어를 그대로 되받기. 틀린 보기는 얘기에 안 나온 말로 손으로 적은 넷
+  {
+    const { OLD_PIC } = await import('../src/content/oldpic.js');
+    const olds = GAME_TALKS.filter((t) => t.olds);
+    if (olds.length !== 5) fail.push(`옛날 얘기 대화가 ${olds.length}개예요`);
+    if (new Set(olds.flatMap((t) => t.olds)).size !== Object.keys(OLD_PIC).length) fail.push('옛날 얘기: 안 쓰거나 두 번 쓰는 그림이 있어요');
+    for (const t of olds) {
+      const at = t.steps.filter((s) => s.old);
+      if (at.length !== 3 || t.olds.length !== 3 || at[0]?.idx < 2) fail.push(`${t.id}: 옛날 얘기가 셋이고 인사 다음에 나와야 해요`);
+      const all = t.steps.flatMap((s) => (s.type === 'them' ? [s.line, ...s.alts].map((l) => l.ko) : s.options.flatMap((o) => [o.react?.ko || '']))).join(' ');
+      at.forEach((s, k) => {
+        const line = t.steps[s.idx - 1].line; const w = s.options[0].words[0]; const pic = OLD_PIC[t.olds[k]];
+        if (s.old !== k + 1 || !s.mine || s.options.length !== 1 || !s.options[0].react) fail.push(`${t.id}:${s.idx} 되받을 단어는 하나고 상대가 맞받아야 해요`);
+        if (s.choose.length !== 5 || new Set(s.choose.map((c) => c.ko)).size !== 5 || s.choose.filter((c) => c.kind === 'ok').length !== 1) fail.push(`${t.id}:${s.idx} 보기가 이상해요`);
+        for (const c of s.choose) { const x = c.ko.replace(/데스까!\?$/, ''); if (c.kind !== 'ok' && all.split(/[\s,.!?]+/).some((y) => (x.length > 1 ? y.startsWith(x) : [x, x + '와', x + '가', x + '오'].includes(y)))) fail.push(`${t.id}:${s.idx} 틀린 보기 ${c.ko}가 얘기에 나와요`); }
+        if (line.others?.length !== 4) fail.push(`${t.id}:${s.idx} 옛날 얘기 차례의 다른 말이 넷이어야 해요`);
+        for (const l of [line, ...t.steps[s.idx - 1].alts]) if (!l.was || !l.ko.replace(/\s/g, '').includes(w.ko.slice(0, -1).replace(/\s/g, '')) || !l.mean.includes(w.mean) || !(l.ko.includes('무까시'))) fail.push(`${t.id}:${s.idx} 되받을 단어나 무까시가 얘기에 없어요 (${l.ko})`);
+        for (const side of ['was', 'now']) if (!pic?.[side]?.[0] || pic[side][1].some(([a, b, w2, h]) => typeof a !== 'string' && (a < 0 || b < 0 || a + w2 > 10.01 || b + h > 7.01))) fail.push(`${t.id}: ${t.olds[k]} ${side} 그림이 없거나 칸 밖이에요`);
+      });
+      for (const s of t.steps) if (s.type === 'them' && !s.line.was) for (const x of at) if (s.meanings.includes(t.steps[x.idx - 1].line.mean)) fail.push(`${t.id}:${s.idx} 뒤에 나올 옛날 얘기가 보기에 있어요`);
+    }
+  }
+  // B 흉내말 귀
+  {
+    const M = await import('../src/lib/mimic.js');
+    if (M.MIMIC_WORDS.length !== 20 || M.MIMIC_GROUPS.some(([g]) => M.MIMIC_WORDS.filter((w) => w.g === g).length !== 5) || new Set(M.MIMIC_WORDS.map((w) => w.answer)).size !== 20) fail.push('흉내말 귀: 네 묶음에 다섯 마디씩이어야 해요');
+    for (const w of M.MIMIC_WORDS) {
+      if (M.MIMIC_LINES.filter((l) => l[0] === w.key).length !== 2) fail.push(`흉내말 귀: ${w.ko}가 두 줄이 아니에요`);
+      if (w.near.some((k) => !M.mimicWord(k)?.near.includes(w.key))) fail.push(`흉내말 귀: ${w.ko}의 가까운 말은 서로 적어야 해요`);
+    }
+    for (const l of M.MIMIC_LINES) {
+      if (!talkById(l[1])) fail.push(`흉내말 귀: 없는 대화 ${l[1]}`);
+      if (M.MIMIC_WORDS.filter((w) => l[3].includes(w.ko)).map((w) => w.key).join() !== l[0]) fail.push(`흉내말 귀: 흉내말이 하나여야 해요 (${l[3]})`);
+    }
+    for (let d = 0; d < 40; d++) {
+      const seen = new Set();
+      const good = (q) => { const ws = q.options.map(M.mimicOf); const a = M.mimicWord(q.kind); return ws.length === 5 && new Set(ws).size === 5 && ws.includes(a) && ws.filter((w) => w.g === a.g).length === 3 && !ws.some((x) => ws.some((y) => x.near.includes(y.key))); };
+      for (let n = 0; n < 4; n++) {
+        const qs = M.mimicRound('d' + d, n); qs.forEach((q) => seen.add(q.ko));
+        const bad = qs.find((q) => !good(q));
+        if (qs.length !== 10 || new Set(qs.map((q) => q.kind)).size !== 10 || bad) { fail.push(`흉내말 귀: 한 판이 이상해요 (${bad?.ko} ${bad?.options.join(' / ')})`); break; }
+      }
+      if (seen.size !== 40) { fail.push(`흉내말 귀: 네 판에 ${seen.size}줄만 나와요`); break; }
+      const ag = M.mimicAgain(['pera', 'zaa'], 'd' + d); if (ag.length < 5 || new Set(ag.map((q) => q.ko)).size !== ag.length || !['pera', 'zaa'].every((k) => ag.some((q) => q.kind === k)) || ag.some((q) => !good(q))) { fail.push('흉내말 귀: 놓친 말만 한 판이 이상해요'); break; }
+    }
+  }
+  // C 소리 따라 발음이 칠해지기: 모든 상대 말이 빠짐없이 나뉘고, 조각마다 읽을 말이 있어요
+  {
+    const R = await import('../src/lib/karaoke.js');
+    let n = 0, asKana = 0;
+    for (const t of GAME_TALKS) for (const s of t.steps) if (s.type === 'them') for (const l of [s.line, ...s.alts]) {
+      const ps = R.pieces(l.ja, l.ko);
+      if (ps.map((p) => p.ko).join(' ') !== l.ko || ps.some((p, i) => !p.say || p.to < p.from || (i && p.from < ps[i - 1].to - 1e-9)) || Math.abs(ps[ps.length - 1].to - 1) > 1e-9) fail.push(`칠하기: ${t.id} "${l.ko}"가 이상하게 나뉘어요`);
+      for (const p of ps) { n++; if (!l.ja.includes(p.say)) asKana++; }
+      const keys = s.alts.includes(l) ? l.keys : s.keys;
+      if (keys?.length && !R.keyMarks(ps, keys).some(Boolean)) fail.push(`칠하기: ${t.id} "${l.ko}"에 노랗게 할 단어가 없어요`);
+    }
+    if (asKana / n > 0.2) fail.push(`칠하기: 일본어 조각을 못 찾은 게 너무 많아요 (${asKana}/${n})`);
+    const ps = R.pieces('ここは昔、海だったんだよ', '코꼬와 무까시, 우미닷딴다요');
+    if (ps.map((p) => p.say).join('|') !== 'ここは|むかし|うみだったんだよ') fail.push(`칠하기: 조각의 일본어가 달라요 (${ps.map((p) => p.say).join('|')})`);
+    if (R.fillOf(ps, 0).some((x) => x) || R.fillOf(ps, 1).some((x) => x !== 1) || R.kanaOf('무까시와') !== 'むかしわ') fail.push('칠하기: 칠하는 자리나 가나가 이상해요');
+    if (R.learnRatio(1, ps.map((p) => p.ko).join(' '), 1, 0.1) !== 1 || !(R.learnRatio(1, ps.map((p) => p.ko).join(' '), 1, 3) > 1)) fail.push('칠하기: 목소리 빠르기를 잘못 배워요');
   }
   // 시안 46 (concept 11-158) A 골라 달라고 할 때: 둘 중 어느 쪽을 골라도 맞고, 앞의 둘은 고른 쪽마다 "왜?"가 달라요
   {

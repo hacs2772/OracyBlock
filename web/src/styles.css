@@ -3219,3 +3219,49 @@ button.ww-more { cursor: pointer; }
 .ww-miss h4 { margin: 0; font-size: 14px; font-weight: 700; }
 .pp-words { padding: 10px 12px 12px; }
 .pp-words h2 { margin-bottom: 8px; font-size: 17px; }
+
+/* 옛날 얘기를 들려줄 때 (시안 48 A, concept 11-160) */
+.odt-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: none; border: 2px solid var(--navy); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.odt-half { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; min-height: 82px; padding: 5px 6px 4px; background: var(--sky-bg); }
+.odt-half + .odt-half { border-left: 2px dashed var(--navy); }
+.odt-half.was { background: var(--yellow-bg); }
+.odt-half small { position: absolute; top: 4px; left: 7px; font-size: 13px; font-weight: 700; color: var(--ink2); }
+.odt-half b { font-family: var(--display); font-weight: 400; font-size: 16px; line-height: 1.15; }
+.odt-q { display: grid; place-items: center; aspect-ratio: 10.6 / 7.6; border: 2px dashed var(--navy); border-radius: 9px; background: var(--surface); font-family: var(--display); font-style: normal; font-size: 24px; line-height: 1; color: var(--ink2); }
+.odt-half.got .odt-pic, .odt-half.got b { animation: fadeUp 0.35s both ease-out; }
+.odt-pic { display: block; }
+.odt-strip.small .odt-half { flex-direction: row; justify-content: center; align-items: center; gap: 5px; min-height: 46px; padding: 4px 4px 4px 34px; }
+.odt-strip.small .odt-half small { top: 3px; left: 5px; font-size: 12px; }
+.odt-strip.small .odt-half b { font-size: 15px; word-break: keep-all; }
+.odt-strip.small .odt-q { font-size: 18px; }
+.odt-end { display: flex; flex-direction: column; gap: 8px; }
+.odt-end h2 { margin: 0; font-size: 20px; }
+.odt-rows { border: 2px solid var(--navy); border-radius: 12px; overflow: hidden; }
+.odt-rows button { appearance: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 11px; align-items: center; width: 100%; min-height: 58px; padding: 7px 10px; border: 0; border-top: 1.5px solid var(--card-line); background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.odt-rows button:first-child { border-top: 0; }
+.odt-two { display: flex; align-items: center; gap: 5px; }
+.odt-two .odt-pic:first-child { filter: sepia(0.45); }
+.odt-rows b { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; font-family: var(--display); font-weight: 400; font-size: 19px; line-height: 1.2; }
+.odt-rows i { font-style: normal; font-size: 15px; color: var(--ink2); }
+.odt-rows small { display: block; font-size: 13px; line-height: 1.35; color: var(--ink2); word-break: keep-all; }
+@media (prefers-reduced-motion: reduce) { .odt-half.got .odt-pic, .odt-half.got b { animation: none; } }
+
+/* 흉내말 귀 (시안 48 B, concept 11-160) */
+.mim-pic { display: block; max-width: 100%; }
+.mim-opts .opt { min-height: 82px; font-size: 14.5px; line-height: 1.2; word-break: keep-all; }
+.mim-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mim-box { display: flex; flex-direction: column; border: 2px solid var(--navy); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.mim-box h3 { margin: 0; padding: 5px 9px; background: var(--sky-bg); font-size: 15px; }
+.mim-box button { appearance: none; flex: 1; min-height: 46px; padding: 4px 9px; border: 0; border-top: 1.5px solid var(--card-line); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.mim-box button.miss { background: var(--yellow-bg); }
+.mim-box b { display: block; font-family: var(--display); font-weight: 400; font-size: 17px; line-height: 1.15; }
+.mim-box small { font-size: 13px; line-height: 1.25; color: var(--ink2); word-break: keep-all; }
+
+/* 소리 따라 발음이 칠해지기 (시안 48 C, concept 11-160) */
+.sk-p { --f: 0%; padding: 1px 0; border-radius: 4px; background: linear-gradient(90deg, var(--mint-bg) var(--f), transparent 0); cursor: pointer; }
+.sk-p:active { background: var(--yellow-bg); }
+.sk-p.key { display: inline-grid; justify-items: start; padding: 0 3px; border-radius: 5px; background: linear-gradient(90deg, var(--mint-bg) var(--f), var(--yellow-bg) 0); vertical-align: top; margin-bottom: 3px; }
+.sk-p.key::after { content: attr(data-m); font-size: 12.5px; font-weight: 700; line-height: 1.25; color: var(--ink2); }
+@media (max-height: 599px) { .sk-p.key { display: inline; margin: 0; } .sk-p.key::after { content: none; } }
+.mim-opts .td-in { max-width: 100%; text-align: center; }
+.mim-opts .td-in small { white-space: normal; line-height: 1.2; }

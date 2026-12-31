@@ -61,6 +61,7 @@ const DEFAULTS = {
     recapSeen: '', // 돌아보기를 어디까지 봤는지 (concept 11-156): 본 다음에는 홈 줄이 뒤로 가요
     openSeen: 0, // 홈 "열렸어요" 줄을 어느 칸까지 봤는지
     tellMiss: true, // 튕긴 보기가 어떻게 들리는지 · 무슨 뜻인지 알려 주기 (concept 11-153)
+    sing: true, // 소리 따라 발음이 칠해지기 (concept 11-160)
     earOnly: false, // 귀로만 판: 상대 말 글자를 가리고 소리로만 (concept 11-142)
   },
 };

@@ -293,6 +293,10 @@ export default function Me() {
               <Switch on={s.kana} label="한글 발음 보기" onClick={() => store.setSettings({ kana: !s.kana })} />
             </div>
             <div className="set-row">
+              <span className="set-name">소리 따라 칠하기<small>{s.sing !== false ? '상대 말 발음이 소리를 따라 칠해져요. 한 조각을 누르면 그 부분만 천천히' : '발음을 그대로 보여 줘요'}</small></span>
+              <Switch on={s.sing !== false} label="소리 따라 칠하기" onClick={() => store.setSettings({ sing: s.sing === false })} />
+            </div>
+            <div className="set-row">
               <span className="set-name">귀로만<small>{s.earOnly ? '알아듣기 · 둘 다 판에서 상대 말 글자를 가려요. 막히면 그 차례만 글자 보기' : '켜면 상대 말 글자를 가리고 소리로만 들어요'}</small></span>
               <Switch on={!!s.earOnly} label="귀로만" onClick={() => store.setSettings({ earOnly: !s.earOnly })} />
             </div>

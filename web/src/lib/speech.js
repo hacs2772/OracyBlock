@@ -145,6 +145,9 @@ export const toReading = (text) => READ_KEYS.reduce((t, k) => (t.includes(k) ? t
 
 let seq = 0;
 let startedAt = 0;
+let now = { text: '', rate: 1, at: 0, end: 0, ok: false };
+/** 지금(또는 마지막으로) 읽는 말 { text, rate, at: 시작한 때, end: 끝난 때, ok: 끝까지 읽었는지 } (소리 따라 칠하기, concept 11-160) */
+export const speechNow = () => now;
 /** 마지막으로 읽기 시작한 때 (performance.now, 들리면 탁이 누른 때를 셈해요) */
 export const speechStartedAt = () => startedAt;
 /** 일본어를 읽어요. rate는 1이 보통 (설정의 빠르기를 곱해요). pitch는 목소리 높이 (얼굴마다 목소리) */
@@ -159,14 +162,18 @@ export function speak(text, rate = 1, voice = null, retried = false, pitch = 1) 
     if (v) u.voice = v;
     u.rate = Math.max(0.5, Math.min(1.6, rate * (SPEED[store.s.settings.speed] || 1)));
     if (pitch !== 1) u.pitch = Math.max(0.5, Math.min(1.5, pitch));
+    const mine = { text, rate: u.rate, at: 0, end: 0, ok: false };
+    now = mine;
     let done = false;
     const fin = (ok) => {
       if (done) return;
       done = true;
       clearTimeout(guard);
+      mine.end = performance.now();
+      mine.ok = ok && my === seq;
       resolve(ok && my === seq);
     };
-    u.onstart = () => { if (my === seq) startedAt = performance.now(); };
+    u.onstart = () => { if (my === seq) startedAt = mine.at = performance.now(); };
     u.onend = () => fin(true);
     u.onerror = (e) => {
       // 인터넷이 필요한 목소리(구글 등)가 실패하면 기기 안 목소리로 한 번 더

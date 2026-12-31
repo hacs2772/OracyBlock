@@ -18,7 +18,7 @@ export const TOPICS = [
   ['music', '노래 · 드라마', '콘서트 · 음반 · 배우', [['우따', '노래'], ['닝끼', '인기'], ['도라마', '드라마'], ['아이도루', '아이돌']],
     'karaoke2 kpop kdrama seichi shinkansen record minyo karaoke baseball qsshami'],
   ['old', '옛날 얘기', '어릴 때 · 추억', [['무까시', '옛날'], ['와까이', '젊다'], ['고쥬-넹', '50년'], ['타비', '여행']],
-    'kissa phshinkon record dashi hotaru flea sento yuushoku kakueki kodo sakagura ashiyu'],
+    'kissa odkissa odryokan oddensha odsento odkome phshinkon record dashi hotaru flea sento yuushoku kakueki kodo sakagura ashiyu'],
   ['work', '일 얘기', '회사 · 출장 · 퇴근', [['시고또', '일'], ['카이샤잉', '회사원'], ['타이헨', '힘들다'], ['야스미', '쉬는 날']],
     'plane chbar onsen bashotori izakaya2 shinkansen2 bar2 park2 rltrain planework guesthouse3 yatai nomikai qsmise'],
   ['korea', '한국 얘기', '서울 · 음식 · 한글', [['캉코꾸', '한국'], ['소-루', '서울'], ['푸산', '부산'], ['캉코꾸고', '한국어']],

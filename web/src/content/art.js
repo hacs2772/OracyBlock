@@ -40,6 +40,7 @@ const PLACE = {
   phinu: { d: 'shiba', swap: { y: 'd' } }, phmago: 'child', phsakana: { d: 'fish', swap: { s: 'p', n: 'r' } }, phyuki: { d: 'house', swap: { c: 'w', w: 'd' } }, phshinkon: { d: 'taxi', swap: { y: 'm', w: 'p' } }, // 휴대폰 사진 보여 줄 때
   qsphoto: 'bluebird', qstabi: { d: 'boat', swap: {} }, qsshami: 'shamisen', qskimono: 'kimono', qsmise: 'tamago', // 내가 물어보는 대화 (concept 11-150)
   socoffee: { d: 'cup', swap: { c: 'd' } }, soseat: { d: 'train', swap: { s: 'n' } }, sokasa: { d: 'umbrella', swap: { c: 'm' } }, sofoot: { d: 'train', swap: { s: 'g' } }, sopurin: { d: 'pudding', swap: {} }, // 미안할 때
+  odkissa: 'hillcafe', odryokan: 'oldphoto', oddensha: 'onecar', odsento: 'bathhouse', odkome: 'ricesack', // 옛날 얘기를 들려줄 때 (concept 11-160)
   lwpark: 'giraffe', lwyatai: 'gimbap', lwbus: 'busbag', lwguest: 'ramenpot', lwgift: 'windbell', // 말이 안 떠오를 때 (concept 11-159)
   pkhat: 'strawhat', pktoy: 'teddy', pkcard: 'postcard', pkdog: { d: 'shiba', swap: { y: 'w', w: 'd' } }, pktie: { d: 'bowl', swap: { y: 'd' } }, // 골라 달라고 할 때 (concept 11-158)
   jktako: 'takoyaki', jksento: { d: 'fujiview', swap: { d: 's' } }, jktaxi: { d: 'taxi', swap: { y: 'v' } }, jkbar: { d: 'cup', swap: { c: 'y' } }, jkcamp: 'tent', // 농담할 때 (concept 11-157)
@@ -110,6 +111,68 @@ export function designRuns(design, swap = {}) {
 // 부품 이름 뒤 '.'은 덧붙인 무늬(눈 · 창문): 부품 위에 그려지고, 칸을 차지하지 않아요 · 'o'는 둥근 바퀴
 // 끼우는 방향은 적지 않아요. 먼저 끼운 부품 위치를 보고 저절로 정해져요 (artDir)
 export const BUILDS = {
+  // 옛날 얘기를 들려줄 때 (concept 11-160): 언덕 위 찻집 · 벽에 걸린 옛날 사진 · 한 칸짜리 전철 · 굴뚝 있는 목욕탕 · 쌀자루
+  hillcafe: {
+    name: '언덕 위 찻집', w: 16, h: 13,
+    parts: [
+      [[0, 12, 16, 1, 's']],
+      [[3, 11, 13, 1, 'g']],
+      [[5, 10, 11, 1, 'g']],
+      [[7, 6, 8, 4, 'w'], [8, 7, 2, 2, 's.'], [12, 7, 2, 3, 'd.']],
+      [[6, 5, 10, 1, 'c']],
+      [[7, 4, 8, 1, 'c']],
+      [[9, 3, 4, 1, 'c']],
+      [[5, 6, 1, 4, 'd']],
+      [[2, 10, 3, 1, 'd'], [3, 7, 1, 3, 'd'], [2, 6, 3, 1, 'r']],
+    ],
+  },
+  oldphoto: {
+    name: '벽에 걸린 옛날 사진', w: 15, h: 11,
+    parts: [
+      [[0, 10, 15, 1, 'd']],
+      [[0, 1, 1, 9, 'd'], [14, 1, 1, 9, 'd']],
+      [[1, 1, 13, 9, 'w'], [2, 2, 11, 7, 't.'], [2, 8, 11, 1, 'n.']],
+      [[4, 5, 7, 3, 'w.'], [6, 3, 3, 2, 'w.'], [7, 4, 1, 1, 'n.'], [5, 6, 1, 1, 'n.'], [7, 6, 1, 2, 'n.'], [9, 6, 1, 1, 'n.']],
+      [[0, 0, 15, 1, 'd']],
+    ],
+  },
+  onecar: {
+    name: '논 사이 한 칸 전철', w: 18, h: 11,
+    parts: [
+      [[0, 10, 18, 1, 'g']],
+      [[1, 9, 16, 1, 't']],
+      [[4, 8, 2, 1, 'n'], [12, 8, 2, 1, 'n']],
+      [[2, 6, 14, 2, 'y'], [2, 7, 14, 1, 'r.']],
+      [[2, 3, 14, 3, 'y'], [3, 4, 2, 2, 's.'], [6, 4, 2, 2, 's.'], [10, 4, 2, 2, 's.'], [13, 4, 2, 2, 's.']],
+      [[2, 2, 14, 1, 't']],
+      [[7, 1, 4, 1, 'n']],
+    ],
+  },
+  bathhouse: {
+    name: '굴뚝 있는 목욕탕', w: 16, h: 14,
+    parts: [
+      [[0, 13, 16, 1, 't']],
+      [[1, 8, 11, 5, 'w'], [2, 9, 2, 2, 's.'], [9, 9, 2, 2, 's.'], [5, 9, 3, 1, 'r.'], [5, 10, 3, 3, 'd.']],
+      [[0, 7, 13, 1, 'n']],
+      [[2, 6, 9, 1, 'n']],
+      [[4, 5, 5, 1, 'n']],
+      [[13, 2, 2, 11, 'c'], [13, 3, 2, 1, 'w.']],
+      [[13, 1, 2, 1, 't']],
+      [[14, 0, 2, 1, 'w']],
+    ],
+  },
+  ricesack: {
+    name: '쌀 가게 쌀자루', w: 15, h: 11,
+    parts: [
+      [[0, 10, 15, 1, 'd']],
+      [[1, 4, 7, 6, 'y'], [3, 6, 3, 3, 'w.'], [4, 7, 1, 1, 'r.']],
+      [[2, 3, 5, 1, 'd']],
+      [[1, 2, 7, 1, 'y']],
+      [[9, 7, 5, 3, 'd'], [10, 8, 3, 1, 'y.']],
+      [[9, 6, 5, 1, 'w']],
+      [[10, 5, 3, 1, 'w']],
+    ],
+  },
   // 말이 안 떠오를 때 (concept 11-159): 기린 · 김밥 · 정류장 벤치의 가방 · 양은 냄비 라면 · 풍경
   giraffe: {
     name: '목이 긴 기린', w: 14, h: 13,
