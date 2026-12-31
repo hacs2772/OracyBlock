@@ -364,6 +364,10 @@ jobs:
         if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next46.mjs
+      - name: 시안 47 (말이 안 떠오를 때 · 맛 귀 · 단어 하나 들여다보기)
+        if: matrix.part == 'b'
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/next47.mjs
       - name: 앱처럼 설치하기
         if: matrix.part == 'b'
         working-directory: web

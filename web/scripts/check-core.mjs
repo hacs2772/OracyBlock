@@ -87,6 +87,9 @@ export const CORE = [
   'lib/pos.js', // 어디에 있나 귀
   'lib/comeback.js', // 오랜만에 왔을 때
   'content/pickpic.js', // 골라 달라고 할 때 그림
+  'lib/taste.js', // 맛 귀
+  'lib/wordwho.js', // 단어 하나 들여다보기
+  'content/lostpic.js', // 말이 안 떠오를 때 그림
   'lib/recap.js', // 한 달, 한 해 돌아보기
   'lib/guess.js', // 맞혀 보라고 할 때 (힌트 고르기)
   'lib/oneline.js', // 저녁 알림의 한마디
@@ -461,7 +464,7 @@ if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', '
 }
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd|cnt|amt|who|wch|gve|may|pos):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd|cnt|amt|who|wch|gve|may|pos|tst):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -1953,6 +1956,79 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
     }
     if (seen.size !== 40) { fail.push(`해도 되나 귀: 네 판에 ${seen.size}줄만 나와요`); break; }
     const ag = MY.mayAgain(['free', 'must'], 'd' + d); if (ag.length < 5 || new Set(ag.map((q) => q.ja)).size !== ag.length || !['free', 'must'].every((k) => ag.some((q) => q.kind === k))) { fail.push('해도 되나 귀: 놓친 말만 한 판이 이상해요'); break; }
+  }
+  // 시안 47 (concept 11-159) A 말이 안 떠오를 때: 설명을 알아듣고 단어 하나. 틀린 보기는 설명과 전혀 안 맞는 말로 손으로 적은 넷
+  {
+    const { LOST_PIC } = await import('../src/content/lostpic.js');
+    const lost = GAME_TALKS.filter((t) => t.lost);
+    if (lost.length !== 5) fail.push(`말이 안 떠오를 때 대화가 ${lost.length}개예요`);
+    for (const t of lost) {
+      const at = t.steps.filter((s) => s.lost);
+      if (at.length !== 3 || t.lost.length !== 3 || at[0]?.idx < 2) fail.push(`${t.id}: 찾아 줄 말이 셋이고 인사 다음에 나와야 해요`);
+      at.forEach((s, k) => {
+        const line = t.steps[s.idx - 1].line;
+        if (s.lost !== k + 1 || !s.mine || s.options.length !== 1 || !s.options[0].react) fail.push(`${t.id}:${s.idx} 찾아 줄 말은 하나고 상대가 맞받아야 해요`);
+        if (s.choose.length !== 5 || new Set(s.choose.map((c) => c.ko)).size !== 5 || new Set(s.choose.map((c) => c.mean)).size !== 5 || s.choose.filter((c) => c.kind === 'ok').length !== 1) fail.push(`${t.id}:${s.idx} 보기가 이상해요`);
+        if (line.others?.length !== 4) fail.push(`${t.id}:${s.idx} 설명 차례의 다른 말이 넷이어야 해요`);
+        for (const l of [line, ...t.steps[s.idx - 1].alts]) {
+          if (l.clues?.length !== 2 || l.clues.some((c) => [...c].length > 12)) fail.push(`${t.id}:${s.idx} 단서는 짧게 둘이에요 (${l.ko})`);
+          if (l.ko.includes(s.options[0].words[0].ko) || l.clues?.some((c) => c.includes(s.options[0].words[0].mean))) fail.push(`${t.id}:${s.idx} 설명에 답이 들어 있어요 (${l.ko})`);
+        }
+        const pic = LOST_PIC[t.lost[k]];
+        if (!pic?.length || pic.some(([a, b, w, h]) => typeof a !== 'string' && (a < 0 || b < 0 || a + w > 10.01 || b + h > 7.01))) fail.push(`${t.id}: ${t.lost[k]} 그림이 없거나 칸 밖이에요`);
+      });
+      // 앞으로 나올 설명이 다른 차례의 틀린 뜻으로 미리 새지 않게
+      for (const s of t.steps) if (s.type === 'them' && !s.line.clues) for (const x of at) if (s.meanings.includes(t.steps[x.idx - 1].line.mean)) fail.push(`${t.id}:${s.idx} 뒤에 나올 설명이 보기에 있어요`);
+    }
+  }
+  // B 맛 귀
+  {
+    const T = await import('../src/lib/taste.js');
+    if (T.TASTE_LINES.length !== 40 || new Set(T.TASTE_LINES.map((l) => l[3])).size !== 40) fail.push('맛 귀: 서로 다른 마흔 줄이어야 해요');
+    for (const k of T.TASTE_KINDS) { const ls = T.TASTE_LINES.filter((l) => l[0] === k.key); if (ls.length !== 8 || !ls.some((l) => l[5].includes('t'))) fail.push(`맛 귀: ${k.answer} 여덟 줄(음식만 보면 틀리는 말도)이 아니에요`); }
+    for (const l of T.TASTE_LINES) {
+      const q = T.tasteQuestion(l); const said = T.TASTE_KINDS.filter((k) => q.ko.includes(k.ko));
+      if (!talkById(q.talk)) fail.push(`맛 귀: 없는 대화 ${q.talk}`);
+      if (said.length !== 1 || said[0].key !== q.kind) fail.push(`맛 귀: 맛 말이 하나여야 해요 (${q.ko})`);
+      if (/くない|じゃない|辛/.test(q.say)) fail.push(`맛 귀: 안 달다는 말이나 두 가지로 읽히는 글자가 있어요 (${q.say})`);
+    }
+    for (let d = 0; d < 40; d++) {
+      const seen = new Set();
+      for (let n = 0; n < 4; n++) {
+        const qs = T.tasteRound('d' + d, n); qs.forEach((q) => seen.add(q.ko));
+        if (qs.length !== 10 || T.TASTE_KINDS.some((k) => qs.filter((q) => q.kind === k.key).length !== 2) || qs.some((q, i) => (i && q.kind === qs[i - 1].kind) || q.options.join() !== qs[0].options.join() || !q.options.includes(q.answer))) { fail.push('맛 귀: 한 판이 이상해요'); break; }
+      }
+      if (seen.size !== 40) { fail.push(`맛 귀: 네 판에 ${seen.size}줄만 나와요`); break; }
+      const ag = T.tasteAgain(['salty', 'sour'], 'd' + d); if (ag.length < 5 || new Set(ag.map((q) => q.ko)).size !== ag.length || !['salty', 'sour'].every((k) => ag.some((q) => q.kind === k))) { fail.push('맛 귀: 놓친 말만 한 판이 이상해요'); break; }
+    }
+  }
+  // C 단어 하나 들여다보기
+  {
+    const W = await import('../src/lib/wordwho.js');
+    const { talkWords } = await import('../src/content/build.js');
+    // 뜻이 여러 가지로 적혔지만 같은 말이라고 확인한 단어. 여기 없는데 뜻의 첫 글자가 다르면 "소리만 같은 다른 말"인지 봐야 해요
+    const SAME = new Set('たいへん いきます みっか いい たのしい しゅっしん ほんと すごい よてい たのしみ みたい ひとり なに ちょっと やきとり たべて ゆっくり わたしも よく あつい いぬ だいすき あまい すっきり いちばん よかった きて まで つかれた たのしかった つかれました もうすぐ さびしい おなじ おつかれさま じもと だいじ ごゆっくり こいびと げんき さんじ どうぞ みんな はなせて ふくろ かため からい おまたせ いただきます いま ちかく えらい みて めずらしい よろしく はずかしい すべる あとで ホーム おごる こえ あげる だけ かならず わさび からあげ てづくり おしえて たべもの たすかった バイバイ サイズ おおきい おじぎ やく こんど おみやげ やった びっくり さかな のって ひも すみません かんたん おやすみなさい ばしょ いいんですか にひゃくねん からくち せんべい じぶんで おび あし すぐ そば みてて こども しんせん おかえし さんぜんえん ごじゅうねん にてます はは ちゃわん ひる はっぱ やわらかい ほる なま まっすぐ みごろ ちょうど ひゃくねん まよいました とれました なか たまごやき そと たすかりました のみもの さっき ねむれた スマホ しつれいします じゅうじ なにか もってます くる ずっと アイス さわらないで とりに ちがいます はちじ わすれもの ふたり カムサハムニダ わたしの できました かけて もって さんにん ごめんなさい ろくじゅう さんじゅうねん とちゅう じゅうねん'.split(' '));
+    const means = new Map();
+    for (const t of GAME_TALKS) for (const s of t.steps) for (const w of s.type === 'them' ? [...s.keys, ...s.alts.flatMap((a) => a.keys)] : s.options.flatMap((o) => o.words)) { if (!means.has(w.key)) means.set(w.key, new Set()); means.get(w.key).add(w.mean.trim()); }
+    for (const [key, set] of means) {
+      const list = [...set];
+      if (W.SPLIT[key]) { for (const m of list) if (W.senseOf(key, m) < 0) fail.push(`단어 들여다보기: ${key} "${m}"를 어느 뜻에 모을지 SPLIT에 적어요`); }
+      else if (!SAME.has(key) && new Set(list.map((m) => m.replace(/^(안|잘|더|못) /, '')[0])).size > 1) fail.push(`단어 들여다보기: ${key}의 뜻(${list.join(' / ')})이 같은 말이면 check-core의 SAME에, 소리만 같으면 wordwho.js의 SPLIT에 적어요`);
+    }
+    for (const [key, g] of Object.entries(W.SPLIT)) for (const m of g.flat()) if (!means.get(key)?.has(m)) fail.push(`단어 들여다보기: SPLIT의 ${key} "${m}"가 대화에 없어요`);
+    const plays = (...ids) => ids.map((id) => ({ talkId: id, day: '2027-01-08', bricks: '[]' }));
+    const who = (w, ps, o) => W.wordWho(w, ps, { level: 3, month: 1, ...o });
+    const a = who({ key: 'おすすめ', mean: '추천' }, plays('guesthouse', 'shinkansen', 'sushi'));
+    if (a.met.map((x) => x.talk).join() !== 'guesthouse,shinkansen,sushi' || a.more < 3 || !a.go || a.met.some((x) => !W.markWord(x.ko, x.word)[1])) fail.push('단어 들여다보기: 오스스메를 말한 세 사람이 안 나와요');
+    if (who({ key: 'おすすめ', mean: '추천' }, [], { now: 'sushi' }).met[0]?.talk !== 'sushi') fail.push('단어 들여다보기: 방금 끝낸 대화가 안 세어져요');
+    const rain = who({ key: 'あめ', mean: '비' }, []); const candy = who({ key: 'あめ', mean: '사탕' }, []);
+    if (!rain.more || !candy.more || rain.go?.id === candy.go?.id) fail.push('단어 들여다보기: 비와 사탕이 안 나뉘어요');
+    if (!W.wordKnown({ key: 'tst:からい', mean: '맵다' }) || W.wordKnown({ key: 'num:zzz', mean: '없음' })) fail.push('단어 들여다보기: 연습에서 온 단어를 못 찾아요');
+    const every = plays(...GAME_TALKS.map((t) => t.id));
+    for (const t of GAME_TALKS) for (const w of talkWords(t)) {
+      if (!W.wordKnown(w)) { fail.push(`단어 들여다보기: ${t.id} ${w.ko}를 못 찾아요`); continue; }
+      const x = who(w, every); if (x.more || !(x.met.length || x.mine.length)) fail.push(`단어 들여다보기: ${t.id} ${w.ko}에 보여 줄 말이 없어요`);
+    }
   }
   // 시안 46 (concept 11-158) A 골라 달라고 할 때: 둘 중 어느 쪽을 골라도 맞고, 앞의 둘은 고른 쪽마다 "왜?"가 달라요
   {

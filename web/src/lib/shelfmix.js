@@ -25,6 +25,7 @@ import { amountRound, amountWords } from './amount.js';
 import { whichRound, whichWords } from './which.js';
 import { gaveRound, gaveWords } from './gave.js';
 import { posRound, posWords } from './pos.js';
+import { tasteRound, tasteWords } from './taste.js';
 import { mayRound, mayWords } from './may.js';
 import { whoRound, whoWords } from './who.js';
 import { abkRound, abkWords } from './askback.js';
@@ -54,6 +55,7 @@ const DR = {
   wch: [(d, n) => whichRound(d, n), whichWords],
   gve: [(d, n) => gaveRound(d, n), gaveWords],
   pos: [(d, n) => posRound(d, n), posWords],
+  tst: [(d, n) => tasteRound(d, n), tasteWords],
   may: [(d, n) => mayRound(d, n), mayWords],
   whn: [(d, n) => whenRound(d, n), whenWords],
   name: [(d, n) => nameRound(d, n), nameWords],
@@ -76,7 +78,7 @@ const DR = {
 /** 칸마다 섞이는 연습 (손으로 하는 연습 · 지도 말고 화면이 다른 것은 따로 해요) */
 export const SHELF_MIX = {
   sound: ['fast', 'gap', 'snd', 'loan'],
-  mean: ['two', 'wch', 'gve', 'hnt', 'end', 'cas'],
+  mean: ['two', 'wch', 'gve', 'hnt', 'end', 'cas', 'tst'],
   num: ['numbers', 'who', 'cnt', 'amt', 'whn', 'name', 'myn'],
   place: ['clk', 'may', 'menu', 'pos', 'ann', 'road'],
   reply: ['aiz', 'prs', 'fol', 'abk', 'one', 'bye', 'intro'],

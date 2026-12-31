@@ -1,6 +1,6 @@
 // 만난 사람 (시안 32 A, concept 11-143): 끝낸 대화의 상대를 한 줄씩. 같은 사람(사흘 이야기 · 같은 곳 같은 이름)은 한 줄로 묶어요
 // 웹·앱이 같이 쓰는 규칙 파일이라 브라우저 기능을 쓰지 않아요
-import { talkById } from '../content/build.js';
+import { talkById, isReviewWord } from '../content/build.js';
 import { SAID } from '../content/said.js';
 import { latestByTalk, meetPlan, dueMeets } from './progress.js';
 import { arcState, MEETS, meetState } from './arcs.js';
@@ -52,6 +52,15 @@ export function threeLines(talk) {
   return all.sort((a, b) => (b.s.keys || b.s.line.keys || []).length - (a.s.keys || a.s.line.keys || []).length || b.s.line.ko.length - a.s.line.ko.length || a.i - b.i)
     .slice(0, 3).sort((a, b) => a.i - b.i)
     .map(({ s }) => ({ ja: s.line.ja, ko: s.line.ko, mean: s.line.mean, who: s.who || 1 }));
+}
+
+/** 그 사람에게 들은 단어 넷: 한 말 셋에 나온 핵심 단어부터 (concept 11-159) */
+export function heardWords(talk) {
+  const keys = talk.steps.filter((s) => s.type === 'them' && !s.when).map((s) => ({ s, k: s.line.keys }));
+  const three = new Set(threeLines(talk).map((l) => l.ja));
+  const map = new Map();
+  for (const { k } of [...keys.filter((x) => three.has(x.s.line.ja)), ...keys]) for (const w of k) if (isReviewWord(w) && !map.has(w.key)) map.set(w.key, w);
+  return [...map.values()].slice(0, 4);
 }
 
 /** 시작 창 "지난번에": 전에 끝낸 대화면 { said, day }, 아니면 null */

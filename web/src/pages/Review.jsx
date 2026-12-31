@@ -23,6 +23,8 @@ import { CourseNext } from '../components/CourseLine.jsx';
 import { PLACE_NAME } from '../lib/place.js';
 import { speak, unlock, stopSpeaking } from '../lib/speech.js';
 import Brick, { brickBox } from '../components/Brick.jsx';
+import { useWordSheet } from '../components/WordSheet.jsx';
+import { useStartTalk } from '../lib/useStartTalk.jsx';
 import WordQuiz, { WORD_BRICK } from '../components/WordQuiz.jsx';
 import { TopBar, Tabs, Play, Back, Sheet, Question, AskBtn, Chevron } from '../components/ui.jsx';
 import { Guide } from '../components/Guides.jsx';
@@ -81,6 +83,8 @@ export default function Review() {
   const [done, setDone] = useState(null);
   const [list, setList] = useState(false);
   const [ksOpen, setKsOpen] = useState(false);
+  const { start, overlays } = useStartTalk(prog);
+  const { openWord, wordSheet, wordOpen } = useWordSheet({ plays: prog?.plays, start: (id) => { setList(false); start(id, 0); } }); // 단어 하나 들여다보기 (concept 11-159)
   const opened = useOpen(prog); // 처음 며칠은 조금씩 (concept 11-152)
   useEffect(() => { if (prog && openNews(opened.stage, opened.why, store.s.settings.openSeen)) store.setSettings({ openSeen: opened.stage }); }, [prog, opened.stage, opened.why]);
   const last = st.lastDrill || {}; // 연습마다 지난번 결과 (이 기기)
@@ -140,6 +144,7 @@ export default function Review() {
     end: ['말끝 귀', '먹었어 · 먹자 · 먹고 싶어 가르기', '/ending'],
     cnt: ['세는 말 귀', '세 병, 두 장, 네 명. 듣고 개수 고르기', '/count'],
     amt: ['얼마나 귀', '전부, 거의, 반, 조금. 듣고 칸 고르기', '/amount'],
+    tst: ['맛 귀', '짜대? 시대? 맛 다섯 가르기', '/taste'],
     pos: ['어디에 있나 귀', '책상 위? 밑? 듣고 그림에서 찾기', '/position'],
     may: ['해도 되나 귀', '벗으래, 안 벗어도 된대? 말끝 다섯 가르기', '/may'],
     gve: ['누가 줬나 귀', '모랏따, 쿠레따, 아게루. 누가 누구에게?', '/gave'],
@@ -318,7 +323,7 @@ export default function Review() {
       <Tabs />
       {ksOpen && <KansaiSheet k={ksOpen} onClose={() => setKsOpen(false)} />}
       {list && (
-        <Sheet title={`내 단어 ${(words || []).length}개`} onClose={() => setList(false)} labelId="words-title">
+        <Sheet title={`내 단어 ${(words || []).length}개`} onClose={() => { if (!wordOpen) setList(false); }} labelId="words-title">
           {(words || []).length > 0 && (
             <button className="rv-dw" onClick={() => nav('/drawer')}>
               <span><b>단어 서랍</b><small>장소 여섯 서랍에 모은 단어 · 빈 칸은 아직 못 들어 본 단어</small></span>
@@ -337,7 +342,7 @@ export default function Review() {
           {(words || []).length === 0 && <p className="small" style={{ marginTop: 10 }}>대화를 하나 끝내면 단어가 여기에 쌓여요.</p>}
           <div className="word-row" style={{ marginTop: 14 }}>
             {(words || []).map((w) => (
-              <button key={w.key} className="word-chip" onClick={() => speak(w.say, 0.85)} >
+              <button key={w.key} className="word-chip" onClick={() => openWord(w)}>
                 <span className="play-dot sm"><Play size={10} /></span>
                 <span style={{ minWidth: 0 }}>
                   <span className="w">{w.ko}</span>
@@ -355,6 +360,8 @@ export default function Review() {
           )}
         </Sheet>
       )}
+      {wordSheet}
+      {overlays}
     </div>
   );
 }

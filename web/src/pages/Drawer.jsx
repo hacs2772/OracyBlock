@@ -3,9 +3,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { quiet } from '../lib/api.js';
 import { useStore } from '../lib/store.js';
-import { unlock, speak } from '../lib/speech.js';
+import { unlock } from '../lib/speech.js';
 import { drawers, drawerTotals, emptyIn, DRAWER_CELLS } from '../lib/drawer.js';
 import { tripState, tripMust } from '../lib/trip.js';
+import { useWordSheet } from '../components/WordSheet.jsx';
 import { useStartTalk } from '../lib/useStartTalk.jsx';
 import { Back, AskBtn, Sheet } from '../components/ui.jsx';
 import Face, { FACE_OF } from '../components/Face.jsx';
@@ -32,6 +33,7 @@ export default function Drawer() {
   const [more, setMore] = useState(false);
   const [pick, setPick] = useState(null); // 빈 칸을 누름: { talk, n }
   const { start, overlays } = useStartTalk(prog);
+  const { openWord, wordSheet } = useWordSheet({ plays: prog?.plays, start });
   useEffect(() => {
     quiet('/progress').then((p) => setProg(p || { plays: [] }));
     quiet('/words').then((w) => setWords(w || []));
@@ -81,7 +83,7 @@ export default function Drawer() {
           {shown.length === 0 && <p className="card small">이 서랍은 아직 비어 있어요. 아래 빈 칸을 누르면 그 단어가 나오는 대화로 가요.</p>}
           <div className={'dw-grid dw-c-' + d.board}>
             {shown.map((x) => (
-              <button key={x.key} className={'dw-w' + (x.state === 'miss' ? ' miss' : '')} onClick={() => { unlock(); speak(x.say, 0.85); }} aria-label={`${x.ko}, ${x.mean}${x.state === 'miss' ? ', 놓친 단어' : ''}, 들어 보기`}>
+              <button key={x.key} className={'dw-w' + (x.state === 'miss' ? ' miss' : '')} onClick={() => openWord(x)} aria-label={`${x.ko}, ${x.mean}${x.state === 'miss' ? ', 놓친 단어' : ''}, 들어 보기`}>
                 <b>{x.ko}</b>
                 <small>{x.mean}</small>
               </button>
@@ -114,6 +116,7 @@ export default function Drawer() {
           <button className="ob-btn wide dw-close" onClick={() => setPick(null)}><span className="t">닫기</span></button>
         </Sheet>
       )}
+      {wordSheet}
       {overlays}
     </div>
   );

@@ -1,7 +1,7 @@
 // 만난 사람 (시안 32 A, concept 11-143): /people 목록, /people?who=대화id 한 사람. 내 탑 › 기록 칸과 홈 "다시 만날 사람" 아래에서 와요
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { metPeople, threeLines, saidOf } from '../lib/people.js';
+import { metPeople, threeLines, heardWords, saidOf } from '../lib/people.js';
 import { DAY_NAME } from '../lib/arcs.js';
 import { STATIONS } from '../lib/ride.js';
 import { quiet } from '../lib/api.js';
@@ -9,6 +9,7 @@ import { speakAs, unlock, stopSpeaking } from '../lib/speech.js';
 import { useStore } from '../lib/store.js';
 import { nextVoice, voicesWith } from '../lib/voicemail.js';
 import VoiceNote, { useVoicePlay } from '../components/VoiceNote.jsx';
+import { useWordSheet } from '../components/WordSheet.jsx';
 import { useStartTalk } from '../lib/useStartTalk.jsx';
 import { MemoCard, memoSteps } from '../components/Memo.jsx';
 import AskFacts from '../components/AskFacts.jsx';
@@ -35,6 +36,7 @@ export default function People() {
   const [today] = useState(() => new Date().toLocaleDateString('sv-SE'));
   const [prog, setProg] = useState(null);
   const { start, overlays } = useStartTalk(prog);
+  const { openWord, wordSheet } = useWordSheet({ plays: prog?.plays, start });
   useEffect(() => { quiet('/progress').then((p) => setProg(p || { plays: [] })); }, []);
   useEffect(() => () => stopSpeaking(), []);
   useEffect(() => { window.scrollTo(0, 0); }, [who]);
@@ -85,6 +87,18 @@ export default function People() {
             </button>
           ))}
         </div>
+        <div className="card pp-words">
+          <h2>이 사람에게 들은 단어</h2>
+          <div className="word-row">
+            {heardWords(t).map((w) => (
+              <button key={w.key} className="word-chip" onClick={() => openWord(w)}>
+                <span className="play-dot sm"><Play size={10} /></span>
+                <span style={{ minWidth: 0 }}><span className="w">{w.ko}</span><span className="m">{w.mean}</span></span>
+                <span className="sr-only">들어 보기</span>
+              </button>
+            ))}
+          </div>
+        </div>
         {(fresh || had.length > 0) && (
           <div className="card pp-lines vm-hads">
             <h2>주고받은 음성</h2>
@@ -96,6 +110,7 @@ export default function People() {
           <span className="t">{t.ride ? '신칸센 다시 타기' : again.again === 0 && (again.talk.arc || again.talk.meet) ? `${again.talk.meet ? '두 번째' : DAY_NAME[again.talk.day]} 만나기` : '다시 만나기'}</span>
         </button>
         <Link className="ob-btn sm wide" to={'/log/' + t.id}><span className="t">대화 전체 다시 보기</span></Link>
+        {wordSheet}
         {overlays}
       </div>
     );

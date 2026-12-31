@@ -8,6 +8,7 @@ import { dayTone } from '../lib/progress.js';
 import Brick from './Brick.jsx';
 import { Play, Ja } from './ui.jsx';
 import Shadow from './Shadow.jsx';
+import { MissWho } from './WordSheet.jsx';
 import { useStore } from '../lib/store.js';
 import useAutoNext from '../lib/useAutoNext.js';
 import { twoScene } from '../lib/twomean.js';
@@ -147,6 +148,7 @@ export default function WordQuiz({ words, onDone, lastLabel = '복습 마치기'
               <p className="small muted">{st.ok ? `복습 탑에 쌓였어요 · ${nextDays}일 뒤에 한 번 더` : '내일 다시 들려 드려요'}</p>
             </div>
           </div>
+          {!st.ok && <MissWho key={'w' + w.key} w={w} />}
           {shadow && <Shadow key={w.key} w={w} />}
           {(!auto || hold === i || !st.ok) && <button ref={nextRef} className="ob-btn coral" onClick={next}><span className="t">{i + 1 < words.length ? '다음 단어' : lastLabel}</span></button>}
         </div>
