@@ -175,7 +175,7 @@ public class PushService {
                 Set<String> kinds = new HashSet<>(Arrays.asList(String.valueOf(s.get("kinds")).split(",")));
                 Map<String, String> msg = messageFor(String.valueOf(s.get("owner")), kinds, today);
                 log.info("알림 {}: {}", id, msg == null ? "보낼 것 없음" : msg.get("title"));
-                if (msg != null) send(s, msg.get("title"), msg.get("body"), msg.getOrDefault("url", "/"), push.wordsDue(String.valueOf(s.get("owner")), today));
+                if (msg != null) send(s, msg.get("title"), msg.get("body"), msg.getOrDefault("url", "/"), badge(String.valueOf(s.get("owner")), today));
                 push.done(id, today);
             } catch (Gone g) {
                 push.removeId(id); // 휴대폰에서 알림을 끄거나 지운 경우
@@ -188,6 +188,11 @@ public class PushService {
     }
 
     static class Gone extends Exception {}
+
+    /** 많이 밀렸어도 오늘 몫까지만 (concept 11-158) */
+    int badge(String owner, LocalDate today) {
+        return Math.min(push.wordsDue(owner, today), PrefController.DAY_REVIEW.getOrDefault(PrefController.speedOf(prefs, owner), 10));
+    }
 
     /** badge: 앱 그림에 붙일 숫자 = 오늘 복습할 단어 수 (앱처럼 설치한 휴대폰만 보여요) */
     static String json(String title, String body, String url, int badge) {

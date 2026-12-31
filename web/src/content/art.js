@@ -40,6 +40,7 @@ const PLACE = {
   phinu: { d: 'shiba', swap: { y: 'd' } }, phmago: 'child', phsakana: { d: 'fish', swap: { s: 'p', n: 'r' } }, phyuki: { d: 'house', swap: { c: 'w', w: 'd' } }, phshinkon: { d: 'taxi', swap: { y: 'm', w: 'p' } }, // 휴대폰 사진 보여 줄 때
   qsphoto: 'bluebird', qstabi: { d: 'boat', swap: {} }, qsshami: 'shamisen', qskimono: 'kimono', qsmise: 'tamago', // 내가 물어보는 대화 (concept 11-150)
   socoffee: { d: 'cup', swap: { c: 'd' } }, soseat: { d: 'train', swap: { s: 'n' } }, sokasa: { d: 'umbrella', swap: { c: 'm' } }, sofoot: { d: 'train', swap: { s: 'g' } }, sopurin: { d: 'pudding', swap: {} }, // 미안할 때
+  pkhat: 'strawhat', pktoy: 'teddy', pkcard: 'postcard', pkdog: { d: 'shiba', swap: { y: 'w', w: 'd' } }, pktie: { d: 'bowl', swap: { y: 'd' } }, // 골라 달라고 할 때 (concept 11-158)
   jktako: 'takoyaki', jksento: { d: 'fujiview', swap: { d: 's' } }, jktaxi: { d: 'taxi', swap: { y: 'v' } }, jkbar: { d: 'cup', swap: { c: 'y' } }, jkcamp: 'tent', // 농담할 때 (concept 11-157)
   gsage: { d: 'cup', swap: { c: 'v' } }, gstrain: { d: 'train', swap: { s: 'c' } }, gsclock: 'wallclock', gsfish: { d: 'fish', swap: { s: 'c', n: 'm' } }, gskid: { d: 'chestnut', swap: {} }, // 맞혀 보라고 할 때 (concept 11-156)
   hwunagi: 'unaju', hwmatcha: { d: 'teabowl', swap: { t: 'n', m: 'g' } }, hwmonja: { d: 'teppan', swap: { d: 'y' } }, hwkingyo: 'poi', hwtsuru: 'crane', // 차례로 알려 줄 때 (concept 11-155)
@@ -80,7 +81,7 @@ export function artSize(talk) {
   const branch = {};
   for (const s of steps) if (s.when) branch[s.when] = (branch[s.when] || 0) + 1;
   // 가지가 두 번 갈라지는 대화(신칸센 긴 대화, concept 11-149)는 갈래마다 하나씩 지나가요
-  const forks = talk?.mem || [Object.keys(branch)];
+  const forks = talk?.mem || talk?.picks?.map((p) => p.map((x) => x.go)) || [Object.keys(branch)]; // 골라 달라고 할 때(11-158)도 두 번 갈라져요
   return steps.filter((s) => !s.when).length + forks.reduce((n, f) => n + Math.max(0, ...f.map((k) => branch[k] || 0)), 0) + 1;
 }
 
@@ -108,6 +109,51 @@ export function designRuns(design, swap = {}) {
 // 부품 이름 뒤 '.'은 덧붙인 무늬(눈 · 창문): 부품 위에 그려지고, 칸을 차지하지 않아요 · 'o'는 둥근 바퀴
 // 끼우는 방향은 적지 않아요. 먼저 끼운 부품 위치를 보고 저절로 정해져요 (artDir)
 export const BUILDS = {
+  // 골라 달라고 할 때 (concept 11-158): 모자걸이의 밀짚모자 · 곰 인형과 선물 · 그림엽서
+  strawhat: {
+    name: '모자걸이의 밀짚모자', w: 14, h: 12,
+    parts: [
+      [[4, 11, 6, 1, 'd']],
+      [[6, 8, 2, 3, 'd']],
+      [[4, 7, 6, 1, 't']],
+      [[0, 6, 14, 1, 'y']],
+      [[3, 5, 8, 1, 'r']],
+      [[11, 5, 2, 1, 'p']],
+      [[3, 3, 8, 2, 'y']],
+      [[4, 2, 6, 1, 'y']],
+      [[12, 4, 1, 1, 'g']],
+    ],
+  },
+  teddy: {
+    name: '곰 인형과 선물', w: 17, h: 12,
+    parts: [
+      [[1, 10, 3, 2, 'd'], [8, 10, 3, 2, 'd']],
+      [[2, 7, 8, 3, 'd'], [4, 7, 4, 3, 'y.']],
+      [[3, 6, 6, 1, 'r']],
+      [[2, 3, 8, 3, 'd'], [4, 5, 4, 1, 'w.'], [3, 4, 1, 1, 'nf.'], [8, 4, 1, 1, 'nf.']],
+      [[4, 2, 4, 1, 'd']],
+      [[2, 1, 2, 2, 'd']],
+      [[8, 1, 2, 2, 'd']],
+      [[12, 9, 5, 3, 's'], [14, 9, 1, 3, 'w.']],
+      [[12, 8, 5, 1, 's']],
+      [[13, 7, 3, 1, 'r']],
+    ],
+  },
+  postcard: {
+    name: '바다 그림엽서', w: 18, h: 11,
+    parts: [
+      [[0, 10, 18, 1, 'w']],
+      [[0, 9, 18, 1, 'y']],
+      [[0, 7, 18, 2, 's'], [3, 7, 4, 1, 'w.']],
+      [[2, 5, 9, 2, 'g']],
+      [[3, 4, 7, 1, 'g']],
+      [[5, 3, 3, 1, 'w']],
+      [[13, 3, 4, 4, 'r'], [14, 4, 2, 2, 'w.']],
+      [[0, 2, 18, 1, 'w']],
+      [[2, 1, 9, 1, 'n']],
+      [[11, 1, 2, 1, 'y', 'R']],
+    ],
+  },
   // 내가 물어보는 대화 (concept 11-150)
   bluebird: {
     name: '연못가 파란 새', w: 12, h: 11,

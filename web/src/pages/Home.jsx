@@ -41,7 +41,8 @@ import { courseOf, courseDone, planCourse, courseDrill, courseWords, stepPath, n
 import { useOpen } from '../lib/useOpen.js';
 import { openNews } from '../lib/openup.js';
 import CourseLine from '../components/CourseLine.jsx';
-import { agoText, thenMaybe, thenPick, timesText } from '../lib/then.js';
+import { agoText, daysBetween, thenMaybe, thenPick, timesText } from '../lib/then.js';
+import { BACK_DAYS, comebackOf, spreadWords } from '../lib/comeback.js';
 import { recapName, recapNow, recapReady } from '../lib/recap.js';
 
 /** "오늘 더"에 처음 보이는 줄 수 (나머지는 "모두 보기") */
@@ -79,7 +80,7 @@ export default function Home() {
   const [prog, setProg] = useState(null);
   const [thenRows, setThenRows] = useState([]);
   const [fixes, setFixes] = useState([]);
-  const [tower, setTower] = useState(null);
+  const [tower, setTower] = useState(undefined); // 아직 못 받음 undefined · 받지 못했음 null
   const [shop, setShop] = useState(null);
   const [words, setWords] = useState(null);
   const [tripOpen, setTripOpen] = useState(false);
@@ -99,8 +100,10 @@ export default function Home() {
     quiet('/fixes').then((f) => f && setFixes(freshFixes(f)));
     quiet('/tower').then((x) => { setTower(x); if (x?.looks) store.set({ looks: x.looks }); });
     quiet('/shop').then(setShop);
-    quiet('/words').then((w) => { setWords(w || []); syncBadge(w); });
+    quiet('/words').then((w) => { setWords(w || []); });
   }, [st.user?.id]);
+
+  useEffect(() => { if (words && prog) syncBadge(words, prog); }, [words, prog]);
 
   const { start, showGuide, overlays } = useStartTalk(prog);
   // 여행 날짜가 있으면 (concept 11-87): 여행에서 꼭 만날 곳 6곳 중 아직 안 한 곳이 다음 대화 (하던 대화가 먼저)
@@ -133,6 +136,11 @@ export default function Home() {
   const season = prog ? seasonPick(level, prog.plays, tripMonth ? trip.date : undefined, [next?.id, ...meets.slice(0, MORE_PEEK).map((m) => m.talk.id), ...arcs.map((a) => a.talk.id), ...must.map((m) => m.talk.id)].filter(Boolean)) : null;
   const areaName = trip?.area ? AREA_NAME[trip.area] + ' ' : '';
   const warn = towerWarn(tower, prog?.speed);
+  // 오랜만에 왔을 때 (concept 11-158): 일주일 넘게 쉬었으면 알아듣던 말로 귀부터
+  const away = prog && comebackOf({ plays: prog.plays, activeDays: tower?.activeDays, lastDrill: st.lastDrill, comeback: st.comeback, today: localDay() });
+  const comeback = tower ? away : null;
+  const waitAway = !!away && tower === undefined; // 탑을 받는 잠깐은 비워 둬요 (다음 대화가 떴다가 바뀌지 않게)
+  const spread = prog ? spreadWords(due, prog.speed, prog.answersToday || 0) : null;
   // 오늘 10분 (concept 11-140): 대화 → 놓친 단어 → 연습 하나. 끝내면 홈은 평소처럼, 중간에 나가면 이어서
   const today = localDay();
   const course = courseOf(st.today10, today);
@@ -155,7 +163,7 @@ export default function Home() {
   else if (trip && must.length) stat = { open: true, text: mustDone === must.length ? '꼭 만날 곳 다 했어요' : `꼭 만날 곳 ${mustDone}/${must.length}` };
   else if (warn) stat = { to: '/tower', text: warn.text };
   else if (ready > 0) stat = { to: '/shop', text: `미션 보상 ${ready}개 받기`, tone: 'gift' };
-  else if (due > 0) stat = { to: '/review', text: `복습할 단어 ${due}개` };
+  else if (due > 0 && !(spread && !spread.today)) stat = { to: '/review', text: `복습할 단어 ${spread ? spread.today : due}개` };
   else stat = { to: '/tower', text: left > 0 ? `오늘 ${left}층 더 쌓을 수 있어요` : '오늘 몫을 다 쌓았어요' };
   const statBody = (
     <>
@@ -177,6 +185,11 @@ export default function Home() {
     rows.push(<MoreRow key="mix" cls="hm-mix" icon={<Brick tone="coral" studs={2} pitch={9} h={12} depth={5} studH={3} />} title="출발 전 한 판"
       sub={`${mixKinds(st.settings.intro).map((k) => MIX_KINDS[k].name).slice(0, 3).join(' · ')} 섞어서 10문제${lm ? ` · 지난번 ${lm.ok}/${lm.total}` : ''}`}
       go="시작" onClick={() => { unlock(); nav('/mix?go=home'); }} />);
+  }
+  // 밀린 단어 (concept 11-158): 오랜만에 온 뒤 며칠 동안, 오늘 할 만큼만
+  if (spread?.today && st.comeback?.day && daysBetween(st.comeback.day, today) < BACK_DAYS) {
+    rows.push(<MoreRow key="late" cls="hm-late" icon={<Brick tone="yellow" studs={2} pitch={9} h={12} depth={5} studH={3} />} title={`밀린 단어 ${spread.total}개`}
+      sub={`오늘은 ${spread.today}개만 하면 돼요`} go="복습" onClick={() => nav('/review')} />);
   }
   // 한 해 · 지난달 돌아보기 (concept 11-156): 때가 되면 한 줄. 한 번 본 다음에는 맨 뒤로
   const recapId = prog ? recapNow(today) : null;
@@ -263,7 +276,16 @@ export default function Home() {
       <TripMemoAsk plays={prog?.plays} />
       <TripMemoDone />
 
-      {next && (() => {
+      {comeback && next && (
+        <div className="card strong bk-card">
+          <div className="bk-faces" aria-hidden="true">{[...new Set(comeback.lines.map((l) => FACE_OF[l.id]))].slice(0, 5).map((f) => <Face key={f} kind={f} size={46} />)}</div>
+          <h2>{comeback.gap}일 만이에요</h2>
+          <p>예전에 잘 알아듣던 말 {comeback.lines.length === 5 ? '다섯' : comeback.lines.length === 4 ? '네' : '세'} 개로 귀부터 풀어요.</p>
+          <button className="ob-btn coral" onClick={() => { unlock(); nav('/back'); }}><span className="t">귀 풀기 1분</span></button>
+          <button className="link-btn" onClick={() => { store.set({ comeback: { day: today, skip: true } }); start(next.id, 0); }}>바로 대화하기</button>
+        </div>
+      )}
+      {next && !comeback && !waitAway && (() => {
         const ac = artCells(next, resuming ? resuming.bricks : [], resuming?.stats?.tags || null);
         return (
           <div className="card strong hm-next">

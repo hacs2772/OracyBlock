@@ -3,6 +3,7 @@
 import { store } from './store.js';
 import { standalone } from './push.js';
 import { localDay } from './day.js';
+import { speedOf } from './speed.js';
 
 export const dueCount = (words, today = localDay()) => (words || []).filter((w) => w.dueDay <= today).length;
 
@@ -11,5 +12,5 @@ export function setBadge(n) {
   const show = n > 0 && standalone() && !!store.s.settings.push?.on;
   (show ? navigator.setAppBadge(n) : navigator.clearAppBadge())?.catch?.(() => {});
 }
-/** 서버에서 받은 단어 목록으로 맞추기 (목록을 못 받았으면 그대로 둬요) */
-export const syncBadge = (words) => { if (Array.isArray(words)) setBadge(dueCount(words)); };
+/** 서버에서 받은 단어 목록으로 맞추기 (목록을 못 받았으면 그대로 둬요). 많이 밀렸어도 오늘 몫까지만 (concept 11-158, 서버 PushService와 같게) */
+export const syncBadge = (words, prog) => { if (Array.isArray(words)) setBadge(Math.min(dueCount(words), Math.max(0, speedOf(prog?.speed).review - (prog?.answersToday || 0)))); };

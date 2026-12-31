@@ -55,6 +55,7 @@ const LEVEL_OF = {
   phinu: 1, phmago: 1, phsakana: 2, phyuki: 2, phshinkon: 3, // 휴대폰 사진 보여 줄 때 (concept 11-148)
   socoffee: 1, soseat: 1, sokasa: 2, sofoot: 2, sopurin: 2, // 미안할 때 (concept 11-149)
   qsphoto: 1, qstabi: 1, qsshami: 2, qskimono: 3, qsmise: 3, // 내가 물어보는 대화 (concept 11-150)
+  pkhat: 2, pktoy: 1, pkcard: 1, pkdog: 2, pktie: 3, // 골라 달라고 할 때 (concept 11-158)
   jktako: 2, jksento: 2, jktaxi: 3, jkbar: 3, jkcamp: 1, // 농담할 때 (concept 11-157)
   gsage: 2, gstrain: 3, gsclock: 3, gsfish: 3, gskid: 1, // 맞혀 보라고 할 때 (concept 11-156)
   hwunagi: 2, hwmatcha: 2, hwmonja: 3, hwkingyo: 1, hwtsuru: 3, // 차례로 알려 줄 때 (concept 11-155)
@@ -521,15 +522,15 @@ function similarMeans(am, bm) {
 const SCENES = {
   ride: ['jktaxi', 'gstrain', 'rckoro', 'rckawa', 'chbus', 'mxtrain', 'mxtaxi', 'qsshami', 'longride1', 'longride2', 'longride3', 'soseat', 'sofoot', 'phyuki', 'sqtrain', 'rltrain', 'plane', 'shinkansen', 'shinkansen2', 'taxi', 'platform', 'busstop', 'gate', 'highway', 'ferry', 'train', 'seaside', 'snowbus', 'bento', 'ekiben', 'kafun', 'gwjiyuseki', 'taifu', 'planework', 'kakueki', 'shinkansenfufu', 'kdrama', 'madoguchi', 'nyukoku', 'baggage', 'zeikan', 'charge', 'airbus', 'kidtrain', 'goshuden', 'fvseat'],
   drink: ['jkbar', 'gsage', 'rcsoba', 'chbar', 'mxbar', 'qsmise', 'phsakana', 'sqpub', 'izakaya', 'izakaya2', 'izakaya3', 'bar', 'bar2', 'nomikai', 'birthday', 'tonari', 'karaoke', 'sakagura', 'yatai', 'kushikatsu', 'yoiotoshi', 'karaoke2', 'hiyaoroshi', 'izakayaduo', 'kankoku', 'minyo', 'gonijikai'],
-  eat: ['jktako', 'hwunagi', 'hwmonja', 'sokasa', 'mttako', 'ramen', 'sushi', 'okonomiyaki', 'udon', 'gyouretsu', 'somen', 'toshikoshi', 'jingisukan', 'motsunabe', 'ramenfufu', 'takoline', 'yakiniku', 'okisoba', 'makishi'],
+  eat: ['pktie', 'jktako', 'hwunagi', 'hwmonja', 'sokasa', 'mttako', 'ramen', 'sushi', 'okonomiyaki', 'udon', 'gyouretsu', 'somen', 'toshikoshi', 'jingisukan', 'motsunabe', 'ramenfufu', 'takoline', 'yakiniku', 'okisoba', 'makishi'],
   cafe: ['gsclock', 'hwmatcha', 'chcat', 'qskimono', 'socoffee', 'phinu', 'sqcafe', 'cafe', 'kissa', 'mtkissa', 'catcafe', 'kakigori', 'tsukimi', 'arcsato1', 'arcsato2', 'arcsato3', 'bijutsu', 'fvbag'],
   market: ['gsfish', 'asaichi', 'shinmai', 'kuri', 'yakiimo', 'matsutake', 'osaka', 'flea', 'nashi', 'minato'],
-  shop: ['mxpan', 'fvshelf', 'konbini', 'drugstore', 'omiyage', 'yukata', 'fukubukuro', 'xmascake', 'valentine', 'whiteday', 'kashiwamochi', 'hahanohi', 'kpop', 'hanguru', 'kusuri', 'record'],
+  shop: ['pkhat', 'pktoy', 'pkcard', 'mxpan', 'fvshelf', 'konbini', 'drugstore', 'omiyage', 'yukata', 'fukubukuro', 'xmascake', 'valentine', 'whiteday', 'kashiwamochi', 'hahanohi', 'kpop', 'hanguru', 'kusuri', 'record'],
   stay: ['hwtsuru', 'rcdai', 'mxguest', 'qstabi', 'sopurin', 'phshinkon', 'sqlift', 'sqryokan', 'rltatami', 'rltrash', 'guesthouse', 'guesthouse2', 'guesthouse3', 'farewell', 'hotel', 'elevator', 'ryokan', 'kitchen', 'kotatsu', 'shukubo', 'sansou', 'archaru1', 'archaru2', 'archaru3', 'arckiyo1', 'arckiyo2', 'arckiyo3', 'osechi', 'hinamatsuri', 'kasa', 'yuushoku', 'ryokanfufu', 'hotelkey', 'kidinn', 'goasa'],
   bath: ['jksento', 'rcjinja', 'rlsento', 'onsen', 'onsen2', 'ashiyu', 'sauna', 'sento'],
   sights: ['hwkingyo', 'rltemple', 'photo', 'festival', 'baseball', 'arcade', 'aquarium', 'tenbo', 'hanabi', 'themepark', 'hatsumode', 'illumi', 'dashi', 'shichigosan', 'shrine', 'askphoto', 'sado', 'pottery', 'lost', 'nara', 'yozakura', 'rain', 'xmasmarket', 'joya', 'setsubun', 'sotsugyo', 'sanja', 'otaru', 'dazaifu', 'koban', 'michi', 'shisa', 'panda', 'seichi', 'kidaqua', 'kidfish', 'gophoto', 'gomatsuri', 'fvroad'],
   snow: ['skilift', 'skirental', 'yuki', 'yukimatsuri', 'fvcar'],
-  nature: ['jkcamp', 'gskid', 'chpark', 'chlake', 'qsphoto', 'park', 'mtpark', 'phmago', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'beach', 'nemophila', 'boat', 'koinobori', 'fuji', 'cosmos', 'himawari', 'hotaru', 'kodo', 'inu', 'ajisai', 'ropeway', 'umemi', 'bashotori', 'shiohigari', 'lavender', 'snorkel', 'kidpark'],
+  nature: ['pkdog', 'jkcamp', 'gskid', 'chpark', 'chlake', 'qsphoto', 'park', 'mtpark', 'phmago', 'park2', 'summit', 'hanami', 'sakura', 'momiji', 'beach', 'nemophila', 'boat', 'koinobori', 'fuji', 'cosmos', 'himawari', 'hotaru', 'kodo', 'inu', 'ajisai', 'ropeway', 'umemi', 'bashotori', 'shiohigari', 'lavender', 'snorkel', 'kidpark'],
   // 전화 (concept 11-141): 전화로 듣는 말끼리
   phone: ['telgh', 'telfront', 'telyoyaku', 'telwasure', 'teltaxi'],
   farm: ['ichigo', 'budou', 'shincha', 'takenoko', 'taue', 'umeshu', 'sakuranbo'],
@@ -624,7 +625,7 @@ const fits = (g, level) => level >= 4 ? g.ratio <= 2.4 :
   !g.end && (level >= 3 || !g.polite) && (level >= 2 || (!g.n && !g.marks)) && g.ratio <= (level === 0 ? 1.5 : level === 1 ? 1.9 : 2.4);
 
 /** 신칸센 긴 대화의 말(역 이름 · "아까 부산이라고 했지?")은 그 구간 안에서만 틀린 보기로 (concept 11-149) */
-const RIDE_IDS = new Set(TALKS.filter((t) => t.ride || t.asks || t.mixup || t.cheer || t.reco || t.how || t.guess || t.joke).map((t) => t.id)); // 말이 엇갈렸을 때(concept 11-151)의 바로잡는 말도 그 대화 안에서만. 내가 물어보는 대화(concept 11-150)의 질문 · 대답도 다른 대화 보기로는 안 써요
+const RIDE_IDS = new Set(TALKS.filter((t) => t.ride || t.asks || t.mixup || t.cheer || t.reco || t.how || t.guess || t.joke || t.picks).map((t) => t.id)); // 말이 엇갈렸을 때(concept 11-151)의 바로잡는 말도 그 대화 안에서만. 내가 물어보는 대화(concept 11-150)의 질문 · 대답도 다른 대화 보기로는 안 써요
 const rideOnly = (from, talk) => from !== talk.id && RIDE_IDS.has(from);
 
 /** 상대 말 뜻 맞히기: 보기 5개 = 정답 1 + 모양이 같고 헷갈리는 말 4 (뜻이 같은 말은 빼고) */
@@ -1026,11 +1027,13 @@ function buildTalk(t) {
         ...(turn.feel ? { feel: turn.feel } : {}), // 좋은 일 'good' · 속상한 일 'bad'을 듣고 한마디 받아 주는 차례 (concept 11-152)
         ...(turn.fixup ? { fixup: turn.fixup } : {}), // 상대가 잘못 안 것을 한마디로 바로잡는 차례 (concept 11-151)
         ...(turn.joke ? { joke: turn.joke } : {}), // 농담을 받아치는 차례 (concept 11-157): { real 진짜인지, truth 실은 }
+        ...(turn.pick ? { pick: turn.pick } : {}), // 둘 중 하나를 골라 주는 차례 1 · 2 · 3 (concept 11-158)
+        ...(turn.why ? { why: true } : {}), // 왜 골랐는지 한마디
         ...(turn.guess ? { guess: turn.guess } : {}), // 힌트를 듣고 다시 부르는 차례 (concept 11-156)
         mine: opener || !!turn.mine || !!turn.guess, // 알아듣기 판에서도 내가 고르는 차례: 첫마디 · 뒤에서 다시 나오는 대답 (concept 11-149)
         hintWords: options.flatMap((o) => o.words.slice(0, 1)),
       });
-      lazy(steps[steps.length - 1], ['choose', 'spares'], () => (turn.guess ? openerSets(t, options, [], ':g') : t.asks ? askSets(t, idx, options, turn.off) : (opener || turn.fixup || turn.feel || turn.joke) && turn.off ? openerSets(t, options, turn.off, opener ? '' : ':' + idx) : chooseSets(t, idx, options, near, [...t.turns.slice(0, idx)].reverse().find((y) => y.them)?.them)));
+      lazy(steps[steps.length - 1], ['choose', 'spares'], () => (turn.guess ? openerSets(t, options, [], ':g') : t.asks ? askSets(t, idx, options, turn.off) : (opener || turn.fixup || turn.feel || turn.joke || t.picks) && turn.off ? openerSets(t, options, turn.off, opener ? '' : ':' + idx) : chooseSets(t, idx, options, near, [...t.turns.slice(0, idx)].reverse().find((y) => y.them)?.them)));
     }
   });
   return { ...t, level, steps, casualTalk: !t.polite };

@@ -45,6 +45,7 @@ import { fillDay, dayFull, daySlot, dayTitle, DAY_SLOTS } from '../lib/daytrip.j
 import { CourseNext } from '../components/CourseLine.jsx';
 import { GuessPanel, GuessTrail } from '../components/Guess.jsx';
 import { JokeTrail } from '../components/Joke.jsx';
+import { PickStrip, PickTrail } from '../components/Pick.jsx';
 import { callGuess, giveUp, newGuess } from '../lib/guess.js';
 
 /** 대화 끝 화면에 처음 보여 주는 단어 수 */
@@ -156,7 +157,7 @@ export default function Talk() {
   // 대화 방식 (concept 11-72): hear 알아듣기 · reply 대답하기 · both 둘 다. 이어 하기는 하던 방식 그대로 (예전 기록은 둘 다)
   const modeQ = new URLSearchParams(useLocation().search).get('mode'); // 시작할 때 고른 방식 (concept 11-84)
   // 둘이 한 휴대폰으로 (concept 11-145): 늘 알아듣기 판. 이어 하기는 하던 그대로
-  const twoQ = qsLoc.get('duo') === '1' && !talk?.ride && !talk?.asks && !talk?.mixup && !talk?.cheer && !talk?.guess && !talk?.joke; // 바로잡는 말은 내가 직접 골라야 해서 둘이 번갈아는 안 해요
+  const twoQ = qsLoc.get('duo') === '1' && !talk?.ride && !talk?.asks && !talk?.mixup && !talk?.cheer && !talk?.guess && !talk?.joke && !talk?.picks; // 바로잡는 말은 내가 직접 골라야 해서 둘이 번갈아는 안 해요
   const [two, setTwo] = useState(() => { const r = loadResume(id); return r ? !!r.stats.duo : twoQ; });
   const freshMode = () => (talk?.asks ? 'both' : twoQ ? 'hear' : MODE_NAME[modeQ] ? modeQ : talkModeFor(store.s.settings.talkMode, again));
   const [mode, setMode] = useState(() => { const r = loadResume(id); return r ? r.stats.mode || 'both' : freshMode(); });
@@ -367,7 +368,7 @@ export default function Talk() {
   const steps = talk?.steps || [];
   // 화면이 낮은 휴대폰(아이폰 SE 등)은 무대를 조금 낮게
   const bigText = typeof document !== 'undefined' && document.documentElement.dataset.text === 'big'; // 글자 크게 (concept 11-131): 무대를 낮춰 보기 5개가 한 화면에
-  const stageH = (talk?.reco || talk?.how) && !done && typeof window !== 'undefined' && window.innerHeight < 600 ? 56 : typeof window === 'undefined' ? 200 : window.innerHeight < 600 ? (bigText ? 60 : 88) : window.innerHeight < 700 ? (bigText ? 84 : 118) : bigText ? 150 : 200; // 아주 낮은 화면(SE 1세대)은 탑 무대를 더 낮게
+  const stageH = (talk?.reco || talk?.how || talk?.picks) && !done && typeof window !== 'undefined' && window.innerHeight < 600 ? 56 : typeof window === 'undefined' ? 200 : window.innerHeight < 600 ? (bigText ? 60 : 88) : window.innerHeight < 700 ? (bigText ? 84 : 118) : bigText ? 150 : 200; // 아주 낮은 화면(SE 1세대)은 탑 무대를 더 낮게
   const small = stageH < 200;
 
   // 차례가 바뀔 때마다 이 기기에 기억해 둬요 (나갔다 와도 이어 하기)
@@ -752,7 +753,7 @@ export default function Talk() {
       return;
     }
     if (t) { const at = ++telling.current; later(600, () => { if (telling.current === at) speak(t.ja, rate * 0.95); }); }
-    setPh({ ...ph, told: t ? { i, t } : null, wrong, shake: i, n: ph.n + 1, fb: asks ? '퉁! 그걸 묻는 말이 아니에요. 한 번 더 골라 보세요.' : step.fixup ? '퉁! 그러면 계속 잘못 알아요.' : step.joke ? '퉁! 여기서 할 말이 아니에요. 한 번 더 골라 보세요.' : step.feel ? '퉁! 지금 마음에는 안 맞는 말이에요.' : step.opener ? '퉁! 이 장면엔 안 맞는 말이에요.' : t ? TELL_FB.mean : '퉁! 이 대답은 튕겨 나가요. 한 번 더 골라 보세요.' });
+    setPh({ ...ph, told: t ? { i, t } : null, wrong, shake: i, n: ph.n + 1, fb: asks ? '퉁! 그걸 묻는 말이 아니에요. 한 번 더 골라 보세요.' : step.fixup ? '퉁! 그러면 계속 잘못 알아요.' : step.pick ? '퉁! 둘 중에 하나를 불러 주면 돼요.' : step.why ? '퉁! 고른 까닭이 아니에요.' : step.joke ? '퉁! 여기서 할 말이 아니에요. 한 번 더 골라 보세요.' : step.feel ? '퉁! 지금 마음에는 안 맞는 말이에요.' : step.opener ? '퉁! 이 장면엔 안 맞는 말이에요.' : t ? TELL_FB.mean : '퉁! 이 대답은 튕겨 나가요. 한 번 더 골라 보세요.' });
   };
 
   const goNext = () => {
@@ -1031,6 +1032,9 @@ export default function Talk() {
 
       {/* 추천해 줄 때 (concept 11-153): 알아들을 때마다 쪽지 한 칸 */}
       {!done && (talk.reco || talk.how) && <MemoStrip talk={talk} si={si} solved={ph.at === si && (ph.solved || mode === 'reply')} small={small} />}
+      {/* 골라 달라고 할 때 (concept 11-158): 상대가 든 두 물건. 고르면 고른 것만 또렷하게 */}
+      {!done && talk.picks && <PickStrip talk={talk} si={si} small={small} named={step?.type === 'me' || mode === 'reply' || (ph.at === si && ph.solved)}
+        got={[...(stats.current.tags || []), ...(step?.pick && ph.at === si && ph.result?.placed ? [(step.options[ph.result.option ?? 0] || step.options[0]).go] : [])]} />}
       {!done && chat.length > 0 && (
         <div className="tk-chat" aria-live="polite">
           {chat.map((m) => (m.side === 'them' ? (
@@ -1118,6 +1122,7 @@ export default function Talk() {
           {asks && <AskFacts talk={talk} />}
           {talk.guess && <GuessTrail step={steps.find((s) => s.guess)} got={stats.current.guess} />}
           {talk.joke && <JokeTrail talk={talk} answers={stats.current.answers || {}} />}
+          {talk.picks && <PickTrail talk={talk} answers={stats.current.answers || {}} tags={stats.current.tags || []} />}
           {talk.sorry && !two && <SorryWords />}
           {(talk.reco || talk.how) && <MemoCard talk={talk} last={[...steps].reverse().find((s) => s.type === 'them' && (!s.when || (stats.current.tags || []).includes(s.when)))} />}
           {talk.cheer && <CheerWords talk={talk} />}
@@ -1376,6 +1381,9 @@ function ThemPanel({ duo, si, mode, say, talkId, step, ph, setPh, partner, rate,
   );
 }
 
+/** 농담 받아치기 · 골라 주기 · 고른 까닭은 묻는 말이 달라요 (concept 11-157 · 11-158) */
+const meAsk = (step) => (step.joke ? '뭐라고 받아칠까요?' : step.pick ? '하나 골라 줄까요?' : step.why ? '왜 골랐어요?' : '');
+
 function MePanel({ ask, duo, si, hand, handSky, talkId, prevKeys, small, opener, step, ph, partner, nextName, reactName, pickAnswer, goNext, auto, isLast, nextIsThem }) {
   const r = ph.result;
   const btnCls = 'ob-btn coral' + (handSky ? ' du-sky' : '');
@@ -1516,11 +1524,11 @@ function MePanel({ ask, duo, si, hand, handSky, talkId, prevKeys, small, opener,
                 ))}
               </div>
             </div>
-            <h2 className="tk-me-q">{step.joke ? '뭐라고 받아칠까요?' : '뭐라고 대답할까요?'}</h2>
+            <h2 className="tk-me-q">{meAsk(step) || '뭐라고 대답할까요?'}</h2>
           </>
         ) : (
           <>
-            <h2 className="tk-me-q">{step.joke ? '뭐라고 받아칠까요?' : `${partner}에게 뭐라고 대답할까요?`}</h2>
+            <h2 className="tk-me-q">{meAsk(step) || `${partner}에게 뭐라고 대답할까요?`}</h2>
             {!(ph.told && ph.fb) && <p className="small muted tk-me-help">두 번 튕기면 답을 보여 줘요</p>}
           </>
         )

@@ -360,6 +360,10 @@ jobs:
         if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next45.mjs
+      - name: 시안 46 (골라 달라고 할 때 · 어디에 있나 귀 · 오랜만에 왔을 때)
+        if: matrix.part == 'b'
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/next46.mjs
       - name: 앱처럼 설치하기
         if: matrix.part == 'b'
         working-directory: web

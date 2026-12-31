@@ -8,6 +8,7 @@ import { quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
 import { syncBadge } from '../lib/badge.js';
 import { speedOf } from '../lib/speed.js';
+import { byMissed, spreadRows, spreadWords } from '../lib/comeback.js';
 import { dayTone } from '../lib/progress.js';
 import { dailyCognate, talkPhrases, phraseByKey } from '../content/build.js';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -86,18 +87,22 @@ export default function Review() {
   const stars = usePhraseStars();
   const nav = useNavigate();
   const load = () => {
-    quiet('/words').then((w) => { setWords(w || []); syncBadge(w); });
+    quiet('/words').then((w) => { setWords(w || []); });
     quiet('/review-tower').then((t) => t && setTower(t));
     quiet('/progress').then(setProg);
   };
   useEffect(load, [st.user?.id]);
+  useEffect(() => { if (words && prog) syncBadge(words, prog); }, [words, prog]);
   useEffect(() => () => stopSpeaking(), []); // 복습에서 나가면 읽던 소리를 멈춰요
 
   const sp = speedOf(prog?.speed);
   const today = new Date().toLocaleDateString('sv-SE');
-  const due = (words || []).filter((w) => w.dueDay <= today);
+  const due0 = (words || []).filter((w) => w.dueDay <= today);
   const leftToday = Math.max(0, sp.review - (prog?.answersToday || 0));
-  const batch = due.slice(0, leftToday || Math.min(5, due.length));
+  // 하루 몫보다 많이 밀렸으면 며칠에 나눠요 (concept 11-158). 자주 놓치던 단어부터
+  const spread = prog ? spreadWords(due0.length, prog.speed, prog.answersToday || 0) : null;
+  const due = spread ? byMissed(due0) : due0;
+  const batch = due.slice(0, spread ? spread.today || 5 : leftToday || Math.min(5, due.length));
   const cog = dailyCognate();
   // 바로 쓰기 (concept 11-71): 남긴 문장 먼저, 없으면 가장 최근에 끝낸 대화의 내 대답
   const doneTalks = finishedTalks(prog?.plays);
@@ -135,6 +140,7 @@ export default function Review() {
     end: ['말끝 귀', '먹었어 · 먹자 · 먹고 싶어 가르기', '/ending'],
     cnt: ['세는 말 귀', '세 병, 두 장, 네 명. 듣고 개수 고르기', '/count'],
     amt: ['얼마나 귀', '전부, 거의, 반, 조금. 듣고 칸 고르기', '/amount'],
+    pos: ['어디에 있나 귀', '책상 위? 밑? 듣고 그림에서 찾기', '/position'],
     may: ['해도 되나 귀', '벗으래, 안 벗어도 된대? 말끝 다섯 가르기', '/may'],
     gve: ['누가 줬나 귀', '모랏따, 쿠레따, 아게루. 누가 누구에게?', '/gave'],
     wch: ['어느 쪽 귀', '라멘이 좋대, 우동이 좋대? 둘 중 고르기', '/which'],
@@ -249,7 +255,17 @@ export default function Review() {
         <h1>복습</h1>
       </div>
 
-      <div className="card strong">
+      {spread ? (
+        <div className="card strong bk-late">
+          <h2 style={{ fontSize: 21 }}>밀린 단어 {spread.total}개</h2>
+          <p className="small muted" style={{ margin: '2px 0 0' }}>{spread.today ? `오늘은 ${spread.today}개만 하면 돼요. 자주 놓치던 단어부터 나와요.` : '오늘 몫은 다 했어요. 나머지는 며칠에 나눠 뒀어요.'}</p>
+          <ul className="bk-days">
+            {spreadRows(spread.days).map(([name, n]) => <li key={name} className={name === '오늘' ? 'now' : ''}>{name}<span aria-hidden="true">{Array.from({ length: Math.min(n, 12) }, (_, k) => <i key={k} />)}</span><em>{n}개</em></li>)}
+          </ul>
+          <button className={'ob-btn wide' + (spread.today ? ' coral' : '')} onClick={() => { unlock(); setDone(null); setQuiz(batch); }}><span className="t">{spread.today ? `오늘 ${batch.length}개 하기` : `내일 것 ${batch.length}개 당겨 하기`}</span></button>
+          <button className="link-btn bk-all" onClick={() => { unlock(); setDone(null); setQuiz(due); }}>한꺼번에 다 하기</button>
+        </div>
+      ) : <div className="card strong">
         <h2 style={{ fontSize: 21 }}>오늘 복습할 단어 {due.length}개</h2>
         <p className="small muted" style={{ marginTop: 2 }}>
           하루 {sp.review}개씩 · 오늘 {Math.min(prog?.answersToday || 0, 999)}개 했어요
@@ -262,7 +278,7 @@ export default function Review() {
         ) : (
           <p className="small" style={{ marginTop: 8 }}>{(words || []).length ? '오늘 복습은 다 했어요. 내일 또 만나요.' : '대화를 하나 끝내면 단어가 여기에 쌓여요.'}</p>
         )}
-      </div>
+      </div>}
 
       {/* 연습장 (concept 11-101 · 11-112 · 11-124): 맨 위에 "오늘은 이거" 하나, 나머지는 무엇이 어려운지로 나눈 여섯 칸 (concept 11-148) */}
       {opened.stage > 0 && <div className="title-row rv-h-row">

@@ -24,6 +24,7 @@ import { countRound, countWords } from './count.js';
 import { amountRound, amountWords } from './amount.js';
 import { whichRound, whichWords } from './which.js';
 import { gaveRound, gaveWords } from './gave.js';
+import { posRound, posWords } from './pos.js';
 import { mayRound, mayWords } from './may.js';
 import { whoRound, whoWords } from './who.js';
 import { abkRound, abkWords } from './askback.js';
@@ -52,6 +53,7 @@ const DR = {
   who: [(d, n) => whoRound(d, n), whoWords],
   wch: [(d, n) => whichRound(d, n), whichWords],
   gve: [(d, n) => gaveRound(d, n), gaveWords],
+  pos: [(d, n) => posRound(d, n), posWords],
   may: [(d, n) => mayRound(d, n), mayWords],
   whn: [(d, n) => whenRound(d, n), whenWords],
   name: [(d, n) => nameRound(d, n), nameWords],
@@ -76,7 +78,7 @@ export const SHELF_MIX = {
   sound: ['fast', 'gap', 'snd', 'loan'],
   mean: ['two', 'wch', 'gve', 'hnt', 'end', 'cas'],
   num: ['numbers', 'who', 'cnt', 'amt', 'whn', 'name', 'myn'],
-  place: ['clk', 'may', 'menu', 'ann', 'road'],
+  place: ['clk', 'may', 'menu', 'pos', 'ann', 'road'],
   reply: ['aiz', 'prs', 'fol', 'abk', 'one', 'bye', 'intro'],
   long: ['sty', 'where'],
 };

@@ -30,7 +30,7 @@ function One({ talk, l }) {
   const end = (ok, told, k) => {
     setPh((p) => ({ ...p, done: ok ? 'ok' : 'miss', fb: '', told, ...(ok ? {} : { shake: k, n: p.n + 1 }) }));
     const w = l.word;
-    quiet('/line', { method: 'POST', body: { key: w.key, ko: w.ko, mean: w.mean, say: w.say, ok } }).then(() => quiet('/words')).then(syncBadge);
+    quiet('/line', { method: 'POST', body: { key: w.key, ko: w.ko, mean: w.mean, say: w.say, ok } }).then(() => quiet('/words')).then((w) => syncBadge(w));
   };
   const pick = (m, k) => {
     unlock();

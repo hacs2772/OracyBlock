@@ -73,7 +73,7 @@ for (const t of GAME_TALKS) {
     }
   }
   const later = new Set(t.ride ? GAME_TALKS.filter((x) => x.ride > t.ride).flatMap((x) => (x.mem || []).flat()) : []);
-  for (const g of made) if (!used.has(g) && !later.has(g)) warns.push(`${t.id} 꼬리표 "${g}"를 쓰는 차례가 없어요`);
+  for (const g of made) if (!(t.picks?.[2] || []).some((x) => x.go === g) && !used.has(g) && !later.has(g)) warns.push(`${t.id} 꼬리표 "${g}"를 쓰는 차례가 없어요`);
 }
 
 // 같은 일본어 단어를 다른 한글 발음으로 적은 곳 (예: 韓国 캉코꾸 / 칸코쿠)
