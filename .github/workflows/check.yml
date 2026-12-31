@@ -364,6 +364,10 @@ jobs:
         if: matrix.part == 'b'
         working-directory: web
         run: BASE=http://localhost:4173 node e2e/next46.mjs
+      - name: 시안 50 (비밀 얘기를 들을 때 · 날씨 귀 · 끝말잇기)
+        if: matrix.part == 'b'
+        working-directory: web
+        run: BASE=http://localhost:4173 node e2e/next50.mjs
       - name: 시안 49 (한국말 가르쳐 줄 때 · 벌써 · 아직 귀 · 자기 전 5분)
         if: matrix.part == 'b'
         working-directory: web

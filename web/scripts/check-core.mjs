@@ -91,6 +91,8 @@ export const CORE = [
   'lib/mimic.js', // 흉내말 귀
   'lib/yet.js', // 벌써 · 아직 귀
   'lib/night.js', // 자기 전 5분
+  'lib/weather.js', // 날씨 귀
+  'lib/shiritori.js', // 만난 사람과 끝말잇기
   'lib/karaoke.js', // 소리 따라 발음이 칠해지기
   'content/oldpic.js', // 옛날 얘기를 들려줄 때 그림
   'lib/wordwho.js', // 단어 하나 들여다보기
@@ -469,7 +471,7 @@ if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', '
 }
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd|cnt|amt|who|wch|gve|may|pos|tst|mim|yet):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd|cnt|amt|who|wch|gve|may|pos|tst|mim|yet|wea|srt):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -2012,7 +2014,7 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
     const W = await import('../src/lib/wordwho.js');
     const { talkWords } = await import('../src/content/build.js');
     // 뜻이 여러 가지로 적혔지만 같은 말이라고 확인한 단어. 여기 없는데 뜻의 첫 글자가 다르면 "소리만 같은 다른 말"인지 봐야 해요
-    const SAME = new Set('おれい たいへん いきます みっか いい たのしい しゅっしん ほんと すごい よてい たのしみ みたい ひとり なに ちょっと やきとり たべて ゆっくり わたしも よく あつい いぬ だいすき あまい すっきり いちばん よかった きて まで つかれた たのしかった つかれました もうすぐ さびしい おなじ おつかれさま じもと だいじ ごゆっくり こいびと げんき さんじ どうぞ みんな はなせて ふくろ かため からい おまたせ いただきます いま ちかく えらい みて めずらしい よろしく はずかしい すべる あとで ホーム おごる こえ あげる だけ かならず わさび からあげ てづくり おしえて たべもの たすかった バイバイ サイズ おおきい おじぎ やく こんど おみやげ やった びっくり さかな のって ひも すみません かんたん おやすみなさい ばしょ いいんですか にひゃくねん からくち せんべい じぶんで おび あし すぐ そば みてて こども しんせん おかえし さんぜんえん ごじゅうねん にてます はは ちゃわん ひる はっぱ やわらかい ほる なま まっすぐ みごろ ちょうど ひゃくねん まよいました とれました なか たまごやき そと たすかりました のみもの さっき ねむれた スマホ しつれいします じゅうじ なにか もってます くる ずっと アイス さわらないで とりに ちがいます はちじ わすれもの ふたり カムサハムニダ わたしの できました かけて もって さんにん ごめんなさい ろくじゅう さんじゅうねん とちゅう じゅうねん'.split(' '));
+    const SAME = new Set('ひま おれい たいへん いきます みっか いい たのしい しゅっしん ほんと すごい よてい たのしみ みたい ひとり なに ちょっと やきとり たべて ゆっくり わたしも よく あつい いぬ だいすき あまい すっきり いちばん よかった きて まで つかれた たのしかった つかれました もうすぐ さびしい おなじ おつかれさま じもと だいじ ごゆっくり こいびと げんき さんじ どうぞ みんな はなせて ふくろ かため からい おまたせ いただきます いま ちかく えらい みて めずらしい よろしく はずかしい すべる あとで ホーム おごる こえ あげる だけ かならず わさび からあげ てづくり おしえて たべもの たすかった バイバイ サイズ おおきい おじぎ やく こんど おみやげ やった びっくり さかな のって ひも すみません かんたん おやすみなさい ばしょ いいんですか にひゃくねん からくち せんべい じぶんで おび あし すぐ そば みてて こども しんせん おかえし さんぜんえん ごじゅうねん にてます はは ちゃわん ひる はっぱ やわらかい ほる なま まっすぐ みごろ ちょうど ひゃくねん まよいました とれました なか たまごやき そと たすかりました のみもの さっき ねむれた スマホ しつれいします じゅうじ なにか もってます くる ずっと アイス さわらないで とりに ちがいます はちじ わすれもの ふたり カムサハムニダ わたしの できました かけて もって さんにん ごめんなさい ろくじゅう さんじゅうねん とちゅう じゅうねん'.split(' '));
     const means = new Map();
     for (const t of GAME_TALKS) for (const s of t.steps) for (const w of s.type === 'them' ? [...s.keys, ...s.alts.flatMap((a) => a.keys)] : s.options.flatMap((o) => o.words)) { if (!means.has(w.key)) means.set(w.key, new Set()); means.get(w.key).add(w.mean.trim()); }
     for (const [key, set] of means) {
@@ -2155,6 +2157,63 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
   const nt = { day: '2027-01-02', pick: { word: { key: 'おいしい', say: 'おいしい', ko: '오이시-', mean: '맛있다' } }, done: false };
   if (N.morningAsk(nt, '2027-01-03', 8)?.options.length !== 5 || N.morningAsk(nt, '2027-01-02', 23) || N.morningAsk(nt, '2027-01-03', 2) || N.morningAsk(nt, '2027-01-04', 8) || N.morningAsk({ ...nt, done: true }, '2027-01-03', 8)) fail.push('자기 전: 다음 날 하루만 물어봐야 해요');
   if (N.nightWordLines([{ key: 'a', say: 'あ', ko: '아', mean: '아', missed: 0 }, { key: 'b', say: 'い', ko: '이', mean: '이', missed: 2 }]).length !== 1) fail.push('자기 전: 놓친 단어만 들려줘야 해요');
+}
+// 시안 50 (concept 11-162)
+{
+  // A 비밀 얘기를 들을 때
+  const ST = GAME_TALKS.filter((t) => t.secs);
+  if (ST.length !== 5) fail.push(`비밀 얘기 대화가 ${ST.length}개`);
+  for (const t of ST) {
+    const hs = t.steps.filter((s) => s.hush), k = t.steps.find((s) => s.keep), q = t.steps[k.idx - 1];
+    if (hs.length !== 2 || !t.partner2 || t.steps.length !== 10) fail.push(`${t.id}: 비밀은 둘, 두 번째 사람이 있어야 해요`);
+    for (const s of hs) if (s.type !== 'them' || s.who !== 1 || s.alts.some((a) => a.keys[0].ko !== s.keys[0].ko)) fail.push(`${t.id}:${s.idx} 말투가 바뀌어도 들은 비밀 단어는 같아야 해요`);
+    if (q.who !== 2 || !k.mine || !/난노 하나시|나니까 이- 하나시/.test(q.line.ko + q.alts.map((a) => a.ko)) || k.idx < hs[1].idx) fail.push(`${t.id}: 지키는 차례 앞은 다른 사람이 묻는 말이어야 해요`);
+    const ok = k.choose.filter((c) => c.kind === 'ok'), no = k.choose.filter((c) => c.kind !== 'ok');
+    if (ok.length !== 2 || no.length !== 3 || k.options[0].natural.ko !== '나이쇼데스' || new Set(k.choose.map((c) => c.ko)).size !== 5) fail.push(`${t.id}: 지키는 보기가 이상해요`);
+    // 틀린 보기에는 두 비밀 줄(말투가 바뀌어도) 어디에나 나온 단어가 들어 있어야 "비밀이 새요"가 맞아요
+    const said = hs.flatMap((s) => [[...s.keys.map((w) => w.ko)], ...s.alts.map((a) => a.keys.map((w) => w.ko))]).flat();
+    for (const c of no) if (!said.some((w) => c.ko.includes(w.replace(/따$/, '')))) fail.push(`${t.id}: "${c.ko}"에 비밀이 안 들어 있어요`);
+    for (const c of ok) if (said.some((w) => c.ko.includes(w))) fail.push(`${t.id}: "${c.ko}"는 비밀이 새요`);
+  }
+  // B 날씨 귀
+  const W = await import('../src/lib/weather.js');
+  const keys = W.WEA_KINDS.map((k) => k.key);
+  if (W.WEA_LINES.length !== 40 || new Set(W.WEA_LINES.map((l) => l[2])).size !== 40 || keys.some((k) => W.WEA_LINES.filter((l) => l[0] === k).length !== 8)) fail.push('날씨 귀: 날씨마다 여덟 줄이어야 해요');
+  const CUE = { sun: /이- 텡끼|하레|쿠모 히또쯔 나이|포까뽀까|히가 데떼|카이세-|아끼바레/, rain: /아메|코사메|후리데스|부리데스|훗떼|쯔유|유-다찌|포쯔뽀쯔/, wind: /카제|쿄-후-|하루이찌방|뷰-뷰-|타이후-/, hot: /아쯔|모-쇼|아세가|나쯔바떼|산쥬-고도|넷쮸-/, cold: /사무|하나비에|하다자무|히에|시로이|레-도|코고에|쯔메따이/ };
+  for (const l of W.WEA_LINES) {
+    if (!talkById(l[1])) fail.push(`날씨 귀: 없는 대화 ${l[1]}`);
+    const hit = keys.filter((k) => CUE[k].test(l[3]));
+    if (hit.join() !== l[0] || !l[3].includes(l[5][0]) || l[6].length !== 3) fail.push(`날씨 귀: 날씨 말이 하나여야 해요 (${l[3]} ${hit})`);
+    if (keys.some((k) => k !== l[0] && CUE[k].test(l[6][1]))) fail.push(`날씨 귀: 받아 주는 말이 다른 날씨예요 (${l[6][1]})`);
+  }
+  for (let d = 0; d < 40; d++) {
+    const seen = new Set();
+    for (let n = 0; n < 4; n++) {
+      const qs = W.weaRound('d' + d, n, d % 13); qs.forEach((q) => seen.add(q.ko));
+      if (qs.length !== 10 || keys.some((k) => qs.filter((q) => q.kind === k).length !== 2) || qs.some((q, i) => q.options.indexOf(q.answer) !== keys.indexOf(q.kind) || Object.keys(q.tell).length !== 5 || (i && qs[i - 1].kind === q.kind))) { fail.push('날씨 귀: 한 판이 이상해요'); break; }
+    }
+    if (seen.size !== 40) { fail.push(`날씨 귀: 네 판에 ${seen.size}줄만 나와요`); break; }
+    const ag = W.weaAgain(['rain', 'hot'], 'd' + d); if (ag.length < 5 || new Set(ag.map((q) => q.ko)).size !== ag.length || !['rain', 'hot'].every((k) => ag.some((q) => q.kind === k))) { fail.push('날씨 귀: 놓친 말만 한 판이 이상해요'); break; }
+  }
+  if (W.weaRound('m', 0, 7).some((q) => q.kind === 'hot' && !q.months.includes(7))) fail.push('날씨 귀: 여행 가는 달의 말이 먼저 나와야 해요');
+  // C 끝말잇기
+  const R = await import('../src/lib/shiritori.js');
+  const { talkWords: tw } = await import('../src/content/build.js');
+  const app = new Map(GAME_TALKS.flatMap((t) => tw(t)).map((w) => [w.key, w]));
+  for (const w of R.SRT_WORDS) if (!app.has(w.key) || !DRILL_KEY.test('srt:' + w.key)) fail.push(`끝말잇기: 대화에 없는 말 ${w.key}`);
+  if (new Set(R.SRT_WORDS.map((w) => w.key)).size !== R.SRT_WORDS.length || new Set(R.SRT_WORDS.map((w) => w.ko)).size !== R.SRT_WORDS.length) fail.push('끝말잇기: 같은 말이 두 번 있어요');
+  for (const w of R.SRT_WORDS) if (!w.ko.startsWith(R.headKo(R.firstOf(w)))) fail.push(`끝말잇기: ${w.key}의 첫소리가 ${w.ko}와 안 맞아요`);
+  for (let d = 0; d < 300; d++) {
+    const g = R.srtRound('d' + d, { tone: ['', 'e', 'o'][d % 3] });
+    const chain = g.turns.flatMap((x) => [x.them, x.answer]).concat(g.last || []);
+    const bad = chain.length !== 11 || !R.endsN(g.last) || new Set(chain.map((w) => w.ko)).size !== 11 || chain.some((w, i) => i && (R.firstOf(w) !== R.lastOf(chain[i - 1]) || (i < 10 && R.endsN(w))))
+      || g.turns.some((x) => { const link = x.options.filter((o) => R.firstOf(o) === R.lastOf(x.them)); return x.options.length !== 5 || new Set(x.options.map((o) => o.ko)).size !== 5 || link.length !== 2 || link.filter(R.endsN).length !== 1 || x.options.filter((o) => o.ko.startsWith(x.head)).length !== 2; });
+    if (bad) { fail.push(`끝말잇기: d${d} 한 판이 이상해요`); break; }
+  }
+  const want = new Set(['うみ', 'みせ', 'せなか', 'やま', 'まど']);
+  let hitN = 0, base = 0;
+  for (let d = 0; d < 60; d++) { hitN += R.srtRound('k' + d, { missed: want }).turns.filter((x) => want.has(x.answer.key)).length; base += R.srtRound('k' + d).turns.filter((x) => want.has(x.answer.key)).length; }
+  if (hitN <= base) fail.push(`끝말잇기: 놓친 단어가 먼저 나와야 해요 (${hitN} / ${base})`);
 }
 // 시안 46 (concept 11-158) A 골라 달라고 할 때: 둘 중 어느 쪽을 골라도 맞고, 앞의 둘은 고른 쪽마다 "왜?"가 달라요
   {

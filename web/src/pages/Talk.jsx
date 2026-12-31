@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { talkById, mixMissed, trimOk, talkWords, isReviewWord, isCasual, LEVEL_RATE, RESCUE_LINES, ASK_AGAIN, READY_LEVELS, REPAIR } from '../content/build.js';
 import { nameLine, myCall } from '../lib/myname.js';
 import { earRate, nextEar, earNote, earBar, earLabel } from '../lib/earSpeed.js';
-import { speak, speakAs, speakKo, stopSpeaking, stopListening, sfx, unlock } from '../lib/speech.js';
+import { speak, speakAs, speakKo, stopSpeaking, stopListening, setLoud, sfx, unlock } from '../lib/speech.js';
 import { api, quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
 import { pickLooks } from '../lib/looks.js';
@@ -50,6 +50,7 @@ import { PickStrip, PickTrail } from '../components/Pick.jsx';
 import SungKo from '../components/SungKo.jsx';
 import { oldNow, OldStrip, OldTrail } from '../components/Old.jsx';
 import { KrStrip, KrTrail } from '../components/Kr.jsx';
+import { SecStrip, SecTrail } from '../components/Secret.jsx';
 import { lostNow, LostStrip, LostTrail } from '../components/Lost.jsx';
 import { callGuess, giveUp, newGuess } from '../lib/guess.js';
 
@@ -163,7 +164,7 @@ export default function Talk() {
   // 대화 방식 (concept 11-72): hear 알아듣기 · reply 대답하기 · both 둘 다. 이어 하기는 하던 방식 그대로 (예전 기록은 둘 다)
   const modeQ = new URLSearchParams(useLocation().search).get('mode'); // 시작할 때 고른 방식 (concept 11-84)
   // 둘이 한 휴대폰으로 (concept 11-145): 늘 알아듣기 판. 이어 하기는 하던 그대로
-  const twoQ = qsLoc.get('duo') === '1' && !talk?.ride && !talk?.asks && !talk?.mixup && !talk?.cheer && !talk?.guess && !talk?.joke && !talk?.picks && !talk?.lost && !talk?.olds && !talk?.krs; // 바로잡는 말은 내가 직접 골라야 해서 둘이 번갈아는 안 해요
+  const twoQ = qsLoc.get('duo') === '1' && !talk?.ride && !talk?.asks && !talk?.mixup && !talk?.cheer && !talk?.guess && !talk?.joke && !talk?.picks && !talk?.lost && !talk?.olds && !talk?.krs && !talk?.secs; // 바로잡는 말은 내가 직접 골라야 해서 둘이 번갈아는 안 해요
   const [two, setTwo] = useState(() => { const r = loadResume(id); return r ? !!r.stats.duo : twoQ; });
   const freshMode = () => (talk?.asks ? 'both' : twoQ ? 'hear' : MODE_NAME[modeQ] ? modeQ : talkModeFor(store.s.settings.talkMode, again));
   const [mode, setMode] = useState(() => { const r = loadResume(id); return r ? r.stats.mode || 'both' : freshMode(); });
@@ -199,13 +200,26 @@ export default function Talk() {
     lastWrong.current = { k, t: now };
     return dup;
   };
+  /** 비밀 얘기 (concept 11-162): 소곤소곤 하는 줄은 처음엔 작게, 다시 들을 땐 조금 더 크게. 나머지는 1 */
+  const hushed = useRef('');
+  const hushVol = (text) => {
+    const l = talk?.secs && talk.steps.filter((s) => s.hush).flatMap((s) => [s.line, ...s.alts]).find((x) => text.includes(x.ja));
+    if (!l) return 1;
+    const first = hushed.current !== l.ja;
+    hushed.current = l.ja;
+    return first ? 0.5 : 0.8;
+  };
   /** 상대 말은 얼굴마다 목소리로 (concept 11-123), 내 말(me)은 보통 목소리. who: 두 사람 대화에서 누가 하는 말인지 (concept 11-136) */
   const say = (text, r, me = false, who = 1) => {
     const n = ++sayN.current;
     setTalking(true);
     if (!me) setTalkWho(who);
+    const vol = me ? 1 : hushVol(text);
+    if (vol !== 1) setLoud(vol);
+    const p = me ? speak(text, r) : speakAs(text, r, faceFor(talk, who));
+    if (vol !== 1) setLoud(1);
     // 앞 말이 끊기고 새 말이 시작됐으면, 끊긴 말이 끝났다고 입을 멈추지 않아요
-    return (me ? speak(text, r) : speakAs(text, r, faceFor(talk, who))).then((ok) => { if (n === sayN.current) setTalking(false); return ok; });
+    return p.then((ok) => { if (n === sayN.current) setTalking(false); return ok; });
   };
   /** 내 대답에 상대가 맞받아요. 두 사람 대화는 둘이 차례로 (react → react2) */
   const sayReact = (o, prevWho) => {
@@ -375,7 +389,7 @@ export default function Talk() {
   const steps = talk?.steps || [];
   // 화면이 낮은 휴대폰(아이폰 SE 등)은 무대를 조금 낮게
   const bigText = typeof document !== 'undefined' && document.documentElement.dataset.text === 'big'; // 글자 크게 (concept 11-131): 무대를 낮춰 보기 5개가 한 화면에
-  const stageH = (talk?.reco || talk?.how || talk?.picks || talk?.lost || talk?.olds) && !done && typeof window !== 'undefined' && window.innerHeight < 600 ? 56 : typeof window === 'undefined' ? 200 : window.innerHeight < 600 ? (bigText ? 60 : 88) : window.innerHeight < 700 ? (bigText ? 84 : 118) : bigText ? 150 : 200; // 아주 낮은 화면(SE 1세대)은 탑 무대를 더 낮게
+  const stageH = (talk?.reco || talk?.how || talk?.picks || talk?.lost || talk?.olds || talk?.secs) && !done && typeof window !== 'undefined' && window.innerHeight < 600 ? 56 : typeof window === 'undefined' ? 200 : window.innerHeight < 600 ? (bigText ? 60 : 88) : window.innerHeight < 700 ? (bigText ? 84 : 118) : bigText ? 150 : 200; // 아주 낮은 화면(SE 1세대)은 탑 무대를 더 낮게
   const small = stageH < 200;
 
   // 차례가 바뀔 때마다 이 기기에 기억해 둬요 (나갔다 와도 이어 하기)
@@ -761,7 +775,7 @@ export default function Talk() {
       return;
     }
     if (t) { const at = ++telling.current; later(600, () => { if (telling.current === at) speak(t.ja, rate * 0.95); }); }
-    setPh({ ...ph, told: t ? { i, t } : null, wrong, shake: i, n: ph.n + 1, fb: asks ? '퉁! 그걸 묻는 말이 아니에요. 한 번 더 골라 보세요.' : step.fixup ? '퉁! 그러면 계속 잘못 알아요.' : step.kr ? (t ? TELL_FB.hear : '퉁! 물어본 단어가 아니에요.') : step.old ? '퉁! 얘기에 안 나온 말이에요.' : step.lost ? '퉁! 설명에 안 맞는 말이에요.' : step.pick ? '퉁! 둘 중에 하나를 불러 주면 돼요.' : step.why ? '퉁! 고른 까닭이 아니에요.' : step.joke ? '퉁! 여기서 할 말이 아니에요. 한 번 더 골라 보세요.' : step.feel ? '퉁! 지금 마음에는 안 맞는 말이에요.' : step.opener ? '퉁! 이 장면엔 안 맞는 말이에요.' : t ? TELL_FB.mean : '퉁! 이 대답은 튕겨 나가요. 한 번 더 골라 보세요.' });
+    setPh({ ...ph, told: t ? { i, t } : null, wrong, shake: i, n: ph.n + 1, fb: asks ? '퉁! 그걸 묻는 말이 아니에요. 한 번 더 골라 보세요.' : step.fixup ? '퉁! 그러면 계속 잘못 알아요.' : step.kr ? (t ? TELL_FB.hear : '퉁! 물어본 단어가 아니에요.') : step.keep ? '퉁! 그러면 비밀이 새요.' : step.old ? '퉁! 얘기에 안 나온 말이에요.' : step.lost ? '퉁! 설명에 안 맞는 말이에요.' : step.pick ? '퉁! 둘 중에 하나를 불러 주면 돼요.' : step.why ? '퉁! 고른 까닭이 아니에요.' : step.joke ? '퉁! 여기서 할 말이 아니에요. 한 번 더 골라 보세요.' : step.feel ? '퉁! 지금 마음에는 안 맞는 말이에요.' : step.opener ? '퉁! 이 장면엔 안 맞는 말이에요.' : t ? TELL_FB.mean : '퉁! 이 대답은 튕겨 나가요. 한 번 더 골라 보세요.' });
   };
 
   const goNext = () => {
@@ -954,7 +968,7 @@ export default function Talk() {
         const po = said[prev.idx] ? eff(prev).options.find((o) => o.natural.ko === said[prev.idx])?.natural : null;
         chat.push({ key: 'm' + prev.idx, side: 'me', text: said[prev.idx], skipped: said[prev.idx] === null, ja: po?.ja, mean: prev.kr ? null : po?.mean });
       }
-      chat.push({ key: 't' + step.idx, side: 'them', who: step.who, line: step.line, casual: step.casual, dialect: step.dialect, std: step.std, guess: !ph.solved, keys: ph.solved ? step.keys : null });
+      chat.push({ key: 't' + step.idx, side: 'them', who: step.who, line: step.line, casual: step.casual, dialect: step.dialect, std: step.std, hush: step.hush, guess: !ph.solved, keys: ph.solved ? step.keys : null });
     } else if (prevThem) {
       const r = ph.at === si ? ph.result : null; // 새 차례로 넘어온 직후 한순간은 앞 차례 상태가 남아 있어요 (부르기는 보기가 다섯이라 번호가 넘쳐요)
       // 대답하기 판은 상대 말을 한글 발음 · 일본어 · 뜻 모두 (뜻은 처음부터), 나머지는 맞힌 뜻을 크게
@@ -969,7 +983,7 @@ export default function Talk() {
         chat.push({ key: 'h' + gl.ja, side: 'them', who: prevThem.who, line: gl, casual: false, guess: !ph.g.told });
       } else if (gl) {
         if (!(ro && small)) chat.push({ key: 'h' + gl.ja, side: 'them', who: prevThem.who, line: gl, translated: true });
-      } else if (!(ro && (small || rOpt.react2))) chat.push({ key: 't' + prevThem.idx, side: 'them', who: prevThem.who, line: prevThem.line, casual: prevThem.casual, dialect: prevThem.dialect, ...(step.kr ? { guess: !r, asked: true, keys: r ? prevThem.keys : null } : { translated: mode !== 'reply' }) });
+      } else if (!(ro && (small || rOpt.react2))) chat.push({ key: 't' + prevThem.idx, side: 'them', who: prevThem.who, line: prevThem.line, casual: prevThem.casual, dialect: prevThem.dialect, hush: prevThem.hush, ...(step.kr ? { guess: !r, asked: true, keys: r ? prevThem.keys : null } : { translated: mode !== 'reply' }) });
       // 맞힌 뒤에는 내 말풍선 안에 일본어 · 뜻 (결과 칸에 같은 문장을 다시 쓰지 않아요, 시안 15 B)
       const said1 = r?.own && r.kind === 'ok' ? r.own : (r?.kind === 'ok' || r?.kind === 'fixed') && r.option != null ? step.options[r.option].natural : r?.kind === 'also' ? r.own : null;
       if (!gc) chat.push({ key: 'm' + step.idx, side: 'me', text: r?.kind === 'skip' ? null : r?.placed ? r.picked : null, skipped: r?.kind === 'skip', ja: said1?.ja, mean: step.kr ? null : said1?.mean });
@@ -1041,6 +1055,8 @@ export default function Talk() {
       {/* 추천해 줄 때 (concept 11-153): 알아들을 때마다 쪽지 한 칸 */}
       {!done && (talk.reco || talk.how) && <MemoStrip talk={talk} si={si} solved={ph.at === si && (ph.solved || mode === 'reply')} small={small} />}
       {/* 옛날 얘기를 들려줄 때 (concept 11-160): 같은 자리의 옛날 | 지금. 알아들으면 옛날 칸이 채워져요 */}
+      {/* 비밀 얘기를 들을 때 (concept 11-162): 지금까지 들은 비밀 */}
+      {!done && talk.secs && <SecStrip talk={talk} si={si} heard={step?.type === 'me' || mode === 'reply' || (ph.at === si && ph.solved)} />}
       {/* 한국말 가르쳐 줄 때 (concept 11-161): 지금까지 알려 준 말 */}
       {!done && talk.krs && <KrStrip talk={talk} answers={stats.current.answers || {}} now={ph.at === si && step?.kr && ph.result?.kind === 'ok' ? step.idx : -1} />}
       {!done && talk.olds && oldNow(talk, si) && <OldStrip talk={talk} si={si} small={small} heard={step?.type === 'me' || mode === 'reply' || (ph.at === si && ph.solved)} />}
@@ -1055,7 +1071,7 @@ export default function Talk() {
           {chat.map((m) => (m.side === 'them' ? (
             <div key={m.key} className="tk-row them">
               <Face kind={duo ? faceFor(talk, m.who) : face} talking={talking && !m.translated && (!duo || m.who === talkWho)} />
-              <div className={'tk-b them' + (m.guess ? ' guess' : '')}>
+              <div className={'tk-b them' + (m.guess ? ' guess' : '') + (m.hush ? ' hush' : '')}>
                 {duo && <span className="tk-who">{nameOf(m.who)}</span>}
                 {m.translated ? (
                   <>
@@ -1139,6 +1155,7 @@ export default function Talk() {
           {asks && <AskFacts talk={talk} />}
           {talk.guess && <GuessTrail step={steps.find((s) => s.guess)} got={stats.current.guess} />}
           {talk.joke && <JokeTrail talk={talk} answers={stats.current.answers || {}} />}
+          {talk.secs && <SecTrail talk={talk} answers={stats.current.answers || {}} />}
           {talk.krs && <KrTrail talk={talk} answers={stats.current.answers || {}} />}
           {talk.olds && <OldTrail talk={talk} />}
           {talk.lost && <LostTrail talk={talk} />}
@@ -1404,7 +1421,7 @@ function ThemPanel({ duo, si, mode, say, talkId, step, ph, setPh, partner, rate,
 }
 
 /** 농담 받아치기 · 골라 주기 · 고른 까닭은 묻는 말이 달라요 (concept 11-157 · 11-158) */
-const meAsk = (step) => (step.joke ? '뭐라고 받아칠까요?' : step.kr ? '한국말로 뭐라고 알려 줄까요?' : step.old ? '들은 단어를 되받아 볼까요?' : step.lost ? '그게 뭘까요?' : step.pick ? '하나 골라 줄까요?' : step.why ? '왜 골랐어요?' : '');
+const meAsk = (step) => (step.joke ? '뭐라고 받아칠까요?' : step.keep ? '비밀을 지켜 주세요!' : step.kr ? '한국말로 뭐라고 알려 줄까요?' : step.old ? '들은 단어를 되받아 볼까요?' : step.lost ? '그게 뭘까요?' : step.pick ? '하나 골라 줄까요?' : step.why ? '왜 골랐어요?' : '');
 
 function MePanel({ ask, duo, si, hand, handSky, talkId, prevKeys, small, opener, step, ph, partner, nextName, reactName, pickAnswer, goNext, auto, isLast, nextIsThem }) {
   const r = ph.result;
@@ -1471,7 +1488,7 @@ function MePanel({ ask, duo, si, hand, handSky, talkId, prevKeys, small, opener,
 
   if (r && (r.kind === 'ok' || r.kind === 'fixed')) {
     const opt = r.option != null ? step.options[r.option] : null;
-    const title = r.title || r.auto ? r.title || '이렇게 대답해요' : { ok: '딸깍! 딱 맞아요', fixed: '스르륵, 바로 섰어요' }[r.kind];
+    const title = r.title || r.auto ? r.title || '이렇게 대답해요' : { ok: step.keep ? '딸깍! 비밀을 지켰어요' : '딸깍! 딱 맞아요', fixed: '스르륵, 바로 섰어요' }[r.kind];
     // 내 대답 문장과 뜻은 위 내 말풍선에 있어요. 여기는 단어만 크게 (시안 15 B, concept 11-126)
     return (
       <div className="result">

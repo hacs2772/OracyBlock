@@ -147,6 +147,7 @@ export default function Review() {
     tst: ['맛 귀', '짜대? 시대? 맛 다섯 가르기', '/taste'],
     mim: ['흉내말 귀', '페꼬페꼬, 도끼도끼 스무 마디', '/mimic'],
     yet: ['벌써 · 아직 귀', '다 팔렸대? 아직 있대? 마흔 마디', '/yet'],
+    wea: ['날씨 귀', '비 온대? 덥대? 받아 주는 말까지', '/weather'],
     pos: ['어디에 있나 귀', '책상 위? 밑? 듣고 그림에서 찾기', '/position'],
     may: ['해도 되나 귀', '벗으래, 안 벗어도 된대? 말끝 다섯 가르기', '/may'],
     gve: ['누가 줬나 귀', '모랏따, 쿠레따, 아게루. 누가 누구에게?', '/gave'],
@@ -314,6 +315,12 @@ export default function Review() {
       {opened.stage > 1 && <button className="card rv-heard" onClick={() => nav('/heard')}>
         <span><b>방금 뭐라고 했지?</b><small>들린 대로 적으면 찾아 줘요</small></span>
         {(st.heard || []).length > 0 && <span className="small muted">모은 말 {st.heard.length}개</span>}
+        <Chevron />
+      </button>}
+
+      {/* 만난 사람과 끝말잇기 (concept 11-162) */}
+      {opened.stage > 1 && <button className="card rv-heard rv-srt" onClick={() => nav('/shiritori')}>
+        <span><b>끝말잇기</b><small>만난 사람과 단어를 이어요</small></span>
         <Chevron />
       </button>}
 

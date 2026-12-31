@@ -13,6 +13,7 @@ import { useWordSheet } from '../components/WordSheet.jsx';
 import { useStartTalk } from '../lib/useStartTalk.jsx';
 import { MemoCard, memoSteps } from '../components/Memo.jsx';
 import { KrRows } from '../components/Kr.jsx';
+import { SecRows } from '../components/Secret.jsx';
 import AskFacts from '../components/AskFacts.jsx';
 import Face, { FACE_OF, FACE2_OF, faceFor } from '../components/Face.jsx';
 import { Back, AskBtn, Ja, Play } from '../components/ui.jsx';
@@ -78,6 +79,7 @@ export default function People() {
           </div>
         )}
         {t.asks && <AskFacts talk={t} />}
+        {t.secs && <div className="sct-end"><h2>둘만 아는 얘기</h2><SecRows talk={t} /></div>}
         {t.krs && <div className="krt-end"><h2>내가 가르쳐 준 한국말</h2><KrRows talk={t} /></div>}
         {(t.reco || t.how) && <MemoCard talk={t} />}
         <div className="card pp-lines">
@@ -111,6 +113,7 @@ export default function People() {
         <button className="ob-btn coral wide" onClick={() => (t.ride ? nav('/ride') : start(again.talk.id, again.again))}>
           <span className="t">{t.ride ? '신칸센 다시 타기' : again.again === 0 && (again.talk.arc || again.talk.meet) ? `${again.talk.meet ? '두 번째' : DAY_NAME[again.talk.day]} 만나기` : '다시 만나기'}</span>
         </button>
+        {!t.phone && <Link className="ob-btn sm wide" to={'/shiritori?who=' + t.id}><span className="t">끝말잇기 한 판</span></Link>}
         <Link className="ob-btn sm wide" to={'/log/' + t.id}><span className="t">대화 전체 다시 보기</span></Link>
         {wordSheet}
         {overlays}

@@ -106,7 +106,7 @@ async function heardGame() {
   await p.goto(BASE + '/review'); await p.waitForTimeout(1300);
   ok((await text(p, '.rv-heard')).includes('모은 말 4개'), `복습 탭 줄이 이상해요: ${await text(p, '.rv-heard')}`);
   ok(!(await wide()), '복습 탭이 320 폭을 넘쳐요');
-  await p.locator('.rv-heard').click(); await p.waitForTimeout(900);
+  await p.locator('.rv-heard:not(.rv-srt)').click(); await p.waitForTimeout(900);
   ok(!(await wide()), '들은 말 모음이 320 폭을 넘쳐요');
   await p.getByRole('button', { name: '이 말들로 한 판' }).click(); await p.waitForTimeout(700);
   const qs = heardRound(list, today, 0);
