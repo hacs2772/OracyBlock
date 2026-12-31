@@ -63,6 +63,8 @@
   --sunset-2: #f7be7a;
   --sunset-3: #fbdfa0;
   --moon: #ffe9a8;
+  /* 자기 전 5분 (concept 11-161): 밝은 화면에서도 늘 까맣게 */
+  --nt-bg: #06080e; --nt-text: #cfc3a8; --nt-dim: #8791a8; --nt-line: #232a3c; --nt-brick: #3c4b6e;
   --night: #2f3e5c;
   --star: #fff6ea;
   /* 브릭 작품 (concept 11-78) */
@@ -3265,3 +3267,80 @@ button.ww-more { cursor: pointer; }
 @media (max-height: 599px) { .sk-p.key { display: inline; margin: 0; } .sk-p.key::after { content: none; } }
 .mim-opts .td-in { max-width: 100%; text-align: center; }
 .mim-opts .td-in small { white-space: normal; line-height: 1.2; }
+
+/* 한국말 가르쳐 줄 때 (시안 49 A, concept 11-161): 알려 준 말 한 줄 · 대화 끝 셋 · 묻는 단어 노랑 */
+.krt-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; flex: none; min-height: 34px; padding: 4px 10px; border-radius: 10px; background: var(--yellow-bg); }
+.krt-strip small { font-size: 13px; font-weight: 700; color: var(--ink2); }
+.krt-strip b { padding: 3px 8px; border: 1.5px solid var(--navy); border-radius: 8px; background: var(--surface); font-family: var(--display); font-weight: 400; font-size: 15px; line-height: 1.2; animation: fadeUp 0.35s both ease-out; }
+.krt-strip i { width: 34px; height: 24px; border: 1.5px dashed var(--faint-line); border-radius: 8px; }
+.sk-p.ask { background: linear-gradient(90deg, var(--mint-bg) var(--f), var(--yellow-bg) 0); box-shadow: 0 2px 0 var(--yellow); }
+.krt-end { display: flex; flex-direction: column; gap: 8px; }
+.krt-end h2 { margin: 0; font-size: 20px; }
+.krt-rows { border: 2px solid var(--navy); border-radius: 12px; overflow: hidden; }
+.krt-rows button { appearance: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; min-height: 58px; padding: 7px 11px; border: 0; border-top: 1.5px solid var(--line); background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.krt-rows button:first-child { border-top: 0; }
+.krt-rows b { display: block; font-family: var(--display); font-weight: 400; font-size: 20px; line-height: 1.2; word-break: keep-all; }
+.krt-rows small { display: block; font-size: 13px; line-height: 1.35; color: var(--ink2); }
+.krt-rows small i { font-style: normal; color: var(--faint); font-size: 12px; }
+.krt-rows em { max-width: 130px; padding: 4px 9px; border-radius: 9px; background: var(--pink-bg); color: var(--coral-ink); font-style: normal; font-family: var(--display); font-size: 16px; line-height: 1.2; }
+.krt-rows .no em { background: none; color: var(--faint); font-size: 14px; }
+.krt-use { appearance: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; padding: 8px 11px; border: 2px solid var(--navy); border-radius: 12px; background: var(--mint-bg); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.krt-use small { display: block; font-size: 13px; font-weight: 700; color: var(--mint-ink); }
+.krt-use b { display: block; font-size: 16px; line-height: 1.3; word-break: keep-all; }
+@media (prefers-reduced-motion: reduce) { .krt-strip b { animation: none; } }
+
+/* ---- 벌써 · 아직 귀 (시안 49 B, concept 11-161) ---- */
+.yet-opts .opt { min-height: 82px; font-size: 14px; line-height: 1.2; word-break: keep-all; }
+.yet-opts .td-in { max-width: 100%; text-align: center; }
+.yet-opts .td-in small { white-space: normal; line-height: 1.2; }
+.yet-pic { display: block; flex: none; }
+.yet-ans .ct-big b { font-size: 24px; word-break: keep-all; }
+.yet-rules button { grid-template-columns: 112px minmax(0, 1fr); gap: 10px; min-height: 48px; }
+.yet-rules b { font-size: 18px; }
+.yet-rules span { flex-direction: column; align-items: flex-start; gap: 0; }
+.yet-rules strong { font-size: 15px; }
+.yet-rules small { font-size: 13px; }
+
+/* ---- 자기 전 5분 (시안 49 C, concept 11-161) ---- */
+.nt-h { font-size: 17px; margin: 14px 0 8px; }
+.nt-h:first-child { margin-top: 0; }
+.nt-pick .seg:disabled { opacity: 0.45; }
+.nt-note { margin: 14px 0 0; }
+.nt-page { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; padding: calc(14px + env(safe-area-inset-top)) 22px calc(14px + env(safe-area-inset-bottom)); background: var(--nt-bg); color: var(--nt-dim); }
+.nt-page > * { opacity: var(--nt-on, 1); transition: opacity 3s; }
+.nt-top { font-size: 14px; text-align: center; }
+.nt-say { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; word-break: keep-all; animation: ntIn 1.2s both ease-out; }
+.nt-say small { font-size: 14px; }
+.nt-say b { font-family: var(--display); font-weight: 400; font-size: 27px; line-height: 1.3; color: var(--nt-text); }
+.nt-say .ja { color: var(--nt-dim); }
+.nt-say span:last-child { min-height: 52px; margin-top: 8px; font-size: 17px; line-height: 1.5; opacity: 0; transition: opacity 1s; }
+.nt-say span.on:last-child { opacity: 1; }
+@keyframes ntIn { from { opacity: 0; } to { opacity: var(--nt-on, 1); } }
+.nt-stack { align-self: center; width: 210px; display: grid; grid-template-columns: repeat(6, 1fr); direction: ltr; gap: 5px 2px; transform: scaleY(-1); }
+.nt-stack i { position: relative; height: 13px; border-radius: 2px; background: var(--nt-brick); animation: ntIn 1.6s both ease-out; }
+.nt-stack i::before, .nt-stack i::after { content: ''; position: absolute; bottom: -4px; width: 8px; height: 4px; background: inherit; left: 20%; }
+.nt-stack i::after { left: auto; right: 20%; }
+.nt-ctrl { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 14px; margin-top: 16px; padding-top: 10px; border-top: 2px solid var(--nt-line); }
+.nt-ctrl button { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--nt-dim); font: inherit; font-size: 15px; cursor: pointer; }
+.nt-end { justify-content: flex-end; animation: ntOff 5s 4s both ease-in; }
+.nt-end p { flex: 1; margin: 0; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 25px; color: var(--nt-text); }
+.nt-end.woke { animation: none; }
+@keyframes ntOff { to { color: var(--nt-bg); } }
+.nt-end > * { animation: ntGone 5s 4s both ease-in; }
+.nt-end.woke > * { animation: none; }
+@keyframes ntGone { to { opacity: 0; } }
+@media (max-height: 600px) { .nt-stack { width: 180px; gap: 4px 2px; } .nt-stack i { height: 9px; } .nt-stack i::before, .nt-stack i::after { bottom: -3px; height: 3px; } .nt-say b { font-size: 24px; } }
+.nt-mor { padding: 10px 14px 14px; }
+.nt-mor-h { display: flex; align-items: center; justify-content: space-between; margin-right: -8px; }
+.nt-mor-h small { font-size: 14px; font-weight: 700; color: var(--ink2); }
+.nt-mor-say { display: flex; align-items: center; gap: 10px; width: 100%; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.nt-mor-say b { display: block; font-family: var(--display); font-weight: 400; font-size: 21px; line-height: 1.25; }
+.nt-mor p { margin: 8px 0; font-size: 15px; }
+.nt-mor-o { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.nt-mor-o button { min-height: 44px; padding: 5px 8px; border: 2px solid var(--navy); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: 14.5px; font-weight: 700; line-height: 1.25; word-break: keep-all; cursor: pointer; }
+.nt-mor-o button:last-child { grid-column: span 2; }
+.nt-mor-o button.ok { background: var(--mint); color: var(--on-bright); }
+.nt-mor-o button.no { background: var(--pink-bg); }
+.nt-mor-o button.off { opacity: 0.5; }
+.lsn-night { align-self: center; }
+@media (prefers-reduced-motion: reduce) { .nt-say, .nt-stack i { animation: none; } }

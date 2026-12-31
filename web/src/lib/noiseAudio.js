@@ -184,7 +184,7 @@ export function startNoise(kind, level) {
     const b = noiseBuffer(a, true);
     const nodes = K.beds(w, b).flatMap((o) => bed(a, out, o));
     const timer = setInterval(() => { try { K.tick(a, out); } catch { /* 무시 */ } }, 250);
-    cur = { a, out, nodes, timer };
+    cur = { a, out, nodes, timer, v };
     return true;
   } catch {
     cur = null;
@@ -206,6 +206,19 @@ export function stopNoise() {
       nodes.forEach((n) => { try { n.stop(); } catch { /* 이미 멈춤 */ } });
       out.disconnect();
     }, 400);
+  } catch {
+    /* 무시 */
+  }
+}
+
+/** 켜 둔 소리를 k배로 천천히 (자기 전 5분에서 점점 작게, concept 11-161) */
+export function fadeNoise(k, sec = 4) {
+  if (!cur) return;
+  try {
+    const { a, out, v } = cur;
+    out.gain.cancelScheduledValues(a.currentTime);
+    out.gain.setValueAtTime(Math.max(out.gain.value, 0.0001), a.currentTime);
+    out.gain.exponentialRampToValueAtTime(Math.max(v * k, 0.0001), a.currentTime + sec);
   } catch {
     /* 무시 */
   }

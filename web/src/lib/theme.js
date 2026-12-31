@@ -12,6 +12,12 @@ export function applyTheme(t) {
   }
 }
 
+/** 자기 전 5분 (concept 11-161): 휴대폰 맨 위 줄도 까맣게. 끝나면 applyTheme으로 돌려 놔요 */
+export function nightBar() {
+  const c = getComputedStyle(document.documentElement).getPropertyValue('--nt-bg').trim();
+  for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.setAttribute('content', c);
+}
+
 // 글자 크기 (concept 11-131): big이면 <html data-text="big"> → styles.css 맨 아래 규칙이 한글 발음 · 보기 · 단어를 1.25배로
 // auto = 휴대폰(브라우저) 글자 크기를 키워 둔 사람(기본 16px의 120% 이상)이면 크게
 export function bigTextFromPhone() {

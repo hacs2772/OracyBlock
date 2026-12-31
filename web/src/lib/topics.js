@@ -22,7 +22,7 @@ export const TOPICS = [
   ['work', '일 얘기', '회사 · 출장 · 퇴근', [['시고또', '일'], ['카이샤잉', '회사원'], ['타이헨', '힘들다'], ['야스미', '쉬는 날']],
     'plane chbar onsen bashotori izakaya2 shinkansen2 bar2 park2 rltrain planework guesthouse3 yatai nomikai qsmise'],
   ['korea', '한국 얘기', '서울 · 음식 · 한글', [['캉코꾸', '한국'], ['소-루', '서울'], ['푸산', '부산'], ['캉코꾸고', '한국어']],
-    'hanguru lwguest lwyatai guesthouse cafe karaoke2 kpop panda kankoku kdrama koban yakiniku illumi rltrain phshinkon birthday osaka'],
+    'hanguru krkushi krsake krbus krryokan krpan lwguest lwyatai guesthouse cafe karaoke2 kpop panda kankoku kdrama koban yakiniku illumi rltrain phshinkon birthday osaka'],
 ].map(([key, name, about, words, ids]) => ({ key, name, about, words, ids: ids.split(' ') }));
 
 export const topicOf = (key) => TOPICS.find((t) => t.key === key) || null;

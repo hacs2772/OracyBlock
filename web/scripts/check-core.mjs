@@ -89,6 +89,8 @@ export const CORE = [
   'content/pickpic.js', // 골라 달라고 할 때 그림
   'lib/taste.js', // 맛 귀
   'lib/mimic.js', // 흉내말 귀
+  'lib/yet.js', // 벌써 · 아직 귀
+  'lib/night.js', // 자기 전 5분
   'lib/karaoke.js', // 소리 따라 발음이 칠해지기
   'content/oldpic.js', // 옛날 얘기를 들려줄 때 그림
   'lib/wordwho.js', // 단어 하나 들여다보기
@@ -349,8 +351,8 @@ const { talkLog } = await import('../src/lib/talklog.js');
     const { rows, missed } = talkLog(t, bricks);
     const main = rows.filter((r) => !r.react);
     if (missed || main.length !== shown.length) { fail.push(`대화 다시 보기 ${t.id}: 줄 수가 이상해요 (${main.length}/${shown.length})`); continue; }
-    if (rows.some((r) => !r.ko || !r.ja || !r.mean)) fail.push(`대화 다시 보기 ${t.id}: 빈 말풍선이 있어요`);
-    if (main.some((r) => r.side === 'me' && !/^[a-z0-9]+:\d+:\d+$/.test(r.phrase))) fail.push(`대화 다시 보기 ${t.id}: 바로 쓰기 key가 이상해요`);
+    if (rows.some((r) => !r.ko || !r.ja || (!r.mean && !r.kr))) fail.push(`대화 다시 보기 ${t.id}: 빈 말풍선이 있어요`);
+    if (main.some((r) => r.side === 'me' && !r.kr && !/^[a-z0-9]+:\d+:\d+$/.test(r.phrase))) fail.push(`대화 다시 보기 ${t.id}: 바로 쓰기 key가 이상해요`);
   }
   // 가지: 두 번째 대답의 가지에 실제로 끼운 브릭이 있으면 그 대답과 그 가지 말이 나와요
   const pl = talkById('plane');
@@ -467,7 +469,7 @@ if (!kansaiOn('trip', 'osaka') || kansaiOn('trip', 'tokyo') || kansaiOn('off', '
 }
 
 // 짧은 연습 셋 (concept 11-96~98): 보기 5개 · 답이 보기 안 · 같은 날 같은 문제 · 핵심 단어가 문장 안 · 무대 대화가 있어요
-const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd|cnt|amt|who|wch|gve|may|pos|tst|mim):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$/;
+const DRILL_KEY = /^(intro|aiz|road|cas|bye|num|rep|clk|menu|fol|ann|prs|plc|sty|loan|where|one|fast|gap|name|myn|hnt|end|whn|hrd|cnt|amt|who|wch|gve|may|pos|tst|mim|yet):[ぁ-んァ-ヶー]{1,16}$|^two:[ぁ-んー]{1,14}[1-9]$/;
 const checkRound = (name, qs, words, n) => {
   if (qs.length !== n) fail.push(`${name}: 한 판이 ${qs.length}문제 (기대 ${n})`);
   qs.forEach((q, i) => {
@@ -1528,7 +1530,7 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
 {
   // 탑 지키기 (concept 11-147): 두 휴대폰에서 따로 바뀐 것 합치기
   const K = await import('../src/lib/keep.js');
-  const D = K.pickKeep({ level: 1, seenIntro: false, seenTour: false, seenGame: false, introDay: '', levelCheckOffer: true, seenHelp: {}, trip: null, ear: { f: 1, hist: [] }, today10: null, dayTrip: null, ride: null, dayDone: {}, lastDrill: {}, levelChecks: [], tripMemos: [], heard: [], whenEar: null, endEar: null, voices: {}, thenNow: [], comeback: null, settings: { speed: 'normal', theme: 'auto', kana: true, voice: '' } });
+  const D = K.pickKeep({ level: 1, seenIntro: false, seenTour: false, seenGame: false, introDay: '', levelCheckOffer: true, seenHelp: {}, trip: null, ear: { f: 1, hist: [] }, today10: null, dayTrip: null, ride: null, dayDone: {}, lastDrill: {}, levelChecks: [], tripMemos: [], heard: [], whenEar: null, endEar: null, voices: {}, thenNow: [], comeback: null, night: null, settings: { speed: 'normal', theme: 'auto', kana: true, voice: '' } });
   const mk = (x) => ({ ...D, ...x, settings: { ...D.settings, ...(x.settings || {}) } });
   const picked = K.pickKeep({ visitorId: 'v', token: 't', user: { id: 1 }, myName: { name: '김지훈' }, duoName: '민지', offline: 1, looks: ['x'], trip: { date: '2027-01-01' }, settings: { voice: 'a', push: { on: true }, theme: 'dark' } });
   if (Object.keys(picked).sort().join() !== 'settings,trip' || Object.keys(picked.settings).join() !== 'theme') fail.push('keep: 휴대폰에만 있어야 할 것이 섞였어요 ' + JSON.stringify(picked));
@@ -2010,7 +2012,7 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
     const W = await import('../src/lib/wordwho.js');
     const { talkWords } = await import('../src/content/build.js');
     // 뜻이 여러 가지로 적혔지만 같은 말이라고 확인한 단어. 여기 없는데 뜻의 첫 글자가 다르면 "소리만 같은 다른 말"인지 봐야 해요
-    const SAME = new Set('たいへん いきます みっか いい たのしい しゅっしん ほんと すごい よてい たのしみ みたい ひとり なに ちょっと やきとり たべて ゆっくり わたしも よく あつい いぬ だいすき あまい すっきり いちばん よかった きて まで つかれた たのしかった つかれました もうすぐ さびしい おなじ おつかれさま じもと だいじ ごゆっくり こいびと げんき さんじ どうぞ みんな はなせて ふくろ かため からい おまたせ いただきます いま ちかく えらい みて めずらしい よろしく はずかしい すべる あとで ホーム おごる こえ あげる だけ かならず わさび からあげ てづくり おしえて たべもの たすかった バイバイ サイズ おおきい おじぎ やく こんど おみやげ やった びっくり さかな のって ひも すみません かんたん おやすみなさい ばしょ いいんですか にひゃくねん からくち せんべい じぶんで おび あし すぐ そば みてて こども しんせん おかえし さんぜんえん ごじゅうねん にてます はは ちゃわん ひる はっぱ やわらかい ほる なま まっすぐ みごろ ちょうど ひゃくねん まよいました とれました なか たまごやき そと たすかりました のみもの さっき ねむれた スマホ しつれいします じゅうじ なにか もってます くる ずっと アイス さわらないで とりに ちがいます はちじ わすれもの ふたり カムサハムニダ わたしの できました かけて もって さんにん ごめんなさい ろくじゅう さんじゅうねん とちゅう じゅうねん'.split(' '));
+    const SAME = new Set('おれい たいへん いきます みっか いい たのしい しゅっしん ほんと すごい よてい たのしみ みたい ひとり なに ちょっと やきとり たべて ゆっくり わたしも よく あつい いぬ だいすき あまい すっきり いちばん よかった きて まで つかれた たのしかった つかれました もうすぐ さびしい おなじ おつかれさま じもと だいじ ごゆっくり こいびと げんき さんじ どうぞ みんな はなせて ふくろ かため からい おまたせ いただきます いま ちかく えらい みて めずらしい よろしく はずかしい すべる あとで ホーム おごる こえ あげる だけ かならず わさび からあげ てづくり おしえて たべもの たすかった バイバイ サイズ おおきい おじぎ やく こんど おみやげ やった びっくり さかな のって ひも すみません かんたん おやすみなさい ばしょ いいんですか にひゃくねん からくち せんべい じぶんで おび あし すぐ そば みてて こども しんせん おかえし さんぜんえん ごじゅうねん にてます はは ちゃわん ひる はっぱ やわらかい ほる なま まっすぐ みごろ ちょうど ひゃくねん まよいました とれました なか たまごやき そと たすかりました のみもの さっき ねむれた スマホ しつれいします じゅうじ なにか もってます くる ずっと アイス さわらないで とりに ちがいます はちじ わすれもの ふたり カムサハムニダ わたしの できました かけて もって さんにん ごめんなさい ろくじゅう さんじゅうねん とちゅう じゅうねん'.split(' '));
     const means = new Map();
     for (const t of GAME_TALKS) for (const s of t.steps) for (const w of s.type === 'them' ? [...s.keys, ...s.alts.flatMap((a) => a.keys)] : s.options.flatMap((o) => o.words)) { if (!means.has(w.key)) means.set(w.key, new Set()); means.get(w.key).add(w.mean.trim()); }
     for (const [key, set] of means) {
@@ -2096,7 +2098,65 @@ if (placeBoards().boards.reduce((a, b) => a + b[2], 0) !== placeBoards().total) 
     if (R.fillOf(ps, 0).some((x) => x) || R.fillOf(ps, 1).some((x) => x !== 1) || R.kanaOf('무까시와') !== 'むかしわ') fail.push('칠하기: 칠하는 자리나 가나가 이상해요');
     if (R.learnRatio(1, ps.map((p) => p.ko).join(' '), 1, 0.1) !== 1 || !(R.learnRatio(1, ps.map((p) => p.ko).join(' '), 1, 3) > 1)) fail.push('칠하기: 목소리 빠르기를 잘못 배워요');
   }
-  // 시안 46 (concept 11-158) A 골라 달라고 할 때: 둘 중 어느 쪽을 골라도 맞고, 앞의 둘은 고른 쪽마다 "왜?"가 달라요
+  // 시안 49 (concept 11-161)
+{
+  // A 한국말 가르쳐 줄 때
+  const KT = GAME_TALKS.filter((t) => t.krs);
+  if (KT.length !== 5) fail.push(`한국말 가르쳐 주는 대화가 ${KT.length}개`);
+  for (const t of KT) {
+    const ks = t.steps.filter((s) => s.kr && s.type === 'me');
+    if (ks.length !== 3) fail.push(`${t.id}: 가르쳐 주는 차례가 ${ks.length}개`);
+    for (const s of ks) {
+      const q = t.steps[s.idx - 1], o = s.options[0], w = o.words[0];
+      if (!q.kr || s.options.length !== 1 || s.choose.length !== 5) fail.push(`${t.id}:${s.idx} 묻는 줄이나 보기가 이상해요`);
+      for (const l of [q.line, ...q.alts]) if (!/「.+」/.test(l.ja) || !/'.+'/.test(l.ko)) fail.push(`${t.id}:${s.idx} 묻는 단어에 따옴표가 없어요 (${l.ko})`);
+      if (!/^[가-힣 ?!.]+$/.test(o.natural.ko) || /[가-힣]/.test(o.natural.ja) || !o.react) fail.push(`${t.id}:${s.idx} 한국말 대답이 이상해요 (${o.natural.ko})`);
+      if (s.choose.some((c) => c.kind !== 'ok' && (!c.jko || !c.ja)) || new Set(s.choose.map((c) => c.ko)).size !== 5) fail.push(`${t.id}:${s.idx} 틀린 보기에 일본어 소리가 없어요`);
+      if (!w?.mean) fail.push(`${t.id}:${s.idx} 물어본 단어가 없어요`);
+    }
+  }
+  // B 벌써 · 아직 귀
+  const Y = await import('../src/lib/yet.js');
+  const keys = Y.YET_KINDS.map((k) => k.key);
+  if (Y.YET_SCENES.length !== 8 || Y.YET_LINES.length !== 40) fail.push('벌써 · 아직 귀: 여덟 장면 마흔 줄이어야 해요');
+  for (const [sc, opts] of Y.YET_SCENES) {
+    if (new Set(opts).size !== 5 || Y.YET_LINES.filter((l) => l[0] === sc).map((l) => l[1]).join() !== keys.join()) fail.push(`벌써 · 아직 귀: ${sc} 장면이 이상해요`);
+    if (!opts[0].startsWith('벌써') || !opts[1].startsWith('아직') || !opts[2].startsWith('지금') || !/^(방금|막) /.test(opts[3]) || !opts[4].startsWith('이제')) fail.push(`벌써 · 아직 귀: ${sc} 보기 자리가 달라요`);
+  }
+  for (const l of Y.YET_LINES) {
+    if (!talkById(l[2])) fail.push(`벌써 · 아직 귀: 없는 대화 ${l[2]}`);
+    const cues = [l[4].includes('모- ') && !/나[이인]/.test(l[4]) && 'done', l[4].includes('마다') && 'yet', l[4].includes('이마') && 'now', /삭끼|바까리/.test(l[4]) && 'just', /모- .*나[이인]/.test(l[4]) && 'stop'].filter(Boolean);
+    if (cues.join() !== l[1] || !l[4].includes(l[6][0])) fail.push(`벌써 · 아직 귀: 갈라 주는 말이 하나여야 해요 (${l[4]} ${cues})`);
+  }
+  for (let d = 0; d < 40; d++) {
+    const seen = new Set();
+    for (let n = 0; n < 4; n++) {
+      const qs = Y.yetRound('d' + d, n); qs.forEach((q) => seen.add(q.ko));
+      if (qs.length !== 10 || keys.some((k) => qs.filter((q) => q.kind === k).length !== 2) || qs.some((q, i) => q.options.indexOf(q.answer) !== keys.indexOf(q.kind) || Object.keys(q.tell).length !== 5 || (i && qs[i - 1].kind === q.kind))) { fail.push('벌써 · 아직 귀: 한 판이 이상해요'); break; }
+    }
+    if (seen.size !== 40) { fail.push(`벌써 · 아직 귀: 네 판에 ${seen.size}줄만 나와요`); break; }
+    const ag = Y.yetAgain(['done', 'stop'], 'd' + d); if (ag.length < 5 || !['done', 'stop'].every((k) => ag.some((q) => q.kind === k)) || new Set(ag.map((q) => q.ko)).size !== ag.length) { fail.push('벌써 · 아직 귀: 놓친 말만 한 판이 이상해요'); break; }
+  }
+  // C 자기 전 5분
+  const N = await import('../src/lib/night.js');
+  if (!N.isNight(21) || !N.isNight(3) || N.isNight(20) || N.isNight(4) || N.nightDay('2027-01-02', 1) !== '2027-01-01' || N.nightDay('2027-01-02', 22) !== '2027-01-02') fail.push('자기 전: 밤 시간이 이상해요');
+  let last = N.nightPace(0);
+  for (let p = 0; p <= 1.001; p += 0.05) { const x = N.nightPace(p); if (x.vol > last.vol || x.rate > last.rate || x.gap < last.gap || x.vol < 0.2 || x.rate < 0.65) fail.push('자기 전: 점점 느리고 작아져야 해요'); last = x; }
+  const plays = [{ talkId: 'krsake', day: '2027-01-02', bricks: '' }, { talkId: 'cafe', day: '2027-01-02', bricks: '' }, { talkId: 'taxi', day: '2027-01-01', bricks: '' }];
+  const met = N.nightTalks(plays, '2027-01-02');
+  if (!met.today || met.talks.map((t) => t.id).sort().join() !== 'cafe,krsake' || N.nightTalks(plays, '2027-01-05').today || N.nightTalks(plays, '2027-01-05').talks.length !== 3 || N.nightTalks([], '2027-01-05').talks.length) fail.push('자기 전: 들을 사람이 이상해요');
+  for (const t of GAME_TALKS) {
+    const ls = N.nightLines([t]);
+    if (ls.length < 2 || ls.some((l) => !l.ja || !l.ko || !l.mean || t.steps[l.i].kr)) { fail.push(`자기 전: ${t.id}에 들을 말이 없어요`); continue; }
+    const pick = N.morningPick(ls);
+    const q = N.morningAsk({ day: '2027-01-02', pick, done: false }, '2027-01-03', 8);
+    if (!pick || !q || q.options.length !== 5 || new Set(q.options).size !== 5 || !q.options.includes(q.mean)) fail.push(`자기 전: ${t.id} 아침 문제가 이상해요`);
+  }
+  const nt = { day: '2027-01-02', pick: { word: { key: 'おいしい', say: 'おいしい', ko: '오이시-', mean: '맛있다' } }, done: false };
+  if (N.morningAsk(nt, '2027-01-03', 8)?.options.length !== 5 || N.morningAsk(nt, '2027-01-02', 23) || N.morningAsk(nt, '2027-01-03', 2) || N.morningAsk(nt, '2027-01-04', 8) || N.morningAsk({ ...nt, done: true }, '2027-01-03', 8)) fail.push('자기 전: 다음 날 하루만 물어봐야 해요');
+  if (N.nightWordLines([{ key: 'a', say: 'あ', ko: '아', mean: '아', missed: 0 }, { key: 'b', say: 'い', ko: '이', mean: '이', missed: 2 }]).length !== 1) fail.push('자기 전: 놓친 단어만 들려줘야 해요');
+}
+// 시안 46 (concept 11-158) A 골라 달라고 할 때: 둘 중 어느 쪽을 골라도 맞고, 앞의 둘은 고른 쪽마다 "왜?"가 달라요
   {
     const { PICK_PIC } = await import('../src/content/pickpic.js');
     const picks = GAME_TALKS.filter((t) => t.picks);

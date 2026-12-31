@@ -105,7 +105,7 @@ export default function Listen() {
       }
       if (l.me) {
         setPhase('me');
-        await speak(l.me.ja, rate);
+        await (l.me.kr ? speakKo(l.me.ko, rate) : speak(l.me.ja, rate)); // 알려 준 한국말은 한국어 목소리로 (concept 11-161)
         if (!alive()) return;
       }
       setPhase('gap');
@@ -208,6 +208,7 @@ export default function Listen() {
             </button>
           </div>
           <ListenOptions />
+          <button className="link-btn lsn-night" onClick={() => { stop(); nav('/night'); }}>누워서 듣기만 하려면, 자기 전 {st.settings.nightMin}분</button>
           <p className="small muted lsn-note">
             {phase === 'end' ? `끝낸 대화 ${talks.length}개를 다 들었어요.` : !canSpeak ? '이 브라우저는 소리를 낼 수 없어요.' : '화면을 켜 두면 끝까지 이어서 들려줘요. 화면이 꺼지면 소리도 멈춰요.'}
           </p>

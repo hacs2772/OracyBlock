@@ -42,7 +42,7 @@ for (const t of GAME_TALKS) {
         const [ja, ko, mean] = [o.natural.ja, o.natural.ko, o.natural.mean];
         if (!ja || !ko || !mean) errors.push(`${at} 대답 "${o.intent}"에 빈 칸이 있어요`);
         if (!o.words.length) errors.push(`${at} 대답 "${ko}"에 핵심 단어가 없어요`);
-        if (!o.words.some((w) => has(ko, w.ko))) errors.push(`${at} 대답 "${ko}"에 핵심 단어(${o.words.map((w) => w.ko).join('/')})가 안 들어 있어요`);
+        if (!s.kr && !o.words.some((w) => has(ko, w.ko))) errors.push(`${at} 대답 "${ko}"에 핵심 단어(${o.words.map((w) => w.ko).join('/')})가 안 들어 있어요`);
         if (seen.has(ko)) errors.push(`${at} 같은 대답 "${ko}"가 두 번 있어요`);
         seen.add(ko);
       }
@@ -105,7 +105,7 @@ for (const t of GAME_TALKS) for (const s of t.steps) {
     if (kanji && [...kanji].length > 1) kanjiWords.set(kanji, new Set([...(kanjiWords.get(kanji) || []), w.ko]));
   }
   if (s.type === 'them') allLines.push(...[s.line, ...s.alts].map((l) => ({ ja: l.ja, ko: l.ko, at: `${t.id}:${s.idx}` })));
-  else allLines.push(...s.options.map((o) => ({ ja: o.natural.ja, ko: o.natural.ko, at: `${t.id}:${s.idx}` })));
+  else if (!s.kr) allLines.push(...s.options.map((o) => ({ ja: o.natural.ja, ko: o.natural.ko, at: `${t.id}:${s.idx}` })));
 }
 const kw = [...kanjiWords.entries()];
 for (const l of allLines) {

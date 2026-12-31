@@ -38,7 +38,7 @@ function table() {
   for (const t of GAME_TALKS) for (const s of t.steps) {
     if (s.type === 'them') {
       for (const l of [{ ...s.line, keys: s.keys }, ...s.alts]) for (const w of l.keys) put('them', w, { talk: t.id, idx: s.idx, who: s.who || 1, ja: l.ja, ko: l.ko, mean: l.mean });
-    } else for (const o of s.options) for (const w of o.words) put('me', w, { talk: t.id, idx: s.idx, who: 0, ja: o.natural.ja, ko: o.natural.ko, mean: o.natural.mean });
+    } else if (!s.kr) for (const o of s.options) for (const w of o.words) put('me', w, { talk: t.id, idx: s.idx, who: 0, ja: o.natural.ja, ko: o.natural.ko, mean: o.natural.mean });
   }
   return index;
 }

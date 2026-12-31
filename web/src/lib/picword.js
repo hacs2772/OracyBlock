@@ -81,7 +81,7 @@ const RAW = [
 ];
 
 /** 대화의 모든 말 (상대 말 · 내 대답) */
-const LINES = TALKS.flatMap((talk) => talk.turns.flatMap((t) => [...(t.them ? [t.them] : []), ...(t.me || []).map((o) => o.natural)]).map((line) => ({ line, talk })));
+const LINES = TALKS.flatMap((talk) => talk.turns.flatMap((t) => [...(t.them ? [t.them] : []), ...(t.kr ? [] : t.me || []).map((o) => o.natural)]).map((line) => ({ line, talk })));
 
 /** 그 단어가 나온 대화 말 하나 (짧은 것 먼저, 없으면 null): { ja, ko, mean, place }. 한 글자 한자(山 · 月)는 발음도 같이 들어 있을 때만 */
 function lineFor(forms, ko, not) {

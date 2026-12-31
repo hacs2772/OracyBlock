@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { talkById, mixMissed, trimOk, talkWords, isReviewWord, isCasual, LEVEL_RATE, RESCUE_LINES, ASK_AGAIN, READY_LEVELS, REPAIR } from '../content/build.js';
 import { nameLine, myCall } from '../lib/myname.js';
 import { earRate, nextEar, earNote, earBar, earLabel } from '../lib/earSpeed.js';
-import { speak, speakAs, stopSpeaking, stopListening, sfx, unlock } from '../lib/speech.js';
+import { speak, speakAs, speakKo, stopSpeaking, stopListening, sfx, unlock } from '../lib/speech.js';
 import { api, quiet } from '../lib/api.js';
 import { store, useStore } from '../lib/store.js';
 import { pickLooks } from '../lib/looks.js';
@@ -49,6 +49,7 @@ import { JokeTrail } from '../components/Joke.jsx';
 import { PickStrip, PickTrail } from '../components/Pick.jsx';
 import SungKo from '../components/SungKo.jsx';
 import { oldNow, OldStrip, OldTrail } from '../components/Old.jsx';
+import { KrStrip, KrTrail } from '../components/Kr.jsx';
 import { lostNow, LostStrip, LostTrail } from '../components/Lost.jsx';
 import { callGuess, giveUp, newGuess } from '../lib/guess.js';
 
@@ -74,14 +75,14 @@ function SkipAnswer({ step, ask }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontWeight: 700 }}>{op.natural.ko}</div>
         <Ja>{op.natural.ja}</Ja>
-        <div style={{ fontSize: 13 }}>{op.natural.mean}</div>
+        {!step.kr && <div style={{ fontSize: 13 }}>{op.natural.mean}</div>}
       </div>
-      <button className="icon-btn" onClick={() => speak(op.natural.ja, 0.9)} aria-label={`${op.natural.ko} 들어 보기`}><span className="play-dot sm"><Play size={10} /></span></button>
+      <button className="icon-btn" onClick={() => (step.kr ? speakKo(op.natural.ko) : speak(op.natural.ja, 0.9))} aria-label={`${op.natural.ko} 들어 보기`}><span className="play-dot sm"><Play size={10} /></span></button>
     </div>
   );
   return (
     <>
-      <div className="small" style={{ fontWeight: 700 }}>{ask ? '이렇게 물어보면 돼요' : '이렇게 대답하면 돼요'}</div>
+      <div className="small" style={{ fontWeight: 700 }}>{ask ? '이렇게 물어보면 돼요' : step.kr ? '이렇게 알려 주면 돼요' : '이렇게 대답하면 돼요'}</div>
       {row(first)}
       {rest.length > 0 && (more ? rest.map(row) : <button className="link-btn tk-skip-more" onClick={() => setMore(true)}>다른 대답 {rest.length}개</button>)}
       {key && <BigWord w={key} />}
@@ -162,7 +163,7 @@ export default function Talk() {
   // 대화 방식 (concept 11-72): hear 알아듣기 · reply 대답하기 · both 둘 다. 이어 하기는 하던 방식 그대로 (예전 기록은 둘 다)
   const modeQ = new URLSearchParams(useLocation().search).get('mode'); // 시작할 때 고른 방식 (concept 11-84)
   // 둘이 한 휴대폰으로 (concept 11-145): 늘 알아듣기 판. 이어 하기는 하던 그대로
-  const twoQ = qsLoc.get('duo') === '1' && !talk?.ride && !talk?.asks && !talk?.mixup && !talk?.cheer && !talk?.guess && !talk?.joke && !talk?.picks && !talk?.lost && !talk?.olds; // 바로잡는 말은 내가 직접 골라야 해서 둘이 번갈아는 안 해요
+  const twoQ = qsLoc.get('duo') === '1' && !talk?.ride && !talk?.asks && !talk?.mixup && !talk?.cheer && !talk?.guess && !talk?.joke && !talk?.picks && !talk?.lost && !talk?.olds && !talk?.krs; // 바로잡는 말은 내가 직접 골라야 해서 둘이 번갈아는 안 해요
   const [two, setTwo] = useState(() => { const r = loadResume(id); return r ? !!r.stats.duo : twoQ; });
   const freshMode = () => (talk?.asks ? 'both' : twoQ ? 'hear' : MODE_NAME[modeQ] ? modeQ : talkModeFor(store.s.settings.talkMode, again));
   const [mode, setMode] = useState(() => { const r = loadResume(id); return r ? r.stats.mode || 'both' : freshMode(); });
@@ -222,11 +223,12 @@ export default function Talk() {
   const [rep, setRep] = useState(null); // { kind, who: 'me' | 'them' }
   const repRun = useRef(0); // 차례가 바뀌면 하던 되묻기는 그만
   const doRepair = (kind) => {
-    if (rep || !step || step.type !== 'them') return;
+    if (rep || !step || (step.type !== 'them' && !step.kr)) return;
     telling.current++;
     unlock(); setNeedTap(false);
     const R = REPAIR[kind];
-    const line = step.line;
+    const from = step.kr && step.type === 'me' ? eff(talk.steps[si - 1]) : step;
+    const line = from.line;
     const s = stats.current;
     s.repairs = { ...(s.repairs || {}), [kind]: ((s.repairs || {})[kind] || 0) + 1 };
     // 목소리가 없는 기기에서도 말풍선은 읽을 만큼 보여요
@@ -239,7 +241,7 @@ export default function Talk() {
       if (run !== repRun.current) return null;
       if (sayN.current !== n0) return setRep(null); // 그 사이에 다른 말이 시작됐어요
       setRep({ kind, who: 'them' });
-      const p2 = say(R.ack.ja + line.ja, kind === 'slow' ? rate * 0.7 : rate, false, step.who);
+      const p2 = say(R.ack.ja + line.ja, kind === 'slow' ? rate * 0.7 : rate, false, from.who);
       const n1 = sayN.current;
       return atLeast(p2, 1600).then(() => { if (run === repRun.current && sayN.current === n1) setRep(null); });
     });
@@ -481,8 +483,8 @@ export default function Talk() {
     if (!step || done || resumeAsk) return;
     setNeedTap(false);
     if (!(stats.current.path || []).includes(si)) stats.current.path = [...(stats.current.path || []), si];
-    // 대답하기 판: 상대 말은 뜻까지 보여 주고 바로 내 차례로 (이 차례 브릭 자리는 안 보이는 빈자리)
-    if (mode === 'reply' && step.type === 'them') {
+    // 대답하기 판: 상대 말은 뜻까지 보여 주고 바로 내 차례로 (이 차례 브릭 자리는 안 보이는 빈자리). 한국말로 뭐냐고 묻는 줄(concept 11-161)은 어느 판이든 바로 내 차례
+    if ((mode === 'reply' || step.kr) && step.type === 'them') {
       const nj = nextIdx(si);
       if (nj !== -1) {
         setBricks((b) => [...b, { tone: 'mint', gone: true, path: true, key: 'r' + si }]);
@@ -519,7 +521,7 @@ export default function Talk() {
       const heard = (mode === 'both' || mode === 'hear') && !step.opener && ph.at === si - 1 && ph.solved ? themTitle(ph) : null;
       setPh({ at: si, result: null, fb: '', shake: -1, n: 0, wrong: 0, heard });
       // 대답하기 판: 상대 말을 여기서 들려줘요
-      const pt = mode === 'reply' ? eff(steps[si - 1]) : null;
+      const pt = mode === 'reply' || step.kr ? eff(steps[si - 1]) : null;
       if (pt?.type === 'them') {
         const ua = typeof navigator !== 'undefined' ? navigator.userActivation : null;
         if (ua && !ua.hasBeenActive) later(350, () => setNeedTap(true));
@@ -692,9 +694,10 @@ export default function Talk() {
       stats.current.okN++;
       if (two) stats.current.duo = duoPlace(duoS, si, ph.wrong || 0);
       mark(step.idx, { w: ph.wrong || 0 });
+      if (step.kr) setBricks((b) => b.map((x, j) => (j === si - 1 ? { tone: 'mint', cls: 'b-drop', key: x.key } : x))); // 묻는 말도 알아들은 거라 그 자리까지 두 칸 (concept 11-161)
       place({ tone: 'coral', shine: true });
       setPh({ ...ph, result: { kind: 'ok', option: o.option, picked: o.ko, placed: true }, fb: '' });
-      if (autoOn) later(400, () => speak(o.ja, rate)); // 저절로 넘길 땐 내 대답을 한 번 들려주고
+      if (autoOn) later(400, () => (step.kr ? speakKo(o.ko, rate) : speak(o.ja, rate))); // 저절로 넘길 땐 내 대답을 한 번 들려주고
       return;
     }
     // 틀린 보기 자리에 있지만 사실 통하는 말: 튕기지 않고 브릭은 바로 서요. 더 자연스러운 대답을 한 줄 (시안 18 B, concept 11-129)
@@ -758,7 +761,7 @@ export default function Talk() {
       return;
     }
     if (t) { const at = ++telling.current; later(600, () => { if (telling.current === at) speak(t.ja, rate * 0.95); }); }
-    setPh({ ...ph, told: t ? { i, t } : null, wrong, shake: i, n: ph.n + 1, fb: asks ? '퉁! 그걸 묻는 말이 아니에요. 한 번 더 골라 보세요.' : step.fixup ? '퉁! 그러면 계속 잘못 알아요.' : step.old ? '퉁! 얘기에 안 나온 말이에요.' : step.lost ? '퉁! 설명에 안 맞는 말이에요.' : step.pick ? '퉁! 둘 중에 하나를 불러 주면 돼요.' : step.why ? '퉁! 고른 까닭이 아니에요.' : step.joke ? '퉁! 여기서 할 말이 아니에요. 한 번 더 골라 보세요.' : step.feel ? '퉁! 지금 마음에는 안 맞는 말이에요.' : step.opener ? '퉁! 이 장면엔 안 맞는 말이에요.' : t ? TELL_FB.mean : '퉁! 이 대답은 튕겨 나가요. 한 번 더 골라 보세요.' });
+    setPh({ ...ph, told: t ? { i, t } : null, wrong, shake: i, n: ph.n + 1, fb: asks ? '퉁! 그걸 묻는 말이 아니에요. 한 번 더 골라 보세요.' : step.fixup ? '퉁! 그러면 계속 잘못 알아요.' : step.kr ? (t ? TELL_FB.hear : '퉁! 물어본 단어가 아니에요.') : step.old ? '퉁! 얘기에 안 나온 말이에요.' : step.lost ? '퉁! 설명에 안 맞는 말이에요.' : step.pick ? '퉁! 둘 중에 하나를 불러 주면 돼요.' : step.why ? '퉁! 고른 까닭이 아니에요.' : step.joke ? '퉁! 여기서 할 말이 아니에요. 한 번 더 골라 보세요.' : step.feel ? '퉁! 지금 마음에는 안 맞는 말이에요.' : step.opener ? '퉁! 이 장면엔 안 맞는 말이에요.' : t ? TELL_FB.mean : '퉁! 이 대답은 튕겨 나가요. 한 번 더 골라 보세요.' });
   };
 
   const goNext = () => {
@@ -949,7 +952,7 @@ export default function Talk() {
       if (prev?.type === 'me' && prev.idx in said && !small) {
         // 지난 내 대답도 일본어 · 뜻을 그대로 남겨요 (시안 23)
         const po = said[prev.idx] ? eff(prev).options.find((o) => o.natural.ko === said[prev.idx])?.natural : null;
-        chat.push({ key: 'm' + prev.idx, side: 'me', text: said[prev.idx], skipped: said[prev.idx] === null, ja: po?.ja, mean: po?.mean });
+        chat.push({ key: 'm' + prev.idx, side: 'me', text: said[prev.idx], skipped: said[prev.idx] === null, ja: po?.ja, mean: prev.kr ? null : po?.mean });
       }
       chat.push({ key: 't' + step.idx, side: 'them', who: step.who, line: step.line, casual: step.casual, dialect: step.dialect, std: step.std, guess: !ph.solved, keys: ph.solved ? step.keys : null });
     } else if (prevThem) {
@@ -966,10 +969,10 @@ export default function Talk() {
         chat.push({ key: 'h' + gl.ja, side: 'them', who: prevThem.who, line: gl, casual: false, guess: !ph.g.told });
       } else if (gl) {
         if (!(ro && small)) chat.push({ key: 'h' + gl.ja, side: 'them', who: prevThem.who, line: gl, translated: true });
-      } else if (!(ro && (small || rOpt.react2))) chat.push({ key: 't' + prevThem.idx, side: 'them', who: prevThem.who, line: prevThem.line, casual: prevThem.casual, dialect: prevThem.dialect, translated: mode !== 'reply' });
+      } else if (!(ro && (small || rOpt.react2))) chat.push({ key: 't' + prevThem.idx, side: 'them', who: prevThem.who, line: prevThem.line, casual: prevThem.casual, dialect: prevThem.dialect, ...(step.kr ? { guess: !r, asked: true, keys: r ? prevThem.keys : null } : { translated: mode !== 'reply' }) });
       // 맞힌 뒤에는 내 말풍선 안에 일본어 · 뜻 (결과 칸에 같은 문장을 다시 쓰지 않아요, 시안 15 B)
       const said1 = r?.own && r.kind === 'ok' ? r.own : (r?.kind === 'ok' || r?.kind === 'fixed') && r.option != null ? step.options[r.option].natural : r?.kind === 'also' ? r.own : null;
-      if (!gc) chat.push({ key: 'm' + step.idx, side: 'me', text: r?.kind === 'skip' ? null : r?.placed ? r.picked : null, skipped: r?.kind === 'skip', ja: said1?.ja, mean: said1?.mean });
+      if (!gc) chat.push({ key: 'm' + step.idx, side: 'me', text: r?.kind === 'skip' ? null : r?.placed ? r.picked : null, skipped: r?.kind === 'skip', ja: said1?.ja, mean: step.kr ? null : said1?.mean });
       if (ro) {
         const w1 = reactWho(rOpt, prevThem.who);
         chat.push({ key: 'r' + step.idx, side: 'them', who: w1, line: ro, react: true });
@@ -996,7 +999,7 @@ export default function Talk() {
       {/* 대화 끝에 다음 대화 카드가 있으면 무대를 낮춰 한 화면에 (concept 11-130).
           둘 다 판에서 맞힌 카드가 남은 대답 차례도 무대를 낮춰 보기 5개가 한 화면에 (시안 24 A) */}
       <div className={'stage plate' + (small ? '' : ' tk-tall') + (stageH < 60 ? ' tk-thin' : '') + (hbOn && !done ? ' tk-low' : '') + (talk.photo ? ' tk-ph' : '')} style={{ boxShadow: 'none', padding: 0, height: done && t10 ? Math.min(stageH, 92) : done && (nx || dayEnd || rideEnd) ? Math.min(stageH, 108) : hbOn ? Math.min(stageH, 96) : stageH }}>
-        {!done && step?.type === 'them' && !ph.solved && !rep && (
+        {!done && (step?.type === 'them' ? !ph.solved : step?.kr && !(ph.at === si && ph.result)) && !rep && (
           <div className="tk-tools">
             <button className="pill tk-rp" onClick={() => doRepair('again')} aria-label={`${nameOf(step.who)}에게 한 번 더 말해 달라고 하기 (${REPAIR.again.ko})`}><span className="play-dot sm"><Play size={10} /></span>{REPAIR.again.short}</button>
             <button className="pill tk-rp" onClick={() => doRepair('slow')} aria-label={`${nameOf(step.who)}에게 천천히 말해 달라고 하기 (${REPAIR.slow.ko})`}><span className="play-dot sm"><Play size={10} /></span>{REPAIR.slow.short}</button>
@@ -1038,6 +1041,8 @@ export default function Talk() {
       {/* 추천해 줄 때 (concept 11-153): 알아들을 때마다 쪽지 한 칸 */}
       {!done && (talk.reco || talk.how) && <MemoStrip talk={talk} si={si} solved={ph.at === si && (ph.solved || mode === 'reply')} small={small} />}
       {/* 옛날 얘기를 들려줄 때 (concept 11-160): 같은 자리의 옛날 | 지금. 알아들으면 옛날 칸이 채워져요 */}
+      {/* 한국말 가르쳐 줄 때 (concept 11-161): 지금까지 알려 준 말 */}
+      {!done && talk.krs && <KrStrip talk={talk} answers={stats.current.answers || {}} now={ph.at === si && step?.kr && ph.result?.kind === 'ok' ? step.idx : -1} />}
       {!done && talk.olds && oldNow(talk, si) && <OldStrip talk={talk} si={si} small={small} heard={step?.type === 'me' || mode === 'reply' || (ph.at === si && ph.solved)} />}
       {/* 말이 안 떠오를 때 (concept 11-159): 머릿속 구름과 단서. 찾아 주면 구름에 그림 */}
       {!done && talk.lost && lostNow(talk, si) && <LostStrip talk={talk} si={si} small={small} clues={eff(steps[lostNow(talk, si).idx - 1]).line.clues}
@@ -1065,7 +1070,7 @@ export default function Talk() {
                 ) : (
                   <>
                     {st.settings.kana && <div className="tk-main">{st.settings.sing !== false
-                      ? <SungKo ko={m.line.ko} ja={m.line.ja} live={talking && (!duo || m.who === talkWho)} keys={m.keys} onPiece={(p) => { telling.current++; unlock(); setNeedTap(false); say(p.say, rate * 0.7, false, m.who); }} />
+                      ? <SungKo ko={m.line.ko} ja={m.line.ja} live={talking && (!duo || m.who === talkWho)} keys={m.keys} asked={m.asked} onPiece={(p) => { telling.current++; unlock(); setNeedTap(false); say(p.say, rate * 0.7, false, m.who); }} />
                       : m.line.ko}{m.dialect && <span className="tag-casual ks-tag">{m.dialect}</span>}{m.casual && !m.dialect && <span className="tag-casual">반말</span>}</div>}
                     <Ja>{m.line.ja}</Ja>
                     {!m.guess && <div className="tk-mean fade-up">{m.line.mean}</div>}
@@ -1134,6 +1139,7 @@ export default function Talk() {
           {asks && <AskFacts talk={talk} />}
           {talk.guess && <GuessTrail step={steps.find((s) => s.guess)} got={stats.current.guess} />}
           {talk.joke && <JokeTrail talk={talk} answers={stats.current.answers || {}} />}
+          {talk.krs && <KrTrail talk={talk} answers={stats.current.answers || {}} />}
           {talk.olds && <OldTrail talk={talk} />}
           {talk.lost && <LostTrail talk={talk} />}
           {talk.picks && <PickTrail talk={talk} answers={stats.current.answers || {}} tags={stats.current.tags || []} />}
@@ -1398,7 +1404,7 @@ function ThemPanel({ duo, si, mode, say, talkId, step, ph, setPh, partner, rate,
 }
 
 /** 농담 받아치기 · 골라 주기 · 고른 까닭은 묻는 말이 달라요 (concept 11-157 · 11-158) */
-const meAsk = (step) => (step.joke ? '뭐라고 받아칠까요?' : step.old ? '들은 단어를 되받아 볼까요?' : step.lost ? '그게 뭘까요?' : step.pick ? '하나 골라 줄까요?' : step.why ? '왜 골랐어요?' : '');
+const meAsk = (step) => (step.joke ? '뭐라고 받아칠까요?' : step.kr ? '한국말로 뭐라고 알려 줄까요?' : step.old ? '들은 단어를 되받아 볼까요?' : step.lost ? '그게 뭘까요?' : step.pick ? '하나 골라 줄까요?' : step.why ? '왜 골랐어요?' : '');
 
 function MePanel({ ask, duo, si, hand, handSky, talkId, prevKeys, small, opener, step, ph, partner, nextName, reactName, pickAnswer, goNext, auto, isLast, nextIsThem }) {
   const r = ph.result;
@@ -1473,7 +1479,7 @@ function MePanel({ ask, duo, si, hand, handSky, talkId, prevKeys, small, opener,
         {r.auto && !auto && !duo && <p className="small muted">알아듣기 판이라 대답은 저절로 해요.</p>}
         {opt && (
           <>
-            <div className="small" style={{ fontWeight: 700 }}>{r.auto ? '대답에 쓴 단어' : r.picked === '코-상!' ? '답은 이거예요' : '통한 단어'}</div>
+            <div className="small" style={{ fontWeight: 700 }}>{step.kr ? '물어본 단어' : r.auto ? '대답에 쓴 단어' : r.picked === '코-상!' ? '답은 이거예요' : '통한 단어'}</div>
             {opt.words.filter((w) => w.ko !== '하이').slice(0, 2).map((w) => <BigWord key={w.key} w={w} />)}
           </>
         )}
@@ -1556,7 +1562,7 @@ function MePanel({ ask, duo, si, hand, handSky, talkId, prevKeys, small, opener,
             <button className={'opt' + (ph.told?.i === i ? ' told' : '') + (ph.shake === i ? ' shake-' + (ph.n % 2) : '')} onClick={() => pickAnswer(o, i)} aria-label={ph.told?.i === i ? toldLabel(ph.told.t) : undefined}>
               {ph.told?.i === i ? <ToldIn t={ph.told.t} /> : o.ko}{ask && ph.told?.i !== i && <small className="aq-ja" lang="ja">{o.ja}</small>}
             </button>
-            <button className="icon-btn" onClick={() => speak(o.ja, 0.9)} aria-label={`${o.ko} 들어 보기`}><span className="play-dot sm"><Play size={10} /></span></button>
+            <button className="icon-btn" onClick={() => (step.kr ? speakKo(o.ko, 0.9) : speak(o.ja, 0.9))} aria-label={`${o.ko} 들어 보기`}><span className="play-dot sm"><Play size={10} /></span></button>
           </div>
         ))}
       </div>

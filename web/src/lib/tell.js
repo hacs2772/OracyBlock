@@ -32,7 +32,8 @@ const WHEN = {
   '다녀오겠습니다': '집을 나설 때', '다녀왔습니다': '집에 돌아와서', '처음 뵙겠습니다': '처음 만났을 때', '먼저 실례할게요': '먼저 자리를 뜰 때', '몸조리 잘하세요': '아픈 사람에게', '건배!': '잔을 부딪칠 때',
 };
 /** 대답 보기 { ja, ko, mean } → 알려 줄 것 { kind: 'mean', ko, ja, mean, when } */
-export const sayMean = (o) => (o?.mean ? { kind: 'mean', ko: o.ko, ja: o.ja, mean: o.mean, when: WHEN[o.mean] || '' } : null);
+export const sayMean = (o) => (o?.jko ? { kind: 'hear', ko: o.jko, ja: o.ja, mean: o.ko } // 틀린 한국말 (concept 11-161): 그 말은 일본어로 이렇게 들려요
+  : o?.mean ? { kind: 'mean', ko: o.ko, ja: o.ja, mean: o.mean, when: WHEN[o.mean] || '' } : null);
 
 /** 연습장 문제: 보기 글자 → 알려 줄 것. 보기가 뜻이면 소리를(rows = [뜻, 일본어, 한글]), 보기가 한글 발음이면 뜻을 */
 export const hearMap = (rows) => Object.fromEntries(rows.map(([mean, ja, ko]) => [mean, { kind: 'hear', ko, ja, mean }]));

@@ -14,10 +14,12 @@ const learn = (ko, rate, secs) => {
   try { localStorage.setItem(RATIO, String(r)); } catch { /* 무시 */ }
 };
 
-/** live: 지금 상대가 말하는 중, keys: 맞힌 뒤의 핵심 단어(없으면 null), onPiece(조각): 그 조각만 다시 */
-export default function SungKo({ ko, ja, live, keys, onPiece }) {
+/** asked: 따옴표 안을 노랗게. live: 지금 상대가 말하는 중, keys: 맞힌 뒤의 핵심 단어(없으면 null), onPiece(조각): 그 조각만 다시 */
+export default function SungKo({ ko, ja, live, keys, onPiece, asked = false }) {
   const ps = useMemo(() => pieces(ja, ko), [ja, ko]);
   const marks = useMemo(() => (keys ? keyMarks(ps, keys) : null), [ps, keys]);
+  // 따옴표 안의 묻는 단어 (한국말 가르쳐 줄 때, concept 11-161)
+  const inQuote = useMemo(() => { let on = false; return ps.map((p) => { const n = (p.ko.match(/'/g) || []).length; const hit = asked && (on || n > 0); if (n % 2) on = !on; return hit; }); }, [ps, asked]);
   const box = useRef(null);
   useEffect(() => {
     const el = box.current;
@@ -51,7 +53,7 @@ export default function SungKo({ ko, ja, live, keys, onPiece }) {
         return (
           <span key={i}>
             {i > 0 && ' '}
-            <span className={'sk-p' + (marks?.[i] ? ' key' : '')} data-m={marks?.[i] || undefined} role="button" tabIndex={0} aria-label={`${p.ko} 이 부분만 천천히`}
+            <span className={'sk-p' + (inQuote[i] ? ' ask' : '') + (marks?.[i] ? ' key' : '')} data-m={marks?.[i] || undefined} role="button" tabIndex={0} aria-label={`${p.ko} 이 부분만 천천히`}
               onClick={go} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }}>{p.ko}</span>
           </span>
         );

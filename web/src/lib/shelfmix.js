@@ -27,6 +27,7 @@ import { gaveRound, gaveWords } from './gave.js';
 import { posRound, posWords } from './pos.js';
 import { tasteRound, tasteWords } from './taste.js';
 import { mimicRound, mimicWords } from './mimic.js';
+import { yetRound, yetWords } from './yet.js';
 import { mayRound, mayWords } from './may.js';
 import { whoRound, whoWords } from './who.js';
 import { abkRound, abkWords } from './askback.js';
@@ -58,6 +59,7 @@ const DR = {
   pos: [(d, n) => posRound(d, n), posWords],
   tst: [(d, n) => tasteRound(d, n), tasteWords],
   mim: [(d, n) => mimicRound(d, n), mimicWords],
+  yet: [(d, n) => yetRound(d, n), yetWords],
   may: [(d, n) => mayRound(d, n), mayWords],
   whn: [(d, n) => whenRound(d, n), whenWords],
   name: [(d, n) => nameRound(d, n), nameWords],
@@ -81,7 +83,7 @@ const DR = {
 export const SHELF_MIX = {
   sound: ['fast', 'gap', 'snd', 'loan', 'mim'],
   mean: ['two', 'wch', 'gve', 'hnt', 'end', 'cas', 'tst'],
-  num: ['numbers', 'who', 'cnt', 'amt', 'whn', 'name', 'myn'],
+  num: ['numbers', 'who', 'cnt', 'amt', 'whn', 'yet', 'name', 'myn'],
   place: ['clk', 'may', 'menu', 'pos', 'ann', 'road'],
   reply: ['aiz', 'prs', 'fol', 'abk', 'one', 'bye', 'intro'],
   long: ['sty', 'where'],

@@ -7,7 +7,7 @@ import { artCells } from '../content/art.js';
 import { parseBricks, latestByTalk } from '../lib/progress.js';
 import { talkLog } from '../lib/talklog.js';
 import { quiet } from '../lib/api.js';
-import { speak, speakAs, unlock, stopSpeaking } from '../lib/speech.js';
+import { speak, speakAs, speakKo, unlock, stopSpeaking } from '../lib/speech.js';
 import { useStore } from '../lib/store.js';
 import { dayLabel } from '../lib/trip.js';
 import { useStartTalk } from '../lib/useStartTalk.jsx';
@@ -48,12 +48,12 @@ export default function TalkLog() {
     if (held.current) { held.current = false; return; }
     unlock();
     setNow(r.key);
-    const p = r.side === 'me' ? speak(r.ja, rate) : speakAs(r.ja, rate, faceFor(talk, r.who));
+    const p = r.kr ? speakKo(r.ko, rate) : r.side === 'me' ? speak(r.ja, rate) : speakAs(r.ja, rate, faceFor(talk, r.who));
     Promise.resolve(p).then(() => setNow((k) => (k === r.key ? '' : k)));
   };
   const down = (r) => {
     held.current = false;
-    if (r.side !== 'me') return;
+    if (r.side !== 'me' || !r.phrase) return;
     clearTimeout(timer.current);
     timer.current = setTimeout(() => { held.current = true; stars.toggle(r.phrase); }, HOLD);
   };
@@ -94,7 +94,7 @@ export default function TalkLog() {
         {view.rows.map((r, k) => {
           const prev = view.rows[k - 1];
           const named = talk.partner2 && !(prev && prev.side === 'them' && prev.who === r.who); // 말하는 사람이 바뀔 때만 이름
-          const starred = r.side === 'me' && stars.keys.includes(r.phrase);
+          const starred = r.side === 'me' && !!r.phrase && stars.keys.includes(r.phrase);
           const bubble = (
             <button
               className={'tlog-b ' + r.side + (r.mark ? ' ' + r.mark : '') + (now === r.key ? ' on' : '')}
@@ -104,14 +104,14 @@ export default function TalkLog() {
               onPointerLeave={up}
               onPointerCancel={up}
               onContextMenu={(e) => { if (r.side === 'me') e.preventDefault(); }}
-              aria-label={`${r.ko}, ${r.mean}, 들어 보기${r.side === 'me' ? ', 길게 누르면 바로 쓰기에 남기기' : ''}`}
+              aria-label={`${r.ko}, ${r.mean ? r.mean + ', ' : ''}들어 보기${r.phrase ? ', 길게 누르면 바로 쓰기에 남기기' : ''}`}
             >
               {r.mark === 'miss' && <span className="tlog-tag">놓침</span>}
               {r.mark === 'tilt' && <span className="tlog-tag tilt">어색</span>}
               {starred && <span className="tlog-star" aria-label="바로 쓰기에 남김" />}
               <b>{r.ko}</b>
               <Ja>{r.ja}</Ja>
-              <span className="tlog-mean">{r.mean}</span>
+              {r.mean && <span className="tlog-mean">{r.mean}</span>}
             </button>
           );
           return r.side === 'them' ? (

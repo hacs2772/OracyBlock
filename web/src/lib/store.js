@@ -19,6 +19,7 @@ const DEFAULTS = {
   heard: [], // 들은 말 모음 [{ ko, mean, day, area, rv: 'ok' | 'wait' } | { raw, day, area }] (concept 11-146, lib/heard.js)
   voices: {}, // 들은 음성 메시지 { 메시지 id: { day, r: 고른 대답, miss } } (concept 11-148, lib/voicemail.js)
   thenNow: [], // 그때와 지금 [{ id: 대화, was: 그날, day: 오늘, t: [[차례, 말투, 그때 튕김, 오늘 튕김]], low }] (concept 11-157, lib/then.js)
+  night: null, // 자기 전 5분: 어젯밤에 들은 말 { day, pick: { id, i } 또는 { word }, done } (concept 11-161, lib/night.js)
   comeback: null, // 오랜만에 왔을 때 귀 풀기를 권한 날 { day, skip } (concept 11-158, lib/comeback.js)
   duoName: '', // 둘이 한 휴대폰으로: 옆 사람 이름 (이 기기에만, concept 11-145)
   dayTrip: null, // 하루 여행 진행 { area, ids, done, day } (concept 11-144, lib/daytrip.js)
@@ -62,6 +63,10 @@ const DEFAULTS = {
     openSeen: 0, // 홈 "열렸어요" 줄을 어느 칸까지 봤는지
     tellMiss: true, // 튕긴 보기가 어떻게 들리는지 · 무슨 뜻인지 알려 주기 (concept 11-153)
     sing: true, // 소리 따라 발음이 칠해지기 (concept 11-160)
+    nightWhat: 'met', // 자기 전 5분: 무엇을 met | miss, 몇 분 5 | 10 | 15, 뒤에 깔 소리 brick | rain | none (concept 11-161)
+    nightMin: 5,
+    nightBg: 'brick',
+    nightSet: false, // 한 번 골랐는지 (다음부터는 바로 시작)
     earOnly: false, // 귀로만 판: 상대 말 글자를 가리고 소리로만 (concept 11-142)
   },
 };

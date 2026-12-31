@@ -12,6 +12,7 @@ import VoiceNote, { useVoicePlay } from '../components/VoiceNote.jsx';
 import { useWordSheet } from '../components/WordSheet.jsx';
 import { useStartTalk } from '../lib/useStartTalk.jsx';
 import { MemoCard, memoSteps } from '../components/Memo.jsx';
+import { KrRows } from '../components/Kr.jsx';
 import AskFacts from '../components/AskFacts.jsx';
 import Face, { FACE_OF, FACE2_OF, faceFor } from '../components/Face.jsx';
 import { Back, AskBtn, Ja, Play } from '../components/ui.jsx';
@@ -77,6 +78,7 @@ export default function People() {
           </div>
         )}
         {t.asks && <AskFacts talk={t} />}
+        {t.krs && <div className="krt-end"><h2>내가 가르쳐 준 한국말</h2><KrRows talk={t} /></div>}
         {(t.reco || t.how) && <MemoCard talk={t} />}
         <div className="card pp-lines">
           <h2>이 사람이 한 말</h2>

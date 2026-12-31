@@ -37,7 +37,7 @@ export function talkLog(talk, bricks) {
     const o = s.options[oi];
     if (o.go && !tags.includes(o.go)) tags.push(o.go);
     const auto = !!(b.gone && b.path); // 알아듣기 판: 내 대답은 저절로
-    rows.push({ key: 'm' + s.idx, side: 'me', ja: o.natural.ja, ko: o.natural.ko, mean: o.natural.mean, mark: auto ? '' : mark, step: i, react: false, auto, phrase: `${talk.id}:${s.idx}:${oi}` });
+    rows.push({ key: 'm' + s.idx, side: 'me', ja: o.natural.ja, ko: o.natural.ko, mean: s.kr ? '' : o.natural.mean, mark: auto ? '' : mark, step: i, react: false, auto, kr: !!s.kr, phrase: s.kr ? '' : `${talk.id}:${s.idx}:${oi}` });
     if (o.react) {
       const w1 = o.react.who || prevWho || 1;
       rows.push({ key: 'r' + s.idx, side: 'them', who: w1, ja: o.react.ja, ko: o.react.ko, mean: o.react.mean, mark: '', step: i, react: true, auto: false });

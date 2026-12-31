@@ -42,6 +42,8 @@ import { useOpen } from '../lib/useOpen.js';
 import { openNews } from '../lib/openup.js';
 import CourseLine from '../components/CourseLine.jsx';
 import { agoText, daysBetween, thenMaybe, thenPick, timesText } from '../lib/then.js';
+import { isNight, morningAsk } from '../lib/night.js';
+import MorningAsk from '../components/MorningAsk.jsx';
 import { BACK_DAYS, comebackOf, spreadWords } from '../lib/comeback.js';
 import { recapName, recapNow, recapReady } from '../lib/recap.js';
 
@@ -83,6 +85,8 @@ export default function Home() {
   const [tower, setTower] = useState(undefined); // 아직 못 받음 undefined · 받지 못했음 null
   const [shop, setShop] = useState(null);
   const [words, setWords] = useState(null);
+  // 어젯밤에 들은 말 하나 (concept 11-161): 고른 뒤에도 이 화면을 나갈 때까지는 남아요
+  const [morning, setMorning] = useState(() => { const q = morningAsk(st.night, localDay(), new Date().getHours()); return q && { q, night: st.night }; });
   const [tripOpen, setTripOpen] = useState(false);
   const [offOpen, setOffOpen] = useState(false);
   const [mustOpen, setMustOpen] = useState(false);
@@ -175,6 +179,11 @@ export default function Home() {
 
   // 오늘 더: 출발 전 한 판 → 사흘 이야기 → 다시 만날 사람 → 고칠 곳 → 계절 대화 → 내일 열리는 사흘 이야기
   const rows = [];
+  // 자기 전 5분 (concept 11-161): 밤 9시부터 새벽까지만 맨 위 한 줄
+  if (prog?.plays?.length && isNight(new Date().getHours())) {
+    rows.push(<MoreRow key="night" cls="hm-night" icon={<Brick tone="sky" studs={2} pitch={9} h={12} depth={5} studH={3} />} title={`자기 전 ${st.settings.nightMin}분`}
+      sub="불 끄고 누워서 듣기만" go="듣기" onClick={() => { unlock(); nav('/night?go=1'); }} />);
+  }
   // 비행기 모드 준비 (concept 11-132): 출발 3일 전부터 여행 중까지, 아직 안 받았거나 새 판이 나왔을 때만
   if (pack === 'none' || pack === 'old') {
     rows.push(<MoreRow key="offline" cls="hm-off" icon={<Brick tone="mint" studs={2} pitch={9} h={12} depth={5} studH={3} />} title="비행기 모드 준비"
@@ -285,6 +294,8 @@ export default function Home() {
           <button className="link-btn" onClick={() => { store.set({ comeback: { day: today, skip: true } }); start(next.id, 0); }}>바로 대화하기</button>
         </div>
       )}
+      {morning && <MorningAsk q={morning.q} night={morning.night} onSkip={() => setMorning(null)} />}
+
       {next && !comeback && !waitAway && (() => {
         const ac = artCells(next, resuming ? resuming.bricks : [], resuming?.stats?.tags || null);
         return (

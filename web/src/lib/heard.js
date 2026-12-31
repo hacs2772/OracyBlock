@@ -67,6 +67,7 @@ function answersAfter(talk, turn) {
   // 내가 물어보는 대화 (concept 11-150)는 다음 차례가 다른 질문이라, 대답을 들은 뒤 맞장구를 알려 줘요
   if (talk.asks) return [{ ja: 'そうなんですね！', ko: '소-난데스네!', mean: '그렇군요!' }];
   const me = talk.turns.find((t) => t.me && t.idx > turn.idx && (!t.when || t.when === turn.when));
+  if (me?.kr) return [{ ja: '韓国語では、こう言います', ko: '캉코꾸고데와, 코- 이-마스', mean: '한국말로는 이렇게 말해요' }]; // 한국말로 알려 주는 차례 (concept 11-161)
   return (me?.me || []).slice(0, 2).map((o) => ({ ja: o.natural.ja, ko: o.natural.ko, mean: o.natural.mean }));
 }
 /** 그 줄의 뜻 보기 다섯 (대화 화면과 같은 것). 보기 만들기는 오래 걸려서 한 판을 할 때만 */

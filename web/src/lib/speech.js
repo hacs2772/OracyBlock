@@ -144,6 +144,9 @@ const READ_KEYS = Object.keys(READ_AS).sort((a, b) => b.length - a.length);
 export const toReading = (text) => READ_KEYS.reduce((t, k) => (t.includes(k) ? t.split(k).join(READ_AS[k]) : t), String(text || ''));
 
 let seq = 0;
+let loud = 1;
+/** 말소리 크기 0~1 (자기 전 5분에서 점점 작게, concept 11-161). 다 쓰면 1로 돌려 둬요 */
+export const setLoud = (v) => { loud = Math.max(0, Math.min(1, v)); };
 let startedAt = 0;
 let now = { text: '', rate: 1, at: 0, end: 0, ok: false };
 /** 지금(또는 마지막으로) 읽는 말 { text, rate, at: 시작한 때, end: 끝난 때, ok: 끝까지 읽었는지 } (소리 따라 칠하기, concept 11-160) */
@@ -161,6 +164,7 @@ export function speak(text, rate = 1, voice = null, retried = false, pitch = 1) 
     const v = voice || pickVoice();
     if (v) u.voice = v;
     u.rate = Math.max(0.5, Math.min(1.6, rate * (SPEED[store.s.settings.speed] || 1)));
+    if (loud !== 1) u.volume = loud;
     if (pitch !== 1) u.pitch = Math.max(0.5, Math.min(1.5, pitch));
     const mine = { text, rate: u.rate, at: 0, end: 0, ok: false };
     now = mine;
@@ -224,6 +228,7 @@ export function speakKo(text, rate = 1) {
     const v = koVoice();
     if (v) u.voice = v;
     u.rate = Math.max(0.5, Math.min(1.6, rate));
+    if (loud !== 1) u.volume = loud;
     let done = false;
     const fin = (ok) => {
       if (done) return;
@@ -365,6 +370,15 @@ function buzz(pattern, delay = 0) {
 export function bleep(dur = 0.42) {
   try {
     beep(1000, 1000, dur, 'sine', 0.16);
+  } catch {
+    /* 무시 */
+  }
+}
+/** 브릭 하나가 조용히 앉는 소리 (자기 전 5분, concept 11-161). 효과음 끄기와 따로 골라요 */
+export function softBrick(vol = 1) {
+  try {
+    beep(300, 150, 0.16, 'sine', 0.05 * vol + 0.002);
+    beep(760, 420, 0.05, 'triangle', 0.012 * vol + 0.001);
   } catch {
     /* 무시 */
   }

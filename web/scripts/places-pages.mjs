@@ -79,7 +79,7 @@ function preview(t, n = 3) {
     } else {
       const o = s.options[0];
       if (o.go) tags.push(o.go);
-      out.push({ who: '나', ko: o.natural.ko, ja: o.natural.ja, mean: o.natural.mean, me: true });
+      out.push({ who: '나', ko: o.natural.ko, ja: o.natural.ja, mean: s.kr ? '한국말로 알려 주기' : o.natural.mean, me: true });
     }
   }
   return out;
